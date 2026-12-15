@@ -79,7 +79,7 @@
 
     </header>
 
-    <section id="dashboard" class="hidden px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
+    <section id="dashboard" class="hidden px-4 sm:px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center space-x-4 mb-2">
             <div class="hidden md:flex p-3 bg-blue-50 text-blue-600 rounded-xl">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -91,21 +91,21 @@
         </div>
         
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <div class="xl:col-span-2 bg-white p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col">
-                <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-8 border-b pb-6">
-                    <div>
-                        <div class="flex items-center space-x-4">
-                            <h2 id="display-ticker" class="text-5xl font-black tracking-tighter">AAPL</h2>
-                            <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors">☆ Save</button>
-                            <button type="button" onclick="openPortfolioAdminFromStock()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
+            <div class="xl:col-span-2 bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0">
+                <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-6 md:mb-8 border-b pb-6 gap-4 md:gap-2">
+                    <div class="w-full md:w-auto min-w-0">
+                        <div class="flex flex-wrap xl:flex-nowrap items-center justify-center md:justify-start gap-2 sm:gap-3">
+                            <h2 id="display-ticker" class="text-4xl sm:text-5xl font-black tracking-tighter">AAPL</h2>
+                            <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors whitespace-nowrap">☆ Save</button>
+                            <button type="button" onclick="openPortfolioAdminFromStock()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors whitespace-nowrap" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
                         </div>
                             <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
-                        <div class="flex items-center gap-2 mt-1 flex-wrap">
+                        <div class="flex items-center justify-center md:justify-start gap-2 mt-1 flex-wrap">
                             <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Live Market Data</p>
                             <span id="market-data-status" class="hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
                         </div>
                     </div>
-                    <div class="text-right mt-6 md:mt-0 flex items-center space-x-6">
+                    <div class="text-center md:text-right mt-2 md:mt-0 flex items-center space-x-6">
                         <button type="button" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown" title="View Sethi Score breakdown" class="group flex flex-col items-center justify-center p-3 bg-gray-50 rounded-xl border border-gray-200 hidden md:flex cursor-pointer transition-all hover:bg-blue-50/70 hover:border-blue-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
                   <div class="flex items-center space-x-1">
                       <span class="text-[10px] text-gray-400 group-hover:text-blue-600 font-bold tracking-widest uppercase transition-colors">Sethi Score</span>
@@ -117,29 +117,29 @@
                   <span class="mt-0.5 text-[9px] font-black uppercase tracking-widest text-blue-600 opacity-75 group-hover:opacity-100 transition-opacity">View breakdown</span>
               </button>
                         <div>
-                            <h1 id="display-price" class="text-6xl font-light mb-2">$0.00</h1>
-                            <div class="flex items-center justify-end space-x-3">
+                            <h1 id="display-price" class="text-5xl sm:text-6xl font-light mb-2">$0.00</h1>
+                            <div class="flex items-center justify-center md:justify-end space-x-3">
                                 <span id="display-change" class="text-xl font-semibold">0.00</span>
                                 <span id="display-pct" class="px-3 py-1 text-sm font-bold text-white rounded-full">0.00%</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="flex flex-col lg:flex-row justify-between items-center mb-4 space-y-4 lg:space-y-0">
-                    <div class="flex items-center space-x-4">
-                        <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200" id="timeframe-controls">
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="1d" data-interval="5m">1D</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="5d" data-interval="15m">1W</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="1mo" data-interval="1d">1M</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="3mo" data-interval="1d">3M</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="ytd" data-interval="1d">YTD</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition active" data-period="1y" data-interval="1d">1Y</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="5y" data-interval="1wk">5Y</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="max" data-interval="1mo">MAX</button>
+                <div class="flex flex-col lg:flex-row lg:justify-between items-center mb-4 gap-3 lg:gap-4 w-full min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto min-w-0">
+                        <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1 w-full sm:w-auto bg-gray-100 p-1 rounded-lg border border-gray-200" id="timeframe-controls">
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1d" data-interval="5m">1D</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5d" data-interval="15m">1W</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1mo" data-interval="1d">1M</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="3mo" data-interval="1d">3M</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="ytd" data-interval="1d">YTD</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center active" data-period="1y" data-interval="1d">1Y</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5y" data-interval="1wk">5Y</button>
+                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="max" data-interval="1mo">MAX</button>
                         </div>
                         <span id="period-pct-pill" class="hidden px-3 py-1 text-sm font-bold text-white rounded-full shadow-sm">0.00%</span>
                     </div>
-                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200" id="type-controls">
+                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200 shrink-0" id="type-controls">
                         <button class="type-btn active px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="line">Line</button>
                         <button class="type-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="candlestick">Candle</button>
                     </div>
@@ -148,7 +148,7 @@
             </div>
 
 
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col relative h-full">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col relative h-full min-w-0">
                 <h3 class="text-xl font-black text-gray-900 mb-6 flex items-center justify-between">
                     Insights & Stats
                     <button onclick="toggleModal('stats-modal')" aria-label="Explain Insights and Stats" title="Explain Insights & Stats" class="text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
@@ -159,7 +159,7 @@
                 <div class="flex-grow flex flex-col justify-between space-y-4">
           <div>
               <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Valuation & Quality</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Mkt Cap</span><span id="stat-mkt" class="text-sm font-black text-gray-900">--</span></div>
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">EV/EBITDA</span><span id="stat-ev" class="text-sm font-black text-gray-900">--</span></div>
                   <div class="flex justify-between items-center gap-3 py-1"><span class="text-sm font-bold text-gray-500 whitespace-nowrap">P/E <span class="text-[10px] text-gray-400">TTM | NTM</span></span><span id="stat-pe-pair" class="text-sm font-black text-gray-900 whitespace-nowrap">--</span></div>
@@ -173,7 +173,7 @@
 
           <div>
               <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Technicals & Momentum</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">14d RSI</span><span id="stat-rsi" class="text-sm font-black text-gray-900">--</span></div>
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Stochastic</span><span id="stat-stoch" class="text-sm font-black text-gray-900">--</span></div>
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">vs 200D MA</span><span id="stat-sma" class="text-sm font-black text-gray-900">--</span></div>
@@ -183,7 +183,7 @@
 
           <div>
               <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Risk & Capital</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Beta</span><span id="stat-beta" class="text-sm font-black text-gray-900">--</span></div>
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Ann. Volatility</span><span id="stat-vol" class="text-sm font-black text-gray-900">--</span></div>
                   <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Daily VaR (95%)</span><span id="stat-var" class="text-sm font-black text-gray-900">--</span></div>
@@ -195,7 +195,7 @@
 
           <div>
               <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Catalysts</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
                   <div class="py-1 min-w-0"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold text-purple-600">Next Earnings</span><span class="inline-flex items-center gap-1.5"><span id="stat-earn" class="text-sm font-black text-gray-900 text-right">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
                   <div class="py-1 min-w-0"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold text-purple-600">Ex-Dividend</span><span class="inline-flex items-center gap-1.5"><span id="stat-exdiv" class="text-sm font-black text-gray-900 text-right">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
               </div>

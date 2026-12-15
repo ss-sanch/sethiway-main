@@ -38,10 +38,12 @@ MOCKED_BACKEND_HOSTS = {
 }
 
 SCENARIOS = [
-    {"name": "desktop_1440_card", "width": 1440, "height": 900, "entry": "card"},
-    {"name": "desktop_1440_search", "width": 1440, "height": 900, "entry": "search"},
-    {"name": "mobile_390_card", "width": 390, "height": 844, "entry": "card"},
-    {"name": "mobile_390_search", "width": 390, "height": 844, "entry": "search"},
+    {"name": "desktop_1440_card", "width": 1440, "height": 900, "entry": "card", "strict_page_overflow": True},
+    {"name": "desktop_1440_search", "width": 1440, "height": 900, "entry": "search", "strict_page_overflow": True},
+    {"name": "mobile_390_card", "width": 390, "height": 844, "entry": "card", "strict_page_overflow": True},
+    {"name": "mobile_390_search", "width": 390, "height": 844, "entry": "search", "strict_page_overflow": True},
+    {"name": "mobile_320_card", "width": 320, "height": 844, "entry": "card", "strict_page_overflow": False},
+    {"name": "mobile_320_search", "width": 320, "height": 844, "entry": "search", "strict_page_overflow": False},
 ]
 
 
@@ -189,6 +191,8 @@ def inspect_layout_and_focus(page: Page) -> dict[str, Any]:
             const header = document.querySelector('.site-header');
             const controls = document.getElementById('timeframe-controls');
             const activeBtn = controls ? controls.querySelector('.tf-btn.active') : null;
+            const periodPill = document.getElementById('period-pct-pill');
+            const typeControls = document.getElementById('type-controls');
             const chart = document.getElementById('price-chart');
             const activeEl = document.activeElement;
 
@@ -208,7 +212,36 @@ def inspect_layout_and_focus(page: Page) -> dict[str, Any]:
             const hRect = rectObj(header);
             const cRect = rectObj(controls);
             const aRect = rectObj(activeBtn);
+            const pillRect = rectObj(periodPill);
+            const typeRect = rectObj(typeControls);
             const chRect = rectObj(chart);
+
+            const periodButtons = controls
+                ? [...controls.querySelectorAll('.tf-btn')].map((btn) => {
+                    const r = rectObj(btn);
+                    return {
+                        text: (btn.textContent || '').trim(),
+                        period: btn.dataset.period || null,
+                        active: btn.classList.contains('active'),
+                        rect: r,
+                        withinViewportWidth: Boolean(r && r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth),
+                        belowHeader: Boolean(r && hRect && r.top >= hRect.bottom)
+                    };
+                })
+                : [];
+
+            const controlsOverflowMasking = (() => {
+                let cur = controls;
+                const masked = [];
+                while (cur && cur !== document.documentElement) {
+                    const ox = getComputedStyle(cur).overflowX;
+                    if (['hidden', 'clip', 'scroll', 'auto'].includes(ox)) {
+                        masked.push({ tag: cur.tagName, id: cur.id || null, overflowX: ox });
+                    }
+                    cur = cur.parentElement;
+                }
+                return masked;
+            })();
 
             let hitAtActiveCenter = null;
             if (aRect) {
@@ -239,7 +272,13 @@ def inspect_layout_and_focus(page: Page) -> dict[str, Any]:
                 scrollWidth: document.documentElement.scrollWidth,
                 horizontalOverflowPx: document.documentElement.scrollWidth - window.innerWidth,
                 displayTicker: (document.getElementById('display-ticker')?.textContent || '').trim(),
-                periodReturnPill: (document.getElementById('period-pct-pill')?.textContent || '').trim(),
+                periodReturnPill: (periodPill?.textContent || '').trim(),
+                periodReturnPillVisible: Boolean(
+                    periodPill && !periodPill.classList.contains('hidden') &&
+                    pillRect && pillRect.width > 0 && pillRect.height > 0 &&
+                    pillRect.left >= 0 && pillRect.right <= window.innerWidth &&
+                    hRect && pillRect.top >= hRect.bottom
+                ),
                 activeElement: activeEl ? {
                     tag: activeEl.tagName,
                     id: activeEl.id || null,
@@ -250,7 +289,14 @@ def inspect_layout_and_focus(page: Page) -> dict[str, Any]:
                 headerRect: hRect,
                 controlsRect: cRect,
                 activeBtnRect: aRect,
+                periodPillRect: pillRect,
+                typeControlsRect: typeRect,
                 priceChartRect: chRect,
+                periodButtons,
+                periodButtonOrder: periodButtons.map(b => b.text),
+                allPeriodButtonsFit: periodButtons.length === 8 && periodButtons.every(b => b.withinViewportWidth && b.belowHeader),
+                typeControlsFit: Boolean(typeRect && typeRect.width > 0 && typeRect.height > 0 && typeRect.left >= 0 && typeRect.right <= window.innerWidth),
+                controlsOverflowMasking,
                 headerClearancePx: (aRect && hRect) ? Number((aRect.top - hRect.bottom).toFixed(2)) : null,
                 selectedPeriodBelowHeader: Boolean(aRect && hRect && aRect.top >= hRect.bottom),
                 controlsClippedHorizontally: Boolean(cRect && (cRect.left < 0 || cRect.right > window.innerWidth)),
@@ -422,8 +468,14 @@ def run_scenario(
                 after_load["hitAtActiveCenter"] is not None
                 and not after_load["hitAtActiveCenter"]["isInsideHeader"]
             ),
-            "no_horizontal_overflow": after_load["horizontalOverflowPx"] <= 0,
             "timeframe_controls_within_viewport_width": not after_load["controlsClippedHorizontally"],
+            "all_period_buttons_visible_and_unclipped": after_load["allPeriodButtonsFit"] is True,
+            "period_return_pill_visible_and_unclipped": after_load["periodReturnPillVisible"] is True,
+            "type_controls_within_viewport_width": after_load["typeControlsFit"] is True,
+            "no_overflow_masking_on_timeframe_controls": len(after_load["controlsOverflowMasking"]) == 0,
+            "period_keyboard_order_preserved": after_load["periodButtonOrder"] == [
+                "1D", "1W", "1M", "3M", "YTD", "1Y", "5Y", "MAX"
+            ],
             "tab_moves_to_next_control_5y": (
                 after_tab is not None and after_tab["period"] == "5y"
             ),
@@ -436,6 +488,8 @@ def run_scenario(
             "period_change_does_not_force_scroll": abs(scroll_delta) <= 2.0,
             "zero_production_data_requests": len(network_log["leaked_production_requests"]) == 0,
         }
+        if scenario.get("strict_page_overflow", True):
+            checks["no_horizontal_overflow"] = after_load["horizontalOverflowPx"] <= 0
 
         return {
             "scenario": name,

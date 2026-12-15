@@ -1,25 +1,28 @@
 # Development queue
 ## Ready for Gemini
+Each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
 SW-02 | base gemini/sw-01b-mobile | output gemini/sw-02-recovery
 Improve SethiStock quote recovery. Reproduce a slow response and 503 using local fixtures. Check whether missing chart scripts affect the failure. Show a bounded loading state, then an accessible error and Retry for the same symbol. Never label placeholder or stale prices live. Distinguish cached data and show its timestamp when supplied. Prevent late responses overwriting newer searches. Preserve autocomplete and chart navigation. Test timeout, 503 then success, cached and normal quotes, and switching tickers at 390 and 1440 px. Document unavailable checks. No backend changes.
+
+SW-04 | gemini/sw-04-visitor
+Replace the public SethiStock Add to Portfolio admin dead end with a clearly labelled visitor action using the existing Save or watchlist path. Avoid a duplicate Save button. Test guest, signed-in fixture, cancel and ticker switch. Preserve owner access and never write to real accounts. Limit changes to the action area.
+
+SW-05 | gemini/sw-05-risk
+Add a separate Test risk link beside the stock analysis results. Pass only the validated ticker to SethiQuant Market Risk Lab. Prefill a clearly labelled hypothetical example only on explicit request with no existing positions. Never overwrite holdings. Test MSFT, invalid input, empty input, existing portfolio and weights summing to 100%.
+
+SW-07 | gemini/sw-07-continue
+Improve the homepage Continue shortcut with the last visit date using existing local history. Distinguish visit time from price time. Hide on first visit. Test missing or invalid dates, keyboard focus, clear history and correct ticker link. No new tracking.
+
+SW-08 | gemini/sw-08-macro
+Show SethiMacro data freshness near affected indicators using payload timestamps. Avoid claiming freshness when unknown. Test fresh, stale, mixed and unavailable fixtures and preserve existing units.
+
+SW-09 | gemini/sw-09-labels
+Clarify the four homepage tool actions and page titles with consistent plain-English verbs and names. Preserve links, brand and card alignment. Check 320, 390 and 1440 px, tab order and search links.
+
+SW-06 | gemini/sw-06-visual
+Review the styled homepage and four tools at 390 and 1440 px with synthetic fixtures. Verify CSS and chart scripts loaded before judging layout. Record screenshots privately. Submit SW-06.md with three reproducible findings and concrete fixes or record a blocker. No app edits.
+
 ## Handover
-Read this queue from overnight/sethiway-pilot each run. Only one ready assignment. Resume the named output branch if it exists. Stop on a matching submitted marker in PROGRESS.md unless REVIEW.md requests a revision. Append "SW-02 SUBMITTED" (substitute current ID), base SHA, tests, limitations and preview steps on the output branch only. Never merge, deploy or force push.
-## Later, awaiting independent review
-SW-04 Replace the visitor link to locked portfolio admin with a usable public journey. Preserve admin controls.
-SW-05 Pass the researched ticker to a clearly labelled risk example.
-SW-06 Check styled mobile and desktop layouts with assets available.
+Check each output branch's PROGRESS.md for its own ID. Skip SUBMITTED, BLOCKED and accepted work unless REVIEW.md explicitly requests a new revision for the current SHA. Skip active work under six hours old. Resume stale partial work only if safe. Never force push. No available work means stop immediately. For each submission append the ID and SUBMITTED or BLOCKED, tested base SHA, tests, unresolved limitations and preview steps to PROGRESS.md on its own output only. Verify pushed SHA. Do not repeat a blocked attempt without a changed condition.
 ## History
-# Development queue
-SW-01 completed as a diagnostic. See REVIEW.md. Gemini owns the following isolated follow-up. ChatGPT reviews it. Never push to main or the pilot branch, deploy, use production data or spend money.
-## SW-01B • Submitted for review, do not repeat
-Start from bf50256b1e18c833ec1d236519e26844d16be3ad on gemini/sw-01-chart. Create gemini/sw-01b-mobile or resume that branch after checking its history. Preserve the tests. Use synthetic data only.
-Fix SethiStock mobile timeframe layout. Keep every period and percentage visible without clipping or page overflow. Preserve keyboard order, focus and one-time scroll. Do not hide overflow to mask the issue. Run both card and search routes at 390 and 1440 px, also check 320 px. Assert all controls fit, capture screenshots and report actual metrics.
-In a separate commit fix suggestion selection using the existing search form. Test a real dropdown click with a mocked MSFT result, exactly one analysis submission, no page errors and working manual submission. Keep financial calculations unchanged.
-Append results to PROGRESS.md. Push only gemini/sw-01b-mobile, confirm remote SHA, report blockers then stop.
-
-
-## SW-03 • Report received • Product audit only
-Read this brief on overnight/sethiway-pilot. Inspect the latest gemini/sw-01b-mobile version locally. Record its SHA. Create claude/sw-03-audit from that version. If the report already exists, stop.
-Use one session. Inspect the homepage and four tools at 390 and 1440 px using local fixtures. Trace the Microsoft example from discovery through research to portfolio and risk. Record where someone gets stuck, how stale or unavailable data is explained and what is worth returning for tomorrow. Spot-check one calculation with synthetic inputs. No production data calls, sign-ins or paid services.
-Inspect public simplytk.com pages for two useful design patterns. Cite URLs and suggest original adaptations. Separate observations, hypotheses and untested steps. Keep screenshots as private Antigravity artefacts.
-Write SW-03-AUDIT.md in UK English, under 900 words. Include tested coverage, five ranked improvements with reproduction steps, impact, effort and acceptance tests, and one recommended first build. Commit only this report and push only claude/sw-03-audit. Verify remote SHA. No code changes, merges, deployments or edits to shared instructions.
+SW-01B submitted. SW-03 audit received. See Git history for earlier briefs.

@@ -1,0 +1,4 @@
+# SethiWay
+Use UK English. Read PILOT.md for current priorities. Work on one scoped item per run. Inspect only relevant files. Check the latest branch state before editing and preserve unrelated work.
+Keep overnight changes on a review branch. Never merge, deploy, change accounts, credentials or production data, or spend money during a pilot. Use fixtures for data tests. Leave valuation and risk assumptions unchanged unless explicitly scoped.
+Test the affected journey. For UI changes check keyboard navigation, mobile and desktop when available. Record evidence, untested behaviour and a short visual review path in PILOT.md. Stop after one item. Avoid repetitive reports.

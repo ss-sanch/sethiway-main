@@ -523,8 +523,155 @@ def run_scenario(
         browser.close()
 
 
+def run_suggestion_selection_scenario(
+    playwright: Any,
+    base_url: str,
+    fixtures: dict[str, Any],
+    mode: str,
+    screenshot_dir: pathlib.Path | None,
+) -> dict[str, Any]:
+    """Verify autocomplete dropdown click and manual form submission each trigger exactly one analysis."""
+    network_log: dict[str, list[str]] = {
+        "cdn_requests": [],
+        "mocked_requests": [],
+        "blocked_external_requests": [],
+        "leaked_production_requests": [],
+    }
+    console_errors: list[str] = []
+    page_errors: list[str] = []
+
+    browser = playwright.chromium.launch(headless=True)
+    context = browser.new_context(viewport={"width": 390, "height": 844})
+    context.route("**/*", make_route_handler(fixtures, network_log))
+    page = context.new_page()
+
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+    def on_request_finished(req: Any) -> None:
+        host = urllib.parse.urlparse(req.url).hostname or ""
+        if host in MOCKED_BACKEND_HOSTS and req.url not in network_log["mocked_requests"]:
+            network_log["leaked_production_requests"].append(req.url)
+
+    page.on("requestfinished", on_request_finished)
+
+    try:
+        page.goto(f"{base_url}/sethistock.html#price-chart", wait_until="networkidle")
+
+        # Count form submit events on #search-form directly in the page.
+        page.evaluate(
+            """() => {
+                window.__sw01bFormSubmitCount = 0;
+                document.getElementById('search-form')?.addEventListener('submit', () => {
+                    window.__sw01bFormSubmitCount += 1;
+                });
+            }"""
+        )
+
+        dropdown_visible_before_click = False
+        if mode == "dropdown_click":
+            ticker_input = page.locator("#ticker-input")
+            ticker_input.click()
+            ticker_input.type("MS", delay=30)
+            suggestion_item = page.locator("#search-suggestions li", has_text="MSFT").first
+            suggestion_item.wait_for(state="visible", timeout=5000)
+            dropdown_visible_before_click = True
+            if screenshot_dir is not None:
+                page.screenshot(path=str(screenshot_dir / "suggestion_01_dropdown_open.png"))
+            suggestion_item.click()
+        elif mode == "manual_submit":
+            page.locator("#ticker-input").fill("MSFT")
+            page.locator("#search-btn").click()
+        else:
+            raise ValueError(f"Unknown suggestion test mode: {mode}")
+
+        page.wait_for_function(
+            """() => {
+                const dash = document.getElementById('dashboard');
+                const ticker = (document.getElementById('display-ticker')?.textContent || '').trim();
+                const btn = document.getElementById('search-btn');
+                const hasLine = document.querySelectorAll('#price-chart.js-plotly-plot .scatterlayer path.js-line').length > 0;
+                return dash && !dash.classList.contains('hidden') && ticker === 'MSFT' && btn && !btn.disabled && hasLine;
+            }""",
+            timeout=15000,
+        )
+        wait_for_scroll_settle(page)
+        # Wait past the 300ms autocomplete debounce to confirm the dropdown does not reopen
+        # and no duplicate submission fires.
+        time.sleep(0.45)
+
+        if screenshot_dir is not None and mode == "dropdown_click":
+            page.screenshot(path=str(screenshot_dir / "suggestion_02_after_click.png"))
+
+        dom_state = page.evaluate(
+            """() => ({
+                tickerInputValue: (document.getElementById('ticker-input')?.value || '').trim(),
+                displayTicker: (document.getElementById('display-ticker')?.textContent || '').trim(),
+                dropdownHidden: document.getElementById('search-suggestions')?.classList.contains('hidden') ?? null,
+                analysisSequence: Number(window.__sethiStockAnalysisSequence || 0),
+                formSubmitCount: Number(window.__sw01bFormSubmitCount || 0),
+                plotlyRendered: document.querySelectorAll('#price-chart.js-plotly-plot .scatterlayer path.js-line').length > 0
+            })"""
+        )
+
+        stock_requests = [
+            u for u in network_log["mocked_requests"]
+            if urllib.parse.urlparse(u).path == "/api/stock/MSFT"
+        ]
+        quote_requests = [
+            u for u in network_log["mocked_requests"]
+            if urllib.parse.urlparse(u).path == "/api/quote/MSFT"
+        ]
+        chart_requests = [
+            u for u in network_log["mocked_requests"]
+            if urllib.parse.urlparse(u).path == "/api/chart/MSFT"
+        ]
+
+        checks = {
+            "ticker_input_set_to_msft": dom_state["tickerInputValue"] == "MSFT",
+            "display_ticker_is_msft": dom_state["displayTicker"] == "MSFT",
+            "dropdown_hidden_after_submit": dom_state["dropdownHidden"] is True,
+            "plotly_chart_rendered": dom_state["plotlyRendered"] is True,
+            "exactly_one_form_submit": dom_state["formSubmitCount"] == 1,
+            "exactly_one_analysis_sequence": dom_state["analysisSequence"] == 1,
+            "exactly_one_stock_request": len(stock_requests) == 1,
+            "exactly_one_quote_request": len(quote_requests) == 1,
+            "exactly_one_chart_request": len(chart_requests) == 1,
+            "zero_page_errors": len(page_errors) == 0,
+            "zero_console_errors": len(console_errors) == 0,
+            "zero_production_data_requests": len(network_log["leaked_production_requests"]) == 0,
+        }
+        if mode == "dropdown_click":
+            checks["dropdown_visible_before_click"] = dropdown_visible_before_click is True
+
+        return {
+            "scenario": f"suggestion_{mode}",
+            "viewport": {"width": 390, "height": 844},
+            "entry": mode,
+            "dom_state": dom_state,
+            "request_counts": {
+                "stock": len(stock_requests),
+                "quote": len(quote_requests),
+                "chart": len(chart_requests),
+            },
+            "checks": checks,
+            "all_passed": all(checks.values()),
+            "console_errors": console_errors,
+            "page_errors": page_errors,
+            "network_summary": {
+                "mocked_count": len(network_log["mocked_requests"]),
+                "cdn_count": len(network_log["cdn_requests"]),
+                "blocked_external_count": len(network_log["blocked_external_requests"]),
+                "leaked_production_count": len(network_log["leaked_production_requests"]),
+            },
+        }
+    finally:
+        context.close()
+        browser.close()
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run SW-01 Price Chart browser verification.")
+    parser = argparse.ArgumentParser(description="Run SW-01/SW-01B Price Chart and suggestion browser verification.")
     parser.add_argument(
         "--screenshot-dir",
         type=pathlib.Path,
@@ -557,6 +704,15 @@ def main() -> int:
                     screenshot_dir=args.screenshot_dir,
                 )
                 results.append(result)
+            for mode in ("dropdown_click", "manual_submit"):
+                result = run_suggestion_selection_scenario(
+                    playwright=playwright,
+                    base_url=base_url,
+                    fixtures=fixtures,
+                    mode=mode,
+                    screenshot_dir=args.screenshot_dir,
+                )
+                results.append(result)
     finally:
         server.shutdown()
         server.server_close()
@@ -570,19 +726,28 @@ def main() -> int:
     for r in results:
         status = "PASS" if r["all_passed"] else "FAIL"
         print(f"\n[{status}] {r['scenario']} ({r['viewport']['width']}x{r['viewport']['height']}, entry={r['entry']})")
-        print(
-            f"  scrollY={r['after_load']['scrollY']}px | "
-            f"header.bottom={r['after_load']['headerRect']['bottom']}px | "
-            f"1Y.top={r['after_load']['activeBtnRect']['top']}px | "
-            f"clearance={r['after_load']['headerClearancePx']}px | "
-            f"overflowX={r['after_load']['horizontalOverflowPx']}px"
-        )
-        print(
-            f"  focusAfterLoad={r['after_load']['activeElement']['text']!r} | "
-            f"focusAfterTab={r['after_tab']['text'] if r['after_tab'] else None!r} | "
-            f"periodChangeScrollDelta={r['period_change']['scroll_delta_px']}px "
-            f"(before={r['period_change']['scroll_y_before']}, after={r['period_change']['scroll_y_after']})"
-        )
+        if "after_load" in r:
+            print(
+                f"  scrollY={r['after_load']['scrollY']}px | "
+                f"header.bottom={r['after_load']['headerRect']['bottom']}px | "
+                f"1Y.top={r['after_load']['activeBtnRect']['top']}px | "
+                f"clearance={r['after_load']['headerClearancePx']}px | "
+                f"overflowX={r['after_load']['horizontalOverflowPx']}px"
+            )
+            print(
+                f"  focusAfterLoad={r['after_load']['activeElement']['text']!r} | "
+                f"focusAfterTab={r['after_tab']['text'] if r['after_tab'] else None!r} | "
+                f"periodChangeScrollDelta={r['period_change']['scroll_delta_px']}px "
+                f"(before={r['period_change']['scroll_y_before']}, after={r['period_change']['scroll_y_after']})"
+            )
+        elif "dom_state" in r:
+            print(
+                f"  ticker={r['dom_state']['displayTicker']!r} | "
+                f"formSubmits={r['dom_state']['formSubmitCount']} | "
+                f"analysisSeq={r['dom_state']['analysisSequence']} | "
+                f"requests(stock/quote/chart)={r['request_counts']['stock']}/{r['request_counts']['quote']}/{r['request_counts']['chart']} | "
+                f"dropdownHidden={r['dom_state']['dropdownHidden']}"
+            )
         for check_name, passed in r["checks"].items():
             mark = "OK" if passed else "FAIL"
             if not passed:

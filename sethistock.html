@@ -2499,11 +2499,21 @@
         }
 
         function selectSuggestion(symbol) {
+            clearTimeout(searchTimeout);
             document.getElementById('ticker-input').value = symbol;
             document.getElementById('search-suggestions').classList.add('hidden');
-            // Call your main search function here (e.g., fetchStockData())
-            fetchStockData(); 
+            const form = document.getElementById('search-form');
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                document.getElementById('search-btn').click();
+            }
         }
+
+        document.getElementById('search-form').addEventListener('submit', function() {
+            clearTimeout(searchTimeout);
+            document.getElementById('search-suggestions').classList.add('hidden');
+        });
 
         // Auto-hide the dropdown if the user clicks anywhere else on the screen
         document.addEventListener('click', function(e) {

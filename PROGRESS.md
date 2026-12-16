@@ -89,4 +89,54 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+## SW-02 • Quote loading timeout, 503 recovery & state integrity • 16 December 2026
+- **Submission status**: `SUBMITTED`
+- **Task ID**: SW-02
+- **Output branch**: `gemini/sw-02-recovery`
+- **Tested base revision**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Backend & financial assumptions**: Unchanged (`0` backend files edited; all DCF, WACC, ERP, LBO and risk calculations untouched).
+- **Environment**: Python 3.12.16, Playwright headless Chromium (`/opt/ms-playwright/chromium-1255/chrome-linux64/chrome`), Node.js v22.23.5. External CDNs (`cdn.plot.ly`, `cdn.tailwindcss.com`) are unreachable in this sandbox (`curl` exit `6`, `Could not resolve host`).
+- **Commands executed (latest post-edit run)**:
+  - `node --check sethistock-financial-history.js` (exit `0`)
+  - `node --check sethistock-ui-stability.js` (exit `0`)
+  - Inline `<script>` VM parse check on `sethistock.html` (`HTML inline scripts parsed OK: 2`, exit `0`)
+  - `python3 tests/test_sw02_quote_recovery.py` (exit `0`; `10 / 10` scenarios passed across `390×844` and `1440×900`)
+  - `node tests/test-sethistock-company-drivers.cjs` (exit `0`; `Phase 3E Company Drivers regression checks passed.`)
+  - Baseline CDN & SW-01 check: `curl -sSI --max-time 4 https://cdn.plot.ly/plotly-2.27.0.min.js` (`CURL_PLOTLY=6`), `curl -sSI --max-time 4 https://cdn.tailwindcss.com` (`CURL_TAILWIND=6`), `timeout 45s python3 tests/test_sw01_price_chart.py` (exit `1`, `TimeoutError: Page.wait_for_function: Timeout 15000ms exceeded.` waiting on external Plotly `.js-line`).
+- **Fixture source (synthetic mock data)**: `tests/fixtures/sw02-recovery-fixtures.json` — synthetic autocomplete (`MSFT`, `AAPL`), quotes (live & `cached: true`), full stock payloads (`_meta.served_from_cache` live/cached variants), multi-timeframe OHLCV chart series (`1y|1d`, `5y|1wk`), peers, macro pillar rates, Supabase `sethistock_public_snapshots` rows and SEC/research/telemetry stubs routed locally via `context.route` (`0` leaked production requests, `0` uncaught `pageerror`s, `0` unexpected console errors).
+
+### Summary of changes (`SW-02`)
+1. **Missing CDN resilience (`sethistock.html`, `sethistock-financial-history.js`, `sethistock-ui-stability.js`)**:
+   - Diagnosed that blocked `cdn.plot.ly` previously threw uncaught `ReferenceError: Plotly is not defined` inside `hydrateCachedSnapshot`, `drawPriceChart`, `drawFootballField`, `drawFinancials`, and historical comparison charts (including *after* `#market-data-status` had already been labelled `"Live"`), while blocked `cdn.tailwindcss.com` left `.hidden` unstyled (revealing `#dashboard` with fake `AAPL`, `$0.00`, and `Live Market Data`) and let unstyled `logo.png` overflow `390 px` mobile to `1032 px`.
+   - Added offline fallback CSS (`.hidden`, `img`, `.h-8`, `@media (min-width: 768px)`, `#error-banner`, `#retry-analysis-btn`), replaced placeholder dashboard markup with `--` and `Market Data`, guarded all `Plotly` calls cleanly with visible fallback messages (`#price-chart [data-chart-fallback='1']`), and bounded `installDriverPlotGuard` polling to `100` attempts.
+2. **Bounded loading timeouts & accessible Retry (`sethistock.html`, `sethistock-ui-stability.js`)**:
+   - Bounded wake/quote/full-analysis timeouts (`SERVER_WAKE_TIMEOUT_MS = 8000`, `QUOTE_TIMEOUT_MS = 8000`, `FULL_ANALYSIS_TIMEOUT_MS = 12000`), added `role="status" aria-live="polite"` on `#loading-bubble`, replaced `#error-message` with accessible `#error-banner` (`role="alert" aria-live="assertive"`) + `#retry-analysis-btn` pinned to `data-retry-ticker` (retrying the exact failed symbol even if `#ticker-input` was edited), and added `SethiStockClearResponseCache(targetTicker)`.
+3. **Cached vs live data integrity (`sethistock.html`, `sethistock-ui-stability.js`)**:
+   - Added `formatMarketTimestamp`, `isCachedOrStalePayload`, and `extractPayloadTimestamp`; updated `setMarketDataStatus` so `cached`, `cached-fallback` and `cached-complete` render `#market-data-label` as `Market Data` and `#market-data-status` as `Cached · <timestamp>` (or `Cached data` when no timestamp is supplied — never `"Live"`).
+   - Prevented `sethistock-ui-stability.js` from caching degraded, `no-store`, or pre-cached responses, and ensured subsequent symbol errors (`503`/timeout) reset stale figures rather than pairing a previous ticker's price with a failing symbol.
+4. **In-flight ticker switching & late-response guards (`sethistock.html`)**:
+   - Guarded quote, analysis, chart, peer, macro bridge, SEC history, and autocomplete handlers with sequence tokens (`analysisSequence`, `chartRequestId`, `peersRequestId`, `suggestionRequestId`) and `AbortController`s.
+   - Kept `#search-btn` interactive (`aria-busy="true"` instead of disabling the button) and prevented completed slow Smart Search responses from overwriting a newer ticker typed into `#ticker-input`.
+
+### Actual results — SW-02 Playwright regression suite (`tests/test_sw02_quote_recovery.py`)
+| Scenario | Mobile (`390×844`) | Desktop (`1440×900`) | What was verified |
+| --- | --- | --- | --- |
+| `missing_cdn_503_then_retry` | **PASS** (`0.72s`) | **PASS** (`0.60s`) | `cdn.plot.ly` & `cdn.tailwindcss.com` aborted (`namenotresolved`); `#dashboard` stays hidden during initial load & `503` without `AAPL`/`$0.00`/`Live`; accessible `#error-banner` (`role="alert"`) and `#retry-analysis-btn` fit viewport with `0 px` overflow; Retry loads `MSFT` (`$428.50`) even after editing `#ticker-input`; `#price-chart [data-chart-fallback='1']` renders and `5Y` toggle works (`0 pageerror`s). |
+| `bounded_timeouts_then_retry` | **PASS** (`21.01s`) | **PASS** (`21.07s`) | Both cold-wake timeout (`~8 s`) and warm analysis timeout (`~12 s`) display `#loading-bubble` (`role="status"`), transition cleanly to `#error-banner`, keep `#dashboard` hidden, and recover to `200` on `#retry-analysis-btn` click (`0 pageerror`s). |
+| `cached_vs_live_status` | **PASS** (`1.71s`) | **PASS** (`1.83s`) | Under test-only CSS/Plotly stubs: (1) Supabase snapshot with `updated_at` + `503` API renders `Market Data` / `Cached · <timestamp>` + Retry; (2) Supabase snapshot without timestamp + `503` renders `Cached data` with empty `data-timestamp`; (3) `/api/stock/` `_meta.served_from_cache: true` + `cached_at` renders `cached-complete` (`Cached · <timestamp>`, never `Live`), followed cleanly by live `AAPL` (`live`); (4) `/api/quote/` `cached: true` + `503` stock never labels `"Live"`. |
+| `switching_tickers_late_response` | **PASS** (`4.41s`) | **PASS** (`4.44s`) | Starting slow `MSFT` (`1400–2100 ms`), typing `AAPL` and pressing `Enter` mid-flight switches to `AAPL` (`$231.40`), and delayed `MSFT` quote/stock/chart/peer responses arriving afterwards do not overwrite `AAPL` price, peers, or closes; switching from loaded `MSFT` to failing `NVDA` (`503`) hides stale `MSFT` figures and shows Retry for `NVDA`. |
+| `autocomplete_and_chart_nav` | **PASS** (`2.88s`) | **PASS** (`2.96s`) | Autocomplete dropdown clicks trigger a single stock request; late `A` autocomplete response after submitting `AAPL` stays hidden; under test-only Plotly SVG stub, `#price-chart svg.main-svg path.js-line` renders cleanly, `1Y` → `Tab` → `5Y` (`Enter`) loads `5y|1wk`, and `Candle` ↔ `Line` toggles cleanly (`0 pageerror`s). |
+
+### Unresolved limitations & unavailable checks
+- **Real Tailwind CDN & Plotly CDN visual/browser verification (unavailable in sandbox)**: Because `cdn.tailwindcss.com` and `cdn.plot.ly` do not resolve inside this sandbox, `tests/test_sw01_price_chart.py` times out (`exit 1`) waiting for external Plotly `.js-line`, and full `#dashboard` visual verification in `test_sw02_quote_recovery.py` used test-only CSS and SVG stubs (`check_doc_overflow=False` on stubbed `#dashboard` assertions after noting an `11 px` `#comparisons` header width artefact solely when real Tailwind utility CSS is absent). Full-page responsive layout with real Tailwind CSS and interactive Plotly v2.27.0 rendering could not be checked here.
+- **Live services**: Real backend `503` responses, cold-start wake timings, live Supabase snapshots, and authenticated flows remain mocked via local fixtures by pilot rule.
+
+### Independent review & preview steps
+1. Inspect branch diff from base (`git diff --stat 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD`): confirm only `sethistock.html`, `sethistock-financial-history.js`, `sethistock-ui-stability.js`, `tests/test_sw02_quote_recovery.py`, `tests/fixtures/sw02-recovery-fixtures.json`, and `PROGRESS.md` changed, with no backend, management, or valuation/risk logic edits.
+2. Run offline verification locally:
+   - `python3 tests/test_sw02_quote_recovery.py` (expect all `10` cases to pass, exit `0`)
+   - `node tests/test-sethistock-company-drivers.cjs` (expect exit `0`)
+3. In an environment with public CDN access, verify unavailable checks:
+   - Run `python3 tests/test_sw01_price_chart.py` and confirm live `cdn.plot.ly` + `cdn.tailwindcss.com` pass at `320`/`390`/`1440 px`.
+   - Open `sethistock.html` over local HTTP (`python3 -m http.server 8000`) at `390 px` and `1440 px`, block `/api/quote` or return `503` in DevTools Network to confirm bounded loading -> Retry -> recovery, check a cached response displays `Cached · <timestamp>` (never `Live`), and switch tickers mid-flight while throttling an earlier quote request.
 

@@ -89,4 +89,55 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+## SW-04 • Visitor watchlist & workspace action replacing public admin dead end • 16 December 2026
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-04`
+- **Output branch**: `gemini/sw-04-visitor`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Scope & constraints**: Edits confined to the SethiStock action area in `sethistock.html`, synthetic fixtures (`tests/fixtures/sw04-visitor-fixtures.json`), browser tests (`tests/test_sw04_visitor_action.py`), and `PROGRESS.md`. No changes to `main`, management files (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`), `sethiportfolio-admin.html`, `sethiway-members.js`, backend services, valuation/risk calculations, or live accounts.
+- **Environment**: Python 3.12.16, Playwright Chromium (`chromium-1255`, headless), Node.js v22.23.5. Public CDNs (`cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net`) do not resolve in this sandbox (`curl` exit `6`).
+- **Commands executed (post-edit)**:
+  - Inline `<script>` VM parse check on `sethistock.html`: `Inline scripts parsed OK: 2` (exit `0`)
+  - `node --check sethiway-members.js && node --check sethistock-financial-history.js && node --check sethistock-ui-stability.js` (exit `0`)
+  - `node tests/test-sethistock-company-drivers.cjs`: `Phase 3E Company Drivers regression checks passed.` (exit `0`)
+  - `python3 tests/test_sw04_visitor_action.py --screenshot-dir <scratch>/sw04_shots --json-out <scratch>/sw04_results.json` (exit `0`; `7 / 7` browser checks passed across `390×844` and `1440×900`, `0` unexpected Supabase/production requests, `0` page errors)
+- **Fixture source (synthetic mock data)**: `tests/fixtures/sw04-visitor-fixtures.json` — synthetic `MSFT` and `AAPL` market responses plus synthetic member (`visitor.fixture@example.test`, `sethiway_is_owner: false`, initial watchlist `["NVDA"]`) and owner (`owner.fixture@example.test`, `sethiway_is_owner: true`) fixtures. All non-local hosts are intercepted locally via Playwright `context.route` (`0` real account writes; `0` production API requests).
+
+### Summary of changes (`SW-04`)
+1. **Replaced public `＋ Add to Portfolio` dead end with `Watchlist & Workspace` visitor action (`sethistock.html`)**:
+   - Kept `#watchlist-btn` (`☆ Save` / `★ Saved`, `aria-pressed`, dynamic `aria-label`) as the single Save toggle in the action row (no duplicate Save button).
+   - Replaced the public `＋ Add to Portfolio` button with `#visitor-watchlist-btn` (`Watchlist & Workspace`, `aria-expanded`, `aria-controls="visitor-watchlist-panel"`), opening an inline `#visitor-watchlist-panel` disclosure in the action area.
+   - Inside `#visitor-watchlist-panel`, guests see `Browser watchlist` status, saved ticker chips, `Sign in to My Workspace →` (`account.html`), `View SethiPortfolio` (`sethiportfolio.html#portfolio-watchlist-ribbon`), and `Cancel`; signed-in visitors see `Account watchlist` status and `Open My Workspace →` (`account.html`).
+   - Toggle/Save live-updates the open panel; `Cancel` and `Escape` close `#visitor-watchlist-panel` and restore focus to `#visitor-watchlist-btn` with zero writes and zero navigation.
+2. **Ticker switch reset & owner-access preservation (`sethistock.html`)**:
+   - `sethistock:analysis-start` closes any open `#visitor-watchlist-panel`, clears `#stock-watchlist-status`, and refreshes `#watchlist-btn` / `#visitor-watchlist-btn` labels immediately on ticker switches, while `#visitor-panel-chips` lets visitors switch back to saved tickers directly.
+   - Preserved `#owner-portfolio-btn` (`＋ Add to Portfolio` -> `sethiportfolio-admin.html?action=buy&ticker=<TICKER>&source=sethistock`) strictly hidden (`hidden` attribute + `.hidden` class + `isOwnerAccount` guard) unless `window.SethiWayMembers.session` is active and `client.rpc('sethiway_is_owner')` confirms `true`; signing out immediately hides owner access again.
+
+### Actual results (`390×844` mobile and `1440×900` desktop)
+| Scenario | Viewport | Highlights verified | Status |
+| --- | --- | --- | --- |
+| `guest_cancel_switch_mobile_390` | 390×844 | Owner button hidden; 1 Save button; keyboard `Enter` opens panel & focuses title; `Cancel` & `Escape` restore focus with `0` storage writes; `☆ Save` writes `["MSFT"]` to `localStorage`; panel live-updates on unsave/resave; `MSFT` -> `AAPL` closes panel and clears stale `MSFT` state; chip click loads `MSFT`; action-card overflow `0 px` | **PASS** |
+| `guest_cancel_switch_desktop_1440` | 1440×900 | Same assertions as above plus `0 px` page horizontal overflow | **PASS** |
+| `signed_in_member_mobile_390` | 390×844 | Owner button stays hidden (`sethiway_is_owner: false`); Save writes only to mocked `sethiway_member_watchlist` (`[{"ticker": "MSFT"}]`, `guestStorage=null`); panel shows `Account watchlist`, `Open My Workspace →`, `["NVDA", "MSFT"]`; error displays & clears on `AAPL` switch; action-card overflow `0 px` | **PASS** |
+| `signed_in_member_desktop_1440` | 1440×900 | Same assertions as above plus `0 px` page horizontal overflow | **PASS** |
+| `owner_access_mobile_390` | 390×844 | Mocked owner (`sethiway_is_owner: true`) sees `#owner-portfolio-btn` within viewport (`0 px` action-card overflow); `SIGNED_OUT` hides it immediately; clicking navigates to `sethiportfolio-admin.html?action=buy&ticker=MSFT&source=sethistock` | **PASS** |
+| `owner_access_desktop_1440` | 1440×900 | Same assertions as above plus `0 px` page horizontal overflow | **PASS** |
+| `missing_tailwind_native_hidden_mobile_390` | 390×844 | With `cdn.tailwindcss.com` aborted, native `[hidden]` keeps `#owner-portfolio-btn` and `#visitor-watchlist-panel` `display: none` before open and after `Cancel` | **PASS** |
+
+- **Visual inspection**: Inspected captured `390×844` and `1440×900` screenshots for guest, signed-in member, and owner states; action buttons and `#visitor-watchlist-panel` render clearly without clipping or overlap.
+
+### Unresolved limitations & unavailable checks
+- **Live external CDNs (unavailable in sandbox)**: `cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net` (`@supabase/supabase-js`), and Google Fonts could not resolve in this sandbox (`curl` exit `6`). Browser verification used test-only Tailwind CSS, Plotly SVG, and SRI-stripped `window.supabase` mocks in `tests/test_sw04_visitor_action.py`. Styled full-page rendering with live Tailwind CSS (including `#comparisons` / `#key-metrics` below the action area at `390 px`, where the minimal test stub showed `+7 px` document overflow outside the `0 px` action card) and live Supabase Auth/RLS remain unverified in this environment.
+- **Real accounts & live APIs**: No real Supabase sign-in, real watchlist rows, or live `sethiportfolio-admin.html` unlock were exercised, per pilot rules.
+- **Note on base `sethistock.html` missing Plotly**: Aborting `cdn.plot.ly` completely without a stub raises `Plotly is not defined` inside `drawPriceChart()` (already present on the base branch; outside SW-04 scope).
+
+### Preview & independent review steps
+1. Compare branch against base (`git diff --stat 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD`): confirm edits are confined to `sethistock.html` (action area), `tests/fixtures/sw04-visitor-fixtures.json`, `tests/test_sw04_visitor_action.py`, and `PROGRESS.md`.
+2. Run offline verification:
+   - `python3 tests/test_sw04_visitor_action.py` (expect `7 / 7` PASS, exit `0`)
+   - `node tests/test-sethistock-company-drivers.cjs` (expect exit `0`)
+3. Local manual preview (`python3 -m http.server 8000` with CDN access):
+   - Open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT` at `390 px` and `1440 px` as a guest: confirm `＋ Add to Portfolio` is absent, click `☆ Save`, open `Watchlist & Workspace`, verify `Browser watchlist` + `MSFT` chip + `Sign in to My Workspace →`, test `Cancel` and `Escape`, then switch to `AAPL` to verify reset.
+   - Sign in as a non-owner member (or stub `sethiway_is_owner` `false`): confirm `＋ Add to Portfolio` remains hidden and `Account watchlist` shows `Open My Workspace →`.
+   - Sign in as the site owner (`sethiway_is_owner` `true`): confirm `＋ Add to Portfolio` appears and opens `sethiportfolio-admin.html?action=buy&ticker=MSFT&source=sethistock`.
 

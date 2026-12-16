@@ -94,12 +94,29 @@
             <div class="xl:col-span-2 bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0">
                 <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-6 md:mb-8 border-b pb-6 gap-4 md:gap-2">
                     <div class="w-full md:w-auto min-w-0">
-                        <div class="flex flex-wrap xl:flex-nowrap items-center justify-center md:justify-start gap-2 sm:gap-3">
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3">
                             <h2 id="display-ticker" class="text-4xl sm:text-5xl font-black tracking-tighter">AAPL</h2>
-                            <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors whitespace-nowrap">☆ Save</button>
-                            <button type="button" onclick="openPortfolioAdminFromStock()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors whitespace-nowrap" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
+                            <button id="watchlist-btn" type="button" aria-describedby="stock-watchlist-status" aria-pressed="false" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-500 hover:text-yellow-600 hover:border-yellow-500 transition-colors whitespace-nowrap">☆ Save</button>
+                            <button id="visitor-watchlist-btn" type="button" aria-expanded="false" aria-controls="visitor-watchlist-panel" onclick="toggleVisitorWatchlistPanel()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors whitespace-nowrap" title="View your watchlist and My Workspace options for this ticker">Watchlist &amp; Workspace</button>
+                            <button id="owner-portfolio-btn" type="button" hidden onclick="openPortfolioAdminFromStock()" class="hidden px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 hover:border-slate-400 transition-colors whitespace-nowrap" title="Owner only: send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
                         </div>
-                            <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
+                        <p id="stock-watchlist-status" role="status" class="mt-1 text-xs font-semibold text-red-600 empty:hidden"></p>
+                        <div id="visitor-watchlist-panel" hidden role="region" aria-labelledby="visitor-panel-title" class="hidden mt-3 w-full max-w-md rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 text-left shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p id="visitor-panel-title" tabindex="-1" class="text-xs font-black uppercase tracking-wider text-blue-900">Watchlist &amp; Workspace</p>
+                                <span id="visitor-panel-badge" class="shrink-0 rounded-full border border-blue-200 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700">Browser watchlist</span>
+                            </div>
+                            <p id="visitor-panel-summary" class="mt-1.5 text-xs leading-relaxed text-slate-700"></p>
+                            <div class="mt-2.5">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Your Watchlist</p>
+                                <div id="visitor-panel-chips" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+                            </div>
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <a id="visitor-workspace-link" href="account.html" class="inline-flex items-center rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-blue-700 transition-colors">Sign in to My Workspace</a>
+                                <a id="visitor-portfolio-link" href="sethiportfolio.html#portfolio-watchlist-ribbon" class="inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 no-underline hover:bg-blue-50 transition-colors">View SethiPortfolio</a>
+                                <button id="visitor-panel-cancel" type="button" onclick="closeVisitorWatchlistPanel({ restoreFocus: true })" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-gray-50 transition-colors">Cancel</button>
+                            </div>
+                        </div>
                         <div class="flex items-center justify-center md:justify-start gap-2 mt-1 flex-wrap">
                             <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Live Market Data</p>
                             <span id="market-data-status" class="hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
@@ -760,13 +777,22 @@
         const SNAPSHOT_API_KEY = "sb_publishable_zjKjFfN1wTq9ocpje09Z1A_xgLe0UiK";
         let state = { ticker: "", period: "1y", interval: "1d", type: "line", fcf: 0, shares: 0, price: 0, stats: null, chartData: null };
         let watchlist = [];
+        let isOwnerAccount = false;
+        let ownerCheckVersion = 0;
+        let checkedOwnerUserId = null;
         function refreshStockWatchlist() {
-            watchlist = window.SethiWayMembers.readWatchlist();
+            watchlist = window.SethiWayMembers ? window.SethiWayMembers.readWatchlist() : [];
             renderWatchlist();
             updateWatchlistBtn();
         }
-        window.addEventListener('sethiway:member-change', refreshStockWatchlist);
-        document.addEventListener('DOMContentLoaded', refreshStockWatchlist);
+        window.addEventListener('sethiway:member-change', () => {
+            refreshStockWatchlist();
+            refreshOwnerPortfolioAccess();
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshStockWatchlist();
+            refreshOwnerPortfolioAccess();
+        });
         let chartRequestId = 0;
         let chartAbortController = null;
         let analysisAbortController = null;
@@ -1249,37 +1275,219 @@
 
         async function toggleWatchlist() {
             const button = document.getElementById('watchlist-btn');
-            if (!state.ticker || button.disabled) return;
+            const targetTicker = String(state.ticker || '').trim().toUpperCase();
+            if (!targetTicker || button.disabled) return;
             const status = document.getElementById('stock-watchlist-status');
             button.disabled = true;
             status.textContent = '';
             try {
-                await window.SethiWayMembers.setTicker(state.ticker, !watchlist.includes(state.ticker));
+                await window.SethiWayMembers.setTicker(targetTicker, !watchlist.includes(targetTicker));
             } catch (error) {
-                status.textContent = error.message || 'Could not update your watchlist.';
+                if (String(state.ticker || '').trim().toUpperCase() === targetTicker) {
+                    status.textContent = error.message || 'Could not update your watchlist.';
+                }
             } finally {
                 button.disabled = false;
                 refreshStockWatchlist();
             }
         }
 
+        function setOwnerPortfolioAccess(allowed) {
+            isOwnerAccount = Boolean(allowed);
+            const ownerBtn = document.getElementById('owner-portfolio-btn');
+            if (!ownerBtn) return;
+            ownerBtn.hidden = !isOwnerAccount;
+            ownerBtn.classList.toggle('hidden', !isOwnerAccount);
+            const ticker = String(state.ticker || '').trim().toUpperCase();
+            ownerBtn.setAttribute('aria-label', ticker ? `Add ${ticker} to SethiPortfolio Admin` : 'Add to SethiPortfolio Admin');
+        }
+
+        async function refreshOwnerPortfolioAccess() {
+            const members = window.SethiWayMembers;
+            const sessionUserId = members?.session?.user?.id || null;
+            if (!sessionUserId) {
+                ownerCheckVersion += 1;
+                checkedOwnerUserId = null;
+                setOwnerPortfolioAccess(false);
+                return;
+            }
+            if (checkedOwnerUserId === sessionUserId) {
+                setOwnerPortfolioAccess(isOwnerAccount);
+                return;
+            }
+            const version = ++ownerCheckVersion;
+            setOwnerPortfolioAccess(false);
+            try {
+                const client = await members.connect();
+                if (version !== ownerCheckVersion || members?.session?.user?.id !== sessionUserId) return;
+                const { data, error } = await client.rpc('sethiway_is_owner');
+                if (version !== ownerCheckVersion || members?.session?.user?.id !== sessionUserId) return;
+                checkedOwnerUserId = sessionUserId;
+                setOwnerPortfolioAccess(!error && data === true);
+            } catch {
+                if (version === ownerCheckVersion && members?.session?.user?.id === sessionUserId) {
+                    checkedOwnerUserId = null;
+                    setOwnerPortfolioAccess(false);
+                }
+            }
+        }
+
+        function renderVisitorWatchlistPanel() {
+            const panel = document.getElementById('visitor-watchlist-panel');
+            if (!panel || panel.hidden) return;
+            const ticker = String(state.ticker || document.getElementById('display-ticker')?.textContent || '').trim().toUpperCase();
+            const isSaved = Boolean(ticker) && watchlist.includes(ticker);
+            const isSignedIn = Boolean(window.SethiWayMembers?.session);
+
+            const title = document.getElementById('visitor-panel-title');
+            const badge = document.getElementById('visitor-panel-badge');
+            const summary = document.getElementById('visitor-panel-summary');
+            const chips = document.getElementById('visitor-panel-chips');
+            const workspaceLink = document.getElementById('visitor-workspace-link');
+
+            if (title) title.textContent = ticker ? `${ticker} · Watchlist & Workspace` : 'Watchlist & Workspace';
+            if (badge) badge.textContent = isSignedIn ? 'Account watchlist' : 'Browser watchlist';
+
+            if (summary) {
+                if (isSignedIn) {
+                    summary.textContent = isSaved
+                        ? `SethiPortfolio edits are owner-only. ${ticker} is saved in your account watchlist and ready to view in My Workspace.`
+                        : `SethiPortfolio edits are owner-only. Use ☆ Save above to add ${ticker || 'this ticker'} to your account watchlist, or open My Workspace to manage your saved tickers.`;
+                } else {
+                    summary.textContent = isSaved
+                        ? `SethiPortfolio edits are owner-only. ${ticker} is saved in this browser's watchlist. Sign in on My Workspace to sync across devices and track a paper portfolio.`
+                        : `SethiPortfolio edits are owner-only. Use ☆ Save above to store ${ticker || 'this ticker'} in this browser's watchlist, or sign in to My Workspace to sync across devices.`;
+                }
+            }
+
+            if (workspaceLink) {
+                workspaceLink.textContent = isSignedIn ? 'Open My Workspace →' : 'Sign in to My Workspace →';
+                workspaceLink.href = 'account.html';
+            }
+
+            if (chips) {
+                chips.replaceChildren();
+                if (watchlist.length === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'text-xs italic text-slate-500';
+                    empty.textContent = 'Your watchlist is empty. Use Save to add a ticker.';
+                    chips.appendChild(empty);
+                } else {
+                    watchlist.forEach((item) => {
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.textContent = item;
+                        chip.className = item === ticker
+                            ? 'px-2.5 py-1 rounded-full border border-blue-300 bg-blue-100 text-xs font-bold text-blue-800'
+                            : 'px-2.5 py-1 rounded-full border border-gray-200 bg-white text-xs font-bold text-blue-700 hover:bg-blue-50';
+                        chip.setAttribute('aria-label', `Load ${item} in SethiStock`);
+                        chip.addEventListener('click', () => {
+                            closeVisitorWatchlistPanel({ restoreFocus: false });
+                            const input = document.getElementById('ticker-input');
+                            const form = document.getElementById('search-form');
+                            const searchBtn = document.getElementById('search-btn');
+                            if (input) input.value = item;
+                            if (typeof form?.requestSubmit === 'function') {
+                                if (searchBtn) searchBtn.disabled = false;
+                                form.requestSubmit();
+                            } else {
+                                loadTicker(item);
+                            }
+                        });
+                        chips.appendChild(chip);
+                    });
+                }
+            }
+        }
+
+        function openVisitorWatchlistPanel() {
+            const panel = document.getElementById('visitor-watchlist-panel');
+            const trigger = document.getElementById('visitor-watchlist-btn');
+            if (!panel || !trigger) return;
+            panel.hidden = false;
+            panel.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+            renderVisitorWatchlistPanel();
+            document.getElementById('visitor-panel-title')?.focus({ preventScroll: true });
+        }
+
+        function closeVisitorWatchlistPanel(options = {}) {
+            const panel = document.getElementById('visitor-watchlist-panel');
+            const trigger = document.getElementById('visitor-watchlist-btn');
+            if (!panel || !trigger) return;
+            const wasOpen = !panel.hidden;
+            panel.hidden = true;
+            panel.classList.add('hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+            if (options.restoreFocus && wasOpen) {
+                trigger.focus({ preventScroll: true });
+            }
+        }
+
+        function toggleVisitorWatchlistPanel() {
+            const panel = document.getElementById('visitor-watchlist-panel');
+            if (!panel) return;
+            if (panel.hidden) openVisitorWatchlistPanel();
+            else closeVisitorWatchlistPanel({ restoreFocus: true });
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            const panel = document.getElementById('visitor-watchlist-panel');
+            const trigger = document.getElementById('visitor-watchlist-btn');
+            if (!panel || panel.hidden) return;
+            if (panel.contains(document.activeElement) || document.activeElement === trigger) {
+                event.preventDefault();
+                closeVisitorWatchlistPanel({ restoreFocus: true });
+            }
+        });
+
+        window.addEventListener('sethistock:analysis-start', () => {
+            closeVisitorWatchlistPanel({ restoreFocus: false });
+            const status = document.getElementById('stock-watchlist-status');
+            if (status) status.textContent = '';
+            updateWatchlistBtn();
+        });
+
         function openPortfolioAdminFromStock() {
-            if (!state.ticker) return;
+            if (!state.ticker || !isOwnerAccount) return;
             const params = new URLSearchParams({ action: 'buy', ticker: state.ticker, source: 'sethistock' });
             window.location.href = `sethiportfolio-admin.html?${params.toString()}`;
         }
 
         function updateWatchlistBtn() {
             const btn = document.getElementById('watchlist-btn');
-            if(watchlist.includes(state.ticker)) {
-                btn.innerHTML = '★ Saved';
-                btn.classList.add('text-yellow-500', 'border-yellow-500');
-                btn.classList.remove('text-gray-400', 'border-gray-200');
-            } else {
-                btn.innerHTML = '☆ Save';
-                btn.classList.remove('text-yellow-500', 'border-yellow-500');
-                btn.classList.add('text-gray-400', 'border-gray-200');
+            const visitorBtn = document.getElementById('visitor-watchlist-btn');
+            const ownerBtn = document.getElementById('owner-portfolio-btn');
+            const ticker = String(state.ticker || '').trim().toUpperCase();
+            const saved = Boolean(ticker) && watchlist.includes(ticker);
+
+            if (btn) {
+                if (saved) {
+                    btn.textContent = '★ Saved';
+                    btn.classList.add('text-yellow-600', 'border-yellow-500');
+                    btn.classList.remove('text-gray-500', 'text-gray-400', 'border-gray-200');
+                } else {
+                    btn.textContent = '☆ Save';
+                    btn.classList.remove('text-yellow-600', 'text-yellow-500', 'border-yellow-500');
+                    btn.classList.add('text-gray-500', 'border-gray-200');
+                }
+                btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+                btn.setAttribute('aria-label', ticker
+                    ? (saved ? `Remove ${ticker} from watchlist` : `Save ${ticker} to watchlist`)
+                    : 'Save ticker to watchlist');
             }
+            if (visitorBtn) {
+                visitorBtn.setAttribute('aria-label', ticker
+                    ? `Open ${ticker} watchlist and workspace options`
+                    : 'Open watchlist and workspace options');
+            }
+            if (ownerBtn) {
+                ownerBtn.setAttribute('aria-label', ticker
+                    ? `Add ${ticker} to SethiPortfolio Admin`
+                    : 'Add to SethiPortfolio Admin');
+            }
+            renderVisitorWatchlistPanel();
         }
 
         document.getElementById('search-form').addEventListener('submit', async (e) => {

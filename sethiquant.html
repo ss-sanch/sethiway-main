@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="sethiquant-layout.css?v=4">
     <link rel="stylesheet" href="sethiway-header.css?v=1">
+    <style>[hidden] { display: none !important; }</style>
     <script src="sethiway-members.js" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
@@ -105,6 +106,13 @@
                         <button id="risk-import-portfolio" type="button" onclick="importRiskPortfolio()" class="shrink-0 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-2 py-1.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60">Import SethiPortfolio</button>
                     </div>
                     <p id="portfolio-import-banner" role="status" hidden class="mb-2 text-[11px] leading-snug text-slate-600"></p>
+                    <div id="risk-prefill-banner" role="status" hidden class="mb-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] leading-snug text-amber-950 min-w-0 break-words">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <span id="risk-prefill-badge" class="inline-flex items-center rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-900">Hypothetical example</span>
+                            <button id="risk-prefill-reset" type="button" hidden onclick="resetRiskStarterPortfolio()" class="text-[10px] font-bold underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">Restore starter</button>
+                        </div>
+                        <p id="risk-prefill-message" class="mt-1"></p>
+                    </div>
                     <form id="risk-form">
                         <div class="grid grid-cols-2 gap-2">
                             <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Value (£)</label><input id="portfolio-value" type="number" value="100000" min="1" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"></div>
@@ -119,6 +127,7 @@
                                 <button type="button" id="import-optimal-weights" hidden onclick="importMarkowitzWeights()" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded transition shadow-sm border border-indigo-100">Replace with optimal weights</button>
                             </div>
                             <div id="positions" tabindex="0" role="region" aria-label="Portfolio positions" class="max-h-[172px] space-y-1.5 overflow-y-auto overscroll-contain pr-1"></div>
+                            <p id="positions-weight-total" class="mt-1.5 text-[11px] font-bold text-slate-600 tabular-nums">Total: 100%</p>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" onclick="openOptionsOverlay()" aria-label="Options, 0 positions" class="flex items-center justify-between gap-1 px-2 py-2 rounded-lg border border-violet-200 bg-violet-50/60 hover:bg-violet-50 transition text-[11px] font-black text-violet-700">
@@ -1756,19 +1765,224 @@
             resizeQuantPlots(views[view]);
         }
 
-        let activePositions = [ ["AAPL", 30], ["NVDA", 25], ["JPM", 25], ["GLD", 20] ];
+        const RISK_TICKER_RE = /^(?=.*[A-Z0-9])[A-Z0-9.\-^=]{1,20}$/;
+        const RISK_SESSION_KEY = 'sethiway_risk_lab_positions_v1';
+        const DEFAULT_STARTER_POSITIONS = [ ["AAPL", 30], ["NVDA", 25], ["JPM", 25], ["GLD", 20] ];
+        const HYPOTHETICAL_DIVERSIFIERS = ["AAPL", "JPM", "GLD", "NVDA"];
+
+        let activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
+        let positionsSource = 'starter';
+        let activeHypotheticalTicker = '';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const portfolioSlug = urlParams.get('portfolio')?.trim() || '';
+        const hasTickerQuery = urlParams.has('ticker');
+        const rawTickerQuery = (urlParams.get('ticker') || '').trim();
+
+        function escapeRiskHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function parseValidatedRiskTicker(raw) {
+            if (raw === null || raw === undefined) return '';
+            const trimmed = String(raw).trim().toUpperCase();
+            if (!trimmed) return '';
+            return RISK_TICKER_RE.test(trimmed) ? trimmed : '';
+        }
+
+        const validatedTickerQuery = parseValidatedRiskTicker(rawTickerQuery);
+
+        function buildHypotheticalRiskPositions(ticker) {
+            const symbol = parseValidatedRiskTicker(ticker);
+            if (!symbol) return null;
+            const peers = HYPOTHETICAL_DIVERSIFIERS.filter(item => item !== symbol).slice(0, 3);
+            return [[symbol, 25], ...peers.map(peer => [peer, 25])];
+        }
+
+        function readSavedRiskPositions() {
+            try {
+                const raw = sessionStorage.getItem(RISK_SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.positions) || !parsed.positions.length) return null;
+                if (!['imported', 'custom', 'optimised'].includes(parsed.source)) return null;
+                const validRows = parsed.positions.filter(row =>
+                    Array.isArray(row) && row.length === 2 &&
+                    Boolean(parseValidatedRiskTicker(row[0])) &&
+                    Number.isFinite(Number(row[1])) && Number(row[1]) >= 0
+                ).map(row => [parseValidatedRiskTicker(row[0]), Number(row[1])]);
+                if (!validRows.length) return null;
+                return { source: parsed.source, positions: validRows };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function saveRiskPositions(source, posArray) {
+            try {
+                if (!['imported', 'custom', 'optimised'].includes(source)) return;
+                const clean = (Array.isArray(posArray) ? posArray : [])
+                    .map(row => [parseValidatedRiskTicker(row?.[0]), Number(row?.[1])])
+                    .filter(([ticker, weight]) => Boolean(ticker) && Number.isFinite(weight) && weight >= 0);
+                if (!clean.length) return;
+                sessionStorage.setItem(RISK_SESSION_KEY, JSON.stringify({
+                    source,
+                    positions: clean,
+                    updatedAt: Date.now()
+                }));
+            } catch (_) {}
+        }
+
+        function clearSavedRiskPositions() {
+            try { sessionStorage.removeItem(RISK_SESSION_KEY); } catch (_) {}
+        }
+
+        function hasExistingRiskPositions() {
+            if (portfolioSlug) return true;
+            if (['imported', 'custom', 'optimised'].includes(positionsSource)) return true;
+            return Boolean(readSavedRiskPositions());
+        }
+
+        function showRiskPrefillBanner({ tone = 'info', badge = '', message = '', showReset = false, resetLabel = 'Restore starter' }) {
+            const banner = document.getElementById('risk-prefill-banner');
+            const badgeEl = document.getElementById('risk-prefill-badge');
+            const messageEl = document.getElementById('risk-prefill-message');
+            const resetBtn = document.getElementById('risk-prefill-reset');
+            if (!banner || !badgeEl || !messageEl || !resetBtn) return;
+
+            banner.className = 'mb-2 rounded-lg border px-3 py-2 text-[11px] leading-snug min-w-0 break-words ' + (
+                tone === 'hypothetical'
+                    ? 'border-amber-200 bg-amber-50/80 text-amber-950'
+                    : (tone === 'warning'
+                        ? 'border-red-200 bg-red-50/80 text-red-900'
+                        : 'border-slate-200 bg-slate-50 text-slate-800')
+            );
+            badgeEl.className = 'inline-flex items-center rounded-full border bg-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ' + (
+                tone === 'hypothetical'
+                    ? 'border-amber-300 text-amber-900'
+                    : (tone === 'warning'
+                        ? 'border-red-200 text-red-800'
+                        : 'border-slate-300 text-slate-700')
+            );
+            badgeEl.textContent = badge;
+            messageEl.textContent = message;
+            resetBtn.textContent = resetLabel;
+            resetBtn.hidden = !showReset;
+            banner.hidden = false;
+        }
+
+        function hideRiskPrefillBanner() {
+            const banner = document.getElementById('risk-prefill-banner');
+            if (banner) banner.hidden = true;
+        }
+
+        function resetRiskStarterPortfolio() {
+            clearSavedRiskPositions();
+            positionsSource = 'starter';
+            activeHypotheticalTicker = '';
+            activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
+            renderPositions(activePositions);
+            hideRiskPrefillBanner();
+            document.getElementById('risk-error')?.classList.add('hidden');
+        }
+
+        function applyHypotheticalTickerExample(rawTicker) {
+            const symbol = parseValidatedRiskTicker(rawTicker);
+            if (!symbol) {
+                if (String(rawTicker || '').trim()) {
+                    showRiskPrefillBanner({
+                        tone: 'warning',
+                        badge: 'Invalid ticker ignored',
+                        message: 'Invalid ticker parameter ignored — Market Risk Lab positions were left unchanged.',
+                        showReset: false
+                    });
+                }
+                return false;
+            }
+            if (hasExistingRiskPositions()) {
+                showRiskPrefillBanner({
+                    tone: 'info',
+                    badge: 'Existing portfolio kept',
+                    message: `Existing portfolio positions kept — hypothetical ${symbol} example was not applied so your holdings are never overwritten.`,
+                    showReset: !portfolioSlug && Boolean(readSavedRiskPositions()),
+                    resetLabel: 'Reset to starter'
+                });
+                return false;
+            }
+            const hypothetical = buildHypotheticalRiskPositions(symbol);
+            if (!hypothetical) return false;
+            activePositions = hypothetical;
+            positionsSource = 'hypothetical';
+            activeHypotheticalTicker = symbol;
+            renderPositions(activePositions);
+            showRiskPrefillBanner({
+                tone: 'hypothetical',
+                badge: 'Hypothetical example · Not real holdings',
+                message: `Illustrative ${symbol} example (25% ${symbol} with diversifiers totalling 100%). Edit weights or import SethiPortfolio before relying on results.`,
+                showReset: true,
+                resetLabel: 'Restore starter'
+            });
+            return true;
+        }
+
+        function readRawRiskPositionRows() {
+            const container = document.getElementById('positions');
+            if (!container) return [];
+            return Array.from(container.children).map((_, i) => {
+                const tickerEl = document.getElementById(`ticker-${i}`);
+                const weightEl = document.getElementById(`weight-${i}`);
+                const ticker = String(tickerEl?.value || '').trim().toUpperCase();
+                const rawWeight = String(weightEl?.value ?? '').trim();
+                const weightPct = rawWeight === '' ? NaN : parseFloat(rawWeight);
+                return { ticker, rawWeight, weightPct };
+            });
+        }
+
+        function updatePositionsWeightSummary() {
+            const summaryEl = document.getElementById('positions-weight-total');
+            if (!summaryEl) return;
+            const rows = readRawRiskPositionRows();
+            const totalPct = rows.reduce((sum, row) => (
+                row.ticker && Number.isFinite(row.weightPct) && row.weightPct > 0 ? sum + row.weightPct : sum
+            ), 0);
+            const formatted = Math.abs(totalPct - Math.round(totalPct)) < 0.05
+                ? String(Math.round(totalPct))
+                : totalPct.toFixed(1);
+            const validSum = Math.abs((totalPct / 100) - 1) <= 0.005;
+            summaryEl.textContent = validSum
+                ? `Total: ${formatted}%`
+                : `Total: ${formatted}% · must equal 100%`;
+            summaryEl.className = `mt-1.5 text-[11px] font-bold tabular-nums ${validSum ? 'text-emerald-700' : 'text-red-600'}`;
+        }
 
         function renderPositions(posArray) {
             document.getElementById('positions').innerHTML = posArray.map((p, i) => `
                 <div class="grid grid-cols-5 gap-2">
-                    <input id="ticker-${i}" value="${p[0]}" class="col-span-3 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 uppercase font-bold" aria-label="Ticker ${i + 1}">
+                    <input id="ticker-${i}" value="${escapeRiskHtml(p[0])}" class="col-span-3 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 uppercase font-bold" aria-label="Ticker ${i + 1}">
                     <div class="col-span-2 relative">
-                        <input id="weight-${i}" type="number" value="${p[1]}" min="0.0001" max="100" step="0.0001" class="w-full border border-gray-200 rounded-lg px-3 py-2 pr-7 bg-gray-50 font-bold" aria-label="Weight ${i + 1}">
+                        <input id="weight-${i}" type="number" value="${escapeRiskHtml(p[1])}" min="0" max="100" step="0.0001" class="w-full border border-gray-200 rounded-lg px-3 py-2 pr-7 bg-gray-50 font-bold" aria-label="Weight ${i + 1}">
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400 font-bold">%</span>
                     </div>
                 </div>
             `).join('');
+            updatePositionsWeightSummary();
         }
+
+        document.getElementById('positions').addEventListener('input', () => {
+            updatePositionsWeightSummary();
+            const rows = readRawRiskPositionRows()
+                .filter(row => Boolean(parseValidatedRiskTicker(row.ticker)) && Number.isFinite(row.weightPct) && row.weightPct >= 0)
+                .map(row => [parseValidatedRiskTicker(row.ticker), row.weightPct]);
+            if (rows.length) {
+                if (positionsSource !== 'hypothetical') positionsSource = 'custom';
+                saveRiskPositions('custom', rows);
+            }
+        });
 
         function importMarkowitzWeights() {
             if (typeof currentAllocation === 'undefined' || !currentAllocation || Object.keys(currentAllocation).length === 0) {
@@ -1779,14 +1993,17 @@
             removeAllocationComparison();
             // Overwrite positions with Markowitz JSON keys and values
             activePositions = Object.entries(currentAllocation).map(([ticker, weight]) => [ticker, weight]);
+            positionsSource = 'optimised';
+            activeHypotheticalTicker = '';
+            saveRiskPositions('optimised', activePositions);
+            hideRiskPrefillBanner();
             renderPositions(activePositions);
         }
 
         function readRiskPositions() {
-            return Array.from(document.getElementById('positions').children).map((_, i) => ({
-                ticker: document.getElementById(`ticker-${i}`).value.trim().toUpperCase(),
-                weight: parseFloat(document.getElementById(`weight-${i}`).value) / 100
-            })).filter(position => position.ticker && position.weight > 0);
+            return readRawRiskPositionRows()
+                .map(row => ({ ticker: row.ticker, weight: row.weightPct / 100 }))
+                .filter(position => position.ticker && Number.isFinite(position.weight) && position.weight > 0);
         }
 
         function preparePortfolioOptimiser() {
@@ -1908,9 +2125,6 @@
             document.getElementById('risk-comparison-results').hidden = false;
         }
 
-        // Initial render on page load
-        renderPositions(activePositions);
-
         async function importRiskPortfolio(slug = 'fundamental') {
             const importButton = document.getElementById('risk-import-portfolio');
             if (importButton.disabled) return;
@@ -1936,6 +2150,9 @@
                     String(h.symbol).toUpperCase(),
                     Number(((Number(h.weight_pct) / investedWeight) * 100).toFixed(4))
                 ]);
+                positionsSource = 'imported';
+                activeHypotheticalTicker = '';
+                saveRiskPositions('imported', activePositions);
                 renderPositions(activePositions);
                 document.getElementById('positions').scrollTop = 0;
                 const riskyCapital = Number(snapshot.portfolio_value || 0) * investedWeight / 100;
@@ -1945,6 +2162,17 @@
                 document.getElementById('risk-diagnostics').hidden = true;
                 document.getElementById('risk-error').classList.add('hidden');
                 removeAllocationComparison();
+                if (validatedTickerQuery) {
+                    showRiskPrefillBanner({
+                        tone: 'info',
+                        badge: 'Existing portfolio kept',
+                        message: `Imported SethiPortfolio holdings kept — hypothetical ${validatedTickerQuery} example was not applied.`,
+                        showReset: !portfolioSlug,
+                        resetLabel: 'Reset to starter'
+                    });
+                } else {
+                    hideRiskPrefillBanner();
+                }
                 const cashNote = cashWeight >= 0.05 ? ` · ${cashWeight.toFixed(1)}% cash excluded` : '';
                 const scrollNote = holdings.length > 4 ? ' · Scroll to see all' : '';
                 banner.textContent = `${holdings.length} holdings imported${cashNote}${scrollNote}`;
@@ -1957,8 +2185,57 @@
             }
         }
 
-        const portfolioSlug = new URLSearchParams(window.location.search).get('portfolio')?.trim();
-        if (portfolioSlug) importRiskPortfolio(portfolioSlug);
+        // Initial render and explicit ticker/portfolio initialisation on page load
+        const savedRiskState = readSavedRiskPositions();
+        if (savedRiskState && !portfolioSlug) {
+            activePositions = savedRiskState.positions.map(p => [...p]);
+            positionsSource = savedRiskState.source;
+        }
+        renderPositions(activePositions);
+
+        if (portfolioSlug) {
+            if (hasTickerQuery) {
+                if (validatedTickerQuery) {
+                    showRiskPrefillBanner({
+                        tone: 'info',
+                        badge: 'Existing portfolio kept',
+                        message: `Imported portfolio kept — hypothetical ${validatedTickerQuery} example was not applied.`,
+                        showReset: false
+                    });
+                } else if (rawTickerQuery) {
+                    showRiskPrefillBanner({
+                        tone: 'warning',
+                        badge: 'Invalid ticker ignored',
+                        message: 'Invalid ticker parameter ignored — portfolio holdings were left unchanged.',
+                        showReset: false
+                    });
+                }
+            }
+            importRiskPortfolio(portfolioSlug);
+        } else if (hasTickerQuery) {
+            if (!rawTickerQuery) {
+                showRiskPrefillBanner({
+                    tone: 'info',
+                    badge: 'No ticker supplied',
+                    message: 'Empty ticker parameter ignored — Market Risk Lab positions were left unchanged.',
+                    showReset: false
+                });
+            } else if (!validatedTickerQuery) {
+                showRiskPrefillBanner({
+                    tone: 'warning',
+                    badge: 'Invalid ticker ignored',
+                    message: 'Invalid ticker parameter ignored — Market Risk Lab positions were left unchanged.',
+                    showReset: false
+                });
+            } else {
+                const prefilled = applyHypotheticalTickerExample(validatedTickerQuery);
+                if (prefilled && !window.location.hash) {
+                    window.addEventListener('load', () => {
+                        if (!window.location.hash) document.getElementById('section-var')?.scrollIntoView({ behavior: 'instant' });
+                    }, { once: true });
+                }
+            }
+        }
 
         function formatMoney(v) {
             return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(v || 0);
@@ -1976,7 +2253,35 @@
             };
             error.classList.add('hidden');
 
+            const rawRows = readRawRiskPositionRows();
+            for (const row of rawRows) {
+                if (row.ticker && !parseValidatedRiskTicker(row.ticker)) {
+                    showError(`Invalid ticker "${row.ticker}". Use letters, numbers, ., -, ^ or = only.`);
+                    return;
+                }
+                if (!row.ticker && row.rawWeight !== '' && (!Number.isFinite(row.weightPct) || row.weightPct > 0)) {
+                    showError('Enter a ticker symbol for every position with a positive weight.');
+                    return;
+                }
+                if (row.ticker && row.rawWeight !== '' && (!Number.isFinite(row.weightPct) || row.weightPct < 0)) {
+                    showError(`Enter a valid non-negative weight for ${row.ticker}.`);
+                    return;
+                }
+                if (row.ticker && row.rawWeight === '') {
+                    showError(`Enter a weight for ${row.ticker} or clear the ticker.`);
+                    return;
+                }
+            }
+
             const positions = readRiskPositions();
+            const seenTickers = new Set();
+            for (const position of positions) {
+                if (seenTickers.has(position.ticker)) {
+                    showError(`Duplicate ticker ${position.ticker}. Combine weights into a single position.`);
+                    return;
+                }
+                seenTickers.add(position.ticker);
+            }
 
             if (positions.length < 2 || positions.length > 50) {
                 showError(`Market Risk Lab supports between 2 and 50 assets. Current portfolio: ${positions.length}.`);
@@ -1986,6 +2291,12 @@
             const totalWeight = positions.reduce((sum, p) => sum + p.weight, 0);
             if (Math.abs(totalWeight - 1) > 0.005) {
                 showError(`Weights total ${(totalWeight * 100).toFixed(1)}%. Must total 100%.`);
+                return;
+            }
+
+            const portfolioValue = parseFloat(document.getElementById('portfolio-value').value);
+            if (!Number.isFinite(portfolioValue) || portfolioValue <= 0) {
+                showError('Enter a positive portfolio value.');
                 return;
             }
 

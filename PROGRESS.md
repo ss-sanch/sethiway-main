@@ -89,4 +89,58 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+## SW-05 • SethiStock to Market Risk Lab handoff • 16 December 2026
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-05`
+- **Output branch**: `gemini/sw-05-risk`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Scope & constraints**: Edits confined to `sethistock.html` (validated ticker handoff & separate `Test risk` link), `sethiquant.html` (explicit-request hypothetical example prefill, non-overwrite portfolio protection, live 100% weight check & submit validation), synthetic fixtures (`tests/fixtures/sw05-risk-fixtures.json`), unit & browser tests (`tests/test_sw05_risk_logic.cjs`, `tests/test_sw05_risk_handoff.py`), and `PROGRESS.md`. No changes to `main`, management files (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`), valuation/risk calculation formulas, backend services, accounts, credentials, or live data.
+- **Environment**: Python 3.12.16, Playwright headless Chromium (`chromium-1255`), Node.js v22.23.5. Public CDNs (`cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net`) cannot resolve in this sandbox (`curl` unreachable).
+- **Commands executed (latest post-edit run)**:
+  - Inline `<script>` VM parse check on `sethistock.html` & `sethiquant.html`: `sethistock.html: 2 inline script(s) parsed OK`, `sethiquant.html: 1 inline script(s) parsed OK` (exit `0`)
+  - `node tests/test_sw05_risk_logic.cjs`: `SW-05 Node ticker validation & Risk Lab prefill checks passed.` (exit `0`)
+  - `node tests/test-sethistock-company-drivers.cjs`: `Phase 3E Company Drivers regression checks passed.` (exit `0`)
+  - `python3 tests/test_sw05_risk_handoff.py --screenshot-dir <scratch>/sw05_shots --json-out <scratch>/sw05_results.json`: `SW-05 Playwright verification passed (13 / 13 scenarios).` (exit `0`, `0` unexpected external requests, `0` page errors)
+- **Fixture source (synthetic mock data)**: `tests/fixtures/sw05-risk-fixtures.json` — synthetic `MSFT` and `AAPL` quotes/analysis/charts, synthetic `fundamental` portfolio holdings (`NVDA 42.75%`, `AMZN 28.5%`, `VWRP.L 23.75%`, `5%` cash), synthetic risk-free rate, and synthetic `/api/quant/risk/portfolio` output. All non-local hosts are intercepted locally via Playwright `context.route`.
 
+### Summary of changes (`SW-05`)
+1. **Separate `Test risk` link & validated ticker handoff (`sethistock.html`)**:
+   - Added `#test-risk-link` (`<a id="test-risk-link" href="sethiquant.html#section-var" hidden>Test risk</a>`) beside the SethiStock analysis header actions (`☆ Save`, `＋ Add to Portfolio`), removing `xl:flex-nowrap` so action pills wrap cleanly without horizontal overflow.
+   - Added `isValidStockTicker`, `isAcceptableStockQuery`, `buildMarketRiskLabHref`, and `setValidatedRiskTicker` guards:
+     - Empty/whitespace and unacceptable queries are stopped before API requests and hide `#test-risk-link`.
+     - `#test-risk-link` resets on `analysis-start` and is only revealed with `sethiquant.html?ticker=<VALID_TICKER>#section-var` (passing only the validated ticker) after a snapshot, quote, or stock analysis settles with a valid ticker and positive price/stats for the active `analysisSequence`.
+     - Searching `"Apple"` resolves via the response to `AAPL` (never passing `"Apple"`), and failed `404` searches leave `#test-risk-link` hidden.
+2. **Explicit-request hypothetical prefill & existing-portfolio protection (`sethiquant.html`)**:
+   - Strictly validates any `?ticker=` query parameter against `/^(?=.*[A-Z0-9])[A-Z0-9.\-^=]{1,20}$/`. Empty or invalid URL tickers are safely ignored with a non-destructive notice and leave positions untouched.
+   - Prefills a clearly labelled hypothetical example (`Hypothetical example · Not real holdings` badge in `#risk-prefill-banner`, e.g. `MSFT 25%, AAPL 25%, JPM 25%, GLD 25%` totalling `100%`, with a `Restore starter` button) **only** when explicitly requested via a valid `?ticker=` query and when no existing portfolio/positions are present. Hypothetical examples are never saved as user holdings and plain `sethiquant.html` never auto-prefills from browsing history.
+   - Protects existing holdings from ever being overwritten across `?portfolio=<slug>&ticker=...` (including failed portfolio loads), clicked `Import SethiPortfolio`, imported Markowitz weights, and manual `#positions` edits persisted in per-tab `sessionStorage`.
+   - Added live `#positions-weight-total` feedback (`Total: 100%` vs `must equal 100%`) and strict submit validation blocking invalid ticker syntax, duplicate tickers, missing/negative weights, `< 2` positions, or weights not summing to `100%`.
+
+### Actual results (`390×844` mobile and `1440×900` desktop)
+| Scenario | Viewport | Highlights verified | Status |
+| --- | --- | --- | --- |
+| `msft_handoff` | `390×844` & `1440×900` | `#test-risk-link` hidden initially; visible after `MSFT` analysis with `href="sethiquant.html?ticker=MSFT#section-var"`; `Tab` + `Enter` opens Market Risk Lab; clearly labelled hypothetical banner + `MSFT 25% / AAPL 25% / JPM 25% / GLD 25%` (`Total: 100%`); `0 px` overflow; `Run baseline analysis` posts `MSFT` with sum `1.0`; `Restore starter` resets cleanly | **PASS** |
+| `company_switch` | `390×844` & `1440×900` | Searching `"Apple"` passes only resolved `AAPL`; switching to `NOTAREAL` (`404`) clears and hides `#test-risk-link` | **PASS** |
+| `invalid_input` | `390×844` & `1440×900` | `INVALID!!!` and `<script>alert(1)</script>` blocked pre-API on `sethistock.html`; `?ticker=INVALID!!!` / `%3Cscript%3E` ignored safely on `sethiquant.html`; invalid position ticker blocked on submit with `0` API calls | **PASS** |
+| `empty_input` | `390×844` & `1440×900` | `?ticker=` and whitespace `"   "` blocked (`0` stock API calls, clears prior `MSFT` link); normal `sethiquant.html` ignores `sethiwayLastDestination`; empty `?ticker=` and cleared rows blocked cleanly | **PASS** |
+| `existing_portfolio` | `390×844` & `1440×900` | `?portfolio=fundamental&ticker=MSFT`, failed `?portfolio=broken&ticker=MSFT` (`503`), clicked `Import SethiPortfolio` -> `Test risk`, and manual `#ticker-0` edit (`TSLA`) -> `Test risk` all preserve holdings intact without overwriting | **PASS** |
+| `weights_100` | `390×844` & `1440×900` | `115%` and `85%` totals update `#positions-weight-total` and block submit (`0` API calls); `40% / 20% / 20% / 20%` (`100%`) submits normalized weights summing to `1.0` | **PASS** |
+| `missing_tailwind_hidden_390` | `390×844` | With `cdn.tailwindcss.com` aborted, native `[hidden]` keeps `#test-risk-link` and `#risk-prefill-banner` `display: none` | **PASS** |
+
+- **Visual inspection**: Inspected captured `390×844` and `1440×900` screenshots for SethiStock `MSFT`, SethiQuant hypothetical `MSFT` prefill, and existing `SethiPortfolio` preservation; pills, banners, and position rows render cleanly without overlap or horizontal overflow.
+
+### Unresolved limitations & untested behaviour
+- **Live external CDNs (unavailable in sandbox)**: `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` do not resolve in this sandbox, so Playwright checks used local CSS, Plotly SVG, and Supabase client stubs. Full styled page rendering with live Tailwind CSS and Plotly v2.32.0 remains untested here.
+- **Live backend calculations & accounts**: Real Render API responses (`/api/stock/`, `/api/portfolio/fundamental`, `/api/quant/risk/portfolio`) and live Supabase snapshots were mocked with synthetic fixtures per pilot rules.
+- **Cross-tab / real-account portfolio sync**: Existing-position protection uses URL `?portfolio=` and per-tab `sessionStorage` (`sethiway_risk_lab_positions_v1`); saved `account.html` paper portfolios are separate and were not auto-imported into Market Risk Lab.
+
+### Preview & independent review steps
+1. Compare branch against base (`git diff --stat 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD`): confirm changes are confined to `sethistock.html`, `sethiquant.html`, `tests/fixtures/sw05-risk-fixtures.json`, `tests/test_sw05_risk_logic.cjs`, `tests/test_sw05_risk_handoff.py`, and `PROGRESS.md`.
+2. Run offline verification locally:
+   - `node tests/test_sw05_risk_logic.cjs` (expect exit `0`)
+   - `node tests/test-sethistock-company-drivers.cjs` (expect exit `0`)
+   - `python3 tests/test_sw05_risk_handoff.py` (expect `13 / 13` PASS, exit `0`)
+3. Local manual preview (`python3 -m http.server 8000` with CDN access):
+   - Open `http://127.0.0.1:8000/sethistock.html`, search `MSFT`, confirm the `Test risk` link appears beside `Save` / `Add to Portfolio` and points to `sethiquant.html?ticker=MSFT#section-var`.
+   - Click `Test risk` (or press `Tab` then `Enter`): confirm Market Risk Lab shows the `Hypothetical example · Not real holdings` banner with `MSFT` and weights totalling `100%`, test editing weights away from and back to `100%`, and click `Restore starter`.
+   - Visit `http://127.0.0.1:8000/sethiquant.html?portfolio=fundamental&ticker=MSFT#section-var` (and `?ticker=INVALID!!!` / `?ticker=`) to confirm existing holdings are preserved and invalid/empty ticker inputs are ignored.

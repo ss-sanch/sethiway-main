@@ -60,6 +60,39 @@
         #error-banner.sw-banner-warning #retry-analysis-btn { background-color: #d97706; }
         #error-banner.sw-banner-warning #retry-analysis-btn:hover { background-color: #b45309; }
         #error-banner.sw-banner-warning #retry-analysis-btn:focus-visible { outline-color: #d97706; }
+        #market-data-status {
+            max-width: 100%;
+            flex-wrap: wrap;
+            line-height: 1.3;
+        }
+        #market-data-status.hidden { display: none; }
+        #market-data-status:not(.hidden) {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        #market-data-status[data-status-mode^="cached"] {
+            border: 1px solid #fde68a;
+            background-color: #fffbeb;
+            color: #b45309;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        #market-data-status[data-status-mode="live"] {
+            border: 1px solid #a7f3d0;
+            background-color: #ecfdf5;
+            color: #047857;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
     </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
@@ -167,7 +200,7 @@
                             <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
                         <div class="flex items-center justify-center md:justify-start gap-2 mt-1 flex-wrap">
                             <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Market Data</p>
-                            <span id="market-data-status" class="hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
+                            <span id="market-data-status" class="hidden inline-flex max-w-full flex-wrap items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
                         </div>
                     </div>
                     <div class="text-center md:text-right mt-2 md:mt-0 flex items-center space-x-6">
@@ -878,6 +911,35 @@
             }
         }
 
+        function parsePositivePrice(value) {
+            if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
+            if (typeof value === 'string' && value.trim() === '') return null;
+            const numeric = Number(value);
+            return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+        }
+
+        function isValidTimestampValue(value) {
+            if (typeof value !== 'string' || !value.trim()) return false;
+            return Number.isFinite(Date.parse(value));
+        }
+
+        function pickFirstValidTimestamp(candidates) {
+            for (const candidate of candidates) {
+                if (isValidTimestampValue(candidate)) {
+                    return candidate.trim();
+                }
+            }
+            return null;
+        }
+
+        function formatPriceChange(changeValue, currencySymbol = '$') {
+            const num = Number(changeValue) || 0;
+            const absVal = Math.abs(num).toFixed(2);
+            if (num > 0) return `+${currencySymbol}${absVal}`;
+            if (num < 0) return `-${currencySymbol}${absVal}`;
+            return `${currencySymbol}${absVal}`;
+        }
+
         function isCachedOrStalePayload(payload) {
             if (!payload || typeof payload !== 'object') return false;
             const meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
@@ -899,42 +961,135 @@
             );
         }
 
-        function extractPayloadTimestamp(payload, snapshot = null) {
-            const candidates = [];
-            if (snapshot && typeof snapshot === 'object') {
-                candidates.push(
-                    snapshot.quote_updated_at,
-                    snapshot.chart_updated_at,
-                    snapshot.analysis_updated_at,
-                    snapshot.updated_at
-                );
-            }
-            if (payload && typeof payload === 'object') {
-                const meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
-                candidates.push(
-                    payload.quote_updated_at,
-                    payload.updated_at,
-                    payload.cached_at,
-                    payload.as_of,
-                    payload.timestamp,
-                    payload.fetched_at,
-                    meta.quote_updated_at,
-                    meta.updated_at,
-                    meta.cached_at,
-                    meta.as_of,
-                    meta.timestamp,
-                    meta.fetched_at
-                );
-            }
-            const valid = candidates
-                .filter(Boolean)
-                .map(value => ({ value: String(value), ts: Date.parse(value) }))
-                .filter(item => Number.isFinite(item.ts))
-                .sort((a, b) => b.ts - a.ts);
-            return valid.length ? valid[0].value : null;
+        function hasNonQuoteTimestamp(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+            return Boolean(
+                isValidTimestampValue(s?.chart_updated_at) ||
+                isValidTimestampValue(s?.analysis_updated_at) ||
+                isValidTimestampValue(p?.chart_updated_at) ||
+                isValidTimestampValue(p?.analysis_updated_at) ||
+                isValidTimestampValue(meta.chart_updated_at) ||
+                isValidTimestampValue(meta.analysis_updated_at)
+            );
         }
 
-        function setMarketDataStatus(mode, timestamp = null) {
+        function extractPayloadTimestamp(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+
+            const explicitQuoteTs = pickFirstValidTimestamp([
+                p?.quote_updated_at,
+                meta.quote_updated_at,
+                p?.quote_timestamp,
+                meta.quote_timestamp,
+                p?.price_updated_at,
+                meta.price_updated_at,
+                s?.quote_updated_at
+            ]);
+            if (explicitQuoteTs) return explicitQuoteTs;
+
+            const looksLikeSnapshotRow = Boolean(
+                p && (
+                    'quote_payload' in p ||
+                    'analysis_payload' in p ||
+                    'chart_payload' in p ||
+                    ('chart_updated_at' in p && parsePositivePrice(p.current_price) === null) ||
+                    ('analysis_updated_at' in p && parsePositivePrice(p.current_price) === null)
+                )
+            );
+            if (p && !looksLikeSnapshotRow) {
+                const payloadTs = pickFirstValidTimestamp([
+                    p.as_of,
+                    meta.as_of,
+                    p.updated_at,
+                    meta.updated_at,
+                    p.timestamp,
+                    meta.timestamp,
+                    p.fetched_at,
+                    meta.fetched_at,
+                    p.cached_at,
+                    meta.cached_at
+                ]);
+                if (payloadTs) return payloadTs;
+            }
+
+            const row = s || (looksLikeSnapshotRow ? p : null);
+            if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at)) {
+                const snapshotRowTs = pickFirstValidTimestamp([row.updated_at]);
+                if (snapshotRowTs) return snapshotRowTs;
+            }
+
+            return null;
+        }
+
+        function resolveAnalysisMarketState({ analysisPayload, priorQuoteState = null } = {}) {
+            const analysis = analysisPayload && typeof analysisPayload === 'object' ? analysisPayload : {};
+            const meta = analysis._meta && typeof analysis._meta === 'object' ? analysis._meta : {};
+            const isDegraded = Boolean(meta.analysis_degraded);
+            const analysisPrice = parsePositivePrice(analysis.current_price);
+            const analysisIsCached = isCachedOrStalePayload(analysis);
+            const analysisTimestamp = extractPayloadTimestamp(analysis);
+            const unknownQuoteTime = !analysisTimestamp && (analysisIsCached || hasNonQuoteTimestamp(analysis));
+
+            if (analysisPrice !== null) {
+                const mode = analysisIsCached
+                    ? (isDegraded ? 'cached-fallback' : 'cached-complete')
+                    : (isDegraded ? 'price-live-partial' : 'live');
+                return {
+                    ok: true,
+                    usedFallbackPrice: false,
+                    price: analysisPrice,
+                    change: Number(analysis.change) || 0,
+                    pctChange: Number(analysis.pct_change) || 0,
+                    isCached: analysisIsCached,
+                    timestamp: analysisTimestamp,
+                    unknownQuoteTime,
+                    mode,
+                    isDegraded
+                };
+            }
+
+            const priorPrice = parsePositivePrice(priorQuoteState?.price);
+            if (priorPrice !== null) {
+                const priorIsCached = Boolean(priorQuoteState?.isCached);
+                const priorTimestamp = isValidTimestampValue(priorQuoteState?.timestamp)
+                    ? priorQuoteState.timestamp.trim()
+                    : null;
+                const mode = priorIsCached
+                    ? 'cached-fallback'
+                    : (isDegraded ? 'price-live-partial' : 'live');
+                return {
+                    ok: true,
+                    usedFallbackPrice: true,
+                    price: priorPrice,
+                    change: Number(priorQuoteState?.change) || 0,
+                    pctChange: Number(priorQuoteState?.pctChange) || 0,
+                    isCached: priorIsCached,
+                    timestamp: priorTimestamp,
+                    unknownQuoteTime: !priorTimestamp && (priorIsCached || Boolean(priorQuoteState?.unknownQuoteTime)),
+                    mode,
+                    isDegraded
+                };
+            }
+
+            return {
+                ok: false,
+                usedFallbackPrice: false,
+                price: null,
+                change: 0,
+                pctChange: 0,
+                isCached: false,
+                timestamp: null,
+                unknownQuoteTime: true,
+                mode: 'unavailable',
+                isDegraded
+            };
+        }
+
+        function setMarketDataStatus(mode, timestamp = null, options = {}) {
             const label = _originalGetElementById.call(document, 'market-data-label');
             const chip = _originalGetElementById.call(document, 'market-data-status');
             if (!label || !chip) return;
@@ -949,37 +1104,40 @@
                 'bg-blue-50', 'text-blue-700', 'border-blue-200'
             );
 
-            const formatted = formatMarketTimestamp(timestamp);
-            const age = formatSnapshotAge(timestamp);
+            const validTs = isValidTimestampValue(timestamp) ? timestamp.trim() : null;
+            const formatted = formatMarketTimestamp(validTs);
+            const age = formatSnapshotAge(validTs);
             const stampText = formatted ? `${formatted}${age ? ` (${age})` : ''}` : age;
+            const unknownQuoteTime = Boolean(options?.unknownQuoteTime);
             chip.dataset.statusMode = mode;
-            if (formatted || age) {
-                chip.dataset.timestamp = String(timestamp);
-                chip.title = formatted || String(timestamp);
+            if (validTs && (formatted || age)) {
+                chip.dataset.timestamp = validTs;
+                chip.title = formatted || validTs;
             } else {
                 delete chip.dataset.timestamp;
                 chip.removeAttribute('title');
             }
 
             if (mode === 'cached') {
-                chip.innerHTML = `${spinner}<span>Cached${stampText ? ' · ' + stampText : ''} · updating</span>`;
+                chip.innerHTML = `${spinner}<span>Cached · ${stampText || 'quote time unknown'} · updating</span>`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (mode === 'cached-fallback' || mode === 'cached-complete') {
-                chip.textContent = stampText ? `Cached · ${stampText}` : 'Cached data';
+                chip.textContent = stampText ? `Cached · ${stampText}` : 'Cached · quote time unknown';
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (mode === 'price-live') {
                 label.textContent = 'Live Market Data';
-                chip.innerHTML = `${spinner}<span>Live price${formatted ? ' · ' + formatted : ''} · analytics updating</span>`;
+                const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
+                chip.innerHTML = `${spinner}<span>Live price${tsPart} · analytics updating</span>`;
                 chip.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
             } else if (mode === 'price-live-partial') {
                 label.textContent = 'Live Market Data';
-                chip.textContent = formatted
-                    ? `Live price · ${formatted} · analytics unavailable`
-                    : 'Live price · analytics unavailable';
+                const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
+                chip.textContent = `Live price${tsPart} · analytics unavailable`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (mode === 'live') {
                 label.textContent = 'Live Market Data';
-                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>${formatted ? `Live · ${formatted}` : 'Live'}</span>`;
+                const liveText = formatted ? `Live · ${formatted}` : (unknownQuoteTime ? 'Live · quote time unknown' : 'Live');
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>${liveText}</span>`;
                 chip.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
             } else {
                 chip.innerHTML = '';
@@ -1189,10 +1347,13 @@
             const quote = snapshot.quote_payload && typeof snapshot.quote_payload === 'object' ? snapshot.quote_payload : {};
             const chart = snapshot.chart_payload && typeof snapshot.chart_payload === 'object' ? snapshot.chart_payload : null;
             const ticker = String(snapshot.ticker || analysis.ticker || quote.ticker || state.ticker).toUpperCase();
-            const price = Number(quote.current_price ?? analysis.current_price ?? 0);
-            if (!Number.isFinite(price) || price <= 0) return null;
-            const change = Number(quote.change ?? analysis.change ?? 0);
-            const pct = Number(quote.pct_change ?? analysis.pct_change ?? 0);
+            const quotePrice = parsePositivePrice(quote.current_price);
+            const analysisPrice = parsePositivePrice(analysis.current_price);
+            const priceFromQuote = quotePrice !== null;
+            const price = priceFromQuote ? quotePrice : analysisPrice;
+            if (price === null) return null;
+            const change = Number((priceFromQuote ? quote.change : analysis.change) ?? 0);
+            const pct = Number((priceFromQuote ? quote.pct_change : analysis.pct_change) ?? 0);
             const stats = analysis.stats && typeof analysis.stats === 'object' ? analysis.stats : {};
 
             state.ticker = ticker;
@@ -1208,7 +1369,7 @@
             const changeEl = document.getElementById('display-change');
             const pctEl = document.getElementById('display-pct');
             if (changeEl && pctEl) {
-                changeEl.innerText = change > 0 ? `+${change.toFixed(2)}` : change.toFixed(2);
+                changeEl.innerText = formatPriceChange(change, '$');
                 pctEl.innerText = change > 0 ? `+${pct.toFixed(2)}%` : `${pct.toFixed(2)}%`;
                 changeEl.className = change >= 0 ? 'text-xl font-semibold text-green-600' : 'text-xl font-semibold text-red-600';
                 pctEl.className = change >= 0 ? 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500' : 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
@@ -1296,12 +1457,22 @@
             }
             updateWatchlistBtn();
 
-            const newestTimestamp = extractPayloadTimestamp(quote, snapshot) || extractPayloadTimestamp(analysis, snapshot);
-            setMarketDataStatus('cached', newestTimestamp);
+            const quoteTimestamp = priceFromQuote
+                ? extractPayloadTimestamp(quote, snapshot)
+                : extractPayloadTimestamp(analysis, snapshot);
+            setMarketDataStatus('cached', quoteTimestamp, { unknownQuoteTime: !quoteTimestamp });
             window.dispatchEvent(new CustomEvent('sethistock:snapshot-ready', {
-                detail: { ticker, sequence: analysisSequence, updatedAt: newestTimestamp }
+                detail: { ticker, sequence: analysisSequence, updatedAt: quoteTimestamp }
             }));
-            return newestTimestamp || true;
+            return {
+                price,
+                change,
+                pctChange: pct,
+                isCached: true,
+                timestamp: quoteTimestamp,
+                unknownQuoteTime: !quoteTimestamp,
+                marketCap: (priceFromQuote ? (quote.market_cap || stats.mkt_cap) : (stats.mkt_cap || quote.market_cap)) || null
+            };
         }
 
         // Wake Render immediately and retain timing so load telemetry can separate
@@ -1737,6 +1908,7 @@
             let quoteTimestamp = null;
             let snapshotHydrated = false;
             let snapshotTimestampValue = null;
+            let displayedQuote = null;
             let uiWatchdogFired = false;
             let waitingForServer = shouldGateForServer;
             const cachedSnapshotPromise = fetchPublicSnapshot(requestedTicker, analysisController.signal);
@@ -1775,14 +1947,16 @@
                 if (loadingBubble) loadingBubble.classList.add('hidden');
                 analysisController.abort();
 
-                const hasLiveQuote = quoteHydrated && !quoteIsCached && Number(state.price) > 0;
-                const hasCachedQuote = quoteHydrated && quoteIsCached && Number(state.price) > 0;
-                const hasCachedSnapshot = snapshotHydrated && Number(state.price) > 0;
+                const fallbackPrice = parsePositivePrice(displayedQuote?.price);
+                const hasLiveQuote = Boolean(fallbackPrice !== null && !displayedQuote?.isCached);
+                const hasCachedFallback = Boolean(fallbackPrice !== null && displayedQuote?.isCached);
 
                 if (hasLiveQuote) {
                     dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
                     dash.classList.add('opacity-100');
-                    setMarketDataStatus('price-live-partial', quoteTimestamp);
+                    setMarketDataStatus('price-live-partial', displayedQuote.timestamp, {
+                        unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime)
+                    });
                     showRecoveryBanner({
                         title: `Partial data loaded for ${requestedTicker}`,
                         message: err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT'
@@ -1795,11 +1969,12 @@
                         detail: { ticker: requestedTicker, sequence: analysisSequence, reason: err?.code === 'ANALYSIS_TIMEOUT' ? 'timeout' : 'error' }
                     }));
                     recordLoadTiming('partial', { error_code: String(err?.code || err?.status || 'PARTIAL_ERROR').slice(0, 80) });
-                } else if (hasCachedSnapshot || hasCachedQuote) {
+                } else if (hasCachedFallback) {
                     dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
                     dash.classList.add('opacity-100');
-                    const cachedTs = hasCachedQuote ? (quoteTimestamp || snapshotTimestampValue) : snapshotTimestampValue;
-                    setMarketDataStatus('cached-fallback', cachedTs);
+                    setMarketDataStatus('cached-fallback', displayedQuote.timestamp, {
+                        unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime)
+                    });
                     const timedOut = err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'SERVER_WAKE_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT';
                     showRecoveryBanner({
                         title: `Showing cached data for ${requestedTicker}`,
@@ -1863,7 +2038,17 @@
                     const hydratedResult = hydrateCachedSnapshot(cachedSnapshot, analysisSequence);
                     if (hydratedResult) {
                         snapshotHydrated = true;
-                        snapshotTimestampValue = typeof hydratedResult === 'string' ? hydratedResult : null;
+                        snapshotTimestampValue = hydratedResult.timestamp || null;
+                        displayedQuote = {
+                            price: hydratedResult.price,
+                            change: hydratedResult.change,
+                            pctChange: hydratedResult.pctChange,
+                            source: 'snapshot',
+                            isCached: true,
+                            timestamp: hydratedResult.timestamp || null,
+                            unknownQuoteTime: Boolean(hydratedResult.unknownQuoteTime),
+                            marketCap: hydratedResult.marketCap || null
+                        };
                         snapshotHit = true;
                         snapshotLoadMs = Math.round(performance.now() - loadStartedAt);
 
@@ -1933,23 +2118,37 @@
                 )
                     .then((quoteData) => {
                         if (!quoteData || analysisSequence !== window.__sethiStockAnalysisSequence) return;
-                        if (fullAnalysisReady && !resolvedBackendMeta?.analysis_degraded) return;
-                        const qPrice = Number(quoteData.current_price);
-                        if (!Number.isFinite(qPrice) || qPrice <= 0) return;
+                        if (fullAnalysisReady) return;
+                        const qPrice = parsePositivePrice(quoteData.current_price);
+                        if (qPrice === null) return;
 
                         state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
                         state.price = qPrice;
                         quoteIsCached = isCachedOrStalePayload(quoteData);
                         quoteTimestamp = extractPayloadTimestamp(quoteData);
-                        document.getElementById('ticker-input').value = state.ticker;
+                        const quoteUnknownTime = !quoteTimestamp && (quoteIsCached || hasNonQuoteTimestamp(quoteData));
+                        const quoteChange = Number(quoteData.change || 0);
+                        const quotePct = Number(quoteData.pct_change || 0);
+                        displayedQuote = {
+                            price: qPrice,
+                            change: quoteChange,
+                            pctChange: quotePct,
+                            source: 'quote',
+                            isCached: quoteIsCached,
+                            timestamp: quoteTimestamp,
+                            unknownQuoteTime: quoteUnknownTime,
+                            marketCap: quoteData.market_cap || null
+                        };
+                        const quoteInputEl = _originalGetElementById.call(document, 'ticker-input');
+                        if (quoteInputEl && document.activeElement !== quoteInputEl && String(quoteInputEl.value || '').trim().toUpperCase() === requestedTicker) {
+                            quoteInputEl.value = state.ticker;
+                        }
                         document.getElementById('display-ticker').innerText = state.ticker;
                         document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
 
-                        const quoteChange = Number(quoteData.change || 0);
-                        const quotePct = Number(quoteData.pct_change || 0);
                         const changeEl = document.getElementById('display-change');
                         const pctEl = document.getElementById('display-pct');
-                        changeEl.innerText = quoteChange > 0 ? `+${quoteChange.toFixed(2)}` : quoteChange.toFixed(2);
+                        changeEl.innerText = formatPriceChange(quoteChange, '$');
                         pctEl.innerText = quoteChange > 0 ? `+${quotePct.toFixed(2)}%` : `${quotePct.toFixed(2)}%`;
                         changeEl.className = quoteChange >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
                         pctEl.className = quoteChange >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
@@ -1961,7 +2160,9 @@
                             ? 'Cached price loaded — checking live analytics...'
                             : 'Price loaded — building detailed analytics...';
                         quoteHydrated = true;
-                        setMarketDataStatus(quoteIsCached ? 'cached' : 'price-live', quoteTimestamp);
+                        setMarketDataStatus(quoteIsCached ? 'cached' : 'price-live', quoteTimestamp, {
+                            unknownQuoteTime: quoteUnknownTime
+                        });
                         if (!quoteIsCached) window.__sethiStockLastServerReadyAt = Date.now();
                         if (quoteLoadMs === null) quoteLoadMs = Math.round(performance.now() - loadStartedAt);
 
@@ -1987,39 +2188,45 @@
                     throw new Error(`Invalid market data response for ${requestedTicker}.`);
                 }
 
-                const rawPrice = Number(data.current_price);
-                const hasValidPrice = Number.isFinite(rawPrice) && rawPrice > 0;
-                if (!hasValidPrice && !(quoteHydrated && state.price > 0)) {
-                    throw new Error(`Quote price is unavailable for ${requestedTicker}. Please retry.`);
-                }
-                if (!hasValidPrice && quoteHydrated && state.price > 0) {
-                    data.current_price = state.price;
+                if (parsePositivePrice(data.current_price) === null && parsePositivePrice(displayedQuote?.price) === null) {
+                    await quoteHydrationPromise.catch(() => null);
+                    if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 }
 
+                const resolvedMarketState = resolveAnalysisMarketState({
+                    analysisPayload: data,
+                    priorQuoteState: displayedQuote
+                });
+                if (!resolvedMarketState.ok) {
+                    throw new Error(`Quote price is unavailable for ${requestedTicker}. Please retry.`);
+                }
+
+                data.current_price = resolvedMarketState.price;
                 fullAnalysisReady = true;
                 clearTimeout(hardUiWatchdog);
                 resolvedBackendMeta = data?._meta || null;
-                const stockIsCached = isCachedOrStalePayload(data);
-                const stockTimestamp = extractPayloadTimestamp(data);
-                if (!stockIsCached) window.__sethiStockLastServerReadyAt = Date.now();
+                if (!resolvedMarketState.isCached) window.__sethiStockLastServerReadyAt = Date.now();
 
-                if (resolvedBackendMeta?.analysis_degraded && quoteHydrated) {
+                displayedQuote = {
+                    price: resolvedMarketState.price,
+                    change: resolvedMarketState.change,
+                    pctChange: resolvedMarketState.pctChange,
+                    source: resolvedMarketState.usedFallbackPrice ? (displayedQuote?.source || 'quote') : 'analysis',
+                    isCached: resolvedMarketState.isCached,
+                    timestamp: resolvedMarketState.timestamp,
+                    unknownQuoteTime: resolvedMarketState.unknownQuoteTime,
+                    marketCap: displayedQuote?.marketCap || null
+                };
+
+                if ((resolvedBackendMeta?.analysis_degraded || resolvedMarketState.usedFallbackPrice) && displayedQuote?.marketCap) {
                     if (data?.stats && (!data.stats.mkt_cap || data.stats.mkt_cap === 'N/A')) {
-                        const currentMkt = _originalGetElementById.call(document, 'stat-mkt')?.textContent;
-                        if (currentMkt && currentMkt !== '--' && currentMkt !== 'N/A') data.stats.mkt_cap = currentMkt;
+                        data.stats.mkt_cap = displayedQuote.marketCap;
                     }
                 }
 
-                if (stockIsCached) {
-                    setMarketDataStatus('cached-complete', stockTimestamp || quoteTimestamp || snapshotTimestampValue);
-                } else if (resolvedBackendMeta?.analysis_degraded) {
-                    setMarketDataStatus(
-                        quoteIsCached ? 'cached-fallback' : 'price-live-partial',
-                        stockTimestamp || quoteTimestamp
-                    );
-                } else {
-                    setMarketDataStatus('live', stockTimestamp);
-                }
+                setMarketDataStatus(resolvedMarketState.mode, resolvedMarketState.timestamp, {
+                    unknownQuoteTime: resolvedMarketState.unknownQuoteTime
+                });
 
                 // Smart Search: Update input only if user has not edited it for another ticker
                 state.ticker = String(data.ticker || state.ticker).toUpperCase();
@@ -2029,16 +2236,15 @@
                 }
 
                 document.getElementById('display-ticker').innerText = state.ticker;
-                document.getElementById('display-price').innerText = `$${Number(data.current_price).toFixed(2)}`;
+                document.getElementById('display-price').innerText = `$${Number(resolvedMarketState.price).toFixed(2)}`;
 
                 const changeEl = document.getElementById('display-change');
                 const pctEl = document.getElementById('display-pct');
                 const displayedPriceText = document.getElementById('display-price').innerText;
                 const quoteCurrencySymbol = (displayedPriceText.match(/^[^\d+\-.,\s]+/) || ['$'])[0];
-                const changeNum = Number(data.change) || 0;
-                const pctNum = Number(data.pct_change) || 0;
-                const absDailyChange = Math.abs(changeNum).toFixed(2);
-                changeEl.innerText = changeNum > 0 ? `+${quoteCurrencySymbol}${absDailyChange}` : (changeNum < 0 ? `-${quoteCurrencySymbol}${absDailyChange}` : `${quoteCurrencySymbol}${absDailyChange}`);
+                const changeNum = Number(resolvedMarketState.change) || 0;
+                const pctNum = Number(resolvedMarketState.pctChange) || 0;
+                changeEl.innerText = formatPriceChange(changeNum, quoteCurrencySymbol);
                 pctEl.innerText = changeNum > 0 ? `+${pctNum.toFixed(2)}%` : `${pctNum.toFixed(2)}%`;
                 changeEl.className = changeNum >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
                 pctEl.className = changeNum >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
@@ -2224,7 +2430,7 @@
 
                 state.fcf = Number(data.fcf) || 0;
                 state.shares = Number(data.shares) || 0;
-                state.price = Number(data.current_price) || 0;
+                state.price = Number(resolvedMarketState.price) || 0;
                 state.stats = stats;
                 window.__sethiStockLastAnalysisReady = { ticker: state.ticker, sequence: analysisSequence };
                 window.dispatchEvent(new CustomEvent('sethistock:analysis-ready', { detail: { ticker: state.ticker, sequence: analysisSequence } }));
@@ -2312,6 +2518,17 @@
                             detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'upstream_source_timeout' }
                         }));
                         recordLoadTiming('partial', { error_code: 'UPSTREAM_SOURCE_TIMEOUT' });
+                    } else if (resolvedMarketState.usedFallbackPrice && resolvedMarketState.isCached) {
+                        showRecoveryBanner({
+                            title: `Showing cached price for ${state.ticker}`,
+                            message: `Live quote price was unavailable for ${state.ticker}. Displayed price is cached; retry to check for live updates.`,
+                            tone: 'warning',
+                            retryTicker: state.ticker
+                        });
+                        window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_price_fallback' }
+                        }));
+                        recordLoadTiming('partial', { error_code: 'CACHED_PRICE_FALLBACK' });
                     } else {
                         recordLoadTiming('full');
                     }

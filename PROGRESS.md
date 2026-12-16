@@ -140,3 +140,54 @@ All four scenarios were run against a local HTTP server serving the repository r
    - Run `python3 tests/test_sw01_price_chart.py` and confirm live `cdn.plot.ly` + `cdn.tailwindcss.com` pass at `320`/`390`/`1440 px`.
    - Open `sethistock.html` over local HTTP (`python3 -m http.server 8000`) at `390 px` and `1440 px`, block `/api/quote` or return `503` in DevTools Network to confirm bounded loading -> Retry -> recovery, check a cached response displays `Cached · <timestamp>` (never `Live`), and switch tickers mid-flight while throttling an earlier quote request.
 
+## SW-02 • Revision 1: Price, source & quote timestamp integrity • 16 December 2026
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-02` (revision requested on `f9d066ce0d6debebbd1ed6f6d66265e61fd167f0`)
+- **Output branch**: `gemini/sw-02-recovery`
+- **Original comparison base**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Backend & financial assumptions**: Unchanged (`0` backend files edited; DCF, WACC, ERP, LBO and risk calculations untouched; no management files modified).
+- **Environment**: Python 3.12.16, Playwright headless Chromium (`/opt/ms-playwright/chromium-1255/chrome-linux64/chrome`), Node.js v22.23.5. External CDNs (`cdn.plot.ly`, `cdn.tailwindcss.com`) remain unreachable in this sandbox (`curl` exit `6`).
+- **Commands executed (latest post-edit run)**:
+  - `node --check sethistock-financial-history.js` (exit `0`)
+  - `node --check sethistock-ui-stability.js` (exit `0`)
+  - Inline `<script>` VM parse check on `sethistock.html` (`HTML inline scripts parsed OK: 2`, exit `0`)
+  - `node tests/test_sw02_price_status_logic.cjs` (exit `0`; `SW-02 Node price/status/timestamp regression checks passed.`)
+  - `node tests/test-sethistock-company-drivers.cjs` (exit `0`; `Phase 3E Company Drivers regression checks passed.`)
+  - `python3 tests/test_sw02_quote_recovery.py --screenshot-dir <scratch>/sw02_shots` (exit `0`; `14 / 14` scenarios passed across `390×844` and `1440×900`, `0` console/page errors, `0` leaked production requests)
+- **Fixture source (synthetic mock data)**: `tests/fixtures/sw02-recovery-fixtures.json` — added synthetic snapshot rows `MSFT_QUOTE_1030_CHART_1600` (`10:30` UTC quote alongside `16:00` UTC chart/analysis timestamps) and `MSFT_CHART_ONLY_1600` (`16:00` UTC chart timestamp only), plus synthetic `MSFT` normal-analysis variants with missing, `null`, and `0` `current_price` in `tests/test_sw02_quote_recovery.py`.
+
+### Summary of revision changes (`SW-02`)
+1. **Coupled displayed price, change, source & quote time (`sethistock.html`, `sethistock-ui-stability.js`)**:
+   - Added `parsePositivePrice`, `formatPriceChange`, and `resolveAnalysisMarketState`, and tracked an explicit `displayedQuote` state across snapshot hydration, `/api/quote/` hydration, partial/failure recovery, and full `/api/stock/` settlement.
+   - When `MSFT_CACHED` (`$421.10`, `2026-12-15T10:30:00Z`) loads first and normal `/api/stock/` settles with missing, `null`, or `0` `current_price`, `#display-price` stays `$421.10`, `#display-change` stays `-$1.25`, `#market-data-label` stays `Market Data`, and `#market-data-status` retains `cached-fallback` (`Cached · 15 Dec 2026, 10:30 UTC`) with a warning Retry banner — never `Live`.
+   - When fresh analysis delivers a valid positive `current_price` (`$428.50`), it cleanly replaces the cached quote and switches to `Live Market Data` (`live`), while late `/api/quote/` responses after `fullAnalysisReady` are ignored and incomplete `/api/stock/` responses lacking a valid positive price are excluded from the repeat-analysis cache in `sethistock-ui-stability.js`.
+2. **Quote timestamp precedence & unknown quote time (`sethistock.html`)**:
+   - Replaced newest-date sorting in `extractPayloadTimestamp` with priority-ordered quote timestamp extraction (`quote_updated_at` and quote/payload timestamps before any snapshot row fallback, excluding `chart_updated_at` and `analysis_updated_at`), and made `hydrateCachedSnapshot` select the timestamp from the same source (`quote` vs `analysis`) that provided the price.
+   - Newer `16:00` chart or analysis timestamps no longer advance a `10:30` quote; when only a chart timestamp is supplied, `extractPayloadTimestamp` returns `null` and `setMarketDataStatus` displays `Cached · quote time unknown` with no `data-timestamp`.
+   - Added offline fallback badge styling and responsive wrapping on `#market-data-status`.
+
+### Actual results — Node & Playwright regressions (`390×844` and `1440×900`)
+- **Node logic checks (`tests/test_sw02_price_status_logic.cjs`)**: **PASS** — executes the extracted inline helpers from `sethistock.html` across `MSFT_CACHED` + missing/`null`/`0` prices, fresh `$428.50` override, `10:30` quote vs `16:00` chart/analysis precedence, chart-only unknown quote time, and live quote + `null` analysis price retention.
+- **Playwright suite (`tests/test_sw02_quote_recovery.py`) — all `14 / 14` PASS**:
+  - `missing_cdn_503_then_retry` (`390`: `0.73s`, `1440`: `0.64s`): **PASS**
+  - `bounded_timeouts_then_retry` (`390`: `21.05s`, `1440`: `21.03s`): **PASS**
+  - `cached_vs_live_status` (`390`: `1.79s`, `1440`: `1.91s`): **PASS**
+  - `cached_quote_incomplete_analysis` (`390`: `4.73s`, `1440`: `4.80s`): **PASS** — verified `MSFT_CACHED` followed by normal analysis with missing, `null`, and `0` `current_price` retains `$421.10`, `-$1.25`, `Market Data`, and `Cached · 15 Dec 2026, 10:30 UTC`, Retry/fresh `$428.50` overrides cleanly to `Live Market Data`, and `#market-data-status` + `#display-price` fit without overlap.
+  - `snapshot_timestamp_precedence` (`390`: `0.91s`, `1440`: `0.94s`): **PASS** — verified `10:30` quote wins over `16:00` chart/analysis updates even with `null` analysis price, and chart-only `16:00` snapshot renders `Cached · quote time unknown` with empty `data-timestamp`.
+  - `switching_tickers_late_response` (`390`: `4.44s`, `1440`: `4.45s`): **PASS**
+  - `autocomplete_and_chart_nav` (`390`: `2.91s`, `1440`: `2.93s`): **PASS**
+- **Visual preview inspection**: Inspected captured `390×844` and `1440×900` screenshots after analysis settled; confirmed `Market Data` + `CACHED · 15 DEC 2026, 10:30 UTC` and `CACHED · QUOTE TIME UNKNOWN` render clearly beside `$421.10` (and `LIVE` beside `$428.50`) with zero overlap.
+
+### Unresolved limitations & unavailable checks
+- **Real Tailwind CDN & Plotly CDN visual/browser verification (unavailable in sandbox)**: `cdn.tailwindcss.com` and `cdn.plot.ly` do not resolve here (`curl` exit `6`); `#dashboard` assertions in `tests/test_sw02_quote_recovery.py` used test-only Tailwind CSS and Plotly SVG stubs (`check_doc_overflow=False` on `#comparisons` header layout). Full-page visual rendering with real Tailwind CSS and interactive Plotly v2.27.0 could not be verified here.
+- **Live services**: Real backend `503`s, Supabase rows, and authenticated flows remain mocked via local synthetic fixtures by pilot rule.
+
+### Independent review & preview steps
+1. Compare branch against the original base (`git diff --stat 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD`): confirm changes are confined to `sethistock.html`, `sethistock-financial-history.js`, `sethistock-ui-stability.js`, `tests/fixtures/sw02-recovery-fixtures.json`, `tests/test_sw02_quote_recovery.py`, `tests/test_sw02_price_status_logic.cjs`, and `PROGRESS.md`.
+2. Run offline verification locally:
+   - `node tests/test_sw02_price_status_logic.cjs`
+   - `node tests/test-sethistock-company-drivers.cjs`
+   - `python3 tests/test_sw02_quote_recovery.py` (expect `14 / 14` cases to pass, exit `0`)
+3. Preview via local SethiStock (`python3 -m http.server 8000`, open `sethistock.html` at `390 px` and `1440 px`): stub `/api/quote/MSFT` with `MSFT_CACHED` (`$421.10`, `updated_at: 2026-12-15T10:30:00Z`) and `/api/stock/MSFT` with missing/`null`/`0` `current_price`, confirm `$421.10` + `Cached · 15 Dec 2026, 10:30 UTC` remain beside the price after analysis settles, then return `$428.50` to confirm fresh `Live` takeover.
+
+

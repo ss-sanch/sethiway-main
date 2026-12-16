@@ -13,6 +13,7 @@ Tests synthetic local fixtures across mobile (390x844) and desktop (1440x900) vi
    fallback mode and test-only Plotly SVG stub mode).
 """
 
+import argparse
 import asyncio
 import json
 import re
@@ -101,14 +102,22 @@ window.tailwind = { config: {} };
     .overflow-x-hidden { overflow-x: hidden; }
     .min-w-0 { min-width: 0; }
     @media (min-width: 640px) {
-      .sm\\:flex-row { flex-direction: row; }
-      .sm\\:flex-wrap { flex-wrap: wrap; }
+      .sm\\\\:flex-row { flex-direction: row; }
+      .sm\\\\:flex-wrap { flex-wrap: wrap; }
     }
     @media (min-width: 768px) {
-      .md\\:flex { display: flex; }
-      .md\\:grid { display: grid; }
-      .md\\:hidden { display: none; }
+      .md\\\\:flex { display: flex; }
+      .md\\\\:flex-row { flex-direction: row; }
+      .md\\\\:items-end { align-items: flex-end; }
+      .md\\\\:justify-start { justify-content: flex-start; }
+      .md\\\\:justify-end { justify-content: flex-end; }
+      .md\\\\:text-right { text-align: right; }
+      .md\\\\:w-auto { width: auto; }
+      .md\\\\:grid { display: grid; }
+      .md\\\\:hidden { display: none; }
     }
+    .space-x-3 > * + * { margin-left: 0.75rem; }
+    .space-x-6 > * + * { margin-left: 1.5rem; }
   `;
   (document.head || document.documentElement).appendChild(st);
 })();
@@ -464,6 +473,34 @@ async def assert_fits_viewport(page, selector, viewport_width, label, *, check_d
         )
 
 
+SCREENSHOT_DIR = None
+
+
+async def maybe_capture_screenshot(page, name):
+    if SCREENSHOT_DIR is None:
+        return
+    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    await page.screenshot(path=str(SCREENSHOT_DIR / f"{name}.png"), full_page=False)
+
+
+async def assert_status_beside_price(page, viewport_width, label):
+    await assert_fits_viewport(page, "#market-data-status", viewport_width, f"{label} status", check_doc_overflow=False)
+    await assert_fits_viewport(page, "#display-price", viewport_width, f"{label} price", check_doc_overflow=False)
+    boxes = await page.evaluate(
+        """() => {
+            const s = document.getElementById('market-data-status').getBoundingClientRect();
+            const p = document.getElementById('display-price').getBoundingClientRect();
+            const overlap = !(s.right <= p.left + 1 || p.right <= s.left + 1 || s.bottom <= p.top + 1 || p.bottom <= s.top + 1);
+            return {
+                status: { left: s.left, top: s.top, right: s.right, bottom: s.bottom, width: s.width, height: s.height },
+                price: { left: p.left, top: p.top, right: p.right, bottom: p.bottom, width: p.width, height: p.height },
+                overlap
+            };
+        }"""
+    )
+    assert not boxes["overlap"], f"{label}: #market-data-status overlaps #display-price: {boxes}"
+
+
 async def open_clean_page(browser, base_url, fixtures, viewport, cdn_mode="missing", scenario_config=None):
     context = await browser.new_context(viewport=viewport)
     call_log, leaked_hosts, counters = await install_routes(
@@ -694,10 +731,11 @@ async def test_cached_vs_live_status_integrity(browser, base_url, fixtures, vp_n
         await p1.wait_for_selector("#error-banner:not(.hidden)", timeout=8000)
         assert await p1.get_attribute("#market-data-status", "data-status-mode") == "cached-fallback"
         assert await p1.get_attribute("#market-data-status", "data-timestamp") == "2026-12-15T14:15:00Z"
-        chip_text = (await p1.inner_text("#market-data-status")).strip()
-        label_text = (await p1.inner_text("#market-data-label")).strip()
+        chip_text = (await p1.text_content("#market-data-status") or "").strip()
+        chip_rendered = (await p1.inner_text("#market-data-status")).strip()
+        label_text = (await p1.text_content("#market-data-label") or "").strip()
         assert chip_text.startswith("Cached ·"), f"{vp_name} expected 'Cached · <ts>', got {chip_text!r}"
-        assert "Live" not in chip_text
+        assert "live" not in chip_rendered.lower()
         assert label_text == "Market Data", f"{vp_name} expected 'Market Data', got {label_text!r}"
         assert (await p1.inner_text("#display-price")).strip() == "$421.10"
         assert await p1.get_attribute("#retry-analysis-btn", "data-retry-ticker") == "MSFT"
@@ -739,11 +777,12 @@ async def test_cached_vs_live_status_integrity(browser, base_url, fixtures, vp_n
             "() => document.getElementById('market-data-status').getAttribute('data-status-mode') === 'cached-fallback'",
             timeout=5000,
         )
-        chip_text = (await p2.inner_text("#market-data-status")).strip()
-        assert chip_text == "Cached data", f"{vp_name} expected 'Cached data' without timestamp, got {chip_text!r}"
-        assert (await p2.inner_text("#market-data-label")).strip() == "Market Data"
+        chip_text = (await p2.text_content("#market-data-status") or "").strip()
+        assert chip_text == "Cached · quote time unknown", f"{vp_name} expected 'Cached · quote time unknown', got {chip_text!r}"
+        assert (await p2.text_content("#market-data-label") or "").strip() == "Market Data"
         ts_attr = await p2.get_attribute("#market-data-status", "data-timestamp")
         assert ts_attr in (None, ""), f"{vp_name} expected empty/null data-timestamp, got {ts_attr!r}"
+        await assert_status_beside_price(p2, viewport["width"], f"{vp_name} case2-unknown-ts")
         assert len(errs2) == 0 and len(leaked2) == 0
     except Exception as exc:
         diag = await dump_diagnostics(p2, call_log2, errs2, cerrs2)
@@ -775,10 +814,10 @@ async def test_cached_vs_live_status_integrity(browser, base_url, fixtures, vp_n
         assert mode3 == "cached-complete", f"{vp_name} expected cached-complete, got {mode3!r}"
         ts3 = await p3.get_attribute("#market-data-status", "data-timestamp")
         assert ts3 == "2026-12-15T14:15:00Z", f"{vp_name} expected 2026-12-15T14:15:00Z, got {ts3!r}"
-        chip_text = (await p3.inner_text("#market-data-status")).strip()
+        chip_text = (await p3.text_content("#market-data-status") or "").strip()
         assert chip_text.startswith("Cached ·"), f"{vp_name} expected 'Cached · <ts>' on meta cache, got {chip_text!r}"
-        assert "Live" not in chip_text, f"{vp_name} unexpected Live in cached chip: {chip_text!r}"
-        label3 = (await p3.inner_text("#market-data-label")).strip()
+        assert "live" not in chip_text.lower(), f"{vp_name} unexpected Live in cached chip: {chip_text!r}"
+        label3 = (await p3.text_content("#market-data-label") or "").strip()
         assert label3 == "Market Data", f"{vp_name} expected 'Market Data', got {label3!r}"
 
         await submit_ticker(p3, "AAPL")
@@ -789,7 +828,7 @@ async def test_cached_vs_live_status_integrity(browser, base_url, fixtures, vp_n
             "document.getElementById('market-data-status').getAttribute('data-status-mode') === 'live'",
             timeout=8000,
         )
-        assert (await p3.inner_text("#market-data-label")).strip() == "Live Market Data"
+        assert (await p3.text_content("#market-data-label") or "").strip() == "Live Market Data"
         assert len(errs3) == 0 and len(leaked3) == 0
     except Exception as exc:
         diag = await dump_diagnostics(p3, call_log3, errs3, cerrs3)
@@ -812,10 +851,10 @@ async def test_cached_vs_live_status_integrity(browser, base_url, fixtures, vp_n
         await submit_ticker(p4, "MSFT")
         await p4.wait_for_selector("#error-banner:not(.hidden)", timeout=8000)
         status_mode = (await p4.get_attribute("#market-data-status", "data-status-mode")) or ""
-        label_text = (await p4.inner_text("#market-data-label")).strip()
-        chip_text = (await p4.inner_text("#market-data-status")).strip()
-        assert "Live" not in label_text, f"{vp_name} cached quote + 503 labelled Live: {label_text!r}"
-        assert "Live" not in chip_text, f"{vp_name} cached quote + 503 chip said Live: {chip_text!r}"
+        label_text = (await p4.text_content("#market-data-label") or "").strip()
+        chip_text = (await p4.text_content("#market-data-status") or "").strip()
+        assert "live" not in label_text.lower(), f"{vp_name} cached quote + 503 labelled Live: {label_text!r}"
+        assert "live" not in chip_text.lower(), f"{vp_name} cached quote + 503 chip said Live: {chip_text!r}"
         assert "live" not in status_mode, f"{vp_name} cached quote status_mode was {status_mode!r}"
         assert len(errs4) == 0 and len(leaked4) == 0
     except Exception as exc:
@@ -1000,7 +1039,219 @@ async def test_autocomplete_and_chart_navigation(browser, base_url, fixtures, vp
         await ctx.close()
 
 
-async def main_async():
+async def test_cached_quote_incomplete_analysis(browser, base_url, fixtures, vp_name, viewport):
+    # 1. Deliver MSFT_CACHED first, then normal MSFT analysis with missing, null, and zero prices.
+    for variant in ("missing", "null", "zero"):
+        stock_calls = {"count": 0}
+
+        def make_quote_fn(v):
+            def quote_fn(sym, n):
+                if v == "zero" and n >= 2:
+                    return 200, 10, fixtures["quotes"]["MSFT"]
+                return 200, 10, fixtures["quotes"]["MSFT_CACHED"]
+            return quote_fn
+
+        def make_stock_fn(v, tracker):
+            def stock_fn(sym, n):
+                tracker["count"] = n
+                if v == "zero" and n >= 2:
+                    return 200, 120, fixtures["stocks"]["MSFT"]
+                payload = json.loads(json.dumps(fixtures["stocks"]["MSFT"]))
+                if v == "missing":
+                    payload.pop("current_price", None)
+                elif v == "null":
+                    payload["current_price"] = None
+                elif v == "zero":
+                    payload["current_price"] = 0
+                return 200, 120, payload
+            return stock_fn
+
+        ctx, page, call_log, leaked, _, errs, cerrs = await open_clean_page(
+            browser,
+            base_url,
+            fixtures,
+            viewport,
+            cdn_mode="stubbed",
+            scenario_config={
+                "quote_fn": make_quote_fn(variant),
+                "stock_fn": make_stock_fn(variant, stock_calls),
+            },
+        )
+        try:
+            await submit_ticker(page, "MSFT")
+            await page.wait_for_function(
+                "() => !document.getElementById('dashboard').classList.contains('hidden') && "
+                "document.getElementById('search-btn').textContent.trim() === 'Analyse' && "
+                "!document.getElementById('search-btn').hasAttribute('aria-busy') && "
+                "document.getElementById('loading-bubble').classList.contains('hidden')",
+                timeout=8000,
+            )
+            await page.wait_for_selector("#error-banner:not(.hidden)", timeout=5000)
+
+            assert (await page.inner_text("#display-ticker")).strip() == "MSFT"
+            assert (await page.inner_text("#display-price")).strip() == "$421.10", f"{vp_name}/{variant} wrong price"
+            assert (await page.inner_text("#display-change")).strip() == "-$1.25", f"{vp_name}/{variant} wrong change"
+            assert (await page.inner_text("#display-pct")).strip() == "-0.30%", f"{vp_name}/{variant} wrong pct"
+            assert (await page.text_content("#market-data-label") or "").strip() == "Market Data", f"{vp_name}/{variant} must stay Market Data"
+            assert await page.get_attribute("#market-data-status", "data-status-mode") == "cached-fallback"
+            assert await page.get_attribute("#market-data-status", "data-timestamp") == "2026-12-15T10:30:00Z"
+            chip_text = (await page.text_content("#market-data-status") or "").strip()
+            chip_rendered = (await page.inner_text("#market-data-status")).strip()
+            assert chip_text.startswith("Cached ·"), f"{vp_name}/{variant} chip missing Cached prefix: {chip_text!r}"
+            assert "15 Dec 2026, 10:30 UTC" in chip_text, f"{vp_name}/{variant} chip missing quote timestamp: {chip_text!r}"
+            assert "live" not in chip_rendered.lower(), f"{vp_name}/{variant} chip must not mention Live: {chip_rendered!r}"
+            assert "Microsoft Corporation" in (await page.inner_text("#company-summary"))
+            await assert_status_beside_price(page, viewport["width"], f"{vp_name} {variant}-price-fallback")
+
+            if variant == "null":
+                await maybe_capture_screenshot(page, f"sw02_cached_null_price_{vp_name}")
+
+            if variant == "zero":
+                # Retry when fresh $428.50 analysis becomes available; fresh price must take over as Live.
+                await page.click("#retry-analysis-btn")
+                await page.wait_for_function(
+                    "() => document.getElementById('display-price').textContent.trim() === '$428.50' && "
+                    "document.getElementById('market-data-status').getAttribute('data-status-mode') === 'live' && "
+                    "document.getElementById('search-btn').textContent.trim() === 'Analyse' && "
+                    "document.getElementById('loading-bubble').classList.contains('hidden')",
+                    timeout=8000,
+                )
+                assert (await page.inner_text("#display-change")).strip() == "+$4.15"
+                assert (await page.inner_text("#display-pct")).strip() == "+0.98%"
+                assert (await page.text_content("#market-data-label") or "").strip() == "Live Market Data"
+                assert await page.is_hidden("#error-banner")
+                await assert_status_beside_price(page, viewport["width"], f"{vp_name} retry-fresh-override")
+                await maybe_capture_screenshot(page, f"sw02_fresh_override_{vp_name}")
+
+            assert len(errs) == 0 and len(leaked) == 0
+        except Exception as exc:
+            diag = await dump_diagnostics(page, call_log, errs, cerrs)
+            raise AssertionError(f"{variant}: {exc} | {diag}") from exc
+        finally:
+            await ctx.close()
+
+    # 2. Direct single-submit transition: MSFT_CACHED quote arrives first, then fresh $428.50 analysis overrides cleanly.
+    ctx_live, p_live, call_log_l, leaked_l, _, errs_l, cerrs_l = await open_clean_page(
+        browser,
+        base_url,
+        fixtures,
+        viewport,
+        cdn_mode="stubbed",
+        scenario_config={
+            "quote_fn": lambda s, n: (200, 10, fixtures["quotes"]["MSFT_CACHED"]),
+            "stock_fn": lambda s, n: (200, 180, fixtures["stocks"]["MSFT"]),
+        },
+    )
+    try:
+        await submit_ticker(p_live, "MSFT")
+        await p_live.wait_for_function(
+            "() => document.getElementById('display-price').textContent.trim() === '$421.10' && "
+            "document.getElementById('market-data-status').getAttribute('data-status-mode') === 'cached'",
+            timeout=5000,
+        )
+        await p_live.wait_for_function(
+            "() => document.getElementById('display-price').textContent.trim() === '$428.50' && "
+            "document.getElementById('market-data-status').getAttribute('data-status-mode') === 'live' && "
+            "document.getElementById('loading-bubble').classList.contains('hidden')",
+            timeout=8000,
+        )
+        assert (await p_live.text_content("#market-data-label") or "").strip() == "Live Market Data"
+        assert (await p_live.inner_text("#display-change")).strip() == "+$4.15"
+        assert await p_live.get_attribute("#market-data-status", "data-timestamp") in (None, "")
+        assert await p_live.is_hidden("#error-banner")
+        await assert_status_beside_price(p_live, viewport["width"], f"{vp_name} direct-fresh-override")
+        assert len(errs_l) == 0 and len(leaked_l) == 0
+    except Exception as exc:
+        diag = await dump_diagnostics(p_live, call_log_l, errs_l, cerrs_l)
+        raise AssertionError(f"direct_override: {exc} | {diag}") from exc
+    finally:
+        await ctx_live.close()
+
+
+async def test_snapshot_timestamp_precedence(browser, base_url, fixtures, vp_name, viewport):
+    snap_1030_vs_1600 = fixtures["snapshots"]["MSFT_QUOTE_1030_CHART_1600"]
+    null_price_stock = json.loads(json.dumps(fixtures["stocks"]["MSFT"]))
+    null_price_stock["current_price"] = None
+
+    # Case A: Snapshot with 10:30 quote and 16:00 chart/analysis updates; quote fails 503 and analysis has null price.
+    ctx1, p1, call_log1, leaked1, _, errs1, cerrs1 = await open_clean_page(
+        browser,
+        base_url,
+        fixtures,
+        viewport,
+        cdn_mode="stubbed",
+        scenario_config={
+            "supabase_handler": lambda path, q, h: (200, [snap_1030_vs_1600]),
+            "quote_fn": lambda s, n: (503, 10, {"error": "503"}),
+            "stock_fn": lambda s, n: (200, 80, null_price_stock),
+        },
+    )
+    try:
+        await submit_ticker(p1, "MSFT")
+        await p1.wait_for_function(
+            "() => !document.getElementById('dashboard').classList.contains('hidden') && "
+            "document.getElementById('search-btn').textContent.trim() === 'Analyse' && "
+            "!document.getElementById('search-btn').hasAttribute('aria-busy') && "
+            "document.getElementById('loading-bubble').classList.contains('hidden')",
+            timeout=8000,
+        )
+        assert (await p1.inner_text("#display-price")).strip() == "$421.10"
+        assert (await p1.text_content("#market-data-label") or "").strip() == "Market Data"
+        assert await p1.get_attribute("#market-data-status", "data-status-mode") == "cached-fallback"
+        assert await p1.get_attribute("#market-data-status", "data-timestamp") == "2026-12-15T10:30:00Z"
+        chip_text = (await p1.text_content("#market-data-status") or "").strip()
+        chip_rendered = (await p1.inner_text("#market-data-status")).strip()
+        assert "Cached" in chip_text and "15 Dec 2026, 10:30 UTC" in chip_text, f"{vp_name} wrong timestamp: {chip_text!r}"
+        assert "16:00" not in chip_text, f"{vp_name} 16:00 chart timestamp leaked into quote time: {chip_text!r}"
+        assert "live" not in chip_rendered.lower()
+        await assert_status_beside_price(p1, viewport["width"], f"{vp_name} snapshot-1030-vs-1600")
+        assert len(errs1) == 0 and len(leaked1) == 0
+    except Exception as exc:
+        diag = await dump_diagnostics(p1, call_log1, errs1, cerrs1)
+        raise AssertionError(f"snapshot_1030_vs_1600: {exc} | {diag}") from exc
+    finally:
+        await ctx1.close()
+
+    # Case B: Snapshot with ONLY a 16:00 chart timestamp must show unknown quote time.
+    snap_chart_only = fixtures["snapshots"]["MSFT_CHART_ONLY_1600"]
+    ctx2, p2, call_log2, leaked2, _, errs2, cerrs2 = await open_clean_page(
+        browser,
+        base_url,
+        fixtures,
+        viewport,
+        cdn_mode="stubbed",
+        scenario_config={
+            "supabase_handler": lambda path, q, h: (200, [snap_chart_only]),
+            "quote_fn": lambda s, n: (503, 10, {"error": "503"}),
+            "stock_fn": lambda s, n: (503, 10, {"error": "503"}),
+        },
+    )
+    try:
+        await submit_ticker(p2, "MSFT")
+        await p2.wait_for_selector("#dashboard:not(.hidden)", timeout=8000)
+        await p2.wait_for_selector("#error-banner:not(.hidden)", timeout=8000)
+        assert (await p2.inner_text("#display-price")).strip() == "$421.10"
+        assert (await p2.text_content("#market-data-label") or "").strip() == "Market Data"
+        assert await p2.get_attribute("#market-data-status", "data-status-mode") == "cached-fallback"
+        assert await p2.get_attribute("#market-data-status", "data-timestamp") in (None, "")
+        chip_text = (await p2.text_content("#market-data-status") or "").strip()
+        chip_rendered = (await p2.inner_text("#market-data-status")).strip()
+        assert chip_text == "Cached · quote time unknown", f"{vp_name} expected unknown quote time, got {chip_text!r}"
+        assert "16:00" not in chip_text
+        assert "live" not in chip_rendered.lower()
+        await assert_status_beside_price(p2, viewport["width"], f"{vp_name} snapshot-chart-only")
+        await maybe_capture_screenshot(p2, f"sw02_chart_only_{vp_name}")
+        assert len(errs2) == 0 and len(leaked2) == 0
+    except Exception as exc:
+        diag = await dump_diagnostics(p2, call_log2, errs2, cerrs2)
+        raise AssertionError(f"snapshot_chart_only: {exc} | {diag}") from exc
+    finally:
+        await ctx2.close()
+
+
+async def main_async(screenshot_dir=None):
+    global SCREENSHOT_DIR
+    SCREENSHOT_DIR = Path(screenshot_dir) if screenshot_dir else None
     fixtures = load_fixtures()
     server, port = start_local_server()
     base_url = f"http://127.0.0.1:{port}"
@@ -1008,6 +1259,8 @@ async def main_async():
         ("missing_cdn_503_then_retry", test_missing_cdn_503_then_retry_success),
         ("bounded_timeouts_then_retry", test_bounded_wake_and_analysis_timeouts),
         ("cached_vs_live_status", test_cached_vs_live_status_integrity),
+        ("cached_quote_incomplete_analysis", test_cached_quote_incomplete_analysis),
+        ("snapshot_timestamp_precedence", test_snapshot_timestamp_precedence),
         ("switching_tickers_late_response", test_switching_tickers_and_late_responses),
         ("autocomplete_and_chart_nav", test_autocomplete_and_chart_navigation),
     ]
@@ -1036,4 +1289,7 @@ async def main_async():
 
 
 if __name__ == "__main__":
-    asyncio.run(main_async())
+    parser = argparse.ArgumentParser(description="SW-02 Playwright quote recovery regression suite")
+    parser.add_argument("--screenshot-dir", default=None, help="Optional directory to capture preview screenshots")
+    args = parser.parse_args()
+    asyncio.run(main_async(screenshot_dir=args.screenshot_dir))

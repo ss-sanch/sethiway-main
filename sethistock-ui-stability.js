@@ -292,7 +292,10 @@
                     let shouldCache = true;
                     try {
                         const parsed = JSON.parse(body);
-                        if (parsed?._meta?.analysis_degraded || parsed?._meta?.served_from_cache || parsed?.cached || parsed?.stale) {
+                        const rawPrice = parsed?.current_price;
+                        const validPrice = rawPrice !== null && rawPrice !== undefined && rawPrice !== '' &&
+                            typeof rawPrice !== 'boolean' && Number.isFinite(Number(rawPrice)) && Number(rawPrice) > 0;
+                        if (!validPrice || parsed?._meta?.analysis_degraded || parsed?._meta?.served_from_cache || parsed?.cached || parsed?.stale) {
                             shouldCache = false;
                         }
                     } catch (_) {

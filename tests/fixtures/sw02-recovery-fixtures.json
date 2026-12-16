@@ -361,6 +361,77 @@
     "available": false,
     "reason": "Synthetic SW-02 fixture omits SEC quarterly history."
   },
+  "snapshots": {
+    "MSFT_QUOTE_1030_CHART_1600": {
+      "ticker": "MSFT",
+      "quote_updated_at": "2026-12-15T10:30:00Z",
+      "chart_updated_at": "2026-12-15T16:00:00Z",
+      "analysis_updated_at": "2026-12-15T16:00:00Z",
+      "updated_at": "2026-12-15T16:00:00Z",
+      "quote_payload": {
+        "ticker": "MSFT",
+        "current_price": 421.1,
+        "change": -1.25,
+        "pct_change": -0.3,
+        "market_cap": "$3.13T",
+        "cached": true
+      },
+      "analysis_payload": {
+        "ticker": "MSFT",
+        "current_price": 421.1,
+        "change": -1.25,
+        "pct_change": -0.3,
+        "summary": "[Synthetic SW-02 Snapshot] Cached snapshot with 10:30 UTC quote and 16:00 UTC chart update.",
+        "stats": {
+          "mkt_cap": "$3.13T",
+          "pe": "31.5",
+          "eps": "13.35",
+          "forward_eps": "14.80",
+          "sethi_score": 80
+        }
+      },
+      "chart_payload": {
+        "dates": ["2025-12-15", "2026-06-15", "2026-12-15"],
+        "opens": [378.0, 412.0, 420.0],
+        "highs": [383.5, 418.0, 423.0],
+        "lows": [375.5, 409.0, 418.0],
+        "closes": [381.2, 416.5, 421.1]
+      }
+    },
+    "MSFT_CHART_ONLY_1600": {
+      "ticker": "MSFT",
+      "chart_updated_at": "2026-12-15T16:00:00Z",
+      "quote_payload": {
+        "ticker": "MSFT",
+        "current_price": 421.1,
+        "change": -1.25,
+        "pct_change": -0.3,
+        "market_cap": "$3.13T",
+        "cached": true
+      },
+      "analysis_payload": {
+        "ticker": "MSFT",
+        "current_price": 421.1,
+        "change": -1.25,
+        "pct_change": -0.3,
+        "summary": "[Synthetic SW-02 Snapshot] Chart-only timestamp snapshot with unknown quote time.",
+        "stats": {
+          "mkt_cap": "$3.13T",
+          "pe": "31.5",
+          "eps": "13.35",
+          "forward_eps": "14.80",
+          "sethi_score": 80
+        }
+      },
+      "chart_payload": {
+        "dates": ["2025-12-15", "2026-06-15", "2026-12-15"],
+        "opens": [378.0, 412.0, 420.0],
+        "highs": [383.5, 418.0, 423.0],
+        "lows": [375.5, 409.0, 418.0],
+        "closes": [381.2, 416.5, 421.1]
+      }
+    }
+  },
   "research": {
     "earnings_reaction": {
       "available": false,

@@ -89,4 +89,52 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+## SW-07 • Homepage Continue shortcut with last visit date • 17 December 2026
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-07`
+- **Output branch**: `gemini/sw-07-continue`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Scope & constraints**: App changes confined strictly to `#hub-continue` and its inline logic in `index.html`, alongside synthetic fixtures (`tests/fixtures/sw07-continue-fixtures.json`), Node tests (`tests/test_sw07_continue_logic.cjs`), Playwright browser tests (`tests/test_sw07_continue.py`), and `PROGRESS.md`. No changes to `main`, management files (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`), `sethiway-history.js`, tool card CTAs/titles (`SW-09`), valuation/risk calculations, backend services, or live accounts. Zero new tracking added (`index.html` reads only existing `localStorage['sethiwayLastDestination']`).
+- **Environment**: Python 3.12.16, Playwright headless Chromium (`chromium-1255`), Node.js v22.23.5. Public CDNs (`cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net`) cannot resolve in this sandbox (`curl` exit `6`).
+- **Commands executed (latest post-edit run)**:
+  - `node tests/test_sw07_continue_logic.cjs` (exit `0`; `SW-07 Node Continue shortcut logic checks passed (1 inline script parsed, all edge cases verified).`)
+  - `node tests/test-sethistock-company-drivers.cjs` (exit `0`; `Phase 3E Company Drivers regression checks passed.`)
+  - `python3 tests/test_sw07_continue.py --screenshot-dir <scratch>/sw07_shots --json-out <scratch>/sw07_results.json` (exit `0`; `SW-07 Playwright verification passed (11 / 11 scenarios).`)
+- **Fixture source (synthetic mock data)**: `tests/fixtures/sw07-continue-fixtures.json` — synthetic `sethiwayLastDestination` entries (valid `MSFT`, ISO `AAPL`, `VWRP.L#price-chart`, `%5EGSPC`, `SethiMacro`, missing/null/empty/invalid/impossible/zero/negative/overflow/future/expired dates, unsafe `javascript:`/`admin` hrefs, missing label) and synthetic `MSFT`/`AAPL` market responses. All non-local hosts are intercepted locally via Playwright `context.route` (`0` production requests, `0` telemetry calls from `index.html`, `0` unexpected external requests).
+
+### Summary of changes (`SW-07`)
+1. **Last visit date & visit-time vs price-time distinction (`index.html`)**:
+   - Updated `#hub-continue` to display `Last visited <time id="hub-continue-visit-time" datetime="...">DD Mon YYYY, HH:MM UTC</time> · Visit time only (not price time)` using UK English `en-GB` UTC formatting (`formatLastVisitDate`) and `aria-describedby="hub-continue-visit"` on `#hub-continue-link`.
+   - Added `flex-wrap`, `max-w-full min-w-0`, and visible `focus-visible` outlines on `#hub-continue-link` and `#hub-continue-clear`, plus `[hidden] { display: none !important; }` and `.sr-only` CSS fallbacks so hidden states work even without external Tailwind CSS.
+2. **First-visit hiding, strict date/href validation & Clear history (`index.html`)**:
+   - Added native `hidden` attribute on `#hub-continue` and reset `href`, label, and `<time>` attributes whenever `sethiwayLastDestination` is absent (first visit), malformed, expired (`>= 30 days`), future-skewed (`> 5 min`), invalid (`null`, `""`, `"not-a-date"`, `"2026-02-30"`, `0`, `-1`, `1e20`, `NaN`, `Infinity`), or uses a non-tool/unsafe `href`.
+   - Added `#hub-continue-clear` (`Clear history`) button that removes only `sethiwayLastDestination` (leaving `sethiWatchlist` intact), hides `#hub-continue`, announces `"Continue history cleared."` via `#hub-continue-status` (`aria-live="polite"`), and moves keyboard focus cleanly to `#launcher-ticker`.
+   - Synced `#hub-continue` on `pageshow` (browser Back navigation / bfcache) and `storage` events (including `event.key === null` for `localStorage.clear()`).
+
+### Actual results (`320×844`, `390×844` mobile & `1440×900` desktop)
+| Scenario | Viewports | Highlights verified | Status |
+| --- | --- | --- | --- |
+| `first_visit_hidden` | `320`, `390`, `1440` | `#hub-continue` hidden (`hidden=true`, `display: none`, `href="#"`), `0` backend/telemetry calls, `0 px` page overflow (`390`/`1440`) & card inside `320 px` | **PASS** |
+| `missing_tailwind_native_hidden` | `390` | With `cdn.tailwindcss.com` aborted, native `[hidden]` keeps `#hub-continue` `display: none` on first visit and after `Clear history`; `0` JS page errors | **PASS** |
+| `end_to_end_ticker_link` | `390`, `1440` | Clicking `Research Microsoft` writes `sethiwayLastDestination`; `page.go_back()` (`pageshow`) immediately shows `SethiStock · MSFT`, `href="sethistock.html?ticker=MSFT"`, `Last visited ... UTC · Visit time only (not price time)`; launching `AAPL` updates to `sethistock.html?ticker=AAPL&source=hub`; `Tab` + `Enter` opens `AAPL` on SethiStock; `0 px` overflow | **PASS** |
+| `keyboard_clear_history` | `320`, `390`, `1440` | Both `Watchlist` and `Continue` wrap cleanly without clipping or overlap (`0 px` overflow); `Tab` to `#hub-continue-clear` + `Enter` removes only `sethiwayLastDestination`, preserves `sethiWatchlist`, announces clearance, focuses `#launcher-ticker`, persists across reload | **PASS** |
+| `missing_invalid_dates_and_hrefs` | `390`, `1440` | `14` cases (missing/null/empty/invalid/impossible/zero/negative/overflow/future/expired dates, `javascript:` & admin hrefs, missing label, malformed JSON) stay hidden with `0` `"Invalid Date"`/`"1970"` text, `0` dialogs, `0` errors | **PASS** |
+
+- **Visual inspection**: Inspected captured `first_visit_390.png`, `continue_msft_390.png`, `continue_msft_1440.png`, `continue_watchlist_320.png`, `continue_watchlist_1440.png`, and `cleared_390.png`; `#hub-continue` wraps neatly with zero clipping, overlap, or horizontal overflow.
+
+### Unresolved limitations & untested behaviour
+- **Live external CDNs (unavailable in sandbox)**: `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` do not resolve here (`curl` exit `6`). Browser checks used local Tailwind CSS, Plotly SVG, and Supabase client stubs; full styled rendering against the live Tailwind Play CDN remains untested in this environment.
+- **In-page ticker switching inside SethiStock**: Because `sethiway-history.js` was intentionally left untouched (`No new tracking` / `using existing local history`), navigating to `sethistock.html?ticker=MSFT` updates `sethiwayLastDestination`, whereas switching tickers purely in-page inside `sethistock.html` without changing the URL query/hash keeps the URL's original ticker in existing local history.
+- **Live backend & member sessions**: Real Render APIs and authenticated Supabase watchlists were not exercised (`0` live writes, synthetic fixtures only).
+
+### Independent review & preview steps
+1. Compare branch against base (`git diff --stat 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD`): confirm changes are confined to `index.html`, `tests/fixtures/sw07-continue-fixtures.json`, `tests/test_sw07_continue_logic.cjs`, `tests/test_sw07_continue.py`, and `PROGRESS.md`.
+2. Run offline verification locally:
+   - `node tests/test_sw07_continue_logic.cjs` (expect exit `0`)
+   - `node tests/test-sethistock-company-drivers.cjs` (expect exit `0`)
+   - `python3 tests/test_sw07_continue.py` (expect `11 / 11` PASS, exit `0`)
+3. Local manual preview (`python3 -m http.server 8000` with CDN access, at `320 px`, `390 px`, and `1440 px`):
+   - Clear site storage and open `http://127.0.0.1:8000/index.html`: confirm the Continue row is hidden on first visit.
+   - Click `Research Microsoft` (`sethistock.html?ticker=MSFT`), then press browser Back (or revisit `index.html`): confirm `Continue: SethiStock · MSFT →`, `Last visited ... UTC · Visit time only (not price time)`, and `Clear history` appear cleanly.
+   - Press `Tab` to focus `SethiStock · MSFT →` and press `Enter` to confirm `MSFT` opens; return and `Tab` to `Clear history` + `Enter` to confirm history clears and focus moves to Quick Launch.
 

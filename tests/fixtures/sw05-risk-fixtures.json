@@ -1,0 +1,289 @@
+{
+  "_fixture_notice": "SYNTHETIC MOCK DATA FOR SW-05 BROWSER VERIFICATION ONLY — NOT LIVE OR PRODUCTION MARKET DATA.",
+  "runtime_status": {
+    "status": "ok",
+    "process_uptime_seconds": 720
+  },
+  "pillar_rates": {
+    "Real_Yield": [
+      { "date": "2026-12-15", "value": 1.85 }
+    ],
+    "US": 4.25,
+    "UK": 4.5
+  },
+  "risk_free_rate": {
+    "rate": 4.25
+  },
+  "stocks": {
+    "MSFT": {
+      "quote": {
+        "ticker": "MSFT",
+        "current_price": 428.5,
+        "change": 4.15,
+        "pct_change": 0.98,
+        "market_cap": "$3.18T"
+      },
+      "stock": {
+        "ticker": "MSFT",
+        "current_price": 428.5,
+        "change": 4.15,
+        "pct_change": 0.98,
+        "summary": "[Synthetic SW-05 Fixture] Microsoft Corporation develops enterprise software, cloud platforms and developer tools. Synthetic data for automated testing.",
+        "fcf": 74000000000,
+        "shares": 7430000000,
+        "stats": {
+          "mkt_cap": "$3.18T",
+          "ev_ebitda": "23.4x",
+          "pe": "32.1",
+          "pb": "11.2",
+          "eps": "13.35",
+          "forward_eps": "14.80",
+          "roe": "36.2%",
+          "fcf_yield": "2.3%",
+          "rsi_14": "56.4",
+          "stoch_k": "61.2",
+          "sma_200_pct": "+6.8%",
+          "dist_52w_high": "-4.1%",
+          "beta": "0.92",
+          "short_interest": "0.7%",
+          "div_yield": "0.75%",
+          "next_earnings": "28 Jan 2027",
+          "next_dividend": "18 Feb 2027",
+          "fiftyTwoWeekLow": 362.0,
+          "fiftyTwoWeekHigh": 446.8,
+          "sethi_score": 80,
+          "sethi_score_breakdown": {
+            "Positive Net Income": true,
+            "Consistent Revenue Growth": true,
+            "Positive Free Cash Flow": true,
+            "Return on Equity (ROE) > 15%": true,
+            "Net Profit Margin > 10%": true,
+            "Debt-to-Equity Ratio < 1.0": true,
+            "Free Cash Flow Yield > 5%": false,
+            "P/E Ratio < 25": false,
+            "P/B Ratio < 5": true,
+            "Pays a Dividend": true
+          }
+        },
+        "risk_profile": {
+          "daily_var_95": 1.85,
+          "annualized_volatility": 22.4
+        },
+        "dupont_analysis": {
+          "net_profit_margin": 35.8,
+          "asset_turnover": 0.51,
+          "equity_multiplier": 1.98,
+          "calculated_roe": 36.2
+        },
+        "financials": {
+          "years": ["2022", "2023", "2024", "2025"],
+          "revenue": [198270000000, 211915000000, 245122000000, 272400000000],
+          "net": [72738000000, 72361000000, 88136000000, 97500000000],
+          "ebitda": [98000000000, 102000000000, 125000000000, 138000000000],
+          "gross_margin": [68.4, 68.9, 69.8, 70.1],
+          "op_margin": [42.1, 41.8, 44.6, 45.2],
+          "net_margin": [36.7, 34.1, 36.0, 35.8],
+          "fcf": [65149000000, 59475000000, 74071000000, 78500000000],
+          "ocf": [89035000000, 87582000000, 118548000000, 126000000000],
+          "capex": [23886000000, 28107000000, 44477000000, 47500000000],
+          "cash": [104757000000, 111262000000, 75543000000, 82100000000],
+          "debt": [61270000000, 59965000000, 67127000000, 64500000000],
+          "shares": [7496000000, 7446000000, 7431000000, 7430000000]
+        },
+        "peers": ["AAPL", "GOOGL"],
+        "insiders": [],
+        "chart_preview": {
+          "dates": ["2025-12-15", "2026-03-15", "2026-06-15", "2026-09-15", "2026-12-15"],
+          "opens": [378.0, 388.5, 412.0, 421.0, 425.0],
+          "highs": [383.5, 393.0, 418.0, 426.5, 430.2],
+          "lows": [375.5, 384.0, 409.0, 417.0, 423.5],
+          "closes": [381.2, 390.8, 416.5, 423.9, 428.5]
+        },
+        "_meta": {
+          "served_from_cache": false,
+          "analysis_ms": 38,
+          "analysis_degraded": false
+        }
+      },
+      "chart": {
+        "dates": ["2025-12-15", "2026-03-15", "2026-06-15", "2026-09-15", "2026-12-15"],
+        "opens": [378.0, 388.5, 412.0, 421.0, 425.0],
+        "highs": [383.5, 393.0, 418.0, 426.5, 430.2],
+        "lows": [375.5, 384.0, 409.0, 417.0, 423.5],
+        "closes": [381.2, 390.8, 416.5, 423.9, 428.5]
+      }
+    },
+    "AAPL": {
+      "quote": {
+        "ticker": "AAPL",
+        "current_price": 231.4,
+        "change": 1.85,
+        "pct_change": 0.81,
+        "market_cap": "$3.51T"
+      },
+      "stock": {
+        "ticker": "AAPL",
+        "current_price": 231.4,
+        "change": 1.85,
+        "pct_change": 0.81,
+        "summary": "[Synthetic SW-05 Fixture] Apple Inc. designs consumer hardware, silicon and digital services. Synthetic data for automated testing.",
+        "fcf": 98000000000,
+        "shares": 15160000000,
+        "stats": {
+          "mkt_cap": "$3.51T",
+          "ev_ebitda": "24.1x",
+          "pe": "31.8",
+          "pb": "44.5",
+          "eps": "7.28",
+          "forward_eps": "8.10",
+          "roe": "145.0%",
+          "fcf_yield": "2.8%",
+          "rsi_14": "54.2",
+          "stoch_k": "58.9",
+          "sma_200_pct": "+5.1%",
+          "dist_52w_high": "-3.2%",
+          "beta": "1.08",
+          "short_interest": "0.8%",
+          "div_yield": "0.44%",
+          "next_earnings": "30 Jan 2027",
+          "next_dividend": "12 Feb 2027",
+          "fiftyTwoWeekLow": 192.0,
+          "fiftyTwoWeekHigh": 239.0,
+          "sethi_score": 70,
+          "sethi_score_breakdown": {
+            "Positive Net Income": true,
+            "Consistent Revenue Growth": true,
+            "Positive Free Cash Flow": true,
+            "Return on Equity (ROE) > 15%": true,
+            "Net Profit Margin > 10%": true,
+            "Debt-to-Equity Ratio < 1.0": false,
+            "Free Cash Flow Yield > 5%": false,
+            "P/E Ratio < 25": false,
+            "P/B Ratio < 5": false,
+            "Pays a Dividend": true
+          }
+        },
+        "risk_profile": {
+          "daily_var_95": 1.92,
+          "annualized_volatility": 23.1
+        },
+        "dupont_analysis": {
+          "net_profit_margin": 26.1,
+          "asset_turnover": 1.11,
+          "equity_multiplier": 5.01,
+          "calculated_roe": 145.0
+        },
+        "financials": {
+          "years": ["2022", "2023", "2024", "2025"],
+          "revenue": [394328000000, 383285000000, 391035000000, 412500000000],
+          "net": [99803000000, 96995000000, 93736000000, 107600000000],
+          "ebitda": [130541000000, 125820000000, 134661000000, 145000000000],
+          "gross_margin": [43.3, 44.1, 46.2, 46.9],
+          "op_margin": [30.3, 29.8, 31.5, 32.1],
+          "net_margin": [25.3, 25.3, 24.0, 26.1],
+          "fcf": [111443000000, 99584000000, 108807000000, 114000000000],
+          "ocf": [122151000000, 110543000000, 118254000000, 124500000000],
+          "capex": [10708000000, 10959000000, 9447000000, 10500000000],
+          "cash": [48304000000, 61555000000, 65171000000, 69000000000],
+          "debt": [120069000000, 111088000000, 106629000000, 102000000000],
+          "shares": [16215963000, 15744231000, 15343783000, 15160000000]
+        },
+        "peers": ["MSFT", "GOOGL"],
+        "insiders": [],
+        "chart_preview": {
+          "dates": ["2025-12-15", "2026-03-15", "2026-06-15", "2026-09-15", "2026-12-15"],
+          "opens": [202.0, 210.0, 218.5, 224.0, 229.0],
+          "highs": [205.5, 214.0, 221.0, 227.5, 232.8],
+          "lows": [200.0, 207.5, 216.0, 221.5, 227.5],
+          "closes": [204.2, 212.1, 220.4, 226.1, 231.4]
+        },
+        "_meta": {
+          "served_from_cache": false,
+          "analysis_ms": 34,
+          "analysis_degraded": false
+        }
+      },
+      "chart": {
+        "dates": ["2025-12-15", "2026-03-15", "2026-06-15", "2026-09-15", "2026-12-15"],
+        "opens": [202.0, 210.0, 218.5, 224.0, 229.0],
+        "highs": [205.5, 214.0, 221.0, 227.5, 232.8],
+        "lows": [200.0, 207.5, 216.0, 221.5, 227.5],
+        "closes": [204.2, 212.1, 220.4, 226.1, 231.4]
+      }
+    }
+  },
+  "peers": {
+    "results": [
+      {
+        "ticker": "GOOGL",
+        "current_price": 186.2,
+        "stats": {
+          "mkt_cap": "$2.29T",
+          "pe": "23.5",
+          "pb": "7.3",
+          "eps": "$7.92",
+          "div_yield": "0.43%",
+          "fcf_yield": "3.4%"
+        }
+      }
+    ]
+  },
+  "portfolio_fundamental": {
+    "portfolio": {
+      "slug": "fundamental",
+      "name": "Synthetic SethiPortfolio Fixture"
+    },
+    "snapshot": {
+      "portfolio_value": 120000,
+      "cash_weight_pct": 5.0,
+      "holdings": [
+        { "symbol": "NVDA", "weight_pct": 42.75 },
+        { "symbol": "AMZN", "weight_pct": 28.5 },
+        { "symbol": "VWRP.L", "weight_pct": 23.75 }
+      ]
+    }
+  },
+  "risk_portfolio_result": {
+    "models": {
+      "historical": {
+        "var_loss": 8420,
+        "expected_shortfall_loss": 10310
+      },
+      "monte_carlo": {
+        "var_loss": 8790,
+        "expected_shortfall_loss": 10840
+      }
+    },
+    "distribution": {
+      "monte_carlo_pnl_sample": [-12000, -9500, -8790, -5200, -2100, 0, 1800, 4200, 6900, 9400]
+    },
+    "attribution": {
+      "portfolio_var": 8650,
+      "diversification_pct": 18.4,
+      "components": [
+        { "ticker": "MSFT", "component_var": 2600, "contribution_pct": 30.1, "standalone_var": 3250, "marginal_var_per_1000": 104.0, "weight_pct": 25.0 },
+        { "ticker": "AAPL", "component_var": 2450, "contribution_pct": 28.3, "standalone_var": 3100, "marginal_var_per_1000": 98.0, "weight_pct": 25.0 },
+        { "ticker": "JPM", "component_var": 2200, "contribution_pct": 25.4, "standalone_var": 2800, "marginal_var_per_1000": 88.0, "weight_pct": 25.0 },
+        { "ticker": "GLD", "component_var": 1400, "contribution_pct": 16.2, "standalone_var": 1850, "marginal_var_per_1000": 56.0, "weight_pct": 25.0 }
+      ]
+    },
+    "stress_testing": {
+      "worst_scenario": "Severe Sell-off",
+      "worst_pnl": -19500,
+      "scenarios": [
+        { "name": "Tech Drawdown", "equity_pnl": -12000, "options_pnl": 0, "total_pnl": -12000 },
+        { "name": "Severe Sell-off", "equity_pnl": -19500, "options_pnl": 0, "total_pnl": -19500 }
+      ]
+    },
+    "derivatives": { "active": false, "options": [] },
+    "diagnostics": {
+      "historical_observations": 504,
+      "correlation_matrix": {
+        "MSFT": { "MSFT": 1.0, "AAPL": 0.68, "JPM": 0.42, "GLD": 0.08 },
+        "AAPL": { "MSFT": 0.68, "AAPL": 1.0, "JPM": 0.39, "GLD": 0.05 },
+        "JPM": { "MSFT": 0.42, "AAPL": 0.39, "JPM": 1.0, "GLD": 0.02 },
+        "GLD": { "MSFT": 0.08, "AAPL": 0.05, "JPM": 0.02, "GLD": 1.0 }
+      }
+    }
+  }
+}

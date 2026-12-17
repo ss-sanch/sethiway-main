@@ -209,9 +209,11 @@
 
     function installDriverPlotGuard() {
         if (window.__sethiDriverPlotGuardInstalled) return;
+        let attempts = 0;
         const tryInstall = () => {
             if (!window.Plotly?.react) {
-                setTimeout(tryInstall, 100);
+                attempts += 1;
+                if (attempts < 100) setTimeout(tryInstall, 100);
                 return;
             }
             if (window.__sethiDriverPlotGuardInstalled) return;
@@ -248,6 +250,20 @@
         tryInstall();
     }
 
+    function clearResponseCache(ticker = '') {
+        const symbol = normaliseTicker(ticker);
+        if (!symbol) {
+            stockResponseCache.clear();
+            return;
+        }
+        const suffix = `/api/stock/${encodeURIComponent(symbol)}`;
+        for (const key of stockResponseCache.keys()) {
+            if (key.includes(suffix)) stockResponseCache.delete(key);
+        }
+    }
+
+    window.SethiStockClearResponseCache = clearResponseCache;
+
     function installRepeatAnalysisCache() {
         if (window.__sethiStockRepeatCacheInstalled || typeof window.fetch !== 'function') return;
         window.__sethiStockRepeatCacheInstalled = true;
@@ -260,7 +276,7 @@
             if (!isStockAnalysis) return nativeFetch(input, init);
 
             const cached = stockResponseCache.get(url);
-            if (cached && Date.now() - cached.savedAt < STOCK_CACHE_TTL_MS) {
+            if (init?.cache !== 'no-store' && cached && Date.now() - cached.savedAt < STOCK_CACHE_TTL_MS) {
                 return new Response(cached.body, {
                     status: cached.status,
                     statusText: cached.statusText,
@@ -273,16 +289,30 @@
                 try {
                     const clone = response.clone();
                     const body = await clone.text();
-                    const headers = {};
-                    clone.headers.forEach((value, key) => { headers[key] = value; });
-                    stockResponseCache.set(url, {
-                        body,
-                        status: clone.status,
-                        statusText: clone.statusText,
-                        headers,
-                        savedAt: Date.now()
-                    });
-                    while (stockResponseCache.size > 12) stockResponseCache.delete(stockResponseCache.keys().next().value);
+                    let shouldCache = true;
+                    try {
+                        const parsed = JSON.parse(body);
+                        const rawPrice = parsed?.current_price;
+                        const validPrice = rawPrice !== null && rawPrice !== undefined && rawPrice !== '' &&
+                            typeof rawPrice !== 'boolean' && Number.isFinite(Number(rawPrice)) && Number(rawPrice) > 0;
+                        if (!validPrice || parsed?._meta?.analysis_degraded || parsed?._meta?.served_from_cache || parsed?.cached || parsed?.stale) {
+                            shouldCache = false;
+                        }
+                    } catch (_) {
+                        shouldCache = false;
+                    }
+                    if (shouldCache) {
+                        const headers = {};
+                        clone.headers.forEach((value, key) => { headers[key] = value; });
+                        stockResponseCache.set(url, {
+                            body,
+                            status: clone.status,
+                            statusText: clone.statusText,
+                            headers,
+                            savedAt: Date.now()
+                        });
+                        while (stockResponseCache.size > 12) stockResponseCache.delete(stockResponseCache.keys().next().value);
+                    }
                 } catch (_) {}
             }
             return response;

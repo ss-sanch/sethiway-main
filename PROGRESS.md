@@ -89,4 +89,66 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+---
+
+## SW-12 • Combined Local Preview Branch (`gemini/sw-12-preview`)
+
+Submission status: SUBMITTED
+
+- **Base branch / SHA:** `gemini/sw-01b-mobile` at `6d9b52ea2b6156798438d7affc75abfe089cb558`
+- **Integrated accepted app and test diffs (applied without merges; only SW-01/SW-01B history plus this SW-12 entry retained in `PROGRESS.md`):**
+  - `SW-02` (`gemini/sw-02-recovery` at `68ce3b6de445ebcba7203ff1bc5b4be2c51de482`): `sethistock.html`, `sethistock-financial-history.js`, `sethistock-ui-stability.js`, `tests/fixtures/sw02-recovery-fixtures.json`, `tests/test_sw02_price_status_logic.cjs`, `tests/test_sw02_quote_recovery.py`
+  - `SW-04` (`gemini/sw-04-visitor` at `9d47353933946b7e26c6712001d9fc5c5fb44830`): `sethistock.html`, `tests/fixtures/sw04-visitor-fixtures.json`, `tests/test_sw04_visitor_action.py`
+  - `SW-05` (`gemini/sw-05-risk` at `b472519a7d0d90299c218867c6217a22bf4cb555`): `sethistock.html`, `sethiquant.html`, `tests/fixtures/sw05-risk-fixtures.json`, `tests/test_sw05_risk_logic.cjs`, `tests/test_sw05_risk_handoff.py`
+  - `SW-07` (`gemini/sw-07-continue` at `02236b664439c2e0d5ab82f75e55171698c57675`): `index.html`, `tests/fixtures/sw07-continue-fixtures.json`, `tests/test_sw07_continue_logic.cjs`, `tests/test_sw07_continue.py`
+  - `SW-12` integration addition: `tests/test_sw12_preview_integration.py`
+
+### Deliberate Overlap Resolutions (`sethistock.html` & Regression Expectation)
+
+1. **Action row & CSS/placeholder composition (`SW-02` + `SW-04` + `SW-05`):**
+   - Kept `SW-02` offline fallback `<style>` rules and `--` initial placeholders alongside `SW-05` `[hidden] { display: none !important; }` so native `hidden` buttons/panels stay hidden even if CDN CSS is delayed or unavailable.
+   - Composed the ticker action bar (`flex-wrap`, without `xl:flex-nowrap`) containing `#watchlist-btn` (`☆ Save` / `★ Saved`), `#visitor-watchlist-btn` (`Watchlist & Workspace`), `#owner-portfolio-btn` (`＋ Add to Portfolio`, hidden unless signed-in owner), and `#test-risk-link` (`Test risk`, hidden until a validated ticker is active), plus `#stock-watchlist-status` and `#visitor-watchlist-panel`.
+2. **Script helper ordering & lifecycle hooks (`SW-02` + `SW-04` + `SW-05`):**
+   - Placed `SW-04` owner/watchlist helpers and `SW-05` `SETHISTOCK_VALID_TICKER_RE` / `setValidatedRiskTicker` immediately before `function formatSnapshotAge` so both `tests/test_sw02_price_status_logic.cjs` and `tests/test_sw05_risk_logic.cjs` Node VM slice extractions remain intact.
+   - Updated `resetDisplayedDashboard` to clear `setValidatedRiskTicker('')` and `hydrateCachedSnapshot` to validate the ticker via `isValidStockTicker` before activating `Test risk`, while `renderVisitorWatchlistPanel` ignores the `--` placeholder.
+3. **Search submit validation, race protection & retry recovery (`SW-02` + `SW-05`):**
+   - Empty or malformed submit queries now invoke `showRecoveryBanner(...)` so `#error-banner` and `#error-message` both become visible without exposing `#retry-analysis-btn` or `#test-risk-link`.
+   - `fullDataPromise` combines `SW-05` `data.error` / `resolvedStockTicker` checks and `setValidatedRiskTicker(...)` with `SW-02` `resolveAnalysisMarketState` cached fallback and input-edit supersession guards.
+4. **`SW-05` / `SW-04` test alignment (`tests/test_sw05_risk_handoff.py`):**
+   - Updated guest action-row assertions where `Add to Portfolio` (`#owner-portfolio-btn`) is now intentionally hidden for non-owners (`SW-04`), checking separation and keyboard `Tab` flow from `#owner-portfolio-btn` when visible and `#visitor-watchlist-btn` for guests.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+
+- **Inline `<script>` syntax validation (`index.html`, `sethistock.html`, `sethiquant.html`):** parsed cleanly (`1`, `2`, `1` inline script blocks OK).
+- **Existing & integrated Node checks:**
+  - `node tests/test-sethistock-company-drivers.cjs` — PASS
+  - `node tests/test_sw02_price_status_logic.cjs` — PASS
+  - `node tests/test_sw05_risk_logic.cjs` — PASS
+  - `node tests/test_sw07_continue_logic.cjs` — PASS
+- **Feature Playwright suites (synthetic fixtures, local stubbed CDNs/APIs):**
+  - `python3 tests/test_sw02_quote_recovery.py` — PASS (`14` cases)
+  - `python3 tests/test_sw04_visitor_action.py` — PASS (`7` scenarios across `390×844` and `1440×900`, including owner toggle & native `[hidden]` CSS fallback)
+  - `python3 tests/test_sw05_risk_handoff.py` — PASS (`13` scenarios across `390×844` and `1440×900`, including existing position preservation & invalid queries)
+  - `python3 tests/test_sw07_continue.py` — PASS (`11` scenarios across `390×844` and `1440×900`)
+- **Combined `SW-12` Playwright suite (`tests/test_sw12_preview_integration.py`):**
+  - Covered at both `390×844` (mobile) and `1440×900` (desktop) with local stylesheets (`sethiway-header.css`, `sethiquant-layout.css`), local Tailwind CSS utility styles, local SVG Plotly renderer stub, and synthetic JSON fixtures (`6 / 6` PASS):
+    - `combined_guest_journey_mobile_390` & `combined_guest_journey_desktop_1440`: first-visit hidden `Continue` with zero API calls, `MSFT` load + guest `☆ Save` -> `★ Saved` + `Watchlist & Workspace` drawer + `Escape` focus return, delayed `MSFT` -> `AAPL` rapid switch without stale chart/price overwrite, `503` error -> `Retry` recovery on `NVDA`, cached `MSFT` (`$421.10`, `15 Dec 2026, 10:30 UTC` quote timestamp rather than `16:00 UTC` chart timestamp) with zero live analysis price -> `Retry MSFT` live override (`$428.50`), keyboard `Tab` to `Test risk` -> Market Risk Lab run + portfolio import preserving `["NVDA", "AMZN", "VWRP.L"]` (`Existing portfolio kept`), and dated `Continue` (`SethiQuant · Market Risk Lab`, `Visit time only (not price time)`) + keyboard `Clear history` keeping `["MSFT"]` in watchlist.
+    - `owner_with_test_risk_mobile_390` & `owner_with_test_risk_desktop_1440`: owner session shows all four action buttons without horizontal overflow, supports `Tab` from `Add to Portfolio` to `Test risk`, and hides `Add to Portfolio` cleanly on sign-out.
+    - `invalid_query_banner_mobile_390` & `invalid_query_banner_desktop_1440`: whitespace / malformed queries unhide `#error-banner` and `#error-message` while keeping `#retry-analysis-btn` and `#test-risk-link` hidden and issuing zero network calls.
+  - Visual review confirmed across 10 private screenshots (`5` mobile `390×844`, `5` desktop `1440×900`) kept outside the repository in the conversation scratch directory (no binary PNGs committed).
+
+### Limitations & Unavailable Checks
+
+- **External CDN & live network checks unavailable in sandbox:** `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` do not resolve offline (`curl` exit `6`). Consequently `tests/test_sw01_price_chart.py` is **unavailable** here (failed on base with `TimeoutError` waiting for `.scatterlayer path.js-line` because it calls `route.continue_()` on blocked CDN hosts).
+- **Synthetic test stubs:** Playwright verification in `SW-02`, `SW-04`, `SW-05`, `SW-07`, and `SW-12` fulfilled external CDN/Supabase/API endpoints locally using synthetic fixtures and a local Tailwind/Plotly stub rather than live third-party production CDNs, accounts, or market feeds; only a manual Live Server session with real network access exercises live CDNs.
+
+### Live Server Visual Walkthrough (Local Review Only — Do Not Merge/Release)
+
+1. Serve the repository locally on `gemini/sw-12-preview` (e.g. VS Code Live Server on `index.html`, or `python3 -m http.server 8000` opening `http://127.0.0.1:8000/index.html`) in a fresh private window at both desktop (`1440 px`) and mobile (`390 px`).
+2. Confirm `Continue` is hidden on first load, then click **Research Microsoft** (`sethistock.html?ticker=MSFT`). Verify `--` clears once live data loads, guest actions show `☆ Save`, `Watchlist & Workspace`, and `Test risk` without `+ Add to Portfolio`, and click `Watchlist & Workspace` then press `Escape` to confirm focus returns cleanly.
+3. Click `☆ Save` -> `★ Saved`, type `MSFT` and switch rapidly to `AAPL` to confirm `AAPL` price and chart stay authoritative, and test an empty or invalid search (`INVALID!!!`) to confirm the error banner displays cleanly with `Test risk` hidden.
+4. On a loaded ticker, use `Tab` to reach `Test risk` and press `Enter` (`sethiquant.html?ticker=<TICKER>#section-var`); confirm `Hypothetical example` prefill sums to `100%`, run Risk Analysis, then import or add custom positions and revisit `Test risk` to verify `Existing portfolio kept`.
+5. Navigate back to `index.html` and verify dated `Continue` (`Visit time only (not price time)`) and **Clear history** (confirming `sethiWatchlist` stays intact). If signed in as an owner account, verify `+ Add to Portfolio` appears alongside `Test risk` without clipping on `390 px` or `1440 px`.
+
+
 

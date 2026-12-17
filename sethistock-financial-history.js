@@ -690,8 +690,12 @@
             }
         };
 
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') {
+            target.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:700;">Chart unavailable (charting library not loaded).</div>';
+            return;
+        }
         Plotly.react(target, traces, layout, { displayModeBar: false, responsive: true });
-        requestAnimationFrame(() => Plotly.Plots.resize(target));
+        requestAnimationFrame(() => Plotly.Plots?.resize(target));
     }
 
     function toggleExpandedChart(chartId) {
@@ -953,6 +957,7 @@
     function drawSingleMetric(view, id, key, colour, options = {}) {
         const trace = traceForMetric(view, key, options.name || key, colour, options);
         if (!trace) return emptyChart(id);
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') return emptyChart(id, 'Chart unavailable');
         if (!preparePlotContainer(id)) return;
         const layout = chartLayout(view, false);
         if (RATIO_KEYS.has(key)) layout.yaxis.tickformat = '.1f';
@@ -969,6 +974,7 @@
             .map(([key, name, colour]) => traceForMetric(view, key, name, colour, { forceLine: true }))
             .filter(Boolean);
         if (!traces.length) return emptyChart('ind-margins');
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') return emptyChart('ind-margins', 'Chart unavailable');
         if (!preparePlotContainer('ind-margins')) return;
         const layout = chartLayout(view, true);
         layout.yaxis.tickformat = '.1f';
@@ -981,6 +987,7 @@
         if (!study?.available || !study.observations?.length) return emptyChart('ind-pe', researchData ? 'Historical P/E unavailable' : 'Loading valuation history…');
         const observations = filterDatedItems([...study.observations].sort((a, b) => String(a.date).localeCompare(String(b.date))), 'date');
         if (!observations.length) return emptyChart('ind-pe', 'No P/E observations in this window');
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') return emptyChart('ind-pe', 'Chart unavailable');
         const trace = {
             x: observations.map(item => item.date),
             y: observations.map(item => item.pe),
@@ -1008,6 +1015,7 @@
         const events = filterDatedItems([...study.events].sort((a, b) => String(a.earnings_date).localeCompare(String(b.earnings_date))), 'earnings_date')
             .filter(event => finiteNumber(event.surprise_pct) !== null);
         if (!events.length) return emptyChart('ind-earnings', 'No EPS surprise observations in this window');
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') return emptyChart('ind-earnings', 'Chart unavailable');
         const y = events.map(event => Number(event.surprise_pct));
         const trace = {
             x: events.map(event => event.earnings_date),
@@ -1182,6 +1190,11 @@
         const rows = comparisonRows(view, first.key, second.key);
         if (!rows.length) {
             emptyChart(id, 'Annual comparison history unavailable');
+            renderComparisonFooter(view, id);
+            return;
+        }
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') {
+            emptyChart(id, 'Chart unavailable');
             renderComparisonFooter(view, id);
             return;
         }

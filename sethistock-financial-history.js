@@ -34,6 +34,9 @@
     let desiredWindow = 'max';
     let comparisonView = null;
     let expandedChartId = null;
+    let expandedTriggerEl = null;
+    let selectedTranslationKey = null;
+    let latestTranslationModel = null;
     let prefetchGeneration = 0;
     let requestId = 0;
     let requestController = null;
@@ -44,7 +47,19 @@
     const fastEbitdaPromises = new Map();
     const fastEbitdaCache = new Map();
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+    }
+
     function finiteNumber(value) {
+        // Missing/blank disclosures must never be coerced into zero.
+        if (value === null || value === undefined || typeof value === 'boolean') return null;
+        if (typeof value === 'string' && !value.trim()) return null;
         const number = Number(value);
         return Number.isFinite(number) ? number : null;
     }
@@ -67,12 +82,14 @@
         if (number === null) return 'N/A';
         if (RATIO_KEYS.has(key)) return `${number.toFixed(1)}%`;
         if (key === 'shares') return `${compactNumber(number)} shares`;
-        return `$${compactNumber(number)}`;
+        return `${number < 0 ? '-' : ''}$${compactNumber(Math.abs(number))}`;
     }
 
     function normaliseLegacyDate(year) {
-        const match = String(year ?? '').match(/(19|20)\d{2}/);
-        return match ? `${match[0]}-12-31` : String(year ?? '');
+        const text = String(year ?? '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+        const match = text.match(/(19|20)\d{2}/);
+        return match ? `${match[0]}-12-31` : text;
     }
 
     function canonicalSupplementaryTicker(ticker) {
@@ -254,29 +271,54 @@
 
     function buildLegacyView(fin) {
         const years = Array.isArray(fin?.years) ? fin.years.slice() : [];
-        const dates = years.map(normaliseLegacyDate);
+        const explicitDates = Array.isArray(fin?.dates) ? fin.dates : [];
+        const dates = years.map((year, index) => {
+            const explicit = String(explicitDates[index] ?? '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(explicit)) return explicit;
+            return normaliseLegacyDate(year);
+        });
+        const hasExactDateFlags = years.map((year, index) => {
+            const explicit = String(explicitDates[index] ?? '').trim();
+            const rawYear = String(year ?? '').trim();
+            return /^\d{4}-\d{2}-\d{2}$/.test(explicit) || /^\d{4}-\d{2}-\d{2}$/.test(rawYear);
+        });
         const labels = years.map(year => String(year));
+        const revenueValues = Array.isArray(fin?.revenue) ? fin.revenue.slice() : [];
+        const fcfValues = Array.isArray(fin?.fcf) ? fin.fcf.slice() : [];
+        const buildSlots = values => years.map((year, index) => ({
+            end: dates[index] || null,
+            hasExactDate: Boolean(hasExactDateFlags[index]),
+            label: labels[index] || dates[index] || '',
+            value: finiteNumber(values[index])
+        })).filter(slot => slot.end);
         const view = {
             period: 'annual',
             source: 'Legacy annual data',
             sourceType: 'legacy',
             dates,
+            hasExactDateFlags,
             labels,
             years: labels,
+            metricUnits: {
+                revenue: typeof fin?.units?.revenue === 'string' ? fin.units.revenue.trim().toUpperCase() : 'USD',
+                fcf: typeof fin?.units?.fcf === 'string' ? fin.units.fcf.trim().toUpperCase() : 'USD'
+            },
             qualityWarnings: 0,
             periodCount: years.length,
-            revenue: Array.isArray(fin?.revenue) ? fin.revenue.slice() : [],
+            revenue: revenueValues,
             net: Array.isArray(fin?.net) ? fin.net.slice() : [],
             ebitda: Array.isArray(fin?.ebitda) ? fin.ebitda.slice() : [],
             gross_margin: Array.isArray(fin?.gross_margin) ? fin.gross_margin.slice() : [],
             op_margin: Array.isArray(fin?.op_margin) ? fin.op_margin.slice() : [],
             net_margin: Array.isArray(fin?.net_margin) ? fin.net_margin.slice() : [],
-            fcf: Array.isArray(fin?.fcf) ? fin.fcf.slice() : [],
+            fcf: fcfValues,
             ocf: Array.isArray(fin?.ocf) ? fin.ocf.slice() : [],
             capex: Array.isArray(fin?.capex) ? fin.capex.slice() : [],
             cash: Array.isArray(fin?.cash) ? fin.cash.slice() : [],
             debt: Array.isArray(fin?.debt) ? fin.debt.slice() : [],
             shares: Array.isArray(fin?.shares) ? fin.shares.slice() : [],
+            revenueSlots: buildSlots(revenueValues),
+            fcfSlots: buildSlots(fcfValues),
             metricPoints: {}
         };
         Object.keys(FRONTEND_METRICS).forEach(secMetric => {
@@ -294,19 +336,35 @@
         const dateSet = new Set();
         const labelByDate = new Map();
         const metricPoints = {};
+        const metricUnits = {};
+        const seriesSlots = { revenue: [], fcf: [] };
         let qualityWarnings = 0;
 
         for (const [secMetric, frontendKey] of Object.entries(FRONTEND_METRICS)) {
             const metric = payload.metrics?.[secMetric] || {};
+            if (typeof metric.unit === 'string' && metric.unit.trim()) {
+                metricUnits[frontendKey] = metric.unit.trim().toUpperCase();
+            }
             const rawSeries = Array.isArray(metric.series) ? metric.series : [];
             const points = [];
 
             rawSeries.forEach(point => {
                 const end = point?.end;
-                let value = finiteNumber(point?.value);
-                if (!end || value === null) return;
-                if (RATIO_KEYS.has(frontendKey)) value *= 100;
+                if (!end) return;
                 const label = point.label || end;
+                let value = finiteNumber(point?.value);
+                if (frontendKey === 'revenue' || frontendKey === 'fcf') {
+                    seriesSlots[frontendKey].push({
+                        end,
+                        hasExactDate: /^\d{4}-\d{2}-\d{2}$/.test(String(end)),
+                        label,
+                        value
+                    });
+                    dateSet.add(end);
+                    if (!labelByDate.has(end) || secMetric === 'revenue') labelByDate.set(end, label);
+                }
+                if (value === null) return;
+                if (RATIO_KEYS.has(frontendKey)) value *= 100;
                 points.push({ ...point, value, end, label });
                 dateSet.add(end);
                 if (!labelByDate.has(end) || secMetric === 'revenue') labelByDate.set(end, label);
@@ -327,11 +385,14 @@
             dates,
             labels,
             years: labels,
+            metricUnits,
+            revenueSlots: seriesSlots.revenue.sort((a, b) => String(a.end).localeCompare(String(b.end))),
+            fcfSlots: seriesSlots.fcf.sort((a, b) => String(a.end).localeCompare(String(b.end))),
             fiscalCalendar: payload.fiscal_calendar || {},
             storage: payload.storage || null,
             metricPoints,
             qualityWarnings,
-            periodCount: metricPoints.revenue?.length || 0
+            periodCount: metricPoints.revenue?.length || metricPoints.fcf?.length || dates.length || 0
         };
 
         for (const key of Object.values(FRONTEND_METRICS)) {
@@ -377,7 +438,9 @@
 
     function syncPeriodControls(period) {
         document.querySelectorAll('.financial-period-btn').forEach(button => {
-            button.classList.toggle('active', button.dataset.financialPeriod === period);
+            const active = button.dataset.financialPeriod === period;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         const comparisonLabel = document.getElementById('comparison-period-label');
         if (comparisonLabel) comparisonLabel.textContent = humanPeriod(period);
@@ -386,8 +449,15 @@
     function historyDescriptor(view) {
         if (!view) return 'Historical fundamentals unavailable';
         if (view.sourceType !== 'sec') return 'Legacy annual fallback';
-        const points = view.metricPoints?.revenue || [];
-        if (!points.length) return `SEC EDGAR · ${humanPeriod(view.period)}`;
+        const points = view.metricPoints?.revenue?.length
+            ? view.metricPoints.revenue
+            : (view.metricPoints?.fcf || []);
+        if (!points.length) {
+            if (!view.dates?.length) return `SEC EDGAR · ${humanPeriod(view.period)}`;
+            const firstDate = view.labels?.[0] || view.dates[0];
+            const lastDate = view.labels?.[view.labels.length - 1] || view.dates[view.dates.length - 1];
+            return `SEC EDGAR · ${firstDate}–${lastDate} · ${view.dates.length} ${humanPeriod(view.period).toLowerCase()} periods`;
+        }
         const first = points[0]?.label || points[0]?.end;
         const last = points[points.length - 1]?.label || points[points.length - 1]?.end;
         return `SEC EDGAR · ${first}–${last} · ${points.length} ${humanPeriod(view.period).toLowerCase()} periods`;
@@ -619,7 +689,9 @@
 
     function syncWindowControls(windowValue) {
         document.querySelectorAll('.financial-window-btn').forEach(button => {
-            button.classList.toggle('active', String(button.dataset.financialWindow) === String(windowValue));
+            const active = String(button.dataset.financialWindow) === String(windowValue);
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
     }
 
@@ -646,6 +718,10 @@
         if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
         expandedChartId = null;
         document.body.classList.remove('modal-active');
+        if (expandedTriggerEl && typeof expandedTriggerEl.focus === 'function' && expandedTriggerEl.isConnected) {
+            try { expandedTriggerEl.focus({ preventScroll: true }); } catch (_) {}
+        }
+        expandedTriggerEl = null;
     }
 
     function renderExpandedPlot(chartId) {
@@ -694,7 +770,7 @@
         requestAnimationFrame(() => Plotly.Plots.resize(target));
     }
 
-    function toggleExpandedChart(chartId) {
+    function toggleExpandedChart(chartId, triggerEl = null) {
         if (expandedChartId === chartId) {
             closeExpandedChart();
             return;
@@ -706,6 +782,7 @@
         if (!card || !source) return;
 
         expandedChartId = chartId;
+        expandedTriggerEl = triggerEl || document.activeElement || null;
         document.body.classList.add('modal-active');
 
         const title = card.querySelector('h4')?.textContent?.trim() || 'Financial Metric';
@@ -723,11 +800,11 @@
         const earnings = chartId === 'ind-earnings';
         modal.innerHTML = `
             <button id="financial-modal-backdrop" type="button" aria-label="Close expanded chart" style="position:absolute;inset:0;border:0;background:rgba(15,23,42,.48);cursor:default;"></button>
-            <section role="dialog" aria-modal="true" aria-label="${title}" style="position:relative;z-index:1;width:min(1040px,calc(100vw - 72px));height:min(660px,calc(100vh - 96px));background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.22);display:flex;flex-direction:column;overflow:hidden;">
+            <section role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" style="position:relative;z-index:1;width:min(1040px,calc(100vw - 72px));height:min(660px,calc(100vh - 96px));background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.22);display:flex;flex-direction:column;overflow:hidden;">
                 <header style="height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #eef2f7;background:#fff;">
                     <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                        <h3 style="margin:0;color:#334155;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</h3>
-                        ${badge ? `<span style="padding:4px 8px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;">${badge}</span>` : ''}
+                        <h3 style="margin:0;color:#334155;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</h3>
+                        ${badge ? `<span style="padding:4px 8px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;">${escapeHtml(badge)}</span>` : ''}
                     </div>
                     <button id="financial-modal-close" type="button" aria-label="Close expanded chart" style="width:34px;height:34px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#64748b;font-size:20px;line-height:1;cursor:pointer;">×</button>
                 </header>
@@ -738,8 +815,10 @@
             </section>`;
 
         document.body.appendChild(modal);
+        const closeBtn = document.getElementById('financial-modal-close');
         document.getElementById('financial-modal-backdrop')?.addEventListener('click', closeExpandedChart);
-        document.getElementById('financial-modal-close')?.addEventListener('click', closeExpandedChart);
+        closeBtn?.addEventListener('click', closeExpandedChart);
+        closeBtn?.focus?.({ preventScroll: true });
 
         if (earnings) {
             renderEarningsDetail();
@@ -757,7 +836,7 @@
         document.querySelectorAll('.financial-expand-btn').forEach(button => {
             if (button.dataset.financialExpandBound === '1') return;
             button.dataset.financialExpandBound = '1';
-            button.addEventListener('click', () => toggleExpandedChart(button.dataset.chartId));
+            button.addEventListener('click', () => toggleExpandedChart(button.dataset.chartId, button));
         });
     }
 
@@ -1239,6 +1318,752 @@
         renderComparisonFooter(view, id);
     }
 
+    function currencyUnitCode(view, key = 'revenue') {
+        const raw = String(view?.metricUnits?.[key] || '').trim().toUpperCase();
+        if (!raw || raw === 'DOLLARS' || raw === 'US$' || raw === '$') return 'USD';
+        return raw;
+    }
+
+    function currencyPrefixForUnit(unitCode) {
+        if (!unitCode || unitCode === 'USD') return '$';
+        if (unitCode === 'GBP') return '£';
+        if (unitCode === 'EUR') return '€';
+        return `${unitCode} `;
+    }
+
+    function formatCurrencyAmount(value, unitCode = 'USD') {
+        const number = finiteNumber(value);
+        if (number === null) return 'Missing';
+        const prefix = currencyPrefixForUnit(unitCode);
+        const sign = number < 0 ? '-' : '';
+        return `${sign}${prefix}${compactNumber(Math.abs(number))}`;
+    }
+
+    function computeFcfMargin(revenueValue, fcfValue, options = {}) {
+        const revenue = finiteNumber(revenueValue);
+        const fcf = finiteNumber(fcfValue);
+        const revenueUnit = options.revenueUnit || 'USD';
+        const fcfUnit = options.fcfUnit || revenueUnit;
+
+        if (revenueUnit && fcfUnit && revenueUnit !== fcfUnit) {
+            return {
+                marginPct: null,
+                available: false,
+                reasonCode: 'unit_mismatch',
+                reasonLabel: `Unavailable (unit mismatch: ${revenueUnit} vs ${fcfUnit})`
+            };
+        }
+        if (revenue === null && fcf === null) {
+            return {
+                marginPct: null,
+                available: false,
+                reasonCode: 'missing_both',
+                reasonLabel: 'Unavailable (missing revenue and FCF)'
+            };
+        }
+        if (revenue === null) {
+            return {
+                marginPct: null,
+                available: false,
+                reasonCode: 'missing_revenue',
+                reasonLabel: 'Unavailable (missing revenue)'
+            };
+        }
+        if (fcf === null) {
+            return {
+                marginPct: null,
+                available: false,
+                reasonCode: 'missing_fcf',
+                reasonLabel: 'Unavailable (missing FCF)'
+            };
+        }
+        if (revenue <= 0) {
+            return {
+                marginPct: null,
+                available: false,
+                reasonCode: 'non_positive_revenue',
+                reasonLabel: 'Unavailable (non-positive revenue)'
+            };
+        }
+        const marginPct = (100 * fcf) / revenue;
+        if (!Number.isFinite(marginPct)) {
+            return {
+                marginPct: null,
+                available: false,
+                reasonCode: 'invalid_margin',
+                reasonLabel: 'Unavailable'
+            };
+        }
+        return {
+            marginPct,
+            available: true,
+            reasonCode: null,
+            reasonLabel: null
+        };
+    }
+
+    function formatFcfMargin(marginPct) {
+        const number = finiteNumber(marginPct);
+        if (number === null) return 'Unavailable';
+        if (number === 0) return '0%';
+        const abs = Math.abs(number);
+        if (abs < 0.01) return `${number.toPrecision(2)}%`;
+        const digits = abs < 0.1 ? 2 : 1;
+        const rounded = Number(number.toFixed(digits));
+        if (Object.is(rounded, -0) || rounded === 0) {
+            return number < 0 ? `${number.toPrecision(2)}%` : '0%';
+        }
+        const text = rounded.toFixed(digits).replace(/\.0+$/, '');
+        return `${text}%`;
+    }
+
+    function formatMarginShift(deltaPp) {
+        const number = finiteNumber(deltaPp);
+        if (number === null) return 'N/A';
+        if (number === 0) return '0pp';
+        const rounded = Number(number.toFixed(1));
+        if (Object.is(rounded, -0) || rounded === 0) return '0pp';
+        const text = rounded.toFixed(1).replace(/\.0+$/, '');
+        return `${rounded > 0 ? '+' : ''}${text}pp`;
+    }
+
+    function collectTranslationSlots(view, key) {
+        const explicitSlots = key === 'revenue' ? view?.revenueSlots : view?.fcfSlots;
+        if (Array.isArray(explicitSlots) && explicitSlots.length) {
+            return explicitSlots.map(slot => ({
+                end: String(slot?.end || '').trim(),
+                hasExactDate: slot?.hasExactDate !== undefined
+                    ? Boolean(slot.hasExactDate)
+                    : /^\d{4}-\d{2}-\d{2}$/.test(String(slot?.end || '').trim()),
+                label: String(slot?.label || slot?.end || '').trim(),
+                value: finiteNumber(slot?.value)
+            })).filter(slot => slot.end);
+        }
+
+        const points = view?.metricPoints?.[key];
+        if (Array.isArray(points) && points.length) {
+            return points.map(point => {
+                const end = String(point?.end || '').trim();
+                return {
+                    end,
+                    hasExactDate: /^\d{4}-\d{2}-\d{2}$/.test(end),
+                    label: String(point?.label || end).trim(),
+                    value: finiteNumber(point?.value)
+                };
+            }).filter(slot => slot.end);
+        }
+
+        const dates = Array.isArray(view?.dates) ? view.dates : [];
+        const values = Array.isArray(view?.[key]) ? view[key] : [];
+        const labels = Array.isArray(view?.labels) ? view.labels : [];
+        const flags = Array.isArray(view?.hasExactDateFlags) ? view.hasExactDateFlags : [];
+        const slots = [];
+        for (let index = 0; index < dates.length; index += 1) {
+            const end = String(dates[index] || '').trim();
+            if (!end) continue;
+            slots.push({
+                end,
+                hasExactDate: flags[index] !== undefined ? Boolean(flags[index]) : /^\d{4}-\d{2}-\d{2}$/.test(end),
+                label: String(labels[index] || end).trim(),
+                value: finiteNumber(values[index])
+            });
+        }
+        return slots;
+    }
+
+    function collapseTranslationSlots(slots, isAnnual) {
+        const byKey = new Map();
+        (slots || []).forEach((slot, index) => {
+            const key = isAnnual ? annualCategoryLabel(slot, index) : slot.end;
+            const prev = byKey.get(key);
+            if (!prev || String(slot.end) > String(prev.end) || (String(slot.end) === String(prev.end) && slot.value !== null)) {
+                byKey.set(key, { ...slot, key });
+            }
+        });
+        return byKey;
+    }
+
+    function buildFcfTranslationModel(view, windowValue = desiredWindow) {
+        const period = view?.period || 'annual';
+        const isAnnual = period === 'annual';
+        const revenueUnit = currencyUnitCode(view, 'revenue');
+        const fcfUnit = currencyUnitCode(view, 'fcf');
+        const sharedUnit = revenueUnit === fcfUnit ? revenueUnit : null;
+
+        if (!view) {
+            return {
+                period,
+                windowValue,
+                revenueUnit,
+                fcfUnit,
+                sharedUnit,
+                totalPeriodCount: 0,
+                rows: [],
+                summary: buildFcfTranslationSummary([], { period, windowValue, revenueUnit, fcfUnit, sharedUnit })
+            };
+        }
+
+        const revByKey = collapseTranslationSlots(collectTranslationSlots(view, 'revenue'), isAnnual);
+        const fcfByKey = collapseTranslationSlots(collectTranslationSlots(view, 'fcf'), isAnnual);
+        const allKeys = new Set([...revByKey.keys(), ...fcfByKey.keys()]);
+
+        const allRows = [];
+        allKeys.forEach(key => {
+            const revSlot = revByKey.get(key) || null;
+            const fcfSlot = fcfByKey.get(key) || null;
+            let chosen = revSlot || fcfSlot;
+            if (revSlot && fcfSlot && String(fcfSlot.end) > String(revSlot.end)) {
+                chosen = fcfSlot;
+            }
+            const end = chosen?.end || '';
+            if (!end) return;
+            const label = (revSlot?.label && revSlot.label !== end ? revSlot.label : null)
+                || (fcfSlot?.label && fcfSlot.label !== end ? fcfSlot.label : null)
+                || chosen.label
+                || key;
+            const hasExactDate = Boolean(
+                (revSlot && revSlot.end === end && revSlot.hasExactDate)
+                || (fcfSlot && fcfSlot.end === end && fcfSlot.hasExactDate)
+            );
+            const revenue = revSlot ? revSlot.value : null;
+            const fcf = fcfSlot ? fcfSlot.value : null;
+            const margin = computeFcfMargin(revenue, fcf, { revenueUnit, fcfUnit });
+            allRows.push({
+                key,
+                end,
+                hasExactDate,
+                fiscalDateDisplay: hasExactDate ? end : label,
+                label,
+                baseCategory: isAnnual ? key : label,
+                revenue,
+                fcf,
+                revenueUnit,
+                fcfUnit,
+                margin
+            });
+        });
+
+        allRows.sort((a, b) => {
+            const cmp = String(a.end).localeCompare(String(b.end));
+            return cmp !== 0 ? cmp : String(a.key).localeCompare(String(b.key));
+        });
+
+        const categoryCounts = new Map();
+        allRows.forEach(row => {
+            categoryCounts.set(row.baseCategory, (categoryCounts.get(row.baseCategory) || 0) + 1);
+        });
+        allRows.forEach(row => {
+            row.categoryLabel = (categoryCounts.get(row.baseCategory) || 0) > 1
+                ? `${row.baseCategory} (${row.end})`
+                : row.baseCategory;
+        });
+
+        const rows = filterPointsToWindow(allRows, windowValue);
+        const summary = buildFcfTranslationSummary(rows, { period, windowValue, revenueUnit, fcfUnit, sharedUnit });
+        return {
+            period,
+            windowValue,
+            revenueUnit,
+            fcfUnit,
+            sharedUnit,
+            totalPeriodCount: allRows.length,
+            rows,
+            summary
+        };
+    }
+
+    function buildFcfTranslationSummary(rows, context) {
+        const latest = rows.length ? rows[rows.length - 1] : null;
+        const validMarginRows = rows.filter(row => row.margin?.available);
+        const comparableRows = rows.filter(row => row.revenue !== null && row.fcf !== null);
+        const positiveRevRows = rows.filter(row => row.revenue !== null && row.revenue > 0);
+        const validFcfRows = rows.filter(row => row.fcf !== null);
+
+        let windowStatLabel = 'Window Margin Avg';
+        let windowStatValue = 'Unavailable';
+        let windowStatMeta = 'No period with positive revenue & reported FCF';
+        let windowStatTone = 'text-amber-700';
+
+        if (validMarginRows.length >= 2) {
+            const avgMargin = validMarginRows.reduce((sum, row) => sum + row.margin.marginPct, 0) / validMarginRows.length;
+            const firstValid = validMarginRows[0];
+            const lastValid = validMarginRows[validMarginRows.length - 1];
+            const marginShift = lastValid.margin.marginPct - firstValid.margin.marginPct;
+            windowStatLabel = `Window Margin Avg (${validMarginRows.length})`;
+            windowStatValue = formatFcfMargin(avgMargin);
+            windowStatMeta = `Shift ${formatMarginShift(marginShift)} (${firstValid.label} → ${lastValid.label})`;
+            windowStatTone = avgMargin < 0 ? 'text-red-600' : 'text-emerald-700';
+        } else if (validMarginRows.length === 1) {
+            windowStatLabel = 'Valid Margin Periods';
+            windowStatValue = formatFcfMargin(validMarginRows[0].margin.marginPct);
+            windowStatMeta = `1 of ${rows.length} periods (${validMarginRows[0].label})`;
+            windowStatTone = validMarginRows[0].margin.marginPct < 0 ? 'text-red-600' : 'text-emerald-700';
+        } else if (!rows.length) {
+            windowStatValue = 'N/A';
+            windowStatMeta = 'No periods in selected window';
+            windowStatTone = 'text-gray-400';
+        }
+
+        let verdictText = 'No revenue or FCF history available';
+        let verdictTone = 'neutral';
+
+        if (rows.length === 1 && latest) {
+            if (latest.margin.available) {
+                verdictText = latest.fcf < 0
+                    ? `1 period · Negative FCF (${formatCurrencyAmount(latest.fcf, latest.fcfUnit)}, ${formatFcfMargin(latest.margin.marginPct)})`
+                    : `1 period · FCF margin ${formatFcfMargin(latest.margin.marginPct)}`;
+                verdictTone = latest.fcf < 0 ? 'negative' : 'positive';
+            } else {
+                verdictText = `1 period · ${latest.margin.reasonLabel}`;
+                verdictTone = 'warning';
+            }
+        } else if (rows.length >= 2) {
+            if (comparableRows.length >= 2) {
+                const first = comparableRows[0];
+                const last = comparableRows[comparableRows.length - 1];
+                const revDelta = last.revenue - first.revenue;
+                const fcfDelta = last.fcf - first.fcf;
+                const revPct = first.revenue > 0 ? ((revDelta / first.revenue) * 100) : null;
+                const revDeltaLabel = revPct !== null
+                    ? `${revPct >= 0 ? '+' : ''}${revPct.toFixed(1).replace(/\.0+$/, '')}%`
+                    : `${revDelta >= 0 ? '+' : '-'}${formatCurrencyAmount(Math.abs(revDelta), context.revenueUnit)}`;
+
+                if (revDelta > 0) {
+                    if (fcfDelta > 0 && last.fcf > 0) {
+                        verdictText = `Revenue ${revDeltaLabel} translated into higher FCF`;
+                        verdictTone = 'positive';
+                    } else if (fcfDelta > 0 && last.fcf === 0) {
+                        verdictText = `Revenue ${revDeltaLabel}; FCF improved to ${formatCurrencyAmount(0, last.fcfUnit)}`;
+                        verdictTone = 'neutral';
+                    } else if (fcfDelta > 0 && last.fcf < 0) {
+                        verdictText = `Revenue ${revDeltaLabel}; FCF narrowed to ${formatCurrencyAmount(last.fcf, last.fcfUnit)}`;
+                        verdictTone = 'warning';
+                    } else if (last.fcf < 0) {
+                        verdictText = `Revenue ${revDeltaLabel}, but FCF is negative (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
+                        verdictTone = 'warning';
+                    } else if (fcfDelta === 0) {
+                        verdictText = `Revenue ${revDeltaLabel}, while FCF stayed flat (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
+                        verdictTone = 'warning';
+                    } else {
+                        verdictText = `Revenue ${revDeltaLabel}, while FCF trailed (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
+                        verdictTone = 'warning';
+                    }
+                } else if (revDelta === 0) {
+                    if (fcfDelta > 0) {
+                        verdictText = `Revenue held steady; FCF improved (${first.label} → ${last.label})`;
+                        verdictTone = 'positive';
+                    } else if (fcfDelta === 0) {
+                        verdictText = `Revenue and FCF unchanged (${first.label} → ${last.label})`;
+                        verdictTone = 'neutral';
+                    } else {
+                        verdictText = `Revenue held steady, while FCF fell (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
+                        verdictTone = last.fcf < 0 ? 'negative' : 'warning';
+                    }
+                } else {
+                    if (fcfDelta > 0) {
+                        verdictText = `FCF improved despite softer revenue (${first.label} → ${last.label})`;
+                        verdictTone = 'positive';
+                    } else if (fcfDelta === 0) {
+                        verdictText = `Revenue fell while FCF held (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
+                        verdictTone = last.fcf < 0 ? 'negative' : 'warning';
+                    } else {
+                        verdictText = `Revenue and FCF both fell (${first.label} → ${last.label})`;
+                        verdictTone = last.fcf < 0 ? 'negative' : 'warning';
+                    }
+                }
+            } else if (positiveRevRows.length === 0 && validFcfRows.length > 0) {
+                verdictText = 'FCF margin unavailable (non-positive or missing revenue)';
+                verdictTone = 'warning';
+            } else {
+                verdictText = 'Sparse or incomplete periods · inspect period table';
+                verdictTone = 'neutral';
+            }
+        }
+
+        return {
+            latest,
+            validMarginCount: validMarginRows.length,
+            windowStatLabel,
+            windowStatValue,
+            windowStatMeta,
+            windowStatTone,
+            verdictText,
+            verdictTone
+        };
+    }
+
+    function formatSelectedRowReadout(row) {
+        if (!row) return 'Select or inspect a reporting period below for exact figures, fiscal dates and units.';
+        const revText = row.revenue === null
+            ? 'Missing'
+            : `${formatCurrencyAmount(row.revenue, row.revenueUnit)} (${row.revenueUnit})`;
+        const fcfText = row.fcf === null
+            ? 'Missing'
+            : `${formatCurrencyAmount(row.fcf, row.fcfUnit)} (${row.fcfUnit})`;
+        const marginText = row.margin.available
+            ? formatFcfMargin(row.margin.marginPct)
+            : row.margin.reasonLabel;
+        const dateNote = row.hasExactDate ? `fiscal date ${row.end}` : `period ${row.label}`;
+        return `${row.label} (${dateNote}): Revenue ${revText} · Free Cash Flow ${fcfText} · FCF Margin ${marginText}`;
+    }
+
+    function selectFcfTranslationRow(rowKey) {
+        const model = latestTranslationModel;
+        if (!model || !model.rows.length) return;
+        const match = model.rows.find(row => row.key === rowKey) || model.rows[model.rows.length - 1];
+        selectedTranslationKey = match?.key || null;
+
+        const readout = document.getElementById('fcf-translation-selected-readout');
+        if (readout) readout.textContent = formatSelectedRowReadout(match);
+
+        document.querySelectorAll('#fcf-translation-table-body .fcf-trans-row').forEach(tr => {
+            const active = tr.dataset.fcfRowKey === selectedTranslationKey;
+            tr.setAttribute('aria-selected', active ? 'true' : 'false');
+            const btn = tr.querySelector('.fcf-trans-row-btn');
+            if (btn) btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
+    function bindFcfTranslationInteractions() {
+        const toggleBtn = document.getElementById('fcf-translation-table-toggle');
+        const tableWrap = document.getElementById('fcf-translation-table-wrap');
+        if (toggleBtn && tableWrap && toggleBtn.dataset.bound !== '1') {
+            toggleBtn.dataset.bound = '1';
+            toggleBtn.addEventListener('click', () => {
+                const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+                const next = !expanded;
+                toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+                toggleBtn.textContent = next ? 'Compact table' : 'Expand table';
+                tableWrap.classList.toggle('max-h-48', !next);
+                tableWrap.classList.toggle('overflow-y-auto', !next);
+            });
+        }
+
+        const tbody = document.getElementById('fcf-translation-table-body');
+        if (tbody && tbody.dataset.bound !== '1') {
+            tbody.dataset.bound = '1';
+            tbody.addEventListener('click', event => {
+                const rowEl = event.target.closest?.('.fcf-trans-row');
+                if (!rowEl?.dataset?.fcfRowKey) return;
+                selectFcfTranslationRow(rowEl.dataset.fcfRowKey);
+            });
+        }
+    }
+
+    function drawFcfTranslationCharts(view, model) {
+        const revFcfId = 'fcf-trans-rev-fcf';
+        const marginId = 'fcf-trans-margin';
+        const rows = model.rows;
+
+        const hasAnyCashOrRev = rows.some(row => row.revenue !== null || row.fcf !== null);
+        if (!hasAnyCashOrRev) {
+            emptyChart(revFcfId, 'Revenue and free cash flow data unavailable for this window');
+        } else if (preparePlotContainer(revFcfId)) {
+            const revUnitLabel = model.revenueUnit;
+            const fcfUnitLabel = model.fcfUnit;
+            const customdata = rows.map(row => [
+                row.label,
+                row.fiscalDateDisplay,
+                row.revenue === null ? 'Missing' : `${formatCurrencyAmount(row.revenue, row.revenueUnit)} (${row.revenueUnit})`,
+                row.fcf === null ? 'Missing' : `${formatCurrencyAmount(row.fcf, row.fcfUnit)} (${row.fcfUnit})`,
+                row.margin.available ? formatFcfMargin(row.margin.marginPct) : row.margin.reasonLabel
+            ]);
+            const traces = [
+                {
+                    x: rows.map(row => row.categoryLabel),
+                    y: rows.map(row => row.revenue),
+                    type: 'bar',
+                    name: `Revenue (${revUnitLabel})`,
+                    marker: { color: '#2563eb', line: { width: 0 } },
+                    text: rows.map(row => row.revenue === null ? 'Missing' : formatCurrencyAmount(row.revenue, row.revenueUnit)),
+                    textposition: 'none',
+                    cliponaxis: false,
+                    customdata,
+                    hovertemplate: '<b>%{customdata[0]}</b> · %{customdata[1]}<br>Revenue: %{customdata[2]}<extra></extra>'
+                },
+                {
+                    x: rows.map(row => row.categoryLabel),
+                    y: rows.map(row => row.fcf),
+                    type: 'bar',
+                    name: `Free Cash Flow (${fcfUnitLabel})`,
+                    marker: {
+                        color: rows.map(row => row.fcf !== null && row.fcf < 0 ? '#dc2626' : '#059669'),
+                        line: { width: 0 }
+                    },
+                    text: rows.map(row => row.fcf === null ? 'Missing' : formatCurrencyAmount(row.fcf, row.fcfUnit)),
+                    textposition: 'none',
+                    cliponaxis: false,
+                    customdata,
+                    hovertemplate: '<b>%{customdata[0]}</b> · %{customdata[1]}<br>Free Cash Flow: %{customdata[3]}<br>FCF Margin: %{customdata[4]}<extra></extra>'
+                }
+            ];
+            const layout = chartLayout(view, true);
+            layout.barmode = 'group';
+            layout.margin = { t: 8, r: 10, b: 48, l: 52 };
+            layout.xaxis = {
+                type: 'category',
+                showgrid: false,
+                nticks: view.period === 'annual' ? 10 : 8,
+                tickfont: { color: '#64748b', size: 10 },
+                automargin: true
+            };
+            layout.yaxis = {
+                showgrid: true,
+                gridcolor: '#f1f5f9',
+                zeroline: true,
+                zerolinecolor: '#64748b',
+                zerolinewidth: 1.5,
+                tickformat: '~s',
+                title: { text: model.sharedUnit || `${revUnitLabel} / ${fcfUnitLabel}`, font: { size: 10, color: '#64748b' } },
+                tickfont: { color: '#64748b', size: 10 },
+                automargin: true
+            };
+            layout.legend = { orientation: 'h', xanchor: 'center', x: 0.5, y: -0.24, font: { size: 10 } };
+            const revFcfPlot = document.getElementById(revFcfId);
+            if (typeof Plotly !== 'undefined' && typeof Plotly.react === 'function') {
+                Plotly.react(revFcfId, traces, layout, { displayModeBar: false, responsive: true });
+                if (revFcfPlot && typeof revFcfPlot.on === 'function' && revFcfPlot.dataset.fcfClickBound !== '1') {
+                    revFcfPlot.dataset.fcfClickBound = '1';
+                    revFcfPlot.on('plotly_click', event => {
+                        const idx = event?.points?.[0]?.pointIndex;
+                        const row = Number.isInteger(idx) ? latestTranslationModel?.rows?.[idx] : null;
+                        if (row) selectFcfTranslationRow(row.key);
+                    });
+                }
+            }
+        }
+
+        const validMarginRows = rows.filter(row => row.margin.available);
+        if (!validMarginRows.length) {
+            let emptyMessage = 'FCF margin unavailable (requires positive revenue and reported FCF)';
+            if (rows.some(row => row.margin.reasonCode === 'unit_mismatch')) {
+                emptyMessage = 'FCF margin unavailable (revenue and FCF currency units differ)';
+            } else if (rows.some(row => row.margin.reasonCode === 'non_positive_revenue')) {
+                emptyMessage = 'FCF margin unavailable (non-positive revenue)';
+            } else if (rows.some(row => row.margin.reasonCode === 'missing_fcf')) {
+                emptyMessage = 'FCF margin unavailable (free cash flow missing)';
+            } else if (rows.some(row => row.margin.reasonCode === 'missing_revenue')) {
+                emptyMessage = 'FCF margin unavailable (revenue missing)';
+            }
+            emptyChart(marginId, emptyMessage);
+        } else if (preparePlotContainer(marginId)) {
+            const customdata = rows.map(row => [
+                row.label,
+                row.fiscalDateDisplay,
+                row.margin.available ? formatFcfMargin(row.margin.marginPct) : row.margin.reasonLabel,
+                row.revenue === null ? 'Missing' : formatCurrencyAmount(row.revenue, row.revenueUnit),
+                row.fcf === null ? 'Missing' : formatCurrencyAmount(row.fcf, row.fcfUnit)
+            ]);
+            const traces = [
+                {
+                    x: rows.map(row => row.categoryLabel),
+                    y: rows.map(row => row.margin.available ? Number(row.margin.marginPct.toFixed(4)) : null),
+                    type: 'bar',
+                    name: 'FCF Margin (%)',
+                    marker: {
+                        color: rows.map(row => !row.margin.available ? 'rgba(148,163,184,0.25)' : (row.margin.marginPct < 0 ? '#dc2626' : '#059669')),
+                        line: { width: 0 }
+                    },
+                    text: rows.map(row => row.margin.available ? formatFcfMargin(row.margin.marginPct) : ''),
+                    textposition: 'none',
+                    cliponaxis: false,
+                    customdata,
+                    hovertemplate: '<b>%{customdata[0]}</b> · %{customdata[1]}<br>FCF Margin: %{customdata[2]}<br>Revenue: %{customdata[3]} · FCF: %{customdata[4]}<extra></extra>'
+                }
+            ];
+            const layout = chartLayout(view, false);
+            layout.margin = { t: 8, r: 10, b: 34, l: 52 };
+            layout.xaxis = {
+                type: 'category',
+                showgrid: false,
+                nticks: view.period === 'annual' ? 10 : 8,
+                tickfont: { color: '#64748b', size: 10 },
+                automargin: true
+            };
+            layout.yaxis = {
+                showgrid: true,
+                gridcolor: '#f1f5f9',
+                zeroline: true,
+                zerolinecolor: '#64748b',
+                zerolinewidth: 1.5,
+                tickformat: '.1f',
+                ticksuffix: '%',
+                title: { text: 'FCF Margin (%)', font: { size: 10, color: '#64748b' } },
+                tickfont: { color: '#64748b', size: 10 },
+                automargin: true
+            };
+            const marginPlot = document.getElementById(marginId);
+            if (typeof Plotly !== 'undefined' && typeof Plotly.react === 'function') {
+                Plotly.react(marginId, traces, layout, { displayModeBar: false, responsive: true });
+                if (marginPlot && typeof marginPlot.on === 'function' && marginPlot.dataset.fcfClickBound !== '1') {
+                    marginPlot.dataset.fcfClickBound = '1';
+                    marginPlot.on('plotly_click', event => {
+                        const idx = event?.points?.[0]?.pointIndex;
+                        const row = Number.isInteger(idx) ? latestTranslationModel?.rows?.[idx] : null;
+                        if (row) selectFcfTranslationRow(row.key);
+                    });
+                }
+            }
+        }
+    }
+
+    function renderFcfTranslationView(view, windowValue = desiredWindow) {
+        const section = document.getElementById('financial-fcf-translation');
+        if (!section) return;
+
+        bindFcfTranslationInteractions();
+        const model = buildFcfTranslationModel(view, windowValue);
+        latestTranslationModel = model;
+
+        const periodText = humanPeriod(model.period);
+        const windowText = windowValue === 'max' ? 'MAX' : `${windowValue}Y`;
+        const periodBadge = document.getElementById('fcf-translation-period-badge');
+        if (periodBadge) periodBadge.textContent = `${periodText} · ${windowText}`;
+
+        const unitText = model.sharedUnit
+            ? `${model.sharedUnit} (${currencyPrefixForUnit(model.sharedUnit).trim()})`
+            : `${model.revenueUnit} / ${model.fcfUnit}`;
+        const unitsBadge = document.getElementById('fcf-translation-units-badge');
+        if (unitsBadge) unitsBadge.textContent = `${unitText} · Margin (%)`;
+
+        const revFcfUnitEl = document.getElementById('fcf-trans-rev-fcf-unit');
+        if (revFcfUnitEl) revFcfUnitEl.textContent = unitText;
+        const colRevUnit = document.getElementById('fcf-trans-col-rev-unit');
+        if (colRevUnit) colRevUnit.textContent = model.revenueUnit;
+        const colFcfUnit = document.getElementById('fcf-trans-col-fcf-unit');
+        if (colFcfUnit) colFcfUnit.textContent = model.fcfUnit;
+
+        ['fcf-trans-rev-fcf', 'fcf-trans-margin'].forEach(chartId => {
+            const badge = document.getElementById(`fin-period-${chartId}`);
+            if (badge) badge.textContent = periodText;
+        });
+
+        const verdictEl = document.getElementById('fcf-translation-verdict');
+        if (verdictEl) {
+            verdictEl.textContent = model.summary.verdictText;
+            const toneStyles = {
+                positive: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+                warning: 'border-amber-200 bg-amber-50 text-amber-800',
+                negative: 'border-red-200 bg-red-50 text-red-700',
+                neutral: 'border-slate-200 bg-slate-50 text-slate-700'
+            };
+            verdictEl.className = `inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold ${toneStyles[model.summary.verdictTone] || toneStyles.neutral}`;
+        }
+
+        const latest = model.summary.latest;
+        const latestMeta = latest
+            ? (latest.hasExactDate ? `${latest.label} · ${latest.end}` : latest.label)
+            : 'No period available';
+
+        const revEl = document.getElementById('fcf-trans-stat-rev');
+        const revMetaEl = document.getElementById('fcf-trans-stat-rev-meta');
+        if (revEl) {
+            revEl.textContent = latest ? formatCurrencyAmount(latest.revenue, latest.revenueUnit) : 'N/A';
+            revEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${latest?.revenue === null ? 'text-gray-400' : (latest?.revenue < 0 ? 'text-red-600' : 'text-gray-900')}`;
+        }
+        if (revMetaEl) revMetaEl.textContent = latest ? `${latestMeta} (${model.revenueUnit})` : 'No period available';
+
+        const fcfEl = document.getElementById('fcf-trans-stat-fcf');
+        const fcfMetaEl = document.getElementById('fcf-trans-stat-fcf-meta');
+        if (fcfEl) {
+            fcfEl.textContent = latest ? formatCurrencyAmount(latest.fcf, latest.fcfUnit) : 'N/A';
+            fcfEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${
+                latest?.fcf === null
+                    ? 'text-gray-400'
+                    : latest?.fcf < 0
+                        ? 'text-red-600'
+                        : latest?.fcf > 0
+                            ? 'text-emerald-700'
+                            : 'text-gray-700'
+            }`;
+        }
+        if (fcfMetaEl) fcfMetaEl.textContent = latest ? `${latestMeta} (${model.fcfUnit})` : 'No period available';
+
+        const marginEl = document.getElementById('fcf-trans-stat-margin');
+        const marginMetaEl = document.getElementById('fcf-trans-stat-margin-meta');
+        if (marginEl) {
+            marginEl.textContent = latest
+                ? (latest.margin.available ? formatFcfMargin(latest.margin.marginPct) : 'Unavailable')
+                : 'N/A';
+            marginEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${
+                !latest
+                    ? 'text-gray-400'
+                    : !latest.margin.available
+                        ? 'text-amber-700'
+                        : latest.margin.marginPct < 0
+                            ? 'text-red-600'
+                            : 'text-emerald-700'
+            }`;
+        }
+        if (marginMetaEl) {
+            marginMetaEl.textContent = latest
+                ? (latest.margin.available ? `${latestMeta} · 100 × FCF / Revenue` : latest.margin.reasonLabel)
+                : '100 × FCF / Revenue';
+        }
+
+        const winLabelEl = document.getElementById('fcf-trans-stat-window-label');
+        const winEl = document.getElementById('fcf-trans-stat-window');
+        const winMetaEl = document.getElementById('fcf-trans-stat-window-meta');
+        if (winLabelEl) winLabelEl.textContent = model.summary.windowStatLabel;
+        if (winEl) {
+            winEl.textContent = model.summary.windowStatValue;
+            winEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${model.summary.windowStatTone}`;
+        }
+        if (winMetaEl) winMetaEl.textContent = model.summary.windowStatMeta;
+
+        drawFcfTranslationCharts(view, model);
+
+        const tbody = document.getElementById('fcf-translation-table-body');
+        if (tbody) {
+            if (!model.rows.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-gray-400 font-semibold">No aligned revenue or free cash flow periods in this window.</td></tr>';
+            } else {
+                const descRows = model.rows.slice().reverse();
+                tbody.innerHTML = descRows.map(row => {
+                    const revDisplay = formatCurrencyAmount(row.revenue, row.revenueUnit);
+                    const fcfDisplay = formatCurrencyAmount(row.fcf, row.fcfUnit);
+                    const marginDisplay = row.margin.available ? formatFcfMargin(row.margin.marginPct) : 'Unavailable';
+                    const revTone = row.revenue === null ? 'text-gray-400 italic' : (row.revenue < 0 ? 'text-red-600 font-bold' : 'text-gray-900 font-semibold');
+                    const fcfTone = row.fcf === null ? 'text-gray-400 italic' : (row.fcf < 0 ? 'text-red-600 font-bold' : (row.fcf > 0 ? 'text-emerald-700 font-semibold' : 'text-gray-700 font-semibold'));
+                    const marginTone = !row.margin.available ? 'text-amber-700 font-semibold' : (row.margin.marginPct < 0 ? 'text-red-600 font-bold' : 'text-emerald-700 font-bold');
+                    const marginTitle = row.margin.available ? '' : ` title="${escapeHtml(row.margin.reasonLabel)}"`;
+                    const dateSub = row.hasExactDate && row.label !== row.end
+                        ? `<span class="block text-[10px] font-medium text-gray-400"><time datetime="${escapeHtml(row.end)}">${escapeHtml(row.end)}</time></span>`
+                        : (row.hasExactDate ? `<span class="sr-only">${escapeHtml(row.end)}</span>` : '');
+                    const reasonSub = !row.margin.available
+                        ? `<span class="block text-[10px] font-medium text-amber-700">${escapeHtml(row.margin.reasonLabel.replace(/^Unavailable\s*/i, ''))}</span>`
+                        : '';
+                    return `<tr class="fcf-trans-row border-t border-gray-100 hover:bg-blue-50/40" data-fcf-row-key="${escapeHtml(row.key)}" aria-selected="false">
+                        <td class="py-2 px-2.5 sm:px-3">
+                            <button type="button" class="fcf-trans-row-btn text-left font-bold text-gray-800 hover:text-blue-700" aria-pressed="false" data-fcf-row-key="${escapeHtml(row.key)}">
+                                <span>${escapeHtml(row.label)}</span>
+                                ${dateSub}
+                            </button>
+                        </td>
+                        <td class="py-2 px-2.5 sm:px-3 text-right tabular-nums ${revTone}">${escapeHtml(revDisplay)}</td>
+                        <td class="py-2 px-2.5 sm:px-3 text-right tabular-nums ${fcfTone}">${escapeHtml(fcfDisplay)}</td>
+                        <td class="py-2 px-2.5 sm:px-3 text-right tabular-nums ${marginTone}"${marginTitle}>${escapeHtml(marginDisplay)}${reasonSub}</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        const keptKey = selectedTranslationKey && model.rows.some(row => row.key === selectedTranslationKey)
+            ? selectedTranslationKey
+            : (model.rows[model.rows.length - 1]?.key || null);
+        if (keptKey) {
+            selectFcfTranslationRow(keptKey);
+        } else {
+            selectedTranslationKey = null;
+            const readout = document.getElementById('fcf-translation-selected-readout');
+            if (readout) readout.textContent = 'No aligned revenue or free cash flow periods in this window.';
+        }
+
+        if (expandedChartId === 'fcf-trans-rev-fcf' || expandedChartId === 'fcf-trans-margin') {
+            requestAnimationFrame(() => renderExpandedPlot(expandedChartId));
+        }
+    }
+
     function renderFinancialComparisons(view) {
         if (!view || view.period !== 'annual') return;
         drawComparison(view, 'comp-rev-net',
@@ -1258,6 +2083,7 @@
 
     function renderFinancialCharts(view) {
         if (!view) return;
+        renderFcfTranslationView(view, desiredWindow);
         drawSingleMetric(view, 'ind-rev', 'revenue', '#3b82f6', { name: 'Revenue' });
         drawSingleMetric(view, 'ind-ebitda', 'ebitda', '#0f766e', { name: 'EBITDA' });
         drawSingleMetric(view, 'ind-net', 'net', '#a855f7', { name: 'Net Income' });
@@ -1324,7 +2150,7 @@
             const payload = await fetchSecHistoryPayload(ticker, period);
             if (generation !== prefetchGeneration || ticker !== String(state.ticker || '').trim().toUpperCase()) return null;
             const view = transformSecPayload(payload);
-            if (!view.metricPoints.revenue?.length) return null;
+            if (!view.metricPoints.revenue?.length && !view.metricPoints.fcf?.length && !view.dates?.length) return null;
             rememberFinancialView(key, view);
             return view;
         } catch (error) {
@@ -1366,7 +2192,9 @@
             const payload = await fetchSecHistoryPayload(ticker, period, requestController.signal);
             if (thisRequest !== requestId) return null;
             const view = transformSecPayload(payload);
-            if (!view.metricPoints.revenue?.length) throw new Error('Revenue history unavailable.');
+            if (!view.metricPoints.revenue?.length && !view.metricPoints.fcf?.length && !view.dates?.length) {
+                throw new Error('Historical fundamentals unavailable.');
+            }
             rememberFinancialView(key, view);
             if (ticker === String(state.ticker || '').trim().toUpperCase() && desiredPeriod === period) {
                 renderView(view);
@@ -1397,6 +2225,8 @@
         prefetchGeneration += 1;
         desiredWindow = 'max';
         comparisonView = null;
+        selectedTranslationKey = null;
+        latestTranslationModel = null;
         closeExpandedChart();
         financialTicker = ticker;
         const supplementaryTicker = canonicalSupplementaryTicker(ticker);
@@ -1470,6 +2300,7 @@
     });
 
     bindExpandButtons();
+    bindFcfTranslationInteractions();
 
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && expandedChartId) toggleExpandedChart(expandedChartId);
@@ -1480,6 +2311,8 @@
         requestId += 1;
         if (requestController) requestController.abort();
         requestController = null;
+        selectedTranslationKey = null;
+        latestTranslationModel = null;
         closeExpandedChart();
     });
 
@@ -1487,6 +2320,7 @@
     // rest of SethiStock to the implementation details of this module.
     window.SethiStockFinancialHistory = {
         get period() { return desiredPeriod; },
+        get window() { return desiredWindow; },
         get source() { return displayedView?.sourceType || null; },
         get periodCount() { return displayedView?.periodCount || 0; },
         primeInitialData,

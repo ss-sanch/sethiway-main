@@ -89,4 +89,41 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+---
+
+## SW-13 • SethiStock Cash Translation (Revenue vs FCF & FCF Margin) • 17 December 2026
+
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-13`
+- **Output branch**: `gemini/sw-13-trends`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Synthetic fixture source**: `tests/fixtures/sw13-trends-fixtures.json` (synthetic `MSFT` Annual/Quarterly/TTM, `NEGF` negative cash flow with `200` revenue / `-10` FCF -> `-5%`, `SPRS` sparse/missing/non-positive revenue & single-period quarterly, and `ZERO` all-zero revenue histories; no live production data touched)
+
+### What changed
+- Extended `Key Financial Metrics` in `sethistock.html` and `sethistock-financial-history.js` with a compact **Cash Translation** panel (`#financial-fcf-translation`) answering whether revenue growth translates into free cash flow without duplicating existing metric cards or triggering extra API requests:
+  - Reuses the existing SEC/legacy financial history views (`displayedView`), period controls (`Annual`, `Quarterly`, `TTM`), window controls (`1Y`, `3Y`, `5Y`, `10Y`, `MAX`), Plotly rendering helpers, and expand modal (`toggleExpandedChart`).
+  - Plots **Revenue vs Free Cash Flow** (`#fcf-trans-rev-fcf`, USD / currency units) and **FCF Margin** (`#fcf-trans-margin`, `100 × FCF / revenue` in `%`) separately across aligned reporting periods, with a keyboard-accessible period readout and values table (`#fcf-translation-table`) showing period labels, exact fiscal dates (`YYYY-MM-DD` when supplied), units, and margin status.
+  - Fixed `finiteNumber` in `sethistock-financial-history.js` and `cachedFinancialSeries` in `sethistock.html` so missing/blank values (`null`, `undefined`, `''`, `'N/A'`, booleans) remain `null` (`Missing`) instead of coercing to `0`, negative FCF is preserved (`-$10`), and FCF margin is marked `Unavailable` for missing or non-positive revenue (`<= 0`), missing FCF, or mismatched currency units.
+  - Kept all existing valuation logic (`calculateDCF`, `calculateLBO`, `sethistock-valuation-v2.js`) untouched and included zero paid features, copied assets, or trading recommendations.
+- Added synthetic fixtures (`tests/fixtures/sw13-trends-fixtures.json`), Node VM logic checks (`tests/test_sw13_trends_logic.cjs`), and Playwright browser checks (`tests/test_sw13_trends.py`).
+
+### Verification evidence
+1. **Syntax & Node checks**:
+   - `node --check sethistock-financial-history.js` and VM parse of all `2` inline `<script>` blocks in `sethistock.html` — passed.
+   - `node tests/test_sw13_trends_logic.cjs` — `SW-13 Node Cash Translation logic checks passed.` (verifies `200` revenue / `-10` FCF -> `-5%`, `200` revenue / `0` FCF -> `0%`, non-positive revenue & missing value distinction, Annual vs Quarterly alignment, window slicing, sparse histories, non-fabricated legacy dates, and intact valuation functions).
+   - `node tests/test-sethistock-company-drivers.cjs` — `Phase 3E Company Drivers regression checks passed.`
+2. **Playwright Chromium verification (`python3 tests/test_sw13_trends.py`)** — `SW-13 Playwright verification passed (2 / 2 viewports).` (`26 / 26` checks passed at `390×844` mobile and `26 / 26` passed at `1440×900` desktop, plus `320×844` section fit check, `0` console/page errors, `0` blocked external requests, `0 px` horizontal overflow):
+   - `MSFT`: `Annual · MAX` (`6` periods, `$272.4bn` rev, `$78.5bn` FCF, `28.8%` margin, fiscal date `2025-06-30`), `Quarterly · MAX` (`6` quarters, 1 SEC request), `1Y` window filter (`5` quarters, 0 SEC requests), `TTM`, cached `Annual` reuse (0 extra requests), keyboard row selection readout, expand modal + `Escape` focus return, and live Valuation v2 / LBO outputs intact.
+   - `NEGF`: `200` revenue and `-10` FCF displays `$200`, `-$10`, and **`-5%`** across both `Annual` and `Quarterly`, while `0` FCF displays `$0` and `0%`.
+   - `SPRS`: preserves sparse gaps, negative revenue (`-$25`), zero revenue (`$0` -> margin `Unavailable (non-positive revenue)`), `Missing` revenue/FCF vs `$0` FCF (`0%` in `FY2025`), accurate delta verdict (`Revenue +$200; FCF improved to $0`), and `1`-period `Quarterly` (`-5%`).
+   - `ZERO`: renders Revenue vs FCF (`$0` vs `-$10`/`-$20`) and marks FCF Margin chart unavailable with no fabricated `0%` margin.
+   - Private screenshots inspected at both `390×844` and `1440×900` (held outside the repository in the conversation scratch directory).
+
+### Unresolved limitations & untested behaviour
+- **Public CDNs & live backend unavailable in offline sandbox**: `cdn.tailwindcss.com` and `cdn.plot.ly` are unreachable here, so `tests/test_sw13_trends.py` fulfilled them with local Tailwind CSS and SVG Plotly stubs (`TEST_TAILWIND_JS`, `TEST_PLOTLY_JS`) and `tests/test_sw01_price_chart.py` could not run offline because it calls `route.continue_()` on blocked CDN hosts. Live `sethistock-api.onrender.com` and real `Plotly.js` hover tooltips remain unverified until previewed in a networked browser.
+
+### Independent review & preview steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm only `sethistock.html`, `sethistock-financial-history.js`, `tests/fixtures/sw13-trends-fixtures.json`, `tests/test_sw13_trends_logic.cjs`, `tests/test_sw13_trends.py`, and `PROGRESS.md` changed.
+2. Run offline checks: `node --check sethistock-financial-history.js && node tests/test_sw13_trends_logic.cjs && node tests/test-sethistock-company-drivers.cjs && python3 tests/test_sw13_trends.py`.
+3. Visual preview with live CDNs: serve the branch locally (`python3 -m http.server 8000`) and open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT` at `390 px` and `1440 px` to inspect `#financial-fcf-translation` across `Annual`, `Quarterly`, `TTM`, `1Y`/`5Y`/`MAX`, the expand modal, and keyboard navigation through `#fcf-translation-table`.
 

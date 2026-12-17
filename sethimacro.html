@@ -9,6 +9,7 @@
     <style>
         /* Smooth scrolling for the pillar navigation */
         html { scroll-behavior: smooth; }
+        [hidden] { display: none !important; }
         /* Cap secondary AI commentary at two lines until expanded. */
         .macro-insight-preview {
             display: -webkit-box;
@@ -25,6 +26,100 @@
         @media (max-width: 639px) {
             .macro-chart { height: 250px; }
             .macro-mini-chart { height: 165px; }
+        }
+        /* Data freshness indicators & offline-safe CSS fallbacks */
+        .macro-freshness-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.375rem;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .macro-freshness-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            max-width: 100%;
+            padding: 0.2rem 0.55rem;
+            border-radius: 9999px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            color: #4b5563;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+        .macro-freshness-badge > span:not(.macro-freshness-dot) {
+            min-width: 0;
+        }
+        .macro-freshness-dot {
+            width: 0.375rem;
+            height: 0.375rem;
+            border-radius: 9999px;
+            flex: none;
+            background: currentColor;
+        }
+        .macro-freshness-badge--fresh { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .macro-freshness-badge--cached { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .macro-freshness-badge--stale { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+        .macro-freshness-badge--mixed { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+        .macro-freshness-badge--unknown { background: #f3f4f6; color: #4b5563; border-color: #d1d5db; }
+        .macro-freshness-badge--unavailable { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+        .macro-freshness-badge--refreshing { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        #macro-data-status {
+            max-width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            border-width: 1px;
+            border-style: solid;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+        #macro-data-status[data-freshness-state="fresh"] { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        #macro-data-status[data-freshness-state="cached"],
+        #macro-data-status[data-freshness-state="mixed"],
+        #macro-data-status[data-freshness-state="partial"] { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        #macro-data-status[data-freshness-state="stale"],
+        #macro-data-status[data-freshness-state="unavailable"] { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+        #macro-data-status[data-freshness-state="unknown"] { background: #f3f4f6; color: #4b5563; border-color: #d1d5db; }
+        #macro-data-status[data-freshness-state="refreshing"] { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .macro-chart-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px dashed #d1d5db;
+            background: #f9fafb;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .macro-unavailable-banner {
+            max-width: 42rem;
+            margin: 0 auto 0.75rem auto;
+            padding: 0.75rem 1rem;
+            border-radius: 0.875rem;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            text-align: left;
         }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=1">
@@ -76,12 +171,20 @@
             <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-gray-900 mb-1">SETHI<span class="text-blue-600">MACRO</span></h1>
             <p class="text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-widest mb-2">Global Macroeconomic &amp; Risk Terminal</p>
             <div class="flex items-center justify-center mb-2">
-                <span id="macro-data-status" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider"></span>
+                <span id="macro-data-status" role="status" aria-live="polite" class="hidden inline-flex max-w-full items-center justify-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider text-center"></span>
             </div>
 
             <div id="global-loader" class="mx-auto flex justify-center items-center py-1.5 px-4 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 mb-3 shadow-sm overflow-hidden">
                 <svg class="animate-spin h-4 w-4 text-blue-600 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 <span id="loading-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initializing Global Terminal...</span>
+            </div>
+
+            <div id="macro-availability-banner" hidden role="status" aria-live="polite" class="macro-unavailable-banner hidden">
+                <div class="min-w-0 flex-1">
+                    <p id="macro-availability-title" class="text-xs font-black uppercase tracking-wider">Macro data unavailable</p>
+                    <p id="macro-availability-message" class="text-xs font-medium mt-0.5">Macro data services did not return usable figures.</p>
+                </div>
+                <button type="button" id="macro-retry-btn" onclick="refreshMacroData(true)" class="inline-flex items-center justify-center rounded-lg border border-red-300 bg-white px-3.5 py-2 text-xs font-bold text-red-800 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 shrink-0 cursor-pointer">Retry</button>
             </div>
 
             <!-- Sticky navigation provides all five section links on every screen size. -->
@@ -110,7 +213,10 @@
                         <div id="barometer-fill" class="h-full transition-all duration-500 rounded-full bg-indigo-600" style="width: 0%;"></div>
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400">Scale: 0 (Risk-On) – 100 (Crisis)</p>
+                <div class="pt-1 border-t border-gray-100 space-y-1">
+                    <p class="text-[11px] text-gray-400">Scale: 0 (Risk-On) – 100 (Crisis)</p>
+                    <div id="kpi-risk-freshness" class="macro-freshness-row"></div>
+                </div>
             </div>
 
             <!-- 2. Sahm Rule -->
@@ -127,7 +233,10 @@
                         <span id="kpi-sahm-stat" class="text-sm font-semibold mb-0.5"></span>
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400">Threshold: 0.50%</p>
+                <div class="pt-1 border-t border-gray-100 space-y-1">
+                    <p class="text-[11px] text-gray-400">Threshold: 0.50%</p>
+                    <div id="kpi-sahm-freshness" class="macro-freshness-row"></div>
+                </div>
             </div>
 
             <!-- 3. Yield Spread -->
@@ -144,7 +253,10 @@
                         <span class="text-sm font-semibold text-gray-500 mb-0.5">US 10Y - 2Y</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400">Inversion Indicator</p>
+                <div class="pt-1 border-t border-gray-100 space-y-1">
+                    <p class="text-[11px] text-gray-400">Inversion Indicator</p>
+                    <div id="kpi-spread-freshness" class="macro-freshness-row"></div>
+                </div>
             </div>
 
             <!-- 4. Fed Policy Gap -->
@@ -161,7 +273,10 @@
                         <span id="kpi-fed-stat" class="text-sm font-semibold mb-0.5"></span>
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400">Taylor Rule Gap</p>
+                <div class="pt-1 border-t border-gray-100 space-y-1">
+                    <p class="text-[11px] text-gray-400">Taylor Rule Gap</p>
+                    <div id="kpi-fed-freshness" class="macro-freshness-row"></div>
+                </div>
             </div>
 
             <!-- 5. DXY Strength -->
@@ -178,20 +293,24 @@
                         <span id="kpi-dxy-stat" class="text-sm font-semibold mb-0.5"></span>
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400">Global FX Anchor</p>
+                <div class="pt-1 border-t border-gray-100 space-y-1">
+                    <p class="text-[11px] text-gray-400">Global FX Anchor</p>
+                    <div id="kpi-dxy-freshness" class="macro-freshness-row"></div>
+                </div>
             </div>
 
         </div>
 
         <!-- TOP EXECUTIVE AI SUMMARY CONTAINER -->
         <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 sm:p-5 mb-6 shadow-sm relative overflow-hidden">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
                     <span class="relative flex h-2.5 w-2.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-600"></span>
                     </span>
                     <h3 class="text-xs font-black text-blue-900 tracking-widest">AI Overview</h3>
+                    <span id="ai-executive-freshness" class="macro-freshness-row"></span>
                 </div>
                 <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-600 hover:text-blue-800 transition cursor-pointer" title="AI Methodology & Disclaimer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -210,10 +329,13 @@
     <!-- ========================================== -->
     <!-- THE ENDLESS MACRO CATALYST TIMELINE        -->
     <!-- ========================================== -->
-    <div class="w-full bg-white border-y border-gray-200 py-8 mb-8 shadow-sm relative overflow-hidden">
-        <h2 class="absolute top-3.5 w-full text-sm font-black text-gray-400 uppercase tracking-widest text-center">Global Macro Calendar</h2>
+    <div class="w-full bg-white border-y border-gray-200 pt-4 pb-8 mb-8 shadow-sm relative overflow-hidden">
+        <div class="max-w-[1400px] mx-auto px-4 mb-2 flex flex-col items-center gap-1.5 text-center">
+            <h2 class="text-sm font-black text-gray-400 uppercase tracking-widest">Global Macro Calendar</h2>
+            <div id="calendar-freshness" class="macro-freshness-row justify-center"></div>
+        </div>
         
-        <div class="max-w-[1400px] mx-auto relative h-52 mt-6 flex justify-center items-center">
+        <div class="max-w-[1400px] mx-auto relative h-52 flex justify-center items-center">
             <!-- Thicker, Blue Endless Line -->
             <div class="absolute w-[200vw] h-1.5 bg-blue-200 z-0"></div>
             
@@ -231,6 +353,7 @@
             <!-- Future Events Container -->
             <div id="timeline-future" class="absolute left-[50%] pl-16 flex justify-start items-center space-x-2 w-[50vw] z-10"></div>
         </div>
+        <p id="calendar-unavailable-note" hidden class="hidden text-center text-xs font-semibold text-gray-500 px-4 mt-2">Macro calendar events unavailable.</p>
     </div>
 
     <!-- Re-open the main container for the rest of the page -->
@@ -244,16 +367,20 @@
                     <h2 id="macro-intelligence-title" class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight">Macro Intelligence</h2>
                     <p class="text-sm text-gray-500 mt-1">The US growth and inflation signals behind the broader economic outlook.</p>
                 </div>
-                <span class="text-[10px] font-semibold text-gray-400">Directional breadth, not a recession forecast</span>
+                <div class="flex flex-col sm:items-end gap-1">
+                    <span class="text-[10px] font-semibold text-gray-400">Directional breadth, not a recession forecast</span>
+                    <div id="macro-intelligence-freshness" class="macro-freshness-row"></div>
+                </div>
             </div>
         <!-- PHASE 2A: MACRO REGIME + MOMENTUM -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
                 <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-2 mb-3">
-                    <div>
+                    <div class="min-w-0">
                         <p class="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600 mb-1">Growth × Inflation</p>
                         <h2 class="text-xl font-black text-gray-900">US Macro Regime</h2>
                         <p class="text-xs text-gray-500 mt-1">Directional breadth across observable US growth and inflation indicators.</p>
+                        <div id="regime-freshness" class="macro-freshness-row mt-2"></div>
                     </div>
                     <span id="regime-label" class="inline-flex self-start px-3 py-1.5 rounded-full border border-gray-200 bg-gray-50 text-[11px] font-black text-gray-600">Calculating</span>
                 </div>
@@ -300,11 +427,12 @@
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                <div class="flex items-start justify-between gap-2 mb-3">
-                    <div>
+                <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                    <div class="min-w-0">
                         <p class="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-600 mb-1">What changed?</p>
                         <h2 class="text-xl font-black text-gray-900">Macro Momentum</h2>
                         <p class="text-xs text-gray-500 mt-1">Latest levels and recent directional changes used in the regime framework.</p>
+                        <div id="momentum-freshness" class="macro-freshness-row mt-2"></div>
                     </div>
                     <span id="regime-coverage" class="text-[10px] font-black uppercase tracking-wider text-gray-400"></span>
                 </div>
@@ -320,10 +448,16 @@
         <!-- ========================================== -->
         <div id="job-market" class="scroll-mt-24 max-w-7xl mx-auto mb-9 pt-5 border-t border-gray-200">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Job Market & Employment</h2>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight">Job Market & Employment</h2>
+                    <div id="pillar-jobs-freshness" class="macro-freshness-row"></div>
+                </div>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                            <span id="ai-jobs-freshness" class="macro-freshness-row"></span>
+                        </div>
                         <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
@@ -387,10 +521,16 @@
         <!-- ========================================== -->
         <div id="inflation-rates" class="scroll-mt-24 w-full max-w-[1600px] mx-auto mb-9 pt-5 border-t border-gray-200">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Inflation, Rates & Yields</h2>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight">Inflation, Rates & Yields</h2>
+                    <div id="pillar-rates-freshness" class="macro-freshness-row"></div>
+                </div>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-1">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                            <span id="ai-inflation-freshness" class="macro-freshness-row"></span>
+                        </div>
                         <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
@@ -479,10 +619,16 @@
         <!-- ========================================== -->
         <div id="gdp-output" class="scroll-mt-24 max-w-7xl mx-auto mb-9 pt-5 border-t border-gray-200">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">GDP & Output</h2>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight">GDP & Output</h2>
+                    <div id="pillar-gdp-freshness" class="macro-freshness-row"></div>
+                </div>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-1">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                            <span id="ai-gdp-freshness" class="macro-freshness-row"></span>
+                        </div>
                         <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
@@ -545,10 +691,16 @@
         <!-- ========================================== -->
         <div id="currencies" class="scroll-mt-24 max-w-7xl mx-auto mb-9 pt-5 border-t border-gray-200">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Currencies & FX</h2>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight">Currencies & FX</h2>
+                    <div id="pillar-fx-freshness" class="macro-freshness-row"></div>
+                </div>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-1">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                            <span id="ai-fx-freshness" class="macro-freshness-row"></span>
+                        </div>
                         <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
@@ -588,10 +740,16 @@
         <!-- ========================================== -->
         <div id="pillar-commodities" class="scroll-mt-24 w-full max-w-[1600px] mx-auto mb-9 pt-5 border-t border-gray-200">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Commodities & Credit Risk</h2>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight">Commodities & Credit Risk</h2>
+                    <div id="pillar-commodities-freshness" class="macro-freshness-row"></div>
+                </div>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
+                            <span id="ai-commodities-freshness" class="macro-freshness-row"></span>
+                        </div>
                         <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
@@ -644,11 +802,12 @@
 
             <!-- OPTIONAL: CROSS-ASSET READ-THROUGH (kept secondary to detailed research) -->
             <details id="cross-asset-pulse" class="group mt-4 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                <summary class="flex items-center justify-between gap-3 px-5 md:px-6 py-4 cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
+                <summary class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-5 md:px-6 py-4 cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
                     <div class="min-w-0">
                         <p class="text-[10px] font-black uppercase tracking-[0.16em] text-sky-600 mb-1">Optional market context</p>
                         <h3 class="text-base font-black text-gray-900">Cross-Asset Macro Pulse</h3>
                         <p class="text-xs text-gray-500 mt-1">Compare the latest dollar, yield, commodity and credit moves without repeating the charts above.</p>
+                        <div id="cross-asset-pulse-freshness" class="macro-freshness-row mt-2"></div>
                     </div>
                     <span class="shrink-0 inline-flex items-center gap-2 text-xs font-bold text-blue-700">
                         <span class="group-open:hidden">Explore markets</span>
@@ -1007,13 +1166,84 @@
             "pillar-yield-curve": "yieldCurveData",
             "pillar-commodities": "commData"
         };
+        const MACRO_CORE_DATASET_KEYS = ["jobs", "rates", "gdp", "fx", "sig", "yieldCurveData", "commData"];
+        const MACRO_ALL_DATASET_KEYS = [...MACRO_CORE_DATASET_KEYS, "cal"];
+        const MACRO_DEFAULT_TTL_SECONDS = 24 * 60 * 60;
+        const MACRO_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
+        const MACRO_TIMESTAMP_KEYS = [
+            "generated_at",
+            "updated_at",
+            "fetched_at",
+            "as_of",
+            "timestamp",
+            "last_updated",
+            "data_updated_at",
+            "refreshed_at",
+            "cached_at"
+        ];
+        const MACRO_TTL_KEYS = ["ttl_seconds", "max_age_seconds", "freshness_ttl_seconds"];
         window.__macroSnapshotData = {};
         window.__macroSnapshotRows = [];
+        window.__macroDatasetMeta = {};
+        window.__macroAiMeta = { loading: true, available: false };
+        let activeMacroRefreshSeq = 0;
 
-        function formatMacroAge(timestamp) {
-            const ms = Date.parse(timestamp || "");
-            if (!Number.isFinite(ms)) return "";
-            const mins = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+        function escapeMacroHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function parseValidMacroTimestamp(raw, nowMs = Date.now()) {
+            if (typeof raw !== "string") return null;
+            const trimmed = raw.trim();
+            if (!trimmed || /^[+-]?\d+(\.\d+)?$/.test(trimmed)) return null;
+            const isoDateMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(trimmed);
+            if (isoDateMatch) {
+                const year = Number(isoDateMatch[1]);
+                const month = Number(isoDateMatch[2]);
+                const day = Number(isoDateMatch[3]);
+                const check = new Date(Date.UTC(year, month - 1, day));
+                if (
+                    check.getUTCFullYear() !== year ||
+                    check.getUTCMonth() + 1 !== month ||
+                    check.getUTCDate() !== day
+                ) {
+                    return null;
+                }
+            }
+            const ms = Date.parse(trimmed);
+            if (!Number.isFinite(ms) || ms < Date.UTC(2020, 0, 1)) return null;
+            if (Number.isFinite(nowMs) && ms - nowMs > MACRO_MAX_FUTURE_SKEW_MS) return null;
+            return { iso: new Date(ms).toISOString(), raw: trimmed, ms };
+        }
+
+        function formatMacroTimestamp(raw, nowMs = Date.now()) {
+            const parsed = parseValidMacroTimestamp(raw, nowMs);
+            if (!parsed) return "";
+            try {
+                const formatted = new Intl.DateTimeFormat("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                    timeZone: "UTC"
+                }).format(new Date(parsed.ms));
+                return `${formatted} UTC`;
+            } catch (_) {
+                return parsed.iso;
+            }
+        }
+
+        function formatMacroAge(timestamp, nowMs = Date.now()) {
+            const parsed = parseValidMacroTimestamp(timestamp, nowMs);
+            if (!parsed) return "";
+            const mins = Math.max(0, Math.floor((nowMs - parsed.ms) / 60000));
             if (mins < 1) return "just now";
             if (mins < 60) return `${mins}m ago`;
             const hours = Math.floor(mins / 60);
@@ -1021,7 +1251,384 @@
             return `${Math.floor(hours / 24)}d ago`;
         }
 
-        function setMacroDataStatus(mode, timestamp = null, detail = "") {
+        function hasAnyTimestampProp(obj) {
+            if (!obj || typeof obj !== "object") return false;
+            return MACRO_TIMESTAMP_KEYS.some(key => Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined);
+        }
+
+        function pickFirstValidMacroTimestamp(sources, nowMs = Date.now()) {
+            for (const src of sources) {
+                if (!src || typeof src !== "object") continue;
+                for (const key of MACRO_TIMESTAMP_KEYS) {
+                    if (Object.prototype.hasOwnProperty.call(src, key)) {
+                        const parsed = parseValidMacroTimestamp(src[key], nowMs);
+                        if (parsed) return parsed.iso;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function pickPositiveTtlSeconds(sources) {
+            for (const src of sources) {
+                if (!src || typeof src !== "object") continue;
+                for (const key of MACRO_TTL_KEYS) {
+                    const num = Number(src[key]);
+                    if (Number.isFinite(num) && num > 0) return num;
+                }
+            }
+            return MACRO_DEFAULT_TTL_SECONDS;
+        }
+
+        function hasTruthyFlag(sources, keys) {
+            return sources.some(src => src && typeof src === "object" && keys.some(key => src[key] === true));
+        }
+
+        function pickSourceStatus(sources) {
+            for (const src of sources) {
+                if (!src || typeof src !== "object") continue;
+                const val = src.source_status ?? src.freshness_status ?? src.status_source;
+                if (typeof val === "string" && val.trim()) return val.trim().toLowerCase();
+            }
+            return "";
+        }
+
+        function hasUsableDatasetData(target, payload) {
+            if (!payload || typeof payload !== "object") return false;
+            if (target === "jobs") {
+                return ["US_Unemp", "UK_Unemp", "DE_Unemp", "EU_Unemp", "US_Wages", "US_JOLTS", "US_NFP"]
+                    .some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+            }
+            if (target === "rates") {
+                return ["Fed_Funds", "ECB_Rate", "US_10Y", "UK_10Y", "GER_10Y", "CPI", "PCE", "PPI", "Breakeven", "Real_Yield"]
+                    .some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+            }
+            if (target === "gdp") {
+                return ["US_GDP", "UK_GDP", "EU_GDP", "IndPro", "Retail_Sales", "Sentiment"]
+                    .some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+            }
+            if (target === "fx") {
+                return ["broad_usd", "dxy", "gbp_usd", "eur_usd", "usd_jpy"]
+                    .some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+            }
+            if (target === "yieldCurveData") {
+                const ts = payload.Term_Structure && typeof payload.Term_Structure === "object" ? payload.Term_Structure : null;
+                const hasTerm = ts ? Object.values(ts).some(arr => Array.isArray(arr) && arr.length > 0) : false;
+                return hasTerm || (Array.isArray(payload.Inversion_Spread) && payload.Inversion_Spread.length > 0);
+            }
+            if (target === "commData") {
+                return ["Oil", "Gold", "Credit_Spread"].some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+            }
+            if (target === "sig") {
+                const usd = payload.USD_Strength || payload.DXY_Strength;
+                const validField = (v) => v !== undefined && v !== null && v !== "N/A" && v !== "";
+                return Boolean(
+                    (payload.Sahm_Rule && validField(payload.Sahm_Rule.value)) ||
+                    (payload.Yield_Spread && validField(payload.Yield_Spread.us_spread)) ||
+                    (payload.Taylor_Rule && validField(payload.Taylor_Rule.actual_rate)) ||
+                    (usd && validField(usd.value)) ||
+                    (payload.Risk_Barometer && Number.isFinite(Number(payload.Risk_Barometer.score))) ||
+                    (payload.Macro_Regime && typeof payload.Macro_Regime === "object")
+                );
+            }
+            if (target === "cal") {
+                return (Array.isArray(payload.past) && payload.past.length > 0) ||
+                    (Array.isArray(payload.future) && payload.future.length > 0);
+            }
+            if (target === "macroAi") {
+                return ["executive_summary", "jobs", "inflation", "gdp", "fx", "commodities"]
+                    .some(k => typeof payload[k] === "string" && payload[k].trim().length > 0);
+            }
+            return Object.keys(payload).length > 0;
+        }
+
+        function extractMacroPayloadMeta(payload, snapshotRow = null, options = {}, nowMs = Date.now()) {
+            const p = payload && typeof payload === "object" ? payload : null;
+            const row = snapshotRow && typeof snapshotRow === "object" ? snapshotRow : null;
+            const indicator = options.indicator && typeof options.indicator === "object" ? options.indicator : null;
+            const indicatorMeta = indicator && (indicator._meta || indicator.meta) && typeof (indicator._meta || indicator.meta) === "object"
+                ? (indicator._meta || indicator.meta)
+                : null;
+            const pMeta = p && p._meta && typeof p._meta === "object" ? p._meta : null;
+            const pMetaAlt = p && p.meta && typeof p.meta === "object" ? p.meta : null;
+            const pMetadata = p && p.metadata && typeof p.metadata === "object" ? p.metadata : null;
+            const seriesMeta = options.seriesKey && p
+                ? ((p.timestamps && p.timestamps[options.seriesKey]) ||
+                   (pMeta?.series && pMeta.series[options.seriesKey]) ||
+                   (pMetaAlt?.series && pMetaAlt.series[options.seriesKey]) ||
+                   null)
+                : null;
+            const seriesMetaObj = typeof seriesMeta === "string"
+                ? { timestamp: seriesMeta }
+                : (seriesMeta && typeof seriesMeta === "object" ? seriesMeta : null);
+
+            const indicatorHasOwnTimestamp = Boolean(
+                hasAnyTimestampProp(indicator) ||
+                hasAnyTimestampProp(indicatorMeta) ||
+                typeof seriesMeta === "string" ||
+                hasAnyTimestampProp(seriesMetaObj)
+            );
+            const sources = indicatorHasOwnTimestamp
+                ? [indicator, indicatorMeta, seriesMetaObj]
+                : [indicator, indicatorMeta, seriesMetaObj, p, pMeta, pMetaAlt, pMetadata, row];
+
+            const rawTimestamp = pickFirstValidMacroTimestamp(sources, nowMs);
+            const ttlSeconds = pickPositiveTtlSeconds([indicator, indicatorMeta, seriesMetaObj, p, pMeta, pMetaAlt, pMetadata, row]);
+            const sourceStatus = pickSourceStatus([indicator, indicatorMeta, seriesMetaObj, p, pMeta, pMetaAlt, pMetadata, row]);
+            const explicitStale = hasTruthyFlag(
+                [indicator, indicatorMeta, seriesMetaObj, p, pMeta, pMetaAlt, pMetadata, row],
+                ["stale", "is_stale", "expired", "is_expired", "degraded", "analysis_degraded"]
+            ) || ["stale", "expired", "degraded", "outdated"].includes(sourceStatus);
+
+            const sourceField = String(
+                indicator?.source ?? indicatorMeta?.source ?? pMeta?.source ?? p?.source ?? ""
+            ).toLowerCase();
+            const explicitCached = Boolean(
+                options.sourceType === "snapshot" ||
+                options.explicitCached ||
+                hasTruthyFlag(
+                    [indicator, indicatorMeta, seriesMetaObj, p, pMeta, pMetaAlt, pMetadata, row],
+                    ["cached", "is_cached", "served_from_cache", "from_cache"]
+                ) ||
+                ["cache", "cached", "fallback", "snapshot"].includes(sourceStatus) ||
+                ["cache", "cached", "fallback", "snapshot"].includes(sourceField)
+            );
+            const explicitUnavailable = Boolean(
+                options.available === false ||
+                indicator?.available === false ||
+                p?.available === false ||
+                ["unavailable", "error", "failed", "missing"].includes(sourceStatus)
+            );
+
+            return {
+                available: options.available !== undefined ? Boolean(options.available) : Boolean(p && !explicitUnavailable),
+                rawTimestamp,
+                hasOwnTimestamp: indicatorHasOwnTimestamp,
+                ttlSeconds,
+                sourceStatus,
+                explicitStale,
+                explicitCached,
+                explicitUnavailable,
+                updating: Boolean(options.updating),
+                loading: Boolean(options.loading),
+                sourceType: options.sourceType || (row ? "snapshot" : "live"),
+                snapshotRow: row || null
+            };
+        }
+
+        function classifyMacroFreshness(meta, nowMs = Date.now()) {
+            if (!meta || meta.loading) {
+                return {
+                    state: "refreshing",
+                    label: "Refreshing",
+                    detail: "Loading…",
+                    iso: null,
+                    formattedTime: "",
+                    ageText: "",
+                    updating: true
+                };
+            }
+            if (meta.available === false || meta.explicitUnavailable) {
+                return {
+                    state: "unavailable",
+                    label: "Unavailable",
+                    detail: "Unavailable",
+                    iso: null,
+                    formattedTime: "",
+                    ageText: "",
+                    updating: false
+                };
+            }
+            const parsed = parseValidMacroTimestamp(meta.rawTimestamp, nowMs);
+            const formattedTime = parsed ? formatMacroTimestamp(parsed.iso, nowMs) : "";
+            const ageText = parsed ? formatMacroAge(parsed.iso, nowMs) : "";
+            const ttl = Number.isFinite(Number(meta.ttlSeconds)) && Number(meta.ttlSeconds) > 0
+                ? Number(meta.ttlSeconds)
+                : MACRO_DEFAULT_TTL_SECONDS;
+            const ageMs = parsed ? Math.max(0, nowMs - parsed.ms) : null;
+            const isStale = Boolean(meta.explicitStale) || (ageMs !== null && ageMs > ttl * 1000);
+            const updatingSuffix = meta.updating ? " · updating" : "";
+
+            if (isStale) {
+                const stamp = parsed ? `${formattedTime} (${ageText})` : "time unknown";
+                return {
+                    state: "stale",
+                    label: "Stale",
+                    detail: `Stale · ${stamp}${updatingSuffix}`,
+                    iso: parsed ? parsed.iso : null,
+                    formattedTime,
+                    ageText,
+                    updating: Boolean(meta.updating)
+                };
+            }
+            if (!parsed) {
+                const base = meta.explicitCached ? "Cached · time unknown" : "Freshness unknown";
+                return {
+                    state: "unknown",
+                    label: meta.explicitCached ? "Cached · time unknown" : "Freshness unknown",
+                    detail: `${base}${updatingSuffix}`,
+                    iso: null,
+                    formattedTime: "",
+                    ageText: "",
+                    updating: Boolean(meta.updating)
+                };
+            }
+            if (meta.explicitCached) {
+                return {
+                    state: "cached",
+                    label: "Cached",
+                    detail: `Cached · ${formattedTime} (${ageText})${updatingSuffix}`,
+                    iso: parsed.iso,
+                    formattedTime,
+                    ageText,
+                    updating: Boolean(meta.updating)
+                };
+            }
+            return {
+                state: "fresh",
+                label: "Fresh",
+                detail: `Fresh · ${formattedTime} (${ageText})`,
+                iso: parsed.iso,
+                formattedTime,
+                ageText,
+                updating: false
+            };
+        }
+
+        function summarizeMacroFreshness(entries, nowMs = Date.now()) {
+            const list = (Array.isArray(entries) ? entries : []).filter(Boolean);
+            if (!list.length) {
+                return classifyMacroFreshness({ available: false }, nowMs);
+            }
+            const counts = { fresh: 0, cached: 0, stale: 0, mixed: 0, unknown: 0, unavailable: 0, refreshing: 0 };
+            list.forEach(item => {
+                const key = counts[item.state] !== undefined ? item.state : "unknown";
+                counts[key] += 1;
+            });
+            const settled = list.filter(item => item.state !== "refreshing");
+            if (!settled.length) {
+                return classifyMacroFreshness({ loading: true }, nowMs);
+            }
+
+            const available = settled.filter(item => item.state !== "unavailable");
+            if (!available.length) {
+                return {
+                    state: "unavailable",
+                    label: "Unavailable",
+                    detail: "Data unavailable",
+                    iso: null,
+                    formattedTime: "",
+                    ageText: "",
+                    counts
+                };
+            }
+
+            const parsedTimes = available
+                .map(item => parseValidMacroTimestamp(item.iso, nowMs))
+                .filter(Boolean)
+                .sort((a, b) => a.ms - b.ms);
+            const oldest = parsedTimes[0] || null;
+            const oldestFormatted = oldest ? formatMacroTimestamp(oldest.iso, nowMs) : "";
+            const oldestAge = oldest ? formatMacroAge(oldest.iso, nowMs) : "";
+            const anyUpdating = available.some(item => item.updating);
+            const updatingSuffix = anyUpdating ? " · updating" : "";
+
+            if (counts.fresh === settled.length) {
+                return {
+                    state: "fresh",
+                    label: "Fresh",
+                    detail: oldest ? `Fresh · ${oldestFormatted} (${oldestAge})` : "Freshness unknown",
+                    iso: oldest ? oldest.iso : null,
+                    formattedTime: oldestFormatted,
+                    ageText: oldestAge,
+                    counts
+                };
+            }
+            if (counts.stale === settled.length) {
+                return {
+                    state: "stale",
+                    label: "Stale",
+                    detail: oldest ? `Stale · ${oldestFormatted} (${oldestAge})${updatingSuffix}` : `Stale · time unknown${updatingSuffix}`,
+                    iso: oldest ? oldest.iso : null,
+                    formattedTime: oldestFormatted,
+                    ageText: oldestAge,
+                    counts
+                };
+            }
+            if (counts.cached === settled.length) {
+                return {
+                    state: "cached",
+                    label: "Cached",
+                    detail: oldest ? `Cached · ${oldestFormatted} (${oldestAge})${updatingSuffix}` : `Cached · time unknown${updatingSuffix}`,
+                    iso: oldest ? oldest.iso : null,
+                    formattedTime: oldestFormatted,
+                    ageText: oldestAge,
+                    counts
+                };
+            }
+            if (counts.unknown === settled.length) {
+                return {
+                    state: "unknown",
+                    label: "Freshness unknown",
+                    detail: `Freshness unknown${updatingSuffix}`,
+                    iso: null,
+                    formattedTime: "",
+                    ageText: "",
+                    counts
+                };
+            }
+
+            const parts = [];
+            if (counts.fresh) parts.push(`${counts.fresh} fresh`);
+            if (counts.cached) parts.push(`${counts.cached} cached`);
+            if (counts.stale) parts.push(`${counts.stale} stale`);
+            if (counts.mixed) parts.push(`${counts.mixed} mixed`);
+            if (counts.unknown) parts.push(`${counts.unknown} unknown`);
+            if (counts.unavailable) parts.push(`${counts.unavailable} unavailable`);
+            const oldestNote = oldest ? ` · oldest ${oldestFormatted} (${oldestAge})` : "";
+            return {
+                state: "mixed",
+                label: "Mixed freshness",
+                detail: `Mixed freshness · ${parts.join(", ")}${oldestNote}${updatingSuffix}`,
+                iso: oldest ? oldest.iso : null,
+                formattedTime: oldestFormatted,
+                ageText: oldestAge,
+                counts
+            };
+        }
+
+        function buildFreshnessBadgeHtml(summary, options = {}) {
+            const s = summary || classifyMacroFreshness({ available: false });
+            const compact = Boolean(options.compact);
+            const state = s.state || "unknown";
+            const badgeClass = `macro-freshness-badge macro-freshness-badge--${state}`;
+            let textHtml = "";
+            if (state === "fresh" || state === "cached" || (state === "stale" && s.iso)) {
+                const prefix = s.label || (state === "fresh" ? "Fresh" : state === "cached" ? "Cached" : "Stale");
+                const stamp = compact && s.ageText
+                    ? `<time datetime="${escapeMacroHtml(s.iso)}" title="${escapeMacroHtml(s.formattedTime)}">${escapeMacroHtml(s.formattedTime)} (${escapeMacroHtml(s.ageText)})</time>`
+                    : `<time datetime="${escapeMacroHtml(s.iso)}">${escapeMacroHtml(s.formattedTime)}</time> (${escapeMacroHtml(s.ageText)})`;
+                const upd = s.updating ? " · updating" : "";
+                textHtml = `<span>${escapeMacroHtml(prefix)} · ${stamp}${upd}</span>`;
+            } else {
+                const titleAttr = s.formattedTime ? ` title="${escapeMacroHtml(s.formattedTime)}"` : "";
+                textHtml = `<span${titleAttr}>${escapeMacroHtml(s.detail || s.label || "Freshness unknown")}</span>`;
+            }
+            const titleText = s.detail || s.label || "";
+            return `<span class="${badgeClass}" data-freshness-state="${escapeMacroHtml(state)}"${s.iso ? ` data-timestamp="${escapeMacroHtml(s.iso)}"` : ""} title="${escapeMacroHtml(titleText)}"><span class="macro-freshness-dot" aria-hidden="true"></span>${textHtml}</span>`;
+        }
+
+        function renderFreshnessContainer(targetId, summary, options = {}) {
+            const el = typeof targetId === "string" ? document.getElementById(targetId) : targetId;
+            if (!el) return;
+            const s = summary || classifyMacroFreshness({ available: false });
+            el.dataset.freshnessState = s.state || "unknown";
+            if (s.iso) el.dataset.timestamp = s.iso;
+            else delete el.dataset.timestamp;
+            el.innerHTML = buildFreshnessBadgeHtml(s, options);
+        }
+
+        function setMacroDataStatus(mode, timestamp = null, detail = "", summary = null) {
             const chip = document.getElementById("macro-data-status");
             if (!chip) return;
             chip.classList.remove(
@@ -1029,26 +1636,82 @@
                 "bg-amber-50", "text-amber-700", "border-amber-200",
                 "bg-blue-50", "text-blue-700", "border-blue-200",
                 "bg-emerald-50", "text-emerald-700", "border-emerald-200",
+                "bg-rose-50", "text-rose-700", "border-rose-200",
                 "bg-gray-50", "text-gray-600", "border-gray-200"
             );
             const spinner = '<span class="w-2.5 h-2.5 rounded-full border border-current border-t-transparent animate-spin" aria-hidden="true"></span>';
+
+            if (summary && typeof summary === "object") {
+                const state = summary.state || mode || "unknown";
+                chip.dataset.freshnessState = state;
+                if (summary.iso) chip.dataset.timestamp = summary.iso;
+                else delete chip.dataset.timestamp;
+
+                const toneMap = {
+                    fresh: ["bg-emerald-50", "text-emerald-700", "border-emerald-200"],
+                    cached: ["bg-amber-50", "text-amber-700", "border-amber-200"],
+                    stale: ["bg-rose-50", "text-rose-700", "border-rose-200"],
+                    mixed: ["bg-amber-50", "text-amber-700", "border-amber-200"],
+                    unknown: ["bg-gray-50", "text-gray-600", "border-gray-200"],
+                    unavailable: ["bg-rose-50", "text-rose-700", "border-rose-200"],
+                    refreshing: ["bg-blue-50", "text-blue-700", "border-blue-200"]
+                };
+                chip.classList.add(...(toneMap[state] || toneMap.unknown));
+                const icon = state === "refreshing" || summary.updating
+                    ? spinner
+                    : '<span class="macro-freshness-dot" aria-hidden="true"></span>';
+                const timePart = summary.iso && summary.formattedTime && (state === "fresh" || state === "cached" || state === "stale")
+                    ? `<span class="min-w-0">${escapeMacroHtml(summary.label)} · <time datetime="${escapeMacroHtml(summary.iso)}">${escapeMacroHtml(summary.formattedTime)}</time> (${escapeMacroHtml(summary.ageText)})${summary.updating ? " · updating" : ""}</span>`
+                    : `<span class="min-w-0">${escapeMacroHtml(detail || summary.detail || summary.label || "Freshness unknown")}</span>`;
+                chip.innerHTML = `${icon}${timePart}`;
+                return;
+            }
+
+            chip.dataset.freshnessState = mode || "unknown";
+            const parsed = parseValidMacroTimestamp(timestamp);
+            if (parsed) chip.dataset.timestamp = parsed.iso;
+            else delete chip.dataset.timestamp;
+
             if (mode === "cached") {
-                const age = formatMacroAge(timestamp);
-                chip.innerHTML = `${spinner}<span>Cached${age ? " · " + age : ""} · updating</span>`;
+                const age = parsed ? formatMacroAge(parsed.iso) : "";
+                const fmt = parsed ? formatMacroTimestamp(parsed.iso) : "";
+                chip.innerHTML = `${spinner}<span>${parsed ? `Cached · ${escapeMacroHtml(fmt)} (${escapeMacroHtml(age)})` : "Cached · time unknown"} · updating</span>`;
                 chip.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
             } else if (mode === "refreshing") {
-                chip.innerHTML = `${spinner}<span>${detail || "Refreshing live macro data"}</span>`;
+                chip.innerHTML = `${spinner}<span>${escapeMacroHtml(detail || "Refreshing live macro data")}</span>`;
                 chip.classList.add("bg-blue-50", "text-blue-700", "border-blue-200");
-            } else if (mode === "live") {
-                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Live macro snapshot</span>';
+            } else if (mode === "fresh" && parsed) {
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Fresh · <time datetime="${escapeMacroHtml(parsed.iso)}">${escapeMacroHtml(formatMacroTimestamp(parsed.iso))}</time> (${escapeMacroHtml(formatMacroAge(parsed.iso))})</span>`;
                 chip.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
-            } else if (mode === "partial") {
-                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400" aria-hidden="true"></span><span>Partial data · cached fallback in use</span>';
+            } else if (mode === "unavailable") {
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true"></span><span>${escapeMacroHtml(detail || "Data unavailable")}</span>`;
+                chip.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+            } else if (mode === "unknown") {
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gray-400" aria-hidden="true"></span><span>${escapeMacroHtml(detail || "Freshness unknown")}</span>`;
                 chip.classList.add("bg-gray-50", "text-gray-600", "border-gray-200");
+            } else if (mode === "partial") {
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span><span>${escapeMacroHtml(detail || "Mixed freshness · partial data")}</span>`;
+                chip.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
             } else {
                 chip.classList.add("hidden");
                 chip.innerHTML = "";
             }
+        }
+
+        function setMacroAvailabilityBanner(show, title = "", message = "") {
+            const banner = document.getElementById("macro-availability-banner");
+            const titleEl = document.getElementById("macro-availability-title");
+            const msgEl = document.getElementById("macro-availability-message");
+            if (!banner) return;
+            if (!show) {
+                banner.hidden = true;
+                banner.classList.add("hidden");
+                return;
+            }
+            if (titleEl && title) titleEl.innerText = title;
+            if (msgEl && message) msgEl.innerText = message;
+            banner.hidden = false;
+            banner.classList.remove("hidden");
         }
 
         function unlockMacroDashboard() {
@@ -1079,22 +1742,36 @@
                     cache: "no-store",
                     signal: controller.signal
                 });
-                if (!response.ok) return null;
+                if (!response.ok || activeMacroRefreshSeq > 0) return null;
                 const rows = await response.json();
-                if (!Array.isArray(rows) || !rows.length) return null;
+                if (!Array.isArray(rows) || !rows.length || activeMacroRefreshSeq > 0) return null;
 
                 const data = {};
+                const datasetMeta = {};
                 for (const row of rows) {
                     const target = SNAPSHOT_KEY_MAP[row.snapshot_key];
-                    if (target && row.payload && typeof row.payload === "object") data[target] = row.payload;
+                    if (target && row.payload && typeof row.payload === "object" && hasUsableDatasetData(target, row.payload)) {
+                        data[target] = row.payload;
+                        datasetMeta[target] = extractMacroPayloadMeta(row.payload, row, {
+                            sourceType: "snapshot",
+                            explicitCached: true,
+                            updating: true,
+                            available: true
+                        });
+                    }
                 }
                 if (!Object.keys(data).length) return null;
 
+                for (const key of MACRO_ALL_DATASET_KEYS) {
+                    if (!datasetMeta[key]) {
+                        datasetMeta[key] = { loading: true, available: false };
+                    }
+                }
+
                 window.__macroSnapshotData = data;
                 window.__macroSnapshotRows = rows;
-                const timestamps = rows.map(r => Date.parse(r.generated_at || r.updated_at)).filter(Number.isFinite);
-                const oldest = timestamps.length ? new Date(Math.min(...timestamps)).toISOString() : null;
-                renderMacroData(data, "cached", oldest);
+                window.__macroDatasetMeta = datasetMeta;
+                renderMacroData(data, "cached", null, datasetMeta);
                 return data;
             } catch (_) {
                 return null;
@@ -1189,6 +1866,89 @@
             return invert ? -signal : signal;
         }
 
+        function getDatasetFreshness(datasetKey, data, datasetMetaMap, options = {}, nowMs = Date.now()) {
+            const payload = data ? data[datasetKey] : null;
+            const rawMeta = datasetMetaMap && datasetMetaMap[datasetKey] ? datasetMetaMap[datasetKey] : null;
+            const isAvailable = options.available !== undefined
+                ? Boolean(options.available)
+                : Boolean(rawMeta ? rawMeta.available : hasUsableDatasetData(datasetKey, payload));
+
+            if (rawMeta && rawMeta.loading && !isAvailable) {
+                return classifyMacroFreshness({ loading: true }, nowMs);
+            }
+            if (!isAvailable) {
+                return classifyMacroFreshness({ available: false }, nowMs);
+            }
+
+            if (options.indicator || options.seriesKey) {
+                const indicatorMeta = extractMacroPayloadMeta(
+                    payload,
+                    rawMeta?.snapshotRow || null,
+                    {
+                        sourceType: rawMeta?.sourceType || "live",
+                        explicitCached: rawMeta?.explicitCached,
+                        updating: rawMeta?.updating,
+                        available: true,
+                        indicator: options.indicator || null,
+                        seriesKey: options.seriesKey || null
+                    },
+                    nowMs
+                );
+                if (!indicatorMeta.rawTimestamp && !indicatorMeta.hasOwnTimestamp && rawMeta) {
+                    indicatorMeta.rawTimestamp = rawMeta.rawTimestamp || null;
+                    if (Number.isFinite(Number(rawMeta.ttlSeconds)) && Number(rawMeta.ttlSeconds) > 0) {
+                        indicatorMeta.ttlSeconds = Number(rawMeta.ttlSeconds);
+                    }
+                    indicatorMeta.explicitStale = indicatorMeta.explicitStale || Boolean(rawMeta.explicitStale);
+                    indicatorMeta.explicitCached = indicatorMeta.explicitCached || Boolean(rawMeta.explicitCached);
+                }
+                return classifyMacroFreshness(indicatorMeta, nowMs);
+            }
+
+            if (rawMeta) {
+                return classifyMacroFreshness({ ...rawMeta, available: true }, nowMs);
+            }
+
+            const inferredMeta = extractMacroPayloadMeta(payload, null, {
+                sourceType: "live",
+                available: true
+            }, nowMs);
+            return classifyMacroFreshness(inferredMeta, nowMs);
+        }
+
+        function ensureChartFreshnessSlot(chartId) {
+            const existing = document.getElementById(`${chartId}-freshness`);
+            if (existing) return existing;
+            const chart = document.getElementById(chartId);
+            if (!chart) return null;
+            const strip = document.getElementById(`${chartId}-metric-strip`);
+            const slot = document.createElement("div");
+            slot.id = `${chartId}-freshness`;
+            slot.className = "macro-freshness-row mb-2";
+            (strip || chart).insertAdjacentElement("beforebegin", slot);
+            return slot;
+        }
+
+        function setChartEmptyState(chartId, message) {
+            const chart = document.getElementById(chartId);
+            if (!chart) return;
+            if (typeof Plotly !== "undefined" && typeof Plotly.purge === "function") {
+                try { Plotly.purge(chart); } catch (_) {}
+            }
+            chart.innerHTML = `<div class="macro-chart-empty" role="status">${escapeMacroHtml(message)}</div>`;
+        }
+
+        function safePlotlyPlot(chartId, traces, layout, config, fallbackLabel = "Chart") {
+            const chart = document.getElementById(chartId);
+            if (!chart) return;
+            chart.innerHTML = "";
+            if (typeof Plotly !== "undefined" && typeof Plotly.newPlot === "function") {
+                Plotly.newPlot(chartId, traces, layout, config);
+            } else {
+                chart.innerHTML = `<div class="macro-chart-empty" role="status">${escapeMacroHtml(fallbackLabel)} library unavailable; summary figures above remain active.</div>`;
+            }
+        }
+
         function deriveMacroRegime(data) {
             const jobs = data.jobs || {};
             const rates = data.rates || {};
@@ -1196,7 +1956,7 @@
 
             const growth = [];
             const inflation = [];
-            const addComponent = (target, name, stats, unit, signal, window, latestOverride = null, changeOverride = null) => {
+            const addComponent = (target, name, stats, unit, signal, window, sourceKey, seriesKey, latestOverride = null, changeOverride = null) => {
                 if (!stats && !Number.isFinite(latestOverride)) return;
                 target.push({
                     name,
@@ -1204,34 +1964,36 @@
                     change: Number.isFinite(changeOverride) ? changeOverride : stats.delta,
                     unit,
                     signal,
-                    window
+                    window,
+                    sourceKey,
+                    seriesKey
                 });
             };
 
             const unemp = macroSeriesStats(jobs.US_Unemp, 3);
-            if (unemp) addComponent(growth, "US unemployment", unemp, "pp", directionSignal(unemp.delta, 0.05, true), "3M");
+            if (unemp) addComponent(growth, "US unemployment", unemp, "pp", directionSignal(unemp.delta, 0.05, true), "3M", "jobs", "US_Unemp");
 
             const retail = macroSeriesStats(gdp.Retail_Sales, 3);
-            if (retail) addComponent(growth, "Retail sales YoY", retail, "pp", directionSignal(retail.delta, 0.10), "3M");
+            if (retail) addComponent(growth, "Retail sales YoY", retail, "pp", directionSignal(retail.delta, 0.10), "3M", "gdp", "Retail_Sales");
 
             const indpro = macroSeriesStats(gdp.IndPro, 3);
-            if (indpro) addComponent(growth, "Industrial production YoY", indpro, "pp", directionSignal(indpro.delta, 0.10), "3M");
+            if (indpro) addComponent(growth, "Industrial production YoY", indpro, "pp", directionSignal(indpro.delta, 0.10), "3M", "gdp", "IndPro");
 
             const nfp = sortedMacroSeries(jobs.US_NFP);
             if (nfp.length >= 6) {
                 const recent = average(nfp.slice(-3).map(row => row.value));
                 const prior = average(nfp.slice(-6, -3).map(row => row.value));
                 const delta = Number.isFinite(recent) && Number.isFinite(prior) ? recent - prior : null;
-                addComponent(growth, "Payrolls 3M avg", null, "k", directionSignal(delta, 10), "vs prior 3M", recent, delta);
+                addComponent(growth, "Payrolls 3M avg", null, "k", directionSignal(delta, 10), "vs prior 3M", "jobs", "US_NFP", recent, delta);
             }
 
             [
-                ["Headline CPI YoY", rates.CPI],
-                ["Core PCE YoY", rates.PCE],
-                ["PPI YoY", rates.PPI]
-            ].forEach(([name, rows]) => {
+                ["Headline CPI YoY", rates.CPI, "CPI"],
+                ["Core PCE YoY", rates.PCE, "PCE"],
+                ["PPI YoY", rates.PPI, "PPI"]
+            ].forEach(([name, rows, seriesKey]) => {
                 const stats = macroSeriesStats(rows, 3);
-                if (stats) addComponent(inflation, name, stats, "pp", directionSignal(stats.delta, 0.10), "3M");
+                if (stats) addComponent(inflation, name, stats, "pp", directionSignal(stats.delta, 0.10), "3M", "rates", seriesKey);
             });
 
             const breadth = (items) => {
@@ -1249,7 +2011,7 @@
                 : "Insufficient data";
 
             let key = "partial";
-            let label = "Partial data";
+            let label = growth.length === 0 && inflation.length === 0 ? "Data unavailable" : "Partial data";
             if (Number.isFinite(growthScore) && Number.isFinite(inflationScore)) {
                 if (growthScore >= 0 && inflationScore <= 0) {
                     key = "growth_up_inflation_down";
@@ -1281,9 +2043,10 @@
             };
         }
 
-        function renderMacroRegime(data) {
+        function renderMacroRegime(data, datasetMetaMap = null, nowMs = Date.now()) {
             const sig = data.sig || {};
-            const regime = sig.Macro_Regime || deriveMacroRegime(data);
+            const usingServerRegime = Boolean(sig.Macro_Regime && typeof sig.Macro_Regime === "object");
+            const regime = usingServerRegime ? sig.Macro_Regime : deriveMacroRegime(data);
             if (!regime) return;
 
             const growth = regime.growth_score === null || regime.growth_score === undefined ? null : Number(regime.growth_score);
@@ -1297,6 +2060,12 @@
             const coverage = document.getElementById("regime-coverage");
             const componentGrid = document.getElementById("regime-components");
 
+            const groups = [
+                ...(regime.growth_components || []).map(item => ({ ...item, group: "growth" })),
+                ...(regime.inflation_components || []).map(item => ({ ...item, group: "inflation" }))
+            ];
+            const hasAnyRegimeData = groups.length > 0 || Number.isFinite(growth) || Number.isFinite(inflation);
+
             const styles = {
                 growth_up_inflation_down: "border-emerald-200 bg-emerald-50 text-emerald-800",
                 growth_up_inflation_up: "border-amber-200 bg-amber-50 text-amber-800",
@@ -1306,14 +2075,19 @@
             };
 
             if (label) {
-                label.innerText = regime.label || "Partial data";
+                label.innerText = hasAnyRegimeData ? (regime.label || "Partial data") : "Data unavailable";
                 label.className = `inline-flex self-start px-3 py-1.5 rounded-full border text-[11px] font-black ${styles[regime.key] || styles.partial}`;
             }
-            if (dot && Number.isFinite(growth) && Number.isFinite(inflation)) {
-                const left = Math.max(5, Math.min(95, (growth + 100) / 2));
-                const top = Math.max(5, Math.min(95, (100 - inflation) / 2));
-                dot.style.left = `${left}%`;
-                dot.style.top = `${top}%`;
+            if (dot) {
+                if (Number.isFinite(growth) && Number.isFinite(inflation)) {
+                    const left = Math.max(5, Math.min(95, (growth + 100) / 2));
+                    const top = Math.max(5, Math.min(95, (100 - inflation) / 2));
+                    dot.style.left = `${left}%`;
+                    dot.style.top = `${top}%`;
+                } else {
+                    dot.style.left = "50%";
+                    dot.style.top = "50%";
+                }
                 dot.classList.remove("bg-gray-900", "bg-gray-700", "bg-emerald-600", "bg-amber-500", "bg-blue-600", "bg-rose-600");
                 dot.classList.add(
                     regime.key === "growth_up_inflation_down" ? "bg-emerald-600" :
@@ -1325,96 +2099,198 @@
 
             if (growthScore) growthScore.innerText = Number.isFinite(growth) ? `${growth > 0 ? "+" : ""}${growth}` : "--";
             if (inflationScore) inflationScore.innerText = Number.isFinite(inflation) ? `${inflation > 0 ? "+" : ""}${inflation}` : "--";
-            if (growthState) growthState.innerText = regime.growth_state || "Insufficient data";
-            if (inflationState) inflationState.innerText = regime.inflation_state || "Insufficient data";
+            if (growthState) growthState.innerText = hasAnyRegimeData ? (regime.growth_state || "Insufficient data") : "Unavailable";
+            if (inflationState) inflationState.innerText = hasAnyRegimeData ? (regime.inflation_state || "Insufficient data") : "Unavailable";
             if (coverage) coverage.innerText = `${regime.available_growth_signals || 0} growth · ${regime.available_inflation_signals || 0} inflation`;
 
-            const groups = [
-                ...(regime.growth_components || []).map(item => ({ ...item, group: "growth" })),
-                ...(regime.inflation_components || []).map(item => ({ ...item, group: "inflation" }))
-            ];
+            const componentFreshnessList = [];
+            if (componentGrid) {
+                if (groups.length) {
+                    componentGrid.innerHTML = groups.map(item => {
+                        const latest = item.unit === "k"
+                            ? levelText(Number(item.latest), 0, "", "k")
+                            : levelText(Number(item.latest), 2, "", "%");
+                        const change = item.unit === "k"
+                            ? signedText(Number(item.change), 0, "k")
+                            : signedText(Number(item.change), 2, "pp");
 
-            if (componentGrid && groups.length) {
-                componentGrid.innerHTML = groups.map(item => {
-                    const latest = item.unit === "k"
-                        ? levelText(Number(item.latest), 0, "", "k")
-                        : levelText(Number(item.latest), 2, "", "%");
-                    const change = item.unit === "k"
-                        ? signedText(Number(item.change), 0, "k")
-                        : signedText(Number(item.change), 2, "pp");
+                        let signalText = "Stable";
+                        let signalClass = "bg-gray-100 text-gray-600";
+                        if (item.group === "growth") {
+                            if (item.signal > 0) { signalText = "Strengthening"; signalClass = "bg-emerald-50 text-emerald-700"; }
+                            if (item.signal < 0) { signalText = "Softening"; signalClass = "bg-rose-50 text-rose-700"; }
+                        } else {
+                            if (item.signal > 0) { signalText = "Heating"; signalClass = "bg-amber-50 text-amber-700"; }
+                            if (item.signal < 0) { signalText = "Cooling"; signalClass = "bg-blue-50 text-blue-700"; }
+                        }
 
-                    let signalText = "Stable";
-                    let signalClass = "bg-gray-100 text-gray-600";
-                    if (item.group === "growth") {
-                        if (item.signal > 0) { signalText = "Strengthening"; signalClass = "bg-emerald-50 text-emerald-700"; }
-                        if (item.signal < 0) { signalText = "Softening"; signalClass = "bg-rose-50 text-rose-700"; }
-                    } else {
-                        if (item.signal > 0) { signalText = "Heating"; signalClass = "bg-amber-50 text-amber-700"; }
-                        if (item.signal < 0) { signalText = "Cooling"; signalClass = "bg-blue-50 text-blue-700"; }
-                    }
+                        const itemFreshness = usingServerRegime
+                            ? getDatasetFreshness("sig", data, datasetMetaMap, {
+                                indicator: hasAnyTimestampProp(item) ? item : sig.Macro_Regime,
+                                available: true
+                            }, nowMs)
+                            : getDatasetFreshness(item.sourceKey || "jobs", data, datasetMetaMap, {
+                                seriesKey: item.seriesKey,
+                                available: true
+                            }, nowMs);
+                        componentFreshnessList.push(itemFreshness);
 
-                    return `
-                        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-2.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <p class="text-[11px] font-bold text-gray-700 leading-tight">${item.name}</p>
-                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wide ${signalClass}">${signalText}</span>
-                            </div>
-                            <div class="flex items-end justify-between gap-2 mt-2">
-                                <span class="text-lg font-black text-gray-900">${latest}</span>
-                                <span class="text-[10px] font-bold text-gray-500">${change} · ${item.window || ""}</span>
-                            </div>
-                        </div>`;
-                }).join("");
+                        return `
+                            <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="text-[11px] font-bold text-gray-700 leading-tight">${escapeMacroHtml(item.name)}</p>
+                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wide ${signalClass}">${signalText}</span>
+                                </div>
+                                <div class="flex items-end justify-between gap-2 mt-2">
+                                    <span class="text-lg font-black text-gray-900">${escapeMacroHtml(latest)}</span>
+                                    <span class="text-[10px] font-bold text-gray-500">${escapeMacroHtml(change)} · ${escapeMacroHtml(item.window || "")}</span>
+                                </div>
+                                <div class="macro-freshness-row mt-2" data-component-freshness>${buildFreshnessBadgeHtml(itemFreshness, { compact: true })}</div>
+                            </div>`;
+                    }).join("");
+                } else {
+                    componentGrid.innerHTML = '<div class="rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500 col-span-2">Macro momentum inputs unavailable.</div>';
+                }
             }
+
+            const regimeFreshness = usingServerRegime
+                ? getDatasetFreshness("sig", data, datasetMetaMap, {
+                    indicator: sig.Macro_Regime,
+                    available: hasAnyRegimeData
+                }, nowMs)
+                : (componentFreshnessList.length
+                    ? summarizeMacroFreshness(
+                        ["jobs", "rates", "gdp"].map(k => getDatasetFreshness(k, data, datasetMetaMap, {}, nowMs))
+                            .filter((_, idx) => {
+                                const k = ["jobs", "rates", "gdp"][idx];
+                                return componentFreshnessList.length && (
+                                    groups.some(g => g.sourceKey === k) ||
+                                    getDatasetFreshness(k, data, datasetMetaMap, {}, nowMs).state !== "unavailable"
+                                );
+                            }),
+                        nowMs
+                    )
+                    : summarizeMacroFreshness(["jobs", "rates", "gdp"].map(k => getDatasetFreshness(k, data, datasetMetaMap, {}, nowMs)), nowMs));
+
+            const momentumSummary = componentFreshnessList.length
+                ? summarizeMacroFreshness(componentFreshnessList, nowMs)
+                : regimeFreshness;
+
+            renderFreshnessContainer("macro-intelligence-freshness", regimeFreshness);
+            renderFreshnessContainer("regime-freshness", regimeFreshness);
+            renderFreshnessContainer("momentum-freshness", momentumSummary);
         }
 
-        function pulseCard(label, value, change, dateLabel = "") {
+        function pulseCard(label, value, change, dateLabel = "", freshness = null) {
+            const freshnessHtml = freshness ? `<div class="macro-freshness-row mt-1.5" data-pulse-freshness>${buildFreshnessBadgeHtml(freshness, { compact: true })}</div>` : "";
             return `
                 <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-3 min-w-0">
-                    <p class="text-[10px] font-black uppercase tracking-wider text-gray-400 truncate">${label}</p>
+                    <p class="text-[10px] font-black uppercase tracking-wider text-gray-400 truncate">${escapeMacroHtml(label)}</p>
                     <div class="flex items-end justify-between gap-2 mt-2">
-                        <span class="text-lg font-black text-gray-900 whitespace-nowrap">${value}</span>
-                        <span class="text-[10px] font-bold text-gray-600 whitespace-nowrap">${change}</span>
+                        <span class="text-lg font-black text-gray-900 whitespace-nowrap">${escapeMacroHtml(value)}</span>
+                        <span class="text-[10px] font-bold text-gray-600 whitespace-nowrap">${escapeMacroHtml(change)}</span>
                     </div>
-                    <p class="text-[9px] text-gray-400 mt-1 truncate">${dateLabel}</p>
+                    ${dateLabel ? `<p class="text-[9px] text-gray-400 mt-1 truncate">${escapeMacroHtml(dateLabel)}</p>` : ""}
+                    ${freshnessHtml}
                 </div>`;
         }
 
-        function renderCrossAssetPulse(data) {
+        function renderCrossAssetPulse(data, datasetMetaMap = null, nowMs = Date.now()) {
             const rates = data.rates || {};
             const fx = data.fx || {};
             const comm = data.commData || {};
             const grid = document.getElementById("cross-asset-pulse-grid");
             if (!grid) return;
 
-            const broadUsd = macroSeriesStats(fx.broad_usd || fx.dxy, 1);
-            const gold = macroSeriesStats(comm.Gold, 1);
-            const oil = macroSeriesStats(comm.Oil, 1);
-            const credit = macroSeriesStats(comm.Credit_Spread, 1);
-            const us10 = macroSeriesStats(rates.US_10Y, 1);
-            const realYield = macroSeriesStats(rates.Real_Yield, 1);
+            const monthLabel = (date) => {
+                if (!date) return "";
+                const d = new Date(`${String(date).slice(0, 10)}T00:00:00Z`);
+                return Number.isFinite(d.getTime())
+                    ? d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })
+                    : "";
+            };
 
-            const monthLabel = (date) => date
-                ? new Date(`${String(date).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric" })
-                : "";
+            const specs = [
+                {
+                    label: "Broad USD",
+                    stats: macroSeriesStats(fx.broad_usd || fx.dxy, 1),
+                    sourceKey: "fx",
+                    seriesKey: "broad_usd",
+                    format: (s) => [levelText(s.latest, 1), signedText(s.pct, 1, "%")]
+                },
+                {
+                    label: "Gold",
+                    stats: macroSeriesStats(comm.Gold, 1),
+                    sourceKey: "commData",
+                    seriesKey: "Gold",
+                    format: (s) => [levelText(s.latest, 0, "$"), signedText(s.pct, 1, "%")]
+                },
+                {
+                    label: "WTI crude",
+                    stats: macroSeriesStats(comm.Oil, 1),
+                    sourceKey: "commData",
+                    seriesKey: "Oil",
+                    format: (s) => [levelText(s.latest, 1, "$"), signedText(s.pct, 1, "%")]
+                },
+                {
+                    label: "HY OAS",
+                    stats: macroSeriesStats(comm.Credit_Spread, 1),
+                    sourceKey: "commData",
+                    seriesKey: "Credit_Spread",
+                    format: (s) => [levelText(s.latest, 2, "", "%"), signedText(s.delta * 100, 0, "bp")]
+                },
+                {
+                    label: "US 10Y",
+                    stats: macroSeriesStats(rates.US_10Y, 1),
+                    sourceKey: "rates",
+                    seriesKey: "US_10Y",
+                    format: (s) => [levelText(s.latest, 2, "", "%"), signedText(s.delta * 100, 0, "bp")]
+                },
+                {
+                    label: "10Y real yield",
+                    stats: macroSeriesStats(rates.Real_Yield, 1),
+                    sourceKey: "rates",
+                    seriesKey: "Real_Yield",
+                    format: (s) => [levelText(s.latest, 2, "", "%"), signedText(s.delta * 100, 0, "bp")]
+                }
+            ];
 
-            const cards = [
-                broadUsd && pulseCard("Broad USD", levelText(broadUsd.latest, 1), signedText(broadUsd.pct, 1, "%"), monthLabel(broadUsd.latestDate)),
-                gold && pulseCard("Gold", levelText(gold.latest, 0, "$"), signedText(gold.pct, 1, "%"), monthLabel(gold.latestDate)),
-                oil && pulseCard("WTI crude", levelText(oil.latest, 1, "$"), signedText(oil.pct, 1, "%"), monthLabel(oil.latestDate)),
-                credit && pulseCard("HY OAS", levelText(credit.latest, 2, "", "%"), signedText(credit.delta * 100, 0, "bp"), monthLabel(credit.latestDate)),
-                us10 && pulseCard("US 10Y", levelText(us10.latest, 2, "", "%"), signedText(us10.delta * 100, 0, "bp"), monthLabel(us10.latestDate)),
-                realYield && pulseCard("10Y real yield", levelText(realYield.latest, 2, "", "%"), signedText(realYield.delta * 100, 0, "bp"), monthLabel(realYield.latestDate))
-            ].filter(Boolean);
+            const anyAvailable = specs.some(spec => Boolean(spec.stats));
+            const pulseFreshnessList = specs.map(spec =>
+                getDatasetFreshness(spec.sourceKey, data, datasetMetaMap, {
+                    seriesKey: spec.seriesKey,
+                    available: Boolean(spec.stats)
+                }, nowMs)
+            );
 
-            grid.innerHTML = cards.length ? cards.join("") : '<div class="rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-400 col-span-2">Market pulse unavailable.</div>';
+            if (!anyAvailable) {
+                grid.innerHTML = '<div class="rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500 col-span-2">Market pulse unavailable.</div>';
+                renderFreshnessContainer("cross-asset-pulse-freshness", classifyMacroFreshness({ available: false }, nowMs));
+                return;
+            }
+
+            grid.innerHTML = specs.map((spec, idx) => {
+                const freshness = pulseFreshnessList[idx];
+                if (!spec.stats) {
+                    return pulseCard(spec.label, "--", "Unavailable", "", freshness);
+                }
+                const [val, chg] = spec.format(spec.stats);
+                return pulseCard(spec.label, val, chg, monthLabel(spec.stats.latestDate), freshness);
+            }).join("");
+
+            renderFreshnessContainer("cross-asset-pulse-freshness", summarizeMacroFreshness(pulseFreshnessList, nowMs));
         }
 
         function upsertMetricStrip(chartId, items) {
             const chart = document.getElementById(chartId);
-            if (!chart || !Array.isArray(items) || !items.length) return;
+            if (!chart) return;
             const id = `${chartId}-metric-strip`;
+            const validItems = Array.isArray(items) ? items.filter(Boolean) : [];
             let strip = document.getElementById(id);
+            if (!validItems.length) {
+                if (strip) strip.remove();
+                return;
+            }
             if (!strip) {
                 strip = document.createElement("div");
                 strip.id = id;
@@ -1422,11 +2298,11 @@
                 chart.insertAdjacentElement("beforebegin", strip);
             }
 
-            strip.innerHTML = items.filter(Boolean).map(item => `
+            strip.innerHTML = validItems.map(item => `
                 <div class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5">
-                    <span class="text-[9px] font-black uppercase tracking-wider text-gray-400">${item.label}</span>
-                    <span class="text-[11px] font-black text-gray-800">${item.value}</span>
-                    ${item.change ? `<span class="text-[10px] font-bold text-gray-500">${item.change}</span>` : ""}
+                    <span class="text-[9px] font-black uppercase tracking-wider text-gray-400">${escapeMacroHtml(item.label)}</span>
+                    <span class="text-[11px] font-black text-gray-800">${escapeMacroHtml(item.value)}</span>
+                    ${item.change ? `<span class="text-[10px] font-bold text-gray-500">${escapeMacroHtml(item.change)}</span>` : ""}
                 </div>
             `).join("");
         }
@@ -1549,7 +2425,7 @@
             upsertMetricStrip("chart-credit", [credit && { label: "HY OAS", value: levelText(credit.latest, 2, "", "%"), change: `${bp(credit)} · 1M` }]);
         }
 
-        function renderMacroData(data = {}, source = "live", timestamp = null) {
+        function renderMacroData(data = {}, source = "live", timestamp = null, datasetMetaMap = null, nowMs = Date.now()) {
             const jobs = data.jobs || {};
             const rates = data.rates || {};
             const gdp = data.gdp || {};
@@ -1559,74 +2435,137 @@
             const yieldCurveData = data.yieldCurveData || {};
             const commData = data.commData || {};
 
-            renderMacroRegime(data);
-            renderCrossAssetPulse(data);
+            const metaMap = datasetMetaMap || window.__macroDatasetMeta || {};
+            const chartStatuses = { jobs: [], rates: [], gdp: [], fx: [], commData: [] };
+            const datasetSubStatuses = { jobs: [], rates: [], yieldCurveData: [], gdp: [], fx: [], commData: [], sig: [] };
+            const recordChartFreshness = (groupKey, chartId, datasetKey, available, seriesKey = null) => {
+                const freshness = getDatasetFreshness(datasetKey, data, metaMap, {
+                    seriesKey,
+                    available
+                }, nowMs);
+                const slot = ensureChartFreshnessSlot(chartId);
+                if (slot) renderFreshnessContainer(slot, freshness, { compact: true });
+                if (chartStatuses[groupKey]) chartStatuses[groupKey].push(freshness);
+                if (datasetSubStatuses[datasetKey]) datasetSubStatuses[datasetKey].push(freshness);
+                return freshness;
+            };
+
+            renderMacroRegime(data, metaMap, nowMs);
+            renderCrossAssetPulse(data, metaMap, nowMs);
             renderChartMetricStrips(data);
 
             // 1. POPULATE KPI BAR
-            if(sig.Sahm_Rule) {
-                document.getElementById('kpi-sahm-val').innerText = sig.Sahm_Rule.value !== "N/A" ? `${sig.Sahm_Rule.value}%` : "N/A";
-                document.getElementById('kpi-sahm-stat').innerText = sig.Sahm_Rule.status;
-                document.getElementById('kpi-sahm-stat').className = sig.Sahm_Rule.value >= 0.5 ? "text-sm font-semibold mb-1 text-red-600" : "text-sm font-semibold mb-1 text-green-600";
+            const isValidKpiValue = (val) => val !== undefined && val !== null && val !== "N/A" && val !== "";
+
+            const sahmAvailable = Boolean(sig.Sahm_Rule && isValidKpiValue(sig.Sahm_Rule.value));
+            const sahmValEl = document.getElementById("kpi-sahm-val");
+            const sahmStatEl = document.getElementById("kpi-sahm-stat");
+            if (sahmValEl) sahmValEl.innerText = sahmAvailable ? `${sig.Sahm_Rule.value}%` : "--";
+            if (sahmStatEl) {
+                sahmStatEl.innerText = sahmAvailable ? (sig.Sahm_Rule.status || "") : "";
+                sahmStatEl.className = sahmAvailable && Number(sig.Sahm_Rule.value) >= 0.5
+                    ? "text-sm font-semibold mb-1 text-red-600"
+                    : "text-sm font-semibold mb-1 text-green-600";
             }
-            if(sig.Yield_Spread) {
-                document.getElementById('kpi-spread-val').innerText = sig.Yield_Spread.us_spread !== "N/A" ? `${sig.Yield_Spread.us_spread}%` : "N/A";
+            const sahmFreshness = getDatasetFreshness("sig", data, metaMap, {
+                indicator: sig.Sahm_Rule,
+                available: sahmAvailable
+            }, nowMs);
+            renderFreshnessContainer("kpi-sahm-freshness", sahmFreshness, { compact: true });
+            datasetSubStatuses.sig.push(sahmFreshness);
+
+            const spreadAvailable = Boolean(sig.Yield_Spread && isValidKpiValue(sig.Yield_Spread.us_spread));
+            const spreadValEl = document.getElementById("kpi-spread-val");
+            if (spreadValEl) spreadValEl.innerText = spreadAvailable ? `${sig.Yield_Spread.us_spread}%` : "--";
+            const spreadFreshness = getDatasetFreshness("sig", data, metaMap, {
+                indicator: sig.Yield_Spread,
+                available: spreadAvailable
+            }, nowMs);
+            renderFreshnessContainer("kpi-spread-freshness", spreadFreshness, { compact: true });
+            datasetSubStatuses.sig.push(spreadFreshness);
+
+            const fedAvailable = Boolean(sig.Taylor_Rule && isValidKpiValue(sig.Taylor_Rule.actual_rate));
+            const fedValEl = document.getElementById("kpi-fed-val");
+            const fedStatEl = document.getElementById("kpi-fed-stat");
+            if (fedValEl) fedValEl.innerText = fedAvailable ? `${sig.Taylor_Rule.actual_rate}%` : "--";
+            if (fedStatEl) {
+                const bias = fedAvailable ? String(sig.Taylor_Rule.policy_bias || "") : "";
+                fedStatEl.innerText = bias;
+                fedStatEl.className = bias.includes("Restrictive")
+                    ? "text-sm font-semibold mb-1 text-red-600"
+                    : "text-sm font-semibold mb-1 text-blue-600";
             }
-            if(sig.Taylor_Rule) {
-                document.getElementById('kpi-fed-val').innerText = sig.Taylor_Rule.actual_rate !== "N/A" ? `${sig.Taylor_Rule.actual_rate}%` : "N/A";
-                document.getElementById('kpi-fed-stat').innerText = sig.Taylor_Rule.policy_bias;
-                document.getElementById('kpi-fed-stat').className = sig.Taylor_Rule.policy_bias.includes("Restrictive") ? "text-sm font-semibold mb-1 text-red-600" : "text-sm font-semibold mb-1 text-blue-600";
-            }
+            const fedFreshness = getDatasetFreshness("sig", data, metaMap, {
+                indicator: sig.Taylor_Rule,
+                available: fedAvailable
+            }, nowMs);
+            renderFreshnessContainer("kpi-fed-freshness", fedFreshness, { compact: true });
+            datasetSubStatuses.sig.push(fedFreshness);
+
             const usdSignal = sig.USD_Strength || sig.DXY_Strength;
-            if(usdSignal) {
-                document.getElementById('kpi-dxy-val').innerText = usdSignal.value;
-                document.getElementById('kpi-dxy-stat').innerText = usdSignal.status;
-                document.getElementById('kpi-dxy-stat').className = String(usdSignal.status || '').includes("+") ? "text-sm font-semibold mb-1 text-green-600" : "text-sm font-semibold mb-1 text-red-600";
+            const dxyAvailable = Boolean(usdSignal && isValidKpiValue(usdSignal.value));
+            const dxyValEl = document.getElementById("kpi-dxy-val");
+            const dxyStatEl = document.getElementById("kpi-dxy-stat");
+            if (dxyValEl) dxyValEl.innerText = dxyAvailable ? usdSignal.value : "--";
+            if (dxyStatEl) {
+                const dxyStat = dxyAvailable ? String(usdSignal.status || "") : "";
+                dxyStatEl.innerText = dxyStat;
+                dxyStatEl.className = dxyStat.includes("+")
+                    ? "text-sm font-semibold mb-1 text-green-600"
+                    : "text-sm font-semibold mb-1 text-red-600";
             }
-            if(sig.Risk_Barometer) {
-                const score = Number(sig.Risk_Barometer.score);
-                const hasScore = Number.isFinite(score);
-                document.getElementById('kpi-risk-val').innerText = hasScore ? score : '--';
+            const dxyFreshness = getDatasetFreshness("sig", data, metaMap, {
+                indicator: usdSignal,
+                available: dxyAvailable
+            }, nowMs);
+            renderFreshnessContainer("kpi-dxy-freshness", dxyFreshness, { compact: true });
+            datasetSubStatuses.sig.push(dxyFreshness);
 
-                const badge = document.getElementById('kpi-risk-badge');
-                badge.innerText = sig.Risk_Barometer.regime || 'Partial data';
-                badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${sig.Risk_Barometer.badge_color || 'bg-gray-100 text-gray-700'}`;
-
-                const fillBar = document.getElementById('barometer-fill');
-                fillBar.style.width = hasScore ? `${score}%` : '0%';
-                fillBar.className = `h-full transition-all duration-500 rounded-full ${sig.Risk_Barometer.bar_color || 'bg-gray-300'}`;
+            const riskScore = sig.Risk_Barometer ? Number(sig.Risk_Barometer.score) : NaN;
+            const riskAvailable = Boolean(sig.Risk_Barometer && Number.isFinite(riskScore));
+            const riskValEl = document.getElementById("kpi-risk-val");
+            const riskBadgeEl = document.getElementById("kpi-risk-badge");
+            const riskFillEl = document.getElementById("barometer-fill");
+            if (riskValEl) riskValEl.innerText = riskAvailable ? riskScore : "--";
+            if (riskBadgeEl) {
+                riskBadgeEl.innerText = riskAvailable ? (sig.Risk_Barometer.regime || "Partial data") : "Unavailable";
+                riskBadgeEl.className = `text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${riskAvailable ? (sig.Risk_Barometer.badge_color || "bg-gray-100 text-gray-700") : "bg-gray-100 text-gray-600"}`;
             }
+            if (riskFillEl) {
+                riskFillEl.style.width = riskAvailable ? `${riskScore}%` : "0%";
+                riskFillEl.className = `h-full transition-all duration-500 rounded-full ${riskAvailable ? (sig.Risk_Barometer.bar_color || "bg-gray-300") : "bg-gray-300"}`;
+            }
+            const riskFreshness = getDatasetFreshness("sig", data, metaMap, {
+                indicator: sig.Risk_Barometer,
+                available: riskAvailable
+            }, nowMs);
+            renderFreshnessContainer("kpi-risk-freshness", riskFreshness, { compact: true });
+            datasetSubStatuses.sig.push(riskFreshness);
 
             // 2. POPULATE ENDLESS CATALYST TIMELINE (Hybrid Macro + Corporate)
             const renderTimelineNode = (event, index, isPast) => {
-                
                 const idMap = {
-                    // US Macro
                     10: {name: "US CPI", color: "text-red-600", border: "border-t-red-500", tick: "bg-red-500"},
                     50: {name: "US Payrolls", color: "text-blue-600", border: "border-t-blue-500", tick: "bg-blue-500"},
                     53: {name: "US GDP", color: "text-emerald-600", border: "border-t-emerald-500", tick: "bg-emerald-500"},
                     13: {name: "US Ind. Prod", color: "text-purple-600", border: "border-t-purple-500", tick: "bg-purple-500"},
                     9:  {name: "US Retail", color: "text-orange-600", border: "border-t-orange-500", tick: "bg-orange-500"},
                     46: {name: "US PPI", color: "text-pink-600", border: "border-t-pink-500", tick: "bg-pink-500"},
-                    // Global Macro
                     322: {name: "ECB Rate", color: "text-indigo-600", border: "border-t-indigo-500", tick: "bg-indigo-500"},
                     295: {name: "BOE Rate", color: "text-rose-600", border: "border-t-rose-500", tick: "bg-rose-500"},
                     254: {name: "EU HICP", color: "text-cyan-600", border: "border-t-cyan-500", tick: "bg-cyan-500"},
                     356: {name: "UK CPI", color: "text-fuchsia-600", border: "border-t-fuchsia-500", tick: "bg-fuchsia-500"},
                     172: {name: "China GDP", color: "text-amber-700", border: "border-t-amber-600", tick: "bg-amber-600"},
-                    // Corporate Earnings
                     "EARNINGS": {name: "Earnings", color: "text-amber-500", border: "border-t-amber-400", tick: "bg-amber-400"}
                 };
-                
-                const config = idMap[event.release_id] || {name: "Macro Release", color: "text-gray-600", border: "border-t-gray-500", tick: "bg-gray-500"};
-                
-                const finalEventName = event.release_id === "EARNINGS" ? `${event.ticker} Earnings` : config.name;
-                
+                const config = idMap[event?.release_id] || {name: "Macro Release", color: "text-gray-600", border: "border-t-gray-500", tick: "bg-gray-500"};
+                const finalEventName = event?.release_id === "EARNINGS" ? `${escapeMacroHtml(event?.ticker || "")} Earnings` : config.name;
                 const isUp = index % 2 === 0;
-                const dateObj = new Date(event.date);
-                const dateStr = dateObj.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
-                
-                const opacityClass = isPast ? 'opacity-50 hover:opacity-100' : 'opacity-100';
+                const dateObj = new Date(event?.date || "");
+                const dateStr = Number.isFinite(dateObj.getTime())
+                    ? dateObj.toLocaleDateString("en-GB", { month: "short", day: "numeric", timeZone: "UTC" })
+                    : "TBD";
+                const opacityClass = isPast ? "opacity-50 hover:opacity-100" : "opacity-100";
 
                 if (isUp) {
                     return `
@@ -1634,314 +2573,402 @@
                         <div class="w-1.5 h-6 rounded-sm ${config.tick} z-10 shadow-sm border border-white"></div>
                         <div class="absolute bottom-3 w-0.5 h-10 bg-gray-300"></div>
                         <div class="absolute bottom-12 bg-white border ${config.border} border-x-gray-200 border-b-gray-200 px-4 py-4 rounded-xl shadow-lg text-center w-full transform transition group-hover:-translate-y-2">
-                            <span class="block text-[13px] font-black text-gray-400 uppercase tracking-widest mb-1">${dateStr}</span>
-                            <span class="block text-base font-bold ${config.color} leading-tight">${finalEventName}</span>
-                        </div>
-                    </div>`;
-                } else {
-                    return `
-                    <div class="relative flex items-center justify-center ${opacityClass} group flex-shrink-0 transition-all duration-300" style="width: 150px;">
-                        <div class="w-1.5 h-6 rounded-sm ${config.tick} z-10 shadow-sm border border-white"></div>
-                        <div class="absolute top-3 w-0.5 h-10 bg-gray-300"></div>
-                        <div class="absolute top-12 bg-white border ${config.border} border-x-gray-200 border-b-gray-200 px-4 py-4 rounded-xl shadow-lg text-center w-full transform transition group-hover:translate-y-2">
-                            <span class="block text-[13px] font-black text-gray-400 uppercase tracking-widest mb-1">${dateStr}</span>
+                            <span class="block text-[13px] font-black text-gray-400 uppercase tracking-widest mb-1">${escapeMacroHtml(dateStr)}</span>
                             <span class="block text-base font-bold ${config.color} leading-tight">${finalEventName}</span>
                         </div>
                     </div>`;
                 }
+                return `
+                <div class="relative flex items-center justify-center ${opacityClass} group flex-shrink-0 transition-all duration-300" style="width: 150px;">
+                    <div class="w-1.5 h-6 rounded-sm ${config.tick} z-10 shadow-sm border border-white"></div>
+                    <div class="absolute top-3 w-0.5 h-10 bg-gray-300"></div>
+                    <div class="absolute top-12 bg-white border ${config.border} border-x-gray-200 border-b-gray-200 px-4 py-4 rounded-xl shadow-lg text-center w-full transform transition group-hover:translate-y-2">
+                        <span class="block text-[13px] font-black text-gray-400 uppercase tracking-widest mb-1">${escapeMacroHtml(dateStr)}</span>
+                        <span class="block text-base font-bold ${config.color} leading-tight">${finalEventName}</span>
+                    </div>
+                </div>`;
             };
-            
-            document.getElementById('timeline-past').innerHTML = cal.past.map((e, i) => renderTimelineNode(e, i, true)).join('');
-            document.getElementById('timeline-future').innerHTML = cal.future.map((e, i) => renderTimelineNode(e, i, false)).join('');
+
+            const calPast = Array.isArray(cal.past) ? cal.past : [];
+            const calFuture = Array.isArray(cal.future) ? cal.future : [];
+            const hasCalEvents = calPast.length > 0 || calFuture.length > 0;
+            const pastEl = document.getElementById("timeline-past");
+            const futureEl = document.getElementById("timeline-future");
+            const calNote = document.getElementById("calendar-unavailable-note");
+            if (pastEl) pastEl.innerHTML = calPast.map((e, i) => renderTimelineNode(e, i, true)).join("");
+            if (futureEl) futureEl.innerHTML = calFuture.map((e, i) => renderTimelineNode(e, i, false)).join("");
+            const calFreshness = getDatasetFreshness("cal", data, metaMap, {
+                available: hasCalEvents
+            }, nowMs);
+            if (calNote) {
+                const showCalUnavailable = !hasCalEvents && calFreshness.state !== "refreshing";
+                calNote.hidden = !showCalUnavailable;
+                calNote.classList.toggle("hidden", !showCalUnavailable);
+            }
+            renderFreshnessContainer("calendar-freshness", calFreshness);
 
             // 3. PILLAR 1: JOBS
-            if(jobs.US_Unemp?.length && jobs.UK_Unemp?.length && (jobs.DE_Unemp?.length || jobs.EU_Unemp?.length)) {
-                const usRaw = jobs.US_Unemp;
-                const ukRaw = jobs.UK_Unemp;
-                const deRaw = jobs.DE_Unemp || jobs.EU_Unemp;
+            const toMonthMap = (rows) => new Map(
+                (Array.isArray(rows) ? rows : [])
+                    .filter(d => d?.date && Number.isFinite(Number(d?.value)))
+                    .map(d => [String(d.date).slice(0, 7), Number(d.value)])
+            );
+            const usMap = toMonthMap(jobs.US_Unemp);
+            const ukMap = toMonthMap(jobs.UK_Unemp);
+            const deMap = toMonthMap(jobs.DE_Unemp || jobs.EU_Unemp);
+            const commonMonths = [...usMap.keys()].filter(month => ukMap.has(month) && deMap.has(month)).sort();
+            const unempAvailable = Boolean(commonMonths.length);
 
-                // Align all three countries to the exact same monthly observation window.
-                // This prevents one line visually starting earlier or ending later simply because
-                // its statistical agency has published more recent observations.
-                const toMonthMap = (rows) => new Map(
-                    rows
-                        .filter(d => d?.date && Number.isFinite(Number(d?.value)))
-                        .map(d => [String(d.date).slice(0, 7), Number(d.value)])
-                );
-
-                const usMap = toMonthMap(usRaw);
-                const ukMap = toMonthMap(ukRaw);
-                const deMap = toMonthMap(deRaw);
-
-                const commonMonths = [...usMap.keys()]
-                    .filter(month => ukMap.has(month) && deMap.has(month))
-                    .sort();
-
+            if (unempAvailable) {
                 const xAligned = commonMonths.map(month => `${month}-01`);
                 const usAligned = commonMonths.map(month => usMap.get(month));
                 const ukAligned = commonMonths.map(month => ukMap.get(month));
                 const deAligned = commonMonths.map(month => deMap.get(month));
 
-                Plotly.newPlot('chart-unemp', [
-                    {x: xAligned, y: usAligned, name: 'US', line: {color: '#2563eb'}},
-                    {x: xAligned, y: ukAligned, name: 'UK', line: {color: '#dc2626'}},
-                    {x: xAligned, y: deAligned, name: 'Germany', line: {color: '#10b981'}}
-                ], layoutBase, {displayModeBar: false});
+                safePlotlyPlot("chart-unemp", [
+                    {x: xAligned, y: usAligned, name: "US", line: {color: "#2563eb"}},
+                    {x: xAligned, y: ukAligned, name: "UK", line: {color: "#dc2626"}},
+                    {x: xAligned, y: deAligned, name: "Germany", line: {color: "#10b981"}}
+                ], layoutBase, {displayModeBar: false}, "Global Unemployment");
 
                 const meta = jobs.Unemployment_Metadata || {};
-                const freshness = document.getElementById('unemp-freshness');
+                const freshness = document.getElementById("unemp-freshness");
                 if (freshness) {
-                    const parts = ['US', 'UK', 'DE'].map(k => {
+                    const parts = ["US", "UK", "DE"].map(k => {
                         const row = meta[k];
-                        return row?.latest_date ? `${row.label || k}: ${new Date(row.latest_date + 'T00:00:00Z').toLocaleDateString('en-GB', {month:'short', year:'numeric'})}` : null;
+                        return row?.latest_date ? `${row.label || k}: ${new Date(row.latest_date + "T00:00:00Z").toLocaleDateString("en-GB", {month:"short", year:"numeric", timeZone:"UTC"})}` : null;
                     }).filter(Boolean);
 
                     const firstCommon = commonMonths[0];
                     const lastCommon = commonMonths[commonMonths.length - 1];
                     const formatMonth = (month) => month
-                        ? new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', {month:'short', year:'numeric'})
+                        ? new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-GB", {month:"short", year:"numeric", timeZone:"UTC"})
                         : null;
                     const commonWindow = firstCommon && lastCommon
                         ? `Aligned comparison window: ${formatMonth(firstCommon)}–${formatMonth(lastCommon)}.`
-                        : '';
+                        : "";
 
                     freshness.innerText = parts.length
-                        ? `${commonWindow} Latest available — ${parts.join(' · ')}. Publication lags differ by country.`
+                        ? `${commonWindow} Latest available — ${parts.join(" · ")}. Publication lags differ by country.`
                         : `${commonWindow} Monthly seasonally adjusted data; publication dates vary by country.`;
                 }
+            } else {
+                setChartEmptyState("chart-unemp", "Global unemployment data unavailable.");
+                const freshness = document.getElementById("unemp-freshness");
+                if (freshness) freshness.innerText = "Unemployment comparison data unavailable.";
             }
-            
-            if(jobs.US_NFP?.length && jobs.US_JOLTS?.length) {
-                const nfp = [...jobs.US_NFP].reverse(), jolts = [...jobs.US_JOLTS].reverse();
-                
-                // JOLTS Chart (Line with shaded area)
-                Plotly.newPlot('chart-jolts', [
-                    {x: jolts.map(d=>d.date), y: jolts.map(d=>Number(d.value) / 1000), name: 'Job Openings (M)', type: 'scatter', line: {color: '#8b5cf6', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(139, 92, 246, 0.1)'}
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false});
+            recordChartFreshness("jobs", "chart-unemp", "jobs", unempAvailable, "US_Unemp");
 
-                // NFP Chart (Color-coded Bars)
-                const nfpColors = nfp.map(d => d.value >= 0 ? '#3b82f6' : '#ef4444');
-                Plotly.newPlot('chart-nfp', [
-                    {x: nfp.map(d=>d.date), y: nfp.map(d=>d.value), name: 'NFP Added (K)', type: 'bar', marker: {color: nfpColors}}
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false});
-            }
-
-            if(jobs.US_Wages?.length) {
+            const wagesAvailable = Boolean(jobs.US_Wages?.length);
+            if (wagesAvailable) {
                 const wages = [...jobs.US_Wages].reverse();
-                Plotly.newPlot('chart-wages', [
+                safePlotlyPlot("chart-wages", [
                     {
-                        x: wages.map(d=>d.date), 
-                        y: wages.map(d=>d.value), 
-                        name: 'Wage Growth', 
-                        type: 'scatter', 
-                        line: {color: '#f59e0b', width: 2}, 
-                        fill: 'tozeroy', 
-                        fillcolor: 'rgba(245, 158, 11, 0.1)'
+                        x: wages.map(d => d.date),
+                        y: wages.map(d => d.value),
+                        name: "Wage Growth",
+                        type: "scatter",
+                        line: {color: "#f59e0b", width: 2},
+                        fill: "tozeroy",
+                        fillcolor: "rgba(245, 158, 11, 0.1)"
                     }
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false});
+                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false}, "US Wage Growth");
+            } else {
+                setChartEmptyState("chart-wages", "US wage growth data unavailable.");
             }
+            recordChartFreshness("jobs", "chart-wages", "jobs", wagesAvailable, "US_Wages");
 
-            // 4. PILLAR 2: RATES
-            if(rates.Fed_Funds?.length && rates.ECB_Rate?.length) {
+            const joltsAvailable = Boolean(jobs.US_JOLTS?.length);
+            if (joltsAvailable) {
+                const jolts = [...jobs.US_JOLTS].reverse();
+                safePlotlyPlot("chart-jolts", [
+                    {x: jolts.map(d => d.date), y: jolts.map(d => Number(d.value) / 1000), name: "Job Openings (M)", type: "scatter", line: {color: "#8b5cf6", width: 2}, fill: "tozeroy", fillcolor: "rgba(139, 92, 246, 0.1)"}
+                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false}, "US Job Openings");
+            } else {
+                setChartEmptyState("chart-jolts", "US job openings (JOLTS) data unavailable.");
+            }
+            recordChartFreshness("jobs", "chart-jolts", "jobs", joltsAvailable, "US_JOLTS");
+
+            const nfpAvailable = Boolean(jobs.US_NFP?.length);
+            if (nfpAvailable) {
+                const nfp = [...jobs.US_NFP].reverse();
+                const nfpColors = nfp.map(d => d.value >= 0 ? "#3b82f6" : "#ef4444");
+                safePlotlyPlot("chart-nfp", [
+                    {x: nfp.map(d => d.date), y: nfp.map(d => d.value), name: "NFP Added (K)", type: "bar", marker: {color: nfpColors}}
+                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false}, "US Nonfarm Payrolls");
+            } else {
+                setChartEmptyState("chart-nfp", "US Nonfarm Payrolls data unavailable.");
+            }
+            recordChartFreshness("jobs", "chart-nfp", "jobs", nfpAvailable, "US_NFP");
+            renderFreshnessContainer("pillar-jobs-freshness", summarizeMacroFreshness(chartStatuses.jobs, nowMs));
+
+            // 4. PILLAR 2: RATES & YIELD CURVE
+            let cbAvailable = false;
+            if (rates.Fed_Funds?.length && rates.ECB_Rate?.length) {
                 let fed = [...rates.Fed_Funds].reverse();
                 let ecb = [...rates.ECB_Rate].reverse();
-                
-                // QUANT TRICK 1: Perfect Timeline Synchronization
-                // Creates a mathematical intersection of dates that exist in BOTH datasets
                 const fedDates = new Set(fed.map(d => d.date));
                 const ecbDates = new Set(ecb.map(d => d.date));
                 fed = fed.filter(d => ecbDates.has(d.date));
                 ecb = ecb.filter(d => fedDates.has(d.date));
-
-                Plotly.newPlot('chart-cb-rates', [
-                    {x: fed.map(d=>d.date), y: fed.map(d=>d.value), name: 'Fed Funds', line: {shape: 'hv', color: '#059669', width: 2}},
-                    {x: ecb.map(d=>d.date), y: ecb.map(d=>d.value), name: 'ECB Rate', line: {shape: 'hv', color: '#2563eb', width: 2}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                if (fed.length && ecb.length) {
+                    cbAvailable = true;
+                    safePlotlyPlot("chart-cb-rates", [
+                        {x: fed.map(d => d.date), y: fed.map(d => d.value), name: "Fed Funds", line: {shape: "hv", color: "#059669", width: 2}},
+                        {x: ecb.map(d => d.date), y: ecb.map(d => d.value), name: "ECB Rate", line: {shape: "hv", color: "#2563eb", width: 2}}
+                    ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "Central Bank Rates");
+                }
             }
-            
-            if(rates.US_10Y?.length && rates.UK_10Y?.length && rates.GER_10Y?.length) {
+            if (!cbAvailable) setChartEmptyState("chart-cb-rates", "Central bank rates data unavailable.");
+            recordChartFreshness("rates", "chart-cb-rates", "rates", cbAvailable, "Fed_Funds");
+
+            let spreadsAvailable = false;
+            if (rates.US_10Y?.length && rates.UK_10Y?.length && rates.GER_10Y?.length) {
                 let us = [...rates.US_10Y].reverse();
                 let uk = [...rates.UK_10Y].reverse();
                 let ger = [...rates.GER_10Y].reverse();
-
-                // QUANT TRICK 2: 3-Way Date Intersection
-                // Forces all 3 global sovereign bonds to start and end on the exact same month
                 const usDates = new Set(us.map(d => d.date));
                 const ukDates = new Set(uk.map(d => d.date));
                 const gerDates = new Set(ger.map(d => d.date));
-                
                 const commonDates = new Set([...usDates].filter(d => ukDates.has(d) && gerDates.has(d)));
-                
                 us = us.filter(d => commonDates.has(d.date));
                 uk = uk.filter(d => commonDates.has(d.date));
                 ger = ger.filter(d => commonDates.has(d.date));
-
-                Plotly.newPlot('chart-spreads', [
-                    {x: us.map(d=>d.date), y: us.map(d=>d.value), name: 'US 10Y', line: {color: '#1f2937', width: 2}},
-                    {x: uk.map(d=>d.date), y: uk.map(d=>d.value), name: 'UK Gilt 10Y', line: {color: '#dc2626', width: 2}},
-                    {x: ger.map(d=>d.date), y: ger.map(d=>d.value), name: 'GER Bund 10Y', line: {color: '#d97706', width: 2}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                if (us.length && uk.length && ger.length) {
+                    spreadsAvailable = true;
+                    safePlotlyPlot("chart-spreads", [
+                        {x: us.map(d => d.date), y: us.map(d => d.value), name: "US 10Y", line: {color: "#1f2937", width: 2}},
+                        {x: uk.map(d => d.date), y: uk.map(d => d.value), name: "UK Gilt 10Y", line: {color: "#dc2626", width: 2}},
+                        {x: ger.map(d => d.date), y: ger.map(d => d.value), name: "GER Bund 10Y", line: {color: "#d97706", width: 2}}
+                    ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "Global 10Y Sovereign Spreads");
+                }
             }
+            if (!spreadsAvailable) setChartEmptyState("chart-spreads", "Global 10Y sovereign spreads unavailable.");
+            recordChartFreshness("rates", "chart-spreads", "rates", spreadsAvailable, "US_10Y");
 
-            if(rates.CPI?.length && rates.PCE?.length && rates.PPI?.length) {
+            const inflationAvailable = Boolean(rates.CPI?.length && rates.PCE?.length && rates.PPI?.length);
+            if (inflationAvailable) {
                 const cpi = [...rates.CPI].reverse();
                 const pce = [...rates.PCE].reverse();
                 const ppi = [...rates.PPI].reverse();
-
-                const fedTarget = { x: [cpi[0].date, cpi[cpi.length-1].date], y: [2, 2], name: 'Fed Target (2%)', type: 'scatter', hoverinfo: 'none', line: {color: '#9ca3af', width: 2, dash: 'dash'} };
-
-                Plotly.newPlot('chart-inflation', [
-                    {x: cpi.map(d=>d.date), y: cpi.map(d=>d.value), name: 'Headline CPI', line: {color: '#dc2626', width: 2}},
-                    {x: pce.map(d=>d.date), y: pce.map(d=>d.value), name: 'Core PCE', line: {color: '#2563eb', width: 2}},
-                    {x: ppi.map(d=>d.date), y: ppi.map(d=>d.value), name: 'PPI (Wholesale)', line: {color: '#f59e0b', width: 2, dash: 'dot'}},
+                const fedTarget = { x: [cpi[0].date, cpi[cpi.length - 1].date], y: [2, 2], name: "Fed Target (2%)", type: "scatter", hoverinfo: "none", line: {color: "#9ca3af", width: 2, dash: "dash"} };
+                safePlotlyPlot("chart-inflation", [
+                    {x: cpi.map(d => d.date), y: cpi.map(d => d.value), name: "Headline CPI", line: {color: "#dc2626", width: 2}},
+                    {x: pce.map(d => d.date), y: pce.map(d => d.value), name: "Core PCE", line: {color: "#2563eb", width: 2}},
+                    {x: ppi.map(d => d.date), y: ppi.map(d => d.value), name: "PPI (Wholesale)", line: {color: "#f59e0b", width: 2, dash: "dot"}},
                     fedTarget
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "US Inflation");
+            } else {
+                setChartEmptyState("chart-inflation", "US inflation series unavailable.");
             }
+            recordChartFreshness("rates", "chart-inflation", "rates", inflationAvailable, "CPI");
 
-            // New Real Yields vs Expectations
-            if(rates.Breakeven?.length && rates.Real_Yield?.length) {
+            const realYieldsAvailable = Boolean(rates.Breakeven?.length && rates.Real_Yield?.length);
+            if (realYieldsAvailable) {
                 const breakeven = [...rates.Breakeven].reverse();
                 const realYield = [...rates.Real_Yield].reverse();
-
-                Plotly.newPlot('chart-real-yields', [
-                    {x: breakeven.map(d=>d.date), y: breakeven.map(d=>d.value), name: '10Y Breakeven (Inflation Exp.)', fill: 'tozeroy', fillcolor: 'rgba(239, 68, 68, 0.1)', line: {color: '#ef4444', width: 2}},
-                    {x: realYield.map(d=>d.date), y: realYield.map(d=>d.value), name: '10Y Real Yield', fill: 'tozeroy', fillcolor: 'rgba(59, 130, 246, 0.1)', line: {color: '#3b82f6', width: 2}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                safePlotlyPlot("chart-real-yields", [
+                    {x: breakeven.map(d => d.date), y: breakeven.map(d => d.value), name: "10Y Breakeven (Inflation Exp.)", fill: "tozeroy", fillcolor: "rgba(239, 68, 68, 0.1)", line: {color: "#ef4444", width: 2}},
+                    {x: realYield.map(d => d.date), y: realYield.map(d => d.value), name: "10Y Real Yield", fill: "tozeroy", fillcolor: "rgba(59, 130, 246, 0.1)", line: {color: "#3b82f6", width: 2}}
+                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "Real Yields");
+            } else {
+                setChartEmptyState("chart-real-yields", "Real yield & breakeven data unavailable.");
             }
+            recordChartFreshness("rates", "chart-real-yields", "rates", realYieldsAvailable, "Real_Yield");
 
-            if(yieldCurveData && yieldCurveData.Term_Structure) {
-                const ts = yieldCurveData.Term_Structure;
-                const maturities = ["3M", "2Y", "5Y", "10Y", "30Y"];
-                
-                // Safely extract the current value (index 0) and 1 year ago (index ~250)
-                const getVal = (arr, idx) => arr && arr.length > idx ? arr[idx].value : null;
+            const ts = yieldCurveData && yieldCurveData.Term_Structure ? yieldCurveData.Term_Structure : null;
+            const maturities = ["3M", "2Y", "5Y", "10Y", "30Y"];
+            const termAvailable = Boolean(ts && maturities.some(m => Array.isArray(ts[m]) && ts[m].length > 0));
+            if (termAvailable) {
+                const getVal = (arr, idx) => Array.isArray(arr) && idx >= 0 && arr.length > idx ? arr[idx].value : null;
                 const todayYields = maturities.map(m => getVal(ts[m], 0));
-                const oneYearAgoYields = maturities.map(m => getVal(ts[m], ts[m].length > 250 ? 250 : ts[m].length - 1));
-
-                Plotly.newPlot('chart-term-structure', [
-                    {x: maturities, y: todayYields, name: 'Today', type: 'scatter', mode: 'lines+markers', line: {color: '#2563eb', width: 3, shape: 'spline'}, marker: {size: 8}},
-                    {x: maturities, y: oneYearAgoYields, name: '1 Year Ago', type: 'scatter', mode: 'lines+markers', line: {color: '#9ca3af', width: 2, dash: 'dash', shape: 'spline'}}
-                ], { 
-                    ...layoutBase, 
-                    xaxis: { ...layoutBase.xaxis, type: 'category' }, // <-- THE FIX: Forces categorical text, disables date-guessing!
-                    yaxis: { ...layoutBase.yaxis, title: 'Yield (%)' },
+                const oneYearAgoYields = maturities.map(m => getVal(ts[m], Array.isArray(ts[m]) ? (ts[m].length > 250 ? 250 : ts[m].length - 1) : -1));
+                safePlotlyPlot("chart-term-structure", [
+                    {x: maturities, y: todayYields, name: "Today", type: "scatter", mode: "lines+markers", line: {color: "#2563eb", width: 3, shape: "spline"}, marker: {size: 8}},
+                    {x: maturities, y: oneYearAgoYields, name: "1 Year Ago", type: "scatter", mode: "lines+markers", line: {color: "#9ca3af", width: 2, dash: "dash", shape: "spline"}}
+                ], {
+                    ...layoutBase,
+                    xaxis: { ...layoutBase.xaxis, type: "category" },
+                    yaxis: { ...layoutBase.yaxis, title: "Yield (%)" },
                     margin: { t: 10, r: 30, l: 40, b: 40 }
-                }, {displayModeBar: false});
+                }, {displayModeBar: false}, "US Yield Curve Term Structure");
+            } else {
+                setChartEmptyState("chart-term-structure", "Yield curve term structure unavailable.");
             }
+            recordChartFreshness("rates", "chart-term-structure", "yieldCurveData", termAvailable, "Term_Structure");
 
-            if(yieldCurveData?.Inversion_Spread?.length) {
+            const inversionAvailable = Boolean(yieldCurveData?.Inversion_Spread?.length);
+            if (inversionAvailable) {
                 const spread = [...yieldCurveData.Inversion_Spread].reverse();
-                const zeroLine = { x: [spread[0].date, spread[spread.length-1].date], y: [0, 0], name: 'Zero Line', type: 'scatter', mode: 'lines', line: {color: '#ef4444', width: 2, dash: 'dot'}, hoverinfo: 'none'};
-
-                Plotly.newPlot('chart-yield-spread', [
-                    {x: spread.map(d=>d.date), y: spread.map(d=>d.value), name: '10Y-2Y Spread', type: 'scatter', mode: 'lines', line: {color: '#8b5cf6', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(139, 92, 246, 0.1)'},
+                const zeroLine = { x: [spread[0].date, spread[spread.length - 1].date], y: [0, 0], name: "Zero Line", type: "scatter", mode: "lines", line: {color: "#ef4444", width: 2, dash: "dot"}, hoverinfo: "none"};
+                safePlotlyPlot("chart-yield-spread", [
+                    {x: spread.map(d => d.date), y: spread.map(d => d.value), name: "10Y-2Y Spread", type: "scatter", mode: "lines", line: {color: "#8b5cf6", width: 2}, fill: "tozeroy", fillcolor: "rgba(139, 92, 246, 0.1)"},
                     zeroLine
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "10Y-2Y Yield Spread");
+            } else {
+                setChartEmptyState("chart-yield-spread", "10Y-2Y yield spread data unavailable.");
             }
+            recordChartFreshness("rates", "chart-yield-spread", "yieldCurveData", inversionAvailable, "Inversion_Spread");
+            renderFreshnessContainer("pillar-rates-freshness", summarizeMacroFreshness(chartStatuses.rates, nowMs));
 
             // 5. PILLAR 3: GDP
-            if(gdp.US_GDP?.length && gdp.UK_GDP?.length && gdp.EU_GDP?.length) {
+            const gdpAvailable = Boolean(gdp.US_GDP?.length && gdp.UK_GDP?.length && gdp.EU_GDP?.length);
+            if (gdpAvailable) {
                 let usG = [...gdp.US_GDP].reverse();
                 let ukG = [...gdp.UK_GDP].reverse();
                 let euG = [...gdp.EU_GDP].reverse();
-
-                // QUANT DATE INTERSECTION: Match common quarters across US, UK, and EU
                 const usDates = new Set(usG.map(d => d.date));
                 const ukDates = new Set(ukG.map(d => d.date));
                 const euDates = new Set(euG.map(d => d.date));
-                
                 const commonDates = new Set([...usDates].filter(d => ukDates.has(d) && euDates.has(d)));
-                
                 if (commonDates.size > 0) {
                     usG = usG.filter(d => commonDates.has(d.date));
                     ukG = ukG.filter(d => commonDates.has(d.date));
                     euG = euG.filter(d => commonDates.has(d.date));
                 }
-
-                Plotly.newPlot('chart-gdp', [
-                    {x: usG.map(d=>d.date), y: usG.map(d=>d.value), name: 'US GDP (YoY %)', line: {color: '#2563eb', width: 2}},
-                    {x: ukG.map(d=>d.date), y: ukG.map(d=>d.value), name: 'UK GDP (YoY %)', line: {color: '#dc2626', width: 2}},
-                    {x: euG.map(d=>d.date), y: euG.map(d=>d.value), name: 'EU GDP (YoY %)', line: {color: '#10b981', width: 2}}
+                safePlotlyPlot("chart-gdp", [
+                    {x: usG.map(d => d.date), y: usG.map(d => d.value), name: "US GDP (YoY %)", line: {color: "#2563eb", width: 2}},
+                    {x: ukG.map(d => d.date), y: ukG.map(d => d.value), name: "UK GDP (YoY %)", line: {color: "#dc2626", width: 2}},
+                    {x: euG.map(d => d.date), y: euG.map(d => d.value), name: "EU GDP (YoY %)", line: {color: "#10b981", width: 2}}
                 ], {
                     ...layoutBase,
-                    yaxis: { ...layoutBase.yaxis, zeroline: true, zerolinecolor: '#9ca3af', zerolinewidth: 1.5 },
+                    yaxis: { ...layoutBase.yaxis, zeroline: true, zerolinecolor: "#9ca3af", zerolinewidth: 1.5 },
                     margin: { t: 10, r: 30, l: 40, b: 40 }
-                }, {displayModeBar: false});
+                }, {displayModeBar: false}, "Global Real GDP Growth");
+            } else {
+                setChartEmptyState("chart-gdp", "Global real GDP data unavailable.");
             }
+            recordChartFreshness("gdp", "chart-gdp", "gdp", gdpAvailable, "US_GDP");
 
-            // THE FIX: Explicitly draw the Industrial Production Chart
-            if(gdp.IndPro?.length) {
+            const indproAvailable = Boolean(gdp.IndPro?.length);
+            if (indproAvailable) {
                 const indpro = [...gdp.IndPro].reverse();
-                const indColors = indpro.map(d => d.value >= 0 ? '#1f2937' : '#ef4444');
-                Plotly.newPlot('chart-indpro', [
-                    {x: indpro.map(d=>d.date), y: indpro.map(d=>d.value), name: 'Industrial Production', type: 'bar', marker: {color: indColors}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false});
+                const indColors = indpro.map(d => d.value >= 0 ? "#1f2937" : "#ef4444");
+                safePlotlyPlot("chart-indpro", [
+                    {x: indpro.map(d => d.date), y: indpro.map(d => d.value), name: "Industrial Production", type: "bar", marker: {color: indColors}}
+                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false}, "US Industrial Production");
+            } else {
+                setChartEmptyState("chart-indpro", "Industrial production data unavailable.");
             }
+            recordChartFreshness("gdp", "chart-indpro", "gdp", indproAvailable, "IndPro");
 
-            if(gdp.Retail_Sales?.length) {
+            const retailAvailable = Boolean(gdp.Retail_Sales?.length);
+            if (retailAvailable) {
                 const retail = [...gdp.Retail_Sales].reverse();
-                const retailColors = retail.map(d => d.value >= 0 ? '#10b981' : '#ef4444');
-                Plotly.newPlot('chart-retail', [
-                    {x: retail.map(d=>d.date), y: retail.map(d=>d.value), name: 'Retail Sales Growth', type: 'bar', marker: {color: retailColors}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false});
+                const retailColors = retail.map(d => d.value >= 0 ? "#10b981" : "#ef4444");
+                safePlotlyPlot("chart-retail", [
+                    {x: retail.map(d => d.date), y: retail.map(d => d.value), name: "Retail Sales Growth", type: "bar", marker: {color: retailColors}}
+                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false}, "US Retail Sales");
+            } else {
+                setChartEmptyState("chart-retail", "Retail sales data unavailable.");
             }
+            recordChartFreshness("gdp", "chart-retail", "gdp", retailAvailable, "Retail_Sales");
 
-            if(gdp.Sentiment?.length) {
+            const sentimentAvailable = Boolean(gdp.Sentiment?.length);
+            if (sentimentAvailable) {
                 const sentiment = [...gdp.Sentiment].reverse();
-                Plotly.newPlot('chart-sentiment', [
-                    {x: sentiment.map(d=>d.date), y: sentiment.map(d=>d.value), name: 'Consumer Sentiment', type: 'scatter', line: {color: '#f59e0b', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(245, 158, 11, 0.1)'}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false});
+                safePlotlyPlot("chart-sentiment", [
+                    {x: sentiment.map(d => d.date), y: sentiment.map(d => d.value), name: "Consumer Sentiment", type: "scatter", line: {color: "#f59e0b", width: 2}, fill: "tozeroy", fillcolor: "rgba(245, 158, 11, 0.1)"}
+                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false}, "US Consumer Sentiment");
+            } else {
+                setChartEmptyState("chart-sentiment", "Consumer sentiment data unavailable.");
             }
+            recordChartFreshness("gdp", "chart-sentiment", "gdp", sentimentAvailable, "Sentiment");
+            renderFreshnessContainer("pillar-gdp-freshness", summarizeMacroFreshness(chartStatuses.gdp, nowMs));
 
             // 6. PILLAR 4: FX
-            const renderFX = (id, dataArr, color) => {
-                if(!dataArr) return;
-                const clean = [...dataArr].reverse();
-                Plotly.newPlot(id, [{x: clean.map(d=>d.date), y: clean.map(d=>d.value), line: {color: color}}], layoutMini, {displayModeBar: false});
+            const renderFX = (id, dataArr, color, label, seriesKey) => {
+                const available = Boolean(Array.isArray(dataArr) && dataArr.length > 0);
+                if (available) {
+                    const clean = [...dataArr].reverse();
+                    safePlotlyPlot(id, [{x: clean.map(d => d.date), y: clean.map(d => d.value), line: {color}}], layoutMini, {displayModeBar: false}, label);
+                } else {
+                    setChartEmptyState(id, `${label} data unavailable.`);
+                }
+                recordChartFreshness("fx", id, "fx", available, seriesKey);
             };
-            renderFX('chart-dxy', fx.broad_usd || fx.dxy, '#1f2937');
-            renderFX('chart-gbp', fx.gbp_usd, '#dc2626');
-            renderFX('chart-eur', fx.eur_usd, '#2563eb');
-            renderFX('chart-jpy', fx.usd_jpy, '#9333ea');
+            renderFX("chart-dxy", fx.broad_usd || fx.dxy, "#1f2937", "Broad USD Index", "broad_usd");
+            renderFX("chart-gbp", fx.gbp_usd, "#dc2626", "GBP/USD", "gbp_usd");
+            renderFX("chart-eur", fx.eur_usd, "#2563eb", "EUR/USD", "eur_usd");
+            renderFX("chart-jpy", fx.usd_jpy, "#9333ea", "USD/JPY", "usd_jpy");
+            renderFreshnessContainer("pillar-fx-freshness", summarizeMacroFreshness(chartStatuses.fx, nowMs));
 
             // The first useful snapshot/pillar unlocks the dashboard; live refresh continues quietly.
             clearInterval(loadingInterval);
             unlockMacroDashboard();
 
             // 7. COMMODITIES & CREDIT SPREADS
-            if(commData) {
-                if(commData.Oil && commData.Oil.length > 0 && document.getElementById('chart-oil')) {
-                    const oil = [...commData.Oil].reverse();
-                    Plotly.newPlot('chart-oil', [{
-                        x: oil.map(d=>d.date), y: oil.map(d=>d.value), name: 'WTI Oil',
-                        type: 'scatter', mode: 'lines', line: {color: '#0284c7', width: 2},
-                        fill: 'tozeroy', fillcolor: 'rgba(2, 132, 199, 0.08)'
-                    }], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
-                }
-
-                if(commData.Gold && commData.Gold.length > 0 && document.getElementById('chart-gold')) {
-                    const gold = [...commData.Gold].reverse();
-                    Plotly.newPlot('chart-gold', [{
-                        x: gold.map(d=>d.date), y: gold.map(d=>d.value), name: 'Gold',
-                        type: 'scatter', mode: 'lines', line: {color: '#d97706', width: 2},
-                        fill: 'tozeroy', fillcolor: 'rgba(217, 119, 6, 0.08)'
-                    }], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
-                }
-
-                if(commData.Credit_Spread && commData.Credit_Spread.length > 0 && document.getElementById('chart-credit')) {
-                    const credit = [...commData.Credit_Spread].reverse();
-                    Plotly.newPlot('chart-credit', [{
-                        x: credit.map(d=>d.date), y: credit.map(d=>d.value), name: 'HY Spread',
-                        type: 'scatter', mode: 'lines', line: {color: '#dc2626', width: 2},
-                        fill: 'tozeroy', fillcolor: 'rgba(220, 38, 38, 0.08)'
-                    }], { ...layoutBase, yaxis: { ...layoutBase.yaxis, title: 'Spread (%)' }, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
-                }
+            const oilAvailable = Boolean(commData?.Oil?.length);
+            if (oilAvailable) {
+                const oil = [...commData.Oil].reverse();
+                safePlotlyPlot("chart-oil", [{
+                    x: oil.map(d => d.date), y: oil.map(d => d.value), name: "WTI Oil",
+                    type: "scatter", mode: "lines", line: {color: "#0284c7", width: 2},
+                    fill: "tozeroy", fillcolor: "rgba(2, 132, 199, 0.08)"
+                }], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "WTI Crude Oil");
+            } else {
+                setChartEmptyState("chart-oil", "WTI crude oil data unavailable.");
             }
+            recordChartFreshness("commData", "chart-oil", "commData", oilAvailable, "Oil");
 
+            const goldAvailable = Boolean(commData?.Gold?.length);
+            if (goldAvailable) {
+                const gold = [...commData.Gold].reverse();
+                safePlotlyPlot("chart-gold", [{
+                    x: gold.map(d => d.date), y: gold.map(d => d.value), name: "Gold",
+                    type: "scatter", mode: "lines", line: {color: "#d97706", width: 2},
+                    fill: "tozeroy", fillcolor: "rgba(217, 119, 6, 0.08)"
+                }], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "Gold");
+            } else {
+                setChartEmptyState("chart-gold", "Gold price data unavailable.");
+            }
+            recordChartFreshness("commData", "chart-gold", "commData", goldAvailable, "Gold");
 
-            if (source === "cached") setMacroDataStatus("cached", timestamp);
-            else if (source === "partial") setMacroDataStatus("partial");
-            else setMacroDataStatus("live");
+            const creditAvailable = Boolean(commData?.Credit_Spread?.length);
+            if (creditAvailable) {
+                const credit = [...commData.Credit_Spread].reverse();
+                safePlotlyPlot("chart-credit", [{
+                    x: credit.map(d => d.date), y: credit.map(d => d.value), name: "HY Spread",
+                    type: "scatter", mode: "lines", line: {color: "#dc2626", width: 2},
+                    fill: "tozeroy", fillcolor: "rgba(220, 38, 38, 0.08)"
+                }], { ...layoutBase, yaxis: { ...layoutBase.yaxis, title: "Spread (%)" }, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false}, "High-Yield OAS Spread");
+            } else {
+                setChartEmptyState("chart-credit", "High-Yield OAS spread unavailable.");
+            }
+            recordChartFreshness("commData", "chart-credit", "commData", creditAvailable, "Credit_Spread");
+            renderFreshnessContainer("pillar-commodities-freshness", summarizeMacroFreshness(chartStatuses.commData, nowMs));
+
+            // 8. OVERALL FRESHNESS SUMMARY & UNAVAILABILITY BANNER
+            const activeKeys = (metaMap.cal && metaMap.cal.loading && !hasCalEvents)
+                ? MACRO_CORE_DATASET_KEYS
+                : MACRO_ALL_DATASET_KEYS;
+            const overallSummaries = activeKeys.map(k => {
+                if (k === "cal") return calFreshness;
+                const subs = datasetSubStatuses[k];
+                if (Array.isArray(subs) && subs.length) {
+                    return summarizeMacroFreshness(subs, nowMs);
+                }
+                return getDatasetFreshness(k, data, metaMap, {}, nowMs);
+            });
+            const overallSummary = summarizeMacroFreshness(overallSummaries, nowMs);
+            setMacroDataStatus(overallSummary.state, overallSummary.iso, overallSummary.detail, overallSummary);
+
+            const unavailableCount = overallSummaries.filter(item => item.state === "unavailable").length;
+            if (overallSummary.state === "unavailable") {
+                setMacroAvailabilityBanner(
+                    true,
+                    "Macro data unavailable",
+                    "No cached snapshot or live macro feed returned usable data. Please retry when services recover."
+                );
+            } else if (unavailableCount > 0) {
+                setMacroAvailabilityBanner(
+                    true,
+                    "Some macro feeds unavailable",
+                    `${unavailableCount} of ${activeKeys.length} macro datasets could not be loaded; affected indicators are marked Unavailable.`
+                );
+            } else {
+                setMacroAvailabilityBanner(false);
+            }
         }
 
         async function fetchEndpoint(path) {
@@ -1957,6 +2984,7 @@
         }
 
         async function refreshMacroData(manual = false) {
+            const seq = ++activeMacroRefreshSeq;
             if (manual) {
                 const loader = document.getElementById("global-loader");
                 if (loader) {
@@ -1969,6 +2997,7 @@
             setMacroDataStatus("refreshing", null, "Refreshing live macro data");
 
             const merged = { ...(window.__macroSnapshotData || {}) };
+            const datasetMeta = { ...(window.__macroDatasetMeta || {}) };
             const coreDefs = [
                 ["jobs", "pillar-jobs"],
                 ["rates", "pillar-rates"],
@@ -1979,40 +3008,100 @@
                 ["commData", "pillar-commodities"]
             ];
 
-            const coreResults = await Promise.allSettled(
-                coreDefs.map(async ([target, path]) => [target, await fetchEndpoint(path)])
-            );
+            for (const [target] of coreDefs) {
+                if (datasetMeta[target]) datasetMeta[target] = { ...datasetMeta[target], updating: true };
+            }
+            if (!datasetMeta.cal) datasetMeta.cal = { loading: true, available: false };
+            else datasetMeta.cal = { ...datasetMeta.cal, updating: true };
 
-            let liveSuccesses = 0;
-            coreResults.forEach(result => {
-                if (result.status === "fulfilled") {
-                    const [target, payload] = result.value;
-                    if (payload && typeof payload === "object" && Object.keys(payload).length) {
-                        merged[target] = payload;
-                        liveSuccesses += 1;
+            try {
+                const coreResults = await Promise.allSettled(
+                    coreDefs.map(async ([target, path]) => [target, await fetchEndpoint(path)])
+                );
+                if (seq !== activeMacroRefreshSeq) return merged;
+
+                coreResults.forEach((result, idx) => {
+                    const [target] = coreDefs[idx];
+                    if (result.status === "fulfilled") {
+                        const [, payload] = result.value;
+                        if (payload && typeof payload === "object" && hasUsableDatasetData(target, payload)) {
+                            merged[target] = payload;
+                            datasetMeta[target] = extractMacroPayloadMeta(payload, null, {
+                                sourceType: "live",
+                                available: true,
+                                updating: false
+                            });
+                            return;
+                        }
+                    }
+                    if (merged[target] && hasUsableDatasetData(target, merged[target])) {
+                        datasetMeta[target] = {
+                            ...(datasetMeta[target] || extractMacroPayloadMeta(merged[target], null, { sourceType: "snapshot", explicitCached: true, available: true })),
+                            explicitCached: true,
+                            updating: false,
+                            loading: false,
+                            available: true
+                        };
+                    } else {
+                        delete merged[target];
+                        datasetMeta[target] = { available: false, updating: false, loading: false };
+                    }
+                });
+
+                window.__macroSnapshotData = merged;
+                window.__macroDatasetMeta = datasetMeta;
+                renderMacroData(merged, "live", null, datasetMeta);
+
+                // The calendar is intentionally independent because it is the slowest endpoint.
+                try {
+                    const cal = await fetchEndpoint("calendar-timeline");
+                    if (seq !== activeMacroRefreshSeq) return merged;
+                    if (cal && typeof cal === "object" && hasUsableDatasetData("cal", cal)) {
+                        merged.cal = cal;
+                        datasetMeta.cal = extractMacroPayloadMeta(cal, null, {
+                            sourceType: "live",
+                            available: true,
+                            updating: false
+                        });
+                    } else if (merged.cal && hasUsableDatasetData("cal", merged.cal)) {
+                        datasetMeta.cal = {
+                            ...(datasetMeta.cal || extractMacroPayloadMeta(merged.cal, null, { sourceType: "snapshot", explicitCached: true, available: true })),
+                            explicitCached: true,
+                            updating: false,
+                            loading: false,
+                            available: true
+                        };
+                    } else {
+                        delete merged.cal;
+                        datasetMeta.cal = { available: false, updating: false, loading: false };
+                    }
+                } catch (error) {
+                    console.warn("Macro calendar refresh failed:", error);
+                    if (seq !== activeMacroRefreshSeq) return merged;
+                    if (merged.cal && hasUsableDatasetData("cal", merged.cal)) {
+                        datasetMeta.cal = {
+                            ...(datasetMeta.cal || extractMacroPayloadMeta(merged.cal, null, { sourceType: "snapshot", explicitCached: true, available: true })),
+                            explicitCached: true,
+                            updating: false,
+                            loading: false,
+                            available: true
+                        };
+                    } else {
+                        delete merged.cal;
+                        datasetMeta.cal = { available: false, updating: false, loading: false };
                     }
                 }
-            });
 
-            if (Object.keys(merged).length) {
-                renderMacroData(merged, liveSuccesses ? "live" : "partial");
                 window.__macroSnapshotData = merged;
-            }
-
-            // The calendar is intentionally independent because it is the slowest endpoint.
-            try {
-                const cal = await fetchEndpoint("calendar-timeline");
-                if (cal && typeof cal === "object") {
-                    merged.cal = cal;
-                    window.__macroSnapshotData = merged;
-                    renderMacroData(merged, liveSuccesses ? "live" : "partial");
+                window.__macroDatasetMeta = datasetMeta;
+                renderMacroData(merged, "live", null, datasetMeta);
+                return merged;
+            } finally {
+                if (seq === activeMacroRefreshSeq) {
+                    clearInterval(loadingInterval);
+                    unlockMacroDashboard();
                 }
-            } catch (error) {
-                console.warn("Macro calendar refresh failed:", error);
-                if (!liveSuccesses) setMacroDataStatus("partial");
             }
-
-            return merged;
         }
 
         async function initialiseMacro() {
@@ -2027,29 +3116,59 @@
             await refreshMacroData(false);
         }
 
-        function renderMacroAI(data) {
-            if (!data || !data.executive_summary) return false;
+        const MACRO_AI_SLOT_IDS = [
+            "ai-executive-freshness",
+            "ai-jobs-freshness",
+            "ai-inflation-freshness",
+            "ai-gdp-freshness",
+            "ai-fx-freshness",
+            "ai-commodities-freshness"
+        ];
+
+        function updateMacroAiFreshnessBadges(freshness) {
+            MACRO_AI_SLOT_IDS.forEach(id => {
+                renderFreshnessContainer(id, freshness, { compact: true });
+            });
+        }
+
+        function renderMacroAI(data, meta = null, nowMs = Date.now()) {
             const fields = {
-                "ai-executive": data.executive_summary,
-                "ai-jobs": data.jobs,
-                "ai-inflation": data.inflation,
-                "ai-gdp": data.gdp,
-                "ai-fx": data.fx,
-                "ai-commodities": data.commodities
+                "ai-executive": data?.executive_summary,
+                "ai-jobs": data?.jobs,
+                "ai-inflation": data?.inflation,
+                "ai-gdp": data?.gdp,
+                "ai-fx": data?.fx,
+                "ai-commodities": data?.commodities
             };
+            const usable = Boolean(data && hasUsableDatasetData("macroAi", data));
+            if (!usable) return false;
+
             Object.entries(fields).forEach(([id, value]) => {
                 const el = document.getElementById(id);
-                if (el && value) el.innerText = value;
+                if (!el) return;
+                if (typeof value === "string" && value.trim()) {
+                    el.innerText = value;
+                } else {
+                    el.innerText = "Sector commentary unavailable.";
+                }
             });
+
+            const aiMeta = meta || extractMacroPayloadMeta(data, null, { sourceType: "live", available: true }, nowMs);
+            window.__macroAiMeta = aiMeta;
+            updateMacroAiFreshnessBadges(classifyMacroFreshness(aiMeta, nowMs));
             return true;
         }
 
         async function initialiseMacroAI() {
+            let cachedAiPayload = null;
+            let cachedAiMeta = null;
+            updateMacroAiFreshnessBadges(classifyMacroFreshness({ loading: true }));
+
             // AI commentary is cached independently because it only needs periodic regeneration.
             try {
                 const params = new URLSearchParams({
                     snapshot_key: "eq.macro-ai",
-                    select: "payload,generated_at,updated_at",
+                    select: "payload,generated_at,ttl_seconds,source_status,updated_at",
                     limit: "1"
                 });
                 const cachedRes = await fetch(`${SNAPSHOT_API_URL}?${params.toString()}`, {
@@ -2058,19 +3177,52 @@
                 });
                 if (cachedRes.ok) {
                     const rows = await cachedRes.json();
-                    if (Array.isArray(rows) && rows[0]?.payload) renderMacroAI(rows[0].payload);
+                    if (Array.isArray(rows) && rows[0]?.payload && hasUsableDatasetData("macroAi", rows[0].payload)) {
+                        cachedAiPayload = rows[0].payload;
+                        cachedAiMeta = extractMacroPayloadMeta(rows[0].payload, rows[0], {
+                            sourceType: "snapshot",
+                            explicitCached: true,
+                            updating: true,
+                            available: true
+                        });
+                        renderMacroAI(cachedAiPayload, cachedAiMeta);
+                    }
                 }
             } catch (_) {}
 
             try {
                 const live = await fetchEndpoint("macro-ai");
-                if (!renderMacroAI(live)) throw new Error("AI response unavailable");
+                const liveMeta = extractMacroPayloadMeta(live, null, {
+                    sourceType: "live",
+                    available: hasUsableDatasetData("macroAi", live),
+                    updating: false
+                });
+                if (!renderMacroAI(live, liveMeta)) throw new Error("AI response unavailable");
             } catch (error) {
                 console.warn("AI Fetch Error:", error);
-                const execBox = document.getElementById("ai-executive");
-                if (execBox && execBox.querySelector(".animate-pulse")) {
-                    execBox.innerText = "AI synthesis is temporarily unavailable; quantitative macro data remains available.";
+                if (cachedAiPayload && cachedAiMeta) {
+                    const settledCachedMeta = { ...cachedAiMeta, updating: false };
+                    window.__macroAiMeta = settledCachedMeta;
+                    updateMacroAiFreshnessBadges(classifyMacroFreshness(settledCachedMeta));
+                    return;
                 }
+                const aiFields = {
+                    "ai-executive": "AI synthesis is temporarily unavailable; quantitative macro data remains available.",
+                    "ai-jobs": "AI labour market synthesis unavailable.",
+                    "ai-inflation": "AI inflation & rates synthesis unavailable.",
+                    "ai-gdp": "AI GDP & output synthesis unavailable.",
+                    "ai-fx": "AI currency synthesis unavailable.",
+                    "ai-commodities": "AI commodities & credit synthesis unavailable."
+                };
+                Object.entries(aiFields).forEach(([id, fallback]) => {
+                    const box = document.getElementById(id);
+                    if (box && (box.querySelector(".animate-pulse") || !box.textContent.trim())) {
+                        box.innerText = fallback;
+                    }
+                });
+                const unavailableAiMeta = { available: false, updating: false };
+                window.__macroAiMeta = unavailableAiMeta;
+                updateMacroAiFreshnessBadges(classifyMacroFreshness(unavailableAiMeta));
             }
         }
 

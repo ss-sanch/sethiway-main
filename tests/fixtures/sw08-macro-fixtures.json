@@ -1,0 +1,236 @@
+{
+  "_fixture_notice": "SYNTHETIC MOCK DATA FOR SW-08 SETHIMACRO FRESHNESS VERIFICATION ONLY — NOT LIVE OR PRODUCTION MACRO DATA.",
+  "reference_now_iso": "2026-12-17T08:00:00Z",
+  "reference_now_ms": 1797494400000,
+  "timestamps": {
+    "fresh_live_iso": "2026-12-17T07:55:00Z",
+    "fresh_snapshot_iso": "2026-12-17T07:45:00Z",
+    "cached_within_ttl_iso": "2026-12-17T07:35:00Z",
+    "stale_iso": "2026-12-14T08:00:00Z",
+    "invalid_calendar_iso": "2026-02-30T12:00:00Z",
+    "invalid_text": "not-a-timestamp",
+    "future_iso": "2099-01-01T00:00:00Z"
+  },
+  "datasets": {
+    "jobs": {
+      "US_Unemp": [
+        { "date": "2026-11-01", "value": 4.2 },
+        { "date": "2026-10-01", "value": 4.1 },
+        { "date": "2026-09-01", "value": 4.1 },
+        { "date": "2026-08-01", "value": 4.2 },
+        { "date": "2026-07-01", "value": 4.3 },
+        { "date": "2026-06-01", "value": 4.1 }
+      ],
+      "UK_Unemp": [
+        { "date": "2026-10-01", "value": 4.3 },
+        { "date": "2026-09-01", "value": 4.3 },
+        { "date": "2026-08-01", "value": 4.2 },
+        { "date": "2026-07-01", "value": 4.1 },
+        { "date": "2026-06-01", "value": 4.2 }
+      ],
+      "DE_Unemp": [
+        { "date": "2026-11-01", "value": 3.4 },
+        { "date": "2026-10-01", "value": 3.4 },
+        { "date": "2026-09-01", "value": 3.5 },
+        { "date": "2026-08-01", "value": 3.5 },
+        { "date": "2026-07-01", "value": 3.4 },
+        { "date": "2026-06-01", "value": 3.4 }
+      ],
+      "Unemployment_Metadata": {
+        "US": { "label": "US", "latest_date": "2026-11-01" },
+        "UK": { "label": "UK", "latest_date": "2026-10-01" },
+        "DE": { "label": "Germany", "latest_date": "2026-11-01" }
+      },
+      "US_Wages": [
+        { "date": "2026-11-01", "value": 4.05 },
+        { "date": "2026-10-01", "value": 4.00 },
+        { "date": "2026-09-01", "value": 3.95 },
+        { "date": "2026-08-01", "value": 3.90 }
+      ],
+      "US_JOLTS": [
+        { "date": "2026-10-01", "value": 7520 },
+        { "date": "2026-09-01", "value": 7440 },
+        { "date": "2026-08-01", "value": 7680 },
+        { "date": "2026-07-01", "value": 7710 }
+      ],
+      "US_NFP": [
+        { "date": "2026-11-01", "value": 185 },
+        { "date": "2026-10-01", "value": 140 },
+        { "date": "2026-09-01", "value": 170 },
+        { "date": "2026-08-01", "value": 135 },
+        { "date": "2026-07-01", "value": 120 },
+        { "date": "2026-06-01", "value": 150 }
+      ]
+    },
+    "rates": {
+      "Fed_Funds": [
+        { "date": "2026-11-01", "value": 4.25 },
+        { "date": "2026-10-01", "value": 4.50 },
+        { "date": "2026-09-01", "value": 4.50 },
+        { "date": "2026-08-01", "value": 4.75 }
+      ],
+      "ECB_Rate": [
+        { "date": "2026-11-01", "value": 3.00 },
+        { "date": "2026-10-01", "value": 3.25 },
+        { "date": "2026-09-01", "value": 3.25 },
+        { "date": "2026-08-01", "value": 3.50 }
+      ],
+      "US_10Y": [
+        { "date": "2026-11-01", "value": 4.20 },
+        { "date": "2026-10-01", "value": 4.10 },
+        { "date": "2026-09-01", "value": 3.95 },
+        { "date": "2026-08-01", "value": 3.90 }
+      ],
+      "UK_10Y": [
+        { "date": "2026-11-01", "value": 4.35 },
+        { "date": "2026-10-01", "value": 4.25 },
+        { "date": "2026-09-01", "value": 4.10 },
+        { "date": "2026-08-01", "value": 4.05 }
+      ],
+      "GER_10Y": [
+        { "date": "2026-11-01", "value": 2.30 },
+        { "date": "2026-10-01", "value": 2.25 },
+        { "date": "2026-09-01", "value": 2.15 },
+        { "date": "2026-08-01", "value": 2.20 }
+      ],
+      "CPI": [
+        { "date": "2026-11-01", "value": 2.60 },
+        { "date": "2026-10-01", "value": 2.55 },
+        { "date": "2026-09-01", "value": 2.70 },
+        { "date": "2026-08-01", "value": 2.85 }
+      ],
+      "PCE": [
+        { "date": "2026-11-01", "value": 2.40 },
+        { "date": "2026-10-01", "value": 2.45 },
+        { "date": "2026-09-01", "value": 2.55 },
+        { "date": "2026-08-01", "value": 2.65 }
+      ],
+      "PPI": [
+        { "date": "2026-11-01", "value": 2.10 },
+        { "date": "2026-10-01", "value": 2.20 },
+        { "date": "2026-09-01", "value": 2.25 },
+        { "date": "2026-08-01", "value": 2.40 }
+      ],
+      "Breakeven": [
+        { "date": "2026-11-01", "value": 2.32 },
+        { "date": "2026-10-01", "value": 2.28 }
+      ],
+      "Real_Yield": [
+        { "date": "2026-11-01", "value": 1.88 },
+        { "date": "2026-10-01", "value": 1.82 }
+      ]
+    },
+    "gdp": {
+      "US_GDP": [
+        { "date": "2026-09-01", "value": 2.45 },
+        { "date": "2026-06-01", "value": 2.30 },
+        { "date": "2026-03-01", "value": 2.15 }
+      ],
+      "UK_GDP": [
+        { "date": "2026-09-01", "value": 1.25 },
+        { "date": "2026-06-01", "value": 1.10 },
+        { "date": "2026-03-01", "value": 0.95 }
+      ],
+      "EU_GDP": [
+        { "date": "2026-09-01", "value": 1.05 },
+        { "date": "2026-06-01", "value": 0.90 },
+        { "date": "2026-03-01", "value": 0.80 }
+      ],
+      "IndPro": [
+        { "date": "2026-11-01", "value": 1.15 },
+        { "date": "2026-10-01", "value": 0.95 },
+        { "date": "2026-09-01", "value": 0.80 },
+        { "date": "2026-08-01", "value": 0.70 }
+      ],
+      "Retail_Sales": [
+        { "date": "2026-11-01", "value": 3.40 },
+        { "date": "2026-10-01", "value": 3.10 },
+        { "date": "2026-09-01", "value": 2.95 },
+        { "date": "2026-08-01", "value": 2.80 }
+      ],
+      "Sentiment": [
+        { "date": "2026-11-01", "value": 71.8 },
+        { "date": "2026-10-01", "value": 70.5 },
+        { "date": "2026-09-01", "value": 69.2 },
+        { "date": "2026-08-01", "value": 67.9 }
+      ]
+    },
+    "fx": {
+      "broad_usd": [
+        { "date": "2026-11-01", "value": 124.6 },
+        { "date": "2026-10-01", "value": 123.8 }
+      ],
+      "gbp_usd": [
+        { "date": "2026-11-01", "value": 1.285 },
+        { "date": "2026-10-01", "value": 1.298 }
+      ],
+      "eur_usd": [
+        { "date": "2026-11-01", "value": 1.072 },
+        { "date": "2026-10-01", "value": 1.084 }
+      ],
+      "usd_jpy": [
+        { "date": "2026-11-01", "value": 151.45 },
+        { "date": "2026-10-01", "value": 149.80 }
+      ]
+    },
+    "sig": {
+      "Sahm_Rule": { "value": 0.23, "status": "Normal" },
+      "Yield_Spread": { "us_spread": 0.35 },
+      "Taylor_Rule": { "actual_rate": 4.25, "policy_bias": "Restrictive (+0.45%)" },
+      "USD_Strength": { "value": 124.6, "status": "+0.6% (30d)" },
+      "Risk_Barometer": {
+        "score": 38,
+        "regime": "Moderate",
+        "badge_color": "bg-amber-50 text-amber-700",
+        "bar_color": "bg-amber-500"
+      }
+    },
+    "yieldCurveData": {
+      "Term_Structure": {
+        "3M": [{ "date": "2026-11-01", "value": 4.35 }, { "date": "2025-11-01", "value": 5.30 }],
+        "2Y": [{ "date": "2026-11-01", "value": 3.85 }, { "date": "2025-11-01", "value": 4.85 }],
+        "5Y": [{ "date": "2026-11-01", "value": 4.02 }, { "date": "2025-11-01", "value": 4.45 }],
+        "10Y": [{ "date": "2026-11-01", "value": 4.20 }, { "date": "2025-11-01", "value": 4.40 }],
+        "30Y": [{ "date": "2026-11-01", "value": 4.45 }, { "date": "2025-11-01", "value": 4.58 }]
+      },
+      "Inversion_Spread": [
+        { "date": "2026-11-01", "value": 0.35 },
+        { "date": "2026-10-01", "value": 0.25 },
+        { "date": "2026-09-01", "value": 0.12 },
+        { "date": "2026-08-01", "value": -0.05 }
+      ]
+    },
+    "commData": {
+      "Oil": [
+        { "date": "2026-11-01", "value": 71.4 },
+        { "date": "2026-10-01", "value": 73.2 }
+      ],
+      "Gold": [
+        { "date": "2026-11-01", "value": 2645 },
+        { "date": "2026-10-01", "value": 2610 }
+      ],
+      "Credit_Spread": [
+        { "date": "2026-11-01", "value": 3.18 },
+        { "date": "2026-10-01", "value": 3.30 }
+      ]
+    },
+    "cal": {
+      "past": [
+        { "date": "2026-12-10", "release_id": 10 },
+        { "date": "2026-12-06", "release_id": 50 }
+      ],
+      "future": [
+        { "date": "2026-12-19", "release_id": 53 },
+        { "date": "2026-12-23", "release_id": "EARNINGS", "ticker": "MSFT" }
+      ]
+    },
+    "macro_ai": {
+      "executive_summary": "[Synthetic SW-08 Fixture] US growth indicators remain firm while core inflation pressures ease gradually.",
+      "jobs": "[Synthetic SW-08 Fixture] Unemployment aligns at 4.2% US, 4.3% UK and 3.4% Germany alongside steady payroll gains.",
+      "inflation": "[Synthetic SW-08 Fixture] Headline CPI and Core PCE continue edging toward target as sovereign curves remain positively sloped.",
+      "gdp": "[Synthetic SW-08 Fixture] Industrial output and retail demand stay positive across major regions.",
+      "fx": "[Synthetic SW-08 Fixture] Broad USD firmness reflects relative US rate differentials.",
+      "commodities": "[Synthetic SW-08 Fixture] Crude stays contained while high-yield credit spreads remain tight."
+    }
+  }
+}

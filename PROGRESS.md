@@ -90,3 +90,52 @@ All four scenarios were run against a local HTTP server serving the repository r
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
 
+## SW-08 • SethiMacro data freshness • 17 December 2026
+
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-08`
+- **Output branch**: `gemini/sw-08-macro`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Synthetic fixture source**: `tests/fixtures/sw08-macro-fixtures.json` (fresh, stale, mixed, timeless/unknown and unavailable/retry payloads; no live production data touched)
+
+### What changed
+- Updated `sethimacro.html`:
+  - Added strict payload timestamp parsing and formatting (`parseValidMacroTimestamp`, `formatMacroTimestamp` using `en-GB` UTC, `formatMacroAge`), rejecting malformed/numeric/`2026-02-30`/pre-2020/future (`> 5m`) timestamps so unknown freshness is never labelled live or fresh.
+  - Added per-dataset and per-indicator freshness extraction, classification and multi-source aggregation (`extractMacroPayloadMeta`, `getDatasetFreshness`, `classifyMacroFreshness`, `summarizeMacroFreshness`) covering `fresh`, `cached`, `stale`, `mixed`, `unknown`, `unavailable` and `refreshing` states.
+  - Displayed freshness indicators near affected components across the terminal: global `#macro-data-status` pill, `#macro-availability-banner` with keyboard-accessible `#macro-retry-btn`, 5 KPI cards (`#kpi-*-freshness`), 6 AI panels (`#ai-*-freshness`), `#calendar-freshness` and `#calendar-unavailable-note`, Macro Intelligence (`#macro-intelligence-freshness`, `#regime-freshness`, `#momentum-freshness`, `[data-component-freshness]`), 5 pillar headers (`#pillar-*-freshness`), all 21 chart cards (`#<chartId>-freshness` with `.macro-chart-empty` states when missing) and Cross-Asset Macro Pulse (`#cross-asset-pulse-freshness` and `[data-pulse-freshness]`).
+  - Added `timeZone: "UTC"` date formatting fixes in `renderCrossAssetPulse`, `#unemp-freshness` and `renderTimelineNode`, `finally` dashboard unlock and `activeMacroRefreshSeq` race guard in `refreshMacroData`, AI panel error/unavailable fallbacks in `initialiseMacroAI`, offline-safe CSS fallbacks (`[hidden]`, `.macro-freshness-badge*`, `#macro-data-status`, `.macro-chart-empty`, `.macro-unavailable-banner`) and `Plotly` existence guarding (`safePlotlyPlot`).
+  - Preserved existing SethiMacro regime/valuation calculations, units (`%`, `pp`, `bp`, `k`, `m`, `$`, index points, decimals, lookbacks) and navigation links.
+- Added Node regression test `tests/test_sw08_macro_freshness_logic.cjs` and Playwright browser suite `tests/test_sw08_macro_freshness.py` backed by `tests/fixtures/sw08-macro-fixtures.json`.
+
+### Verification evidence
+1. **Inline script parse & Node checks**:
+   - Inline `<script>` VM parse check on `sethimacro.html` — passed.
+   - `node tests/test_sw08_macro_freshness_logic.cjs` — `SW-08 Node SethiMacro freshness & unit preservation checks passed.`
+   - `node tests/test-sethistock-company-drivers.cjs` — `Phase 3E Company Drivers regression checks passed.`
+2. **Playwright Chromium scenarios (`python3 tests/test_sw08_macro_freshness.py`)** — `SW-08 Playwright verification passed (12 / 12 scenarios).`:
+   - `fresh_390` (`390x844`): `status=fresh, overflow=0px, mocked=12`
+   - `fresh_1440` (`1440x900`): `status=fresh, overflow=0px, mocked=12`
+   - `stale_390` (`390x844`): `status=stale, overflow=0px, mocked=12`
+   - `stale_1440` (`1440x900`): `status=stale, overflow=0px, mocked=12`
+   - `mixed_320` (`320x844`): `status=mixed, overflow=2px, mocked=12`
+   - `mixed_390` (`390x844`): `status=mixed, overflow=0px, mocked=12`
+   - `mixed_1440` (`1440x900`): `status=mixed, overflow=0px, mocked=12`
+   - `timeless_unknown_390` (`390x844`): `status=unknown, overflow=0px, mocked=12`
+   - `timeless_unknown_1440` (`1440x900`): `status=unknown, overflow=0px, mocked=12`
+   - `unavailable_retry_390` (`390x844`): `status=fresh, overflow=0px, mocked=20` (after total unavailability and retry recovery)
+   - `unavailable_retry_1440` (`1440x900`): `status=fresh, overflow=0px, mocked=20` (after total unavailability and retry recovery)
+   - `missing_cdn_fallback_390` (`390x844`): `status=mixed, overflow=642px, mocked=12` (aborting Tailwind & Plotly CDNs confirms inline script and CSS fallbacks still render freshness badges and retry controls without crashing)
+3. **Visual review (mobile `390x844` and desktop `1440x900`)**:
+   - Inspected Chromium screenshots across `fresh_1440`, `mixed_1440_jobs`, `mixed_1440_pulse`, `mixed_390_pulse`, `mixed_390_jobs`, `timeless_unknown_390`, `fresh_390`, `mixed_1440` and `unavailable_retry_390_before_retry`.
+   - Freshness badges, status pills, KPI metric strips, empty chart states and Cross-Asset Pulse cards wrap cleanly with zero overlap and `0 px` horizontal overflow at `390x844` and `1440x900`.
+
+### Unresolved limitations & untested behaviour
+- **Public CDNs & live endpoints untested offline**: `cdn.tailwindcss.com` and `cdn.plot.ly` are unreachable in this sandbox; Playwright tests fulfill those two scripts with local stubs (`TEST_TAILWIND_CSS`, `TEST_PLOTLY_STUB_JS`), plus one `missing_cdn_fallback_390` scenario aborting both CDNs. Live `sethimacro.sethiway.com` and Supabase endpoints were not called; all network payloads used `tests/fixtures/sw08-macro-fixtures.json`.
+- **320 px narrow header overflow**: At `320x844` (`mixed_320`), `2 px` horizontal overflow stems from the shared `sethiway-header.css` `.site-header__actions` bar (unchanged in this task; previously noted on `SW-01B`).
+- **Absent Tailwind layout classes when CDNs fail**: Under `missing_cdn_fallback_390`, SethiMacro freshness controls remain legible and functional via custom CSS fallbacks, while unstyled utility layout elements overflow (`642 px`) when external Tailwind CSS cannot load.
+
+### Independent review & visual preview steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm only `sethimacro.html`, `tests/fixtures/sw08-macro-fixtures.json`, `tests/test_sw08_macro_freshness_logic.cjs`, `tests/test_sw08_macro_freshness.py` and `PROGRESS.md` changed.
+2. Run Node tests: `node tests/test_sw08_macro_freshness_logic.cjs && node tests/test-sethistock-company-drivers.cjs`.
+3. Run Playwright verification (optionally with `--screenshot-dir /tmp/sw08_shots`): `python3 tests/test_sw08_macro_freshness.py`.
+4. Visual review path: serve the repo locally (`python3 -m http.server 8000`) or inspect screenshots generated via `--screenshot-dir` at `390x844` and `1440x900` to check `#macro-data-status`, `#macro-availability-banner`, KPI cards, Macro Intelligence regime cards, chart headers/empty states and Cross-Asset Pulse cards across fresh, stale, mixed, timeless/unknown and unavailable-then-retry states.

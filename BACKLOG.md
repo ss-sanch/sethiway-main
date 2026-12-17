@@ -4,6 +4,12 @@ Each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b61567
 SW-08 | gemini/sw-08-macro
 Show SethiMacro data freshness near affected indicators using payload timestamps. Avoid claiming freshness when unknown. Test fresh, stale, mixed and unavailable fixtures and preserve existing units.
 
+SW-12 | gemini/sw-12-preview
+Prepare an isolated preview of the four accepted revisions SW-02, SW-04, SW-05 and SW-07 pinned in History. From the shared base apply only their app and test diffs locally, resolving overlaps deliberately. No merges or changes to source branches, main or hosting. Keep only this task's progress entry in addition to base history. Preserve guest watchlist and owner access alongside Test risk. With fixtures test a delayed MSFT to AAPL switch, retry, correct cached price time, visitor save, existing risk positions and dated Continue. Run existing checks and test 390 and 1440 px with CSS and charts actually loaded. Record unavailable checks honestly. Supply one Live Server walkthrough and private screenshots. No release.
+
+SW-13 | gemini/sw-13-trends
+SethiStock financial history. Take inspiration from Joseph Carlson's Qualtrim emphasis on interactive charts. Build an original compact view answering whether revenue growth translates into free cash flow. Reuse existing financial history, period controls and chart infrastructure. Compare aligned revenue and FCF across reporting periods and show FCF margin (100 × FCF / revenue) separately, with units, fiscal dates and accessible values. Extend existing charts without duplicating them. No extra requests or inferred data. Preserve negative cash flow, distinguish missing values from zero and mark margin unavailable for non-positive revenue. Test annual and quarterly switches, sparse histories and mobile/desktop using synthetic fixtures. Verify 200 revenue and -10 FCF shows -5%. Keep existing valuation logic intact. No paid access, copied assets or trading recommendations.
+
 SW-09 | gemini/sw-09-labels
 Clarify the four homepage tool actions and page titles with consistent plain-English verbs and names. Preserve links, brand and card alignment. Check 320, 390 and 1440 px, tab order and search links.
 

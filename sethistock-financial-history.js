@@ -349,14 +349,14 @@
             const points = [];
 
             rawSeries.forEach(point => {
-                const end = point?.end;
+                const end = String(point?.end || '').trim();
                 if (!end) return;
-                const label = point.label || end;
+                const label = String(point?.label || end).trim() || end;
                 let value = finiteNumber(point?.value);
                 if (frontendKey === 'revenue' || frontendKey === 'fcf') {
                     seriesSlots[frontendKey].push({
                         end,
-                        hasExactDate: /^\d{4}-\d{2}-\d{2}$/.test(String(end)),
+                        hasExactDate: /^\d{4}-\d{2}-\d{2}$/.test(end),
                         label,
                         value
                     });
@@ -1471,14 +1471,46 @@
         return slots;
     }
 
-    function collapseTranslationSlots(slots, isAnnual) {
+    function translationSlotKey(slot) {
+        const end = String(slot?.end || '').trim();
+        if (!end) return '';
+        const hasExactDate = slot?.hasExactDate !== undefined
+            ? Boolean(slot.hasExactDate)
+            : /^\d{4}-\d{2}-\d{2}$/.test(end);
+        if (hasExactDate) return `date:${end}`;
+        const label = String(slot?.label || end).trim();
+        return `undated:${label || end}`;
+    }
+
+    function collapseTranslationSlots(slots) {
         const byKey = new Map();
-        (slots || []).forEach((slot, index) => {
-            const key = isAnnual ? annualCategoryLabel(slot, index) : slot.end;
+        (slots || []).forEach(slot => {
+            const end = String(slot?.end || '').trim();
+            if (!end) return;
+            const hasExactDate = slot?.hasExactDate !== undefined
+                ? Boolean(slot.hasExactDate)
+                : /^\d{4}-\d{2}-\d{2}$/.test(end);
+            const label = String(slot?.label || end).trim() || end;
+            const value = finiteNumber(slot?.value);
+            const normalised = { end, hasExactDate, label, value };
+            const key = translationSlotKey(normalised);
+            if (!key) return;
             const prev = byKey.get(key);
-            if (!prev || String(slot.end) > String(prev.end) || (String(slot.end) === String(prev.end) && slot.value !== null)) {
-                byKey.set(key, { ...slot, key });
+            if (!prev) {
+                byKey.set(key, { ...normalised, key });
+                return;
             }
+            const prevHasRichLabel = Boolean(prev.label && prev.label !== prev.end);
+            const nextHasRichLabel = Boolean(normalised.label && normalised.label !== normalised.end);
+            const labelChoice = nextHasRichLabel && !prevHasRichLabel
+                ? normalised.label
+                : (prev.label || normalised.label);
+            const valueChoice = normalised.value !== null ? normalised.value : prev.value;
+            byKey.set(key, {
+                ...prev,
+                label: labelChoice,
+                value: valueChoice
+            });
         });
         return byKey;
     }
@@ -1503,38 +1535,36 @@
             };
         }
 
-        const revByKey = collapseTranslationSlots(collectTranslationSlots(view, 'revenue'), isAnnual);
-        const fcfByKey = collapseTranslationSlots(collectTranslationSlots(view, 'fcf'), isAnnual);
+        const revByKey = collapseTranslationSlots(collectTranslationSlots(view, 'revenue'));
+        const fcfByKey = collapseTranslationSlots(collectTranslationSlots(view, 'fcf'));
         const allKeys = new Set([...revByKey.keys(), ...fcfByKey.keys()]);
 
         const allRows = [];
-        allKeys.forEach(key => {
-            const revSlot = revByKey.get(key) || null;
-            const fcfSlot = fcfByKey.get(key) || null;
-            let chosen = revSlot || fcfSlot;
-            if (revSlot && fcfSlot && String(fcfSlot.end) > String(revSlot.end)) {
-                chosen = fcfSlot;
-            }
+        allKeys.forEach(slotKey => {
+            const revSlot = revByKey.get(slotKey) || null;
+            const fcfSlot = fcfByKey.get(slotKey) || null;
+            const chosen = revSlot || fcfSlot;
             const end = chosen?.end || '';
             if (!end) return;
+            const hasExactDate = Boolean(revSlot ? revSlot.hasExactDate : fcfSlot?.hasExactDate);
             const label = (revSlot?.label && revSlot.label !== end ? revSlot.label : null)
                 || (fcfSlot?.label && fcfSlot.label !== end ? fcfSlot.label : null)
                 || chosen.label
-                || key;
-            const hasExactDate = Boolean(
-                (revSlot && revSlot.end === end && revSlot.hasExactDate)
-                || (fcfSlot && fcfSlot.end === end && fcfSlot.hasExactDate)
-            );
+                || end;
+            const rowKey = hasExactDate ? end : `period:${label || end}`;
+            const baseCategory = isAnnual
+                ? annualCategoryLabel({ label, end }, allRows.length)
+                : label;
             const revenue = revSlot ? revSlot.value : null;
             const fcf = fcfSlot ? fcfSlot.value : null;
             const margin = computeFcfMargin(revenue, fcf, { revenueUnit, fcfUnit });
             allRows.push({
-                key,
+                key: rowKey,
                 end,
                 hasExactDate,
                 fiscalDateDisplay: hasExactDate ? end : label,
                 label,
-                baseCategory: isAnnual ? key : label,
+                baseCategory,
                 revenue,
                 fcf,
                 revenueUnit,
@@ -1545,17 +1575,25 @@
 
         allRows.sort((a, b) => {
             const cmp = String(a.end).localeCompare(String(b.end));
-            return cmp !== 0 ? cmp : String(a.key).localeCompare(String(b.key));
+            if (cmp !== 0) return cmp;
+            if (a.hasExactDate !== b.hasExactDate) return a.hasExactDate ? -1 : 1;
+            return String(a.key).localeCompare(String(b.key));
         });
 
         const categoryCounts = new Map();
         allRows.forEach(row => {
             categoryCounts.set(row.baseCategory, (categoryCounts.get(row.baseCategory) || 0) + 1);
         });
+        const usedCategories = new Set();
         allRows.forEach(row => {
-            row.categoryLabel = (categoryCounts.get(row.baseCategory) || 0) > 1
-                ? `${row.baseCategory} (${row.end})`
+            let candidate = (categoryCounts.get(row.baseCategory) || 0) > 1
+                ? (isAnnual && row.hasExactDate ? row.end : `${row.baseCategory} (${row.fiscalDateDisplay})`)
                 : row.baseCategory;
+            if (usedCategories.has(candidate)) {
+                candidate = `${row.baseCategory} (${row.key})`;
+            }
+            usedCategories.add(candidate);
+            row.categoryLabel = candidate;
         });
 
         const rows = filterPointsToWindow(allRows, windowValue);
@@ -1578,6 +1616,16 @@
         const comparableRows = rows.filter(row => row.revenue !== null && row.fcf !== null);
         const positiveRevRows = rows.filter(row => row.revenue !== null && row.revenue > 0);
         const validFcfRows = rows.filter(row => row.fcf !== null);
+        const validRevRows = rows.filter(row => row.revenue !== null);
+        const latestReportedRev = validRevRows.length ? validRevRows[validRevRows.length - 1] : null;
+        const latestReportedFcf = validFcfRows.length ? validFcfRows[validFcfRows.length - 1] : null;
+        const latestHasPeriodMismatch = Boolean(
+            latest
+            && (latest.revenue === null || latest.fcf === null)
+            && latestReportedRev
+            && latestReportedFcf
+            && latestReportedRev.end !== latestReportedFcf.end
+        );
 
         let windowStatLabel = 'Window Margin Avg';
         let windowStatValue = 'Unavailable';
@@ -1589,9 +1637,12 @@
             const firstValid = validMarginRows[0];
             const lastValid = validMarginRows[validMarginRows.length - 1];
             const marginShift = lastValid.margin.marginPct - firstValid.margin.marginPct;
+            const firstValidLabel = firstValid.label === lastValid.label ? firstValid.fiscalDateDisplay : firstValid.label;
+            const lastValidLabel = firstValid.label === lastValid.label ? lastValid.fiscalDateDisplay : lastValid.label;
+            const countPrefix = validMarginRows.length < rows.length ? `${validMarginRows.length} of ${rows.length} periods · ` : '';
             windowStatLabel = `Window Margin Avg (${validMarginRows.length})`;
             windowStatValue = formatFcfMargin(avgMargin);
-            windowStatMeta = `Shift ${formatMarginShift(marginShift)} (${firstValid.label} → ${lastValid.label})`;
+            windowStatMeta = `${countPrefix}Shift ${formatMarginShift(marginShift)} (${firstValidLabel} → ${lastValidLabel})`;
             windowStatTone = avgMargin < 0 ? 'text-red-600' : 'text-emerald-700';
         } else if (validMarginRows.length === 1) {
             windowStatLabel = 'Valid Margin Periods';
@@ -1618,9 +1669,18 @@
                 verdictTone = 'warning';
             }
         } else if (rows.length >= 2) {
-            if (comparableRows.length >= 2) {
+            if (latestHasPeriodMismatch) {
+                verdictText = `Unmatched period ends (Revenue ${latestReportedRev.fiscalDateDisplay} vs FCF ${latestReportedFcf.fiscalDateDisplay}) · latest margin unavailable`;
+                verdictTone = 'warning';
+            } else if (latest && (latest.revenue === null || latest.fcf === null)) {
+                const detail = latest.margin.reasonLabel.replace(/^Unavailable\s*\((.*)\)$/i, '$1');
+                verdictText = `Latest period incomplete (${latest.fiscalDateDisplay}: ${detail})`;
+                verdictTone = 'warning';
+            } else if (comparableRows.length >= 2) {
                 const first = comparableRows[0];
                 const last = comparableRows[comparableRows.length - 1];
+                const firstLabel = first.label === last.label ? first.fiscalDateDisplay : first.label;
+                const lastLabel = first.label === last.label ? last.fiscalDateDisplay : last.label;
                 const revDelta = last.revenue - first.revenue;
                 const fcfDelta = last.fcf - first.fcf;
                 const revPct = first.revenue > 0 ? ((revDelta / first.revenue) * 100) : null;
@@ -1650,10 +1710,10 @@
                     }
                 } else if (revDelta === 0) {
                     if (fcfDelta > 0) {
-                        verdictText = `Revenue held steady; FCF improved (${first.label} → ${last.label})`;
+                        verdictText = `Revenue held steady; FCF improved (${firstLabel} → ${lastLabel})`;
                         verdictTone = 'positive';
                     } else if (fcfDelta === 0) {
-                        verdictText = `Revenue and FCF unchanged (${first.label} → ${last.label})`;
+                        verdictText = `Revenue and FCF unchanged (${firstLabel} → ${lastLabel})`;
                         verdictTone = 'neutral';
                     } else {
                         verdictText = `Revenue held steady, while FCF fell (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
@@ -1661,13 +1721,13 @@
                     }
                 } else {
                     if (fcfDelta > 0) {
-                        verdictText = `FCF improved despite softer revenue (${first.label} → ${last.label})`;
+                        verdictText = `FCF improved despite softer revenue (${firstLabel} → ${lastLabel})`;
                         verdictTone = 'positive';
                     } else if (fcfDelta === 0) {
                         verdictText = `Revenue fell while FCF held (${formatCurrencyAmount(last.fcf, last.fcfUnit)})`;
                         verdictTone = last.fcf < 0 ? 'negative' : 'warning';
                     } else {
-                        verdictText = `Revenue and FCF both fell (${first.label} → ${last.label})`;
+                        verdictText = `Revenue and FCF both fell (${firstLabel} → ${lastLabel})`;
                         verdictTone = last.fcf < 0 ? 'negative' : 'warning';
                     }
                 }
@@ -1682,6 +1742,9 @@
 
         return {
             latest,
+            latestReportedRev,
+            latestReportedFcf,
+            latestHasPeriodMismatch,
             validMarginCount: validMarginRows.length,
             windowStatLabel,
             windowStatValue,
@@ -1835,15 +1898,23 @@
 
         const validMarginRows = rows.filter(row => row.margin.available);
         if (!validMarginRows.length) {
+            const reasons = new Set(rows.map(row => row.margin.reasonCode).filter(Boolean));
             let emptyMessage = 'FCF margin unavailable (requires positive revenue and reported FCF)';
-            if (rows.some(row => row.margin.reasonCode === 'unit_mismatch')) {
+            if (reasons.size === 1) {
+                const onlyReason = Array.from(reasons)[0];
+                if (onlyReason === 'unit_mismatch') {
+                    emptyMessage = 'FCF margin unavailable (revenue and FCF currency units differ)';
+                } else if (onlyReason === 'non_positive_revenue') {
+                    emptyMessage = 'FCF margin unavailable (non-positive revenue)';
+                } else if (onlyReason === 'missing_fcf') {
+                    emptyMessage = 'FCF margin unavailable (free cash flow missing)';
+                } else if (onlyReason === 'missing_revenue') {
+                    emptyMessage = 'FCF margin unavailable (revenue missing)';
+                }
+            } else if (reasons.has('unit_mismatch')) {
                 emptyMessage = 'FCF margin unavailable (revenue and FCF currency units differ)';
-            } else if (rows.some(row => row.margin.reasonCode === 'non_positive_revenue')) {
-                emptyMessage = 'FCF margin unavailable (non-positive revenue)';
-            } else if (rows.some(row => row.margin.reasonCode === 'missing_fcf')) {
-                emptyMessage = 'FCF margin unavailable (free cash flow missing)';
-            } else if (rows.some(row => row.margin.reasonCode === 'missing_revenue')) {
-                emptyMessage = 'FCF margin unavailable (revenue missing)';
+            } else if (reasons.has('missing_revenue') && reasons.has('missing_fcf')) {
+                emptyMessage = 'FCF margin unavailable (no matched period with both revenue and FCF)';
             }
             emptyChart(marginId, emptyMessage);
         } else if (preparePlotContainer(marginId)) {
@@ -1952,7 +2023,7 @@
 
         const latest = model.summary.latest;
         const latestMeta = latest
-            ? (latest.hasExactDate ? `${latest.label} · ${latest.end}` : latest.label)
+            ? (latest.hasExactDate && latest.label !== latest.end ? `${latest.label} · ${latest.end}` : latest.label)
             : 'No period available';
 
         const revEl = document.getElementById('fcf-trans-stat-rev');
@@ -1961,7 +2032,16 @@
             revEl.textContent = latest ? formatCurrencyAmount(latest.revenue, latest.revenueUnit) : 'N/A';
             revEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${latest?.revenue === null ? 'text-gray-400' : (latest?.revenue < 0 ? 'text-red-600' : 'text-gray-900')}`;
         }
-        if (revMetaEl) revMetaEl.textContent = latest ? `${latestMeta} (${model.revenueUnit})` : 'No period available';
+        if (revMetaEl) {
+            if (!latest) {
+                revMetaEl.textContent = 'No period available';
+            } else if (latest.revenue === null && model.summary.latestReportedRev) {
+                const priorRev = model.summary.latestReportedRev;
+                revMetaEl.textContent = `${latestMeta} (${model.revenueUnit}) · latest reported ${formatCurrencyAmount(priorRev.revenue, model.revenueUnit)} (${priorRev.fiscalDateDisplay})`;
+            } else {
+                revMetaEl.textContent = `${latestMeta} (${model.revenueUnit})`;
+            }
+        }
 
         const fcfEl = document.getElementById('fcf-trans-stat-fcf');
         const fcfMetaEl = document.getElementById('fcf-trans-stat-fcf-meta');
@@ -1977,7 +2057,16 @@
                             : 'text-gray-700'
             }`;
         }
-        if (fcfMetaEl) fcfMetaEl.textContent = latest ? `${latestMeta} (${model.fcfUnit})` : 'No period available';
+        if (fcfMetaEl) {
+            if (!latest) {
+                fcfMetaEl.textContent = 'No period available';
+            } else if (latest.fcf === null && model.summary.latestReportedFcf) {
+                const priorFcf = model.summary.latestReportedFcf;
+                fcfMetaEl.textContent = `${latestMeta} (${model.fcfUnit}) · latest reported ${formatCurrencyAmount(priorFcf.fcf, model.fcfUnit)} (${priorFcf.fiscalDateDisplay})`;
+            } else {
+                fcfMetaEl.textContent = `${latestMeta} (${model.fcfUnit})`;
+            }
+        }
 
         const marginEl = document.getElementById('fcf-trans-stat-margin');
         const marginMetaEl = document.getElementById('fcf-trans-stat-margin-meta');
@@ -1997,7 +2086,7 @@
         }
         if (marginMetaEl) {
             marginMetaEl.textContent = latest
-                ? (latest.margin.available ? `${latestMeta} · 100 × FCF / Revenue` : latest.margin.reasonLabel)
+                ? (latest.margin.available ? `${latestMeta} · 100 × FCF / Revenue` : `${latestMeta} · ${latest.margin.reasonLabel}`)
                 : '100 × FCF / Revenue';
         }
 

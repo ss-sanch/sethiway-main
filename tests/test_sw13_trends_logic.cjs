@@ -271,4 +271,211 @@ assert.match(htmlSource, /function calculateDCF\(\)/);
 assert.match(htmlSource, /function calculateLBO\(\)/);
 assert.match(htmlSource, /function renderLiveSensitivityMatrix\(\)/);
 
+// 8. Period-end compatibility: conflicting dates under one FY label, both input orders,
+// matching dates, sparse quarterly periods, and zero FCF.
+function reverseSecPayloadOrder(payload) {
+    const cloned = structuredClone(payload);
+    const entries = Object.entries(cloned.metrics).reverse();
+    cloned.metrics = {};
+    for (const [k, v] of entries) {
+        cloned.metrics[k] = {
+            ...v,
+            series: Array.isArray(v.series) ? v.series.slice().reverse() : v.series
+        };
+    }
+    return cloned;
+}
+
+// 8a. Exact reviewer mutation: NEGF FY2025 FCF end changed to 2025-06-30 while Revenue stays 2025-12-31.
+const negfMismatchA = structuredClone(fixtures.tickers.NEGF.sec.annual);
+negfMismatchA.metrics.free_cash_flow.series[2].end = '2025-06-30';
+const modelMismatchA = helpers.buildFcfTranslationModel(helpers.transformSecPayload(negfMismatchA), 'max');
+assert.equal(modelMismatchA.rows.length, 4);
+assert.deepEqual(
+    Array.from(modelMismatchA.rows.map(r => r.end)),
+    ['2023-12-31', '2024-12-31', '2025-06-30', '2025-12-31']
+);
+assert.deepEqual(
+    Array.from(modelMismatchA.rows.map(r => r.categoryLabel)),
+    ['2023', '2024', '2025-06-30', '2025-12-31']
+);
+assert.equal(modelMismatchA.rows[1].fcf, 0);
+assert.equal(helpers.formatFcfMargin(modelMismatchA.rows[1].margin.marginPct), '0%');
+assert.equal(modelMismatchA.rows[2].label, 'FY2025');
+assert.equal(modelMismatchA.rows[2].revenue, null);
+assert.equal(modelMismatchA.rows[2].fcf, -10);
+assert.equal(modelMismatchA.rows[2].margin.available, false);
+assert.equal(modelMismatchA.rows[2].margin.reasonCode, 'missing_revenue');
+assert.equal(modelMismatchA.rows[3].label, 'FY2025');
+assert.equal(modelMismatchA.rows[3].revenue, 200);
+assert.equal(modelMismatchA.rows[3].fcf, null);
+assert.equal(modelMismatchA.rows[3].margin.available, false);
+assert.equal(modelMismatchA.rows[3].margin.reasonCode, 'missing_fcf');
+assert.ok(modelMismatchA.rows.every(r => r.margin.marginPct !== -5), 'Incompatible FY2025 period ends must never produce -5%');
+assert.equal(modelMismatchA.summary.validMarginCount, 2);
+assert.equal(modelMismatchA.summary.latestHasPeriodMismatch, true);
+assert.equal(modelMismatchA.summary.verdictTone, 'warning');
+assert.match(modelMismatchA.summary.verdictText, /Unmatched period ends.*2025-12-31.*2025-06-30/);
+assert.doesNotMatch(modelMismatchA.summary.verdictText, /trailed/i);
+
+// Both input orders (reverse metrics object keys & reverse series arrays) produce identical model output.
+const modelMismatchARev = helpers.buildFcfTranslationModel(
+    helpers.transformSecPayload(reverseSecPayloadOrder(negfMismatchA)),
+    'max'
+);
+assert.deepEqual(modelMismatchARev.rows, modelMismatchA.rows);
+assert.deepEqual(modelMismatchARev.summary, modelMismatchA.summary);
+
+// 8b. Reversed conflicting dates: Revenue ends 2025-06-30 (200), FCF ends 2025-12-31 (-10), both FY2025.
+const negfMismatchB = structuredClone(fixtures.tickers.NEGF.sec.annual);
+negfMismatchB.metrics.revenue.series[2].end = '2025-06-30';
+const modelMismatchB = helpers.buildFcfTranslationModel(helpers.transformSecPayload(negfMismatchB), 'max');
+const modelMismatchBRev = helpers.buildFcfTranslationModel(
+    helpers.transformSecPayload(reverseSecPayloadOrder(negfMismatchB)),
+    'max'
+);
+assert.deepEqual(modelMismatchBRev.rows, modelMismatchB.rows);
+assert.deepEqual(modelMismatchBRev.summary, modelMismatchB.summary);
+assert.equal(modelMismatchB.rows.length, 4);
+assert.equal(modelMismatchB.rows[2].end, '2025-06-30');
+assert.equal(modelMismatchB.rows[2].revenue, 200);
+assert.equal(modelMismatchB.rows[2].fcf, null);
+assert.equal(modelMismatchB.rows[2].margin.reasonCode, 'missing_fcf');
+assert.equal(modelMismatchB.rows[3].end, '2025-12-31');
+assert.equal(modelMismatchB.rows[3].revenue, null);
+assert.equal(modelMismatchB.rows[3].fcf, -10);
+assert.equal(modelMismatchB.rows[3].margin.reasonCode, 'missing_revenue');
+assert.match(modelMismatchB.summary.verdictText, /Unmatched period ends.*2025-06-30.*2025-12-31/);
+
+// 8c. Multiple disclosures under one FY label within the same metric: matched date pairs, unmatched stays preserved.
+const multiSameFyPayload = {
+    ticker: 'MULT',
+    period: 'annual',
+    period_engine_version: '2d-v1',
+    source: 'Synthetic Multi-FY Fixture',
+    metrics: {
+        revenue: {
+            unit: 'USD',
+            series: [
+                { end: '2025-06-30', label: 'FY2025', value: 180 },
+                { end: '2025-12-31', label: 'FY2025', value: 200 }
+            ]
+        },
+        free_cash_flow: {
+            unit: 'USD',
+            series: [
+                { end: '2025-12-31', label: 'FY2025', value: -10 }
+            ]
+        }
+    }
+};
+const multiSameFyFwd = helpers.buildFcfTranslationModel(helpers.transformSecPayload(multiSameFyPayload), 'max');
+const multiSameFyRev = helpers.buildFcfTranslationModel(
+    helpers.transformSecPayload(reverseSecPayloadOrder(multiSameFyPayload)),
+    'max'
+);
+assert.deepEqual(multiSameFyRev.rows, multiSameFyFwd.rows);
+assert.equal(multiSameFyFwd.rows.length, 2);
+assert.equal(multiSameFyFwd.rows[0].end, '2025-06-30');
+assert.equal(multiSameFyFwd.rows[0].revenue, 180);
+assert.equal(multiSameFyFwd.rows[0].fcf, null);
+assert.equal(multiSameFyFwd.rows[0].margin.available, false);
+assert.equal(multiSameFyFwd.rows[1].end, '2025-12-31');
+assert.equal(multiSameFyFwd.rows[1].revenue, 200);
+assert.equal(multiSameFyFwd.rows[1].fcf, -10);
+assert.equal(helpers.formatFcfMargin(multiSameFyFwd.rows[1].margin.marginPct), '-5%');
+
+// Matching dates (200 & -10 -> -5%, plus 150 & 0 -> 0%) in reverse input order must match forward order.
+const negfReversedMatching = helpers.buildFcfTranslationModel(
+    helpers.transformSecPayload(reverseSecPayloadOrder(fixtures.tickers.NEGF.sec.annual)),
+    'max'
+);
+assert.deepEqual(negfReversedMatching.rows, negfAnnualModel.rows);
+assert.deepEqual(negfReversedMatching.summary, negfAnnualModel.summary);
+
+// 8d. Sparse quarterly periods with unmatched quarter ends, zero FCF (0%), and matching -5%.
+const sparseQuarterlyPayload = {
+    ticker: 'QMIS',
+    period: 'quarterly',
+    period_engine_version: '2d-v1',
+    source: 'Synthetic Sparse Quarterly Fixture',
+    metrics: {
+        revenue: {
+            unit: 'USD',
+            series: [
+                { end: '2025-03-31', label: 'Q1 2025', value: 100 },
+                { end: '2025-09-30', label: 'Q3 2025', value: 150 },
+                { end: '2025-12-31', label: 'Q4 2025', value: 200 }
+            ]
+        },
+        free_cash_flow: {
+            unit: 'USD',
+            series: [
+                { end: '2025-06-30', label: 'Q2 2025', value: -5 },
+                { end: '2025-09-30', label: 'Q3 2025', value: 0 },
+                { end: '2025-12-31', label: 'Q4 2025', value: -10 }
+            ]
+        }
+    }
+};
+const qSparseFwd = helpers.buildFcfTranslationModel(helpers.transformSecPayload(sparseQuarterlyPayload), 'max');
+const qSparseRev = helpers.buildFcfTranslationModel(
+    helpers.transformSecPayload(reverseSecPayloadOrder(sparseQuarterlyPayload)),
+    'max'
+);
+assert.deepEqual(qSparseRev.rows, qSparseFwd.rows);
+assert.equal(qSparseFwd.rows.length, 4);
+assert.equal(qSparseFwd.rows[0].margin.reasonCode, 'missing_fcf');
+assert.equal(qSparseFwd.rows[1].margin.reasonCode, 'missing_revenue');
+assert.equal(qSparseFwd.rows[2].fcf, 0);
+assert.equal(helpers.formatFcfMargin(qSparseFwd.rows[2].margin.marginPct), '0%');
+assert.equal(helpers.formatFcfMargin(qSparseFwd.rows[3].margin.marginPct), '-5%');
+
+// Sparse quarterly where the latest quarter ends on different dates for revenue vs FCF.
+const sparseQuarterlyUnmatchedLatest = {
+    ticker: 'QEND',
+    period: 'quarterly',
+    period_engine_version: '2d-v1',
+    source: 'Synthetic Unmatched Latest Quarter',
+    metrics: {
+        revenue: {
+            unit: 'USD',
+            series: [
+                { end: '2025-06-30', label: 'Q2 2025', value: 150 },
+                { end: '2025-12-31', label: 'Q4 2025', value: 200 }
+            ]
+        },
+        free_cash_flow: {
+            unit: 'USD',
+            series: [
+                { end: '2025-06-30', label: 'Q2 2025', value: 0 },
+                { end: '2025-09-30', label: 'Q3 2025', value: -10 }
+            ]
+        }
+    }
+};
+const qUnmatchedModel = helpers.buildFcfTranslationModel(
+    helpers.transformSecPayload(sparseQuarterlyUnmatchedLatest),
+    'max'
+);
+assert.equal(qUnmatchedModel.rows.length, 3);
+assert.equal(helpers.formatFcfMargin(qUnmatchedModel.rows[0].margin.marginPct), '0%');
+assert.equal(qUnmatchedModel.rows[1].margin.reasonCode, 'missing_revenue');
+assert.equal(qUnmatchedModel.rows[2].margin.reasonCode, 'missing_fcf');
+assert.equal(qUnmatchedModel.summary.latestHasPeriodMismatch, true);
+assert.match(qUnmatchedModel.summary.verdictText, /Unmatched period ends.*2025-12-31.*2025-09-30/);
+
+// 8e. Undated legacy slot never falsely pairs with an exact-dated slot in the same year.
+const mixedDatedLegacyView = {
+    period: 'annual',
+    metricUnits: { revenue: 'USD', fcf: 'USD' },
+    revenueSlots: [{ end: '2025-12-31', hasExactDate: false, label: '2025', value: 200 }],
+    fcfSlots: [{ end: '2025-06-30', hasExactDate: true, label: 'FY2025', value: -10 }]
+};
+const mixedDatedModel = helpers.buildFcfTranslationModel(mixedDatedLegacyView, 'max');
+assert.equal(mixedDatedModel.rows.length, 2);
+assert.ok(mixedDatedModel.rows.every(r => !r.margin.available));
+assert.equal(new Set(mixedDatedModel.rows.map(r => r.categoryLabel)).size, 2);
+
 console.log('SW-13 Node Cash Translation logic checks passed.');
+

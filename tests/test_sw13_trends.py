@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import functools
 import http.server
 import json
@@ -410,7 +411,69 @@ def start_local_server() -> tuple[ReusableThreadingHTTPServer, str]:
 
 
 def load_fixtures() -> dict[str, Any]:
-    return json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))
+    data = json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))
+    tickers = data["tickers"]
+
+    # MISM: NEGF with FY2025 FCF end changed to 2025-06-30 while Revenue remains 2025-12-31.
+    mism = copy.deepcopy(tickers["NEGF"])
+    mism["quote"]["ticker"] = "MISM"
+    mism["stock"]["ticker"] = "MISM"
+    mism["sec"]["annual"]["ticker"] = "MISM"
+    mism["sec"]["annual"]["metrics"]["free_cash_flow"]["series"][2]["end"] = "2025-06-30"
+    tickers["MISM"] = mism
+
+    # MISR: Reversed conflicting dates (Revenue 2025-06-30, FCF 2025-12-31) and reversed input order.
+    misr = copy.deepcopy(tickers["NEGF"])
+    misr["quote"]["ticker"] = "MISR"
+    misr["stock"]["ticker"] = "MISR"
+    misr["sec"]["annual"]["ticker"] = "MISR"
+    rev_series = list(reversed(misr["sec"]["annual"]["metrics"]["revenue"]["series"]))
+    rev_series[0]["end"] = "2025-06-30"
+    fcf_series = list(reversed(misr["sec"]["annual"]["metrics"]["free_cash_flow"]["series"]))
+    misr["sec"]["annual"]["metrics"] = {
+        "free_cash_flow": {
+            "unit": misr["sec"]["annual"]["metrics"]["free_cash_flow"]["unit"],
+            "series": fcf_series,
+        },
+        "revenue": {
+            "unit": misr["sec"]["annual"]["metrics"]["revenue"]["unit"],
+            "series": rev_series,
+        },
+    }
+    tickers["MISR"] = misr
+
+    # QMIS: Sparse quarterly history with unmatched quarters, zero FCF (0%), and matching -5%.
+    qmis = copy.deepcopy(tickers["SPRS"])
+    qmis["quote"]["ticker"] = "QMIS"
+    qmis["stock"]["ticker"] = "QMIS"
+    qmis["sec"]["annual"]["ticker"] = "QMIS"
+    qmis["sec"]["quarterly"] = {
+        "ticker": "QMIS",
+        "period": "quarterly",
+        "period_engine_version": "2d-v1",
+        "source": "Synthetic Sparse Quarterly Fixture",
+        "metrics": {
+            "free_cash_flow": {
+                "unit": "USD",
+                "series": [
+                    {"end": "2025-12-31", "label": "Q4 2025", "value": -10},
+                    {"end": "2025-09-30", "label": "Q3 2025", "value": 0},
+                    {"end": "2025-06-30", "label": "Q2 2025", "value": -5},
+                ],
+            },
+            "revenue": {
+                "unit": "USD",
+                "series": [
+                    {"end": "2025-12-31", "label": "Q4 2025", "value": 200},
+                    {"end": "2025-09-30", "label": "Q3 2025", "value": 150},
+                    {"end": "2025-03-31", "label": "Q1 2025", "value": 100},
+                ],
+            },
+        },
+    }
+    tickers["QMIS"] = qmis
+
+    return data
 
 
 def make_route_handler(fixtures: dict[str, Any], network_log: dict[str, Any]):
@@ -584,6 +647,7 @@ async def read_panel_snapshot(page: Page) -> dict[str, Any]:
                 statMarginMeta: (document.getElementById('fcf-trans-stat-margin-meta')?.textContent || '').trim(),
                 statWindowLabel: (document.getElementById('fcf-trans-stat-window-label')?.textContent || '').trim(),
                 statWindow: (document.getElementById('fcf-trans-stat-window')?.textContent || '').trim(),
+                statWindowMeta: (document.getElementById('fcf-trans-stat-window-meta')?.textContent || '').trim(),
                 selectedReadout: (document.getElementById('fcf-translation-selected-readout')?.textContent || '').trim(),
                 revFcfChartTraces: Array.isArray(revPlot?.data) ? revPlot.data.map(t => ({
                     name: t.name,
@@ -745,7 +809,7 @@ async def run_viewport_suite(
 
         # Reset window to MAX, test keyboard table row selection & expand modal
         await page.click('.financial-window-btn[data-financial-window="max"]')
-        target_row_btn = page.locator('#fcf-translation-table-body button[data-fcf-row-key="2024"]')
+        target_row_btn = page.locator('#fcf-translation-table-body button[data-fcf-row-key="2024-06-30"]')
         await target_row_btn.focus()
         await page.keyboard.press("Enter")
         selected_readout = (await page.text_content("#fcf-translation-selected-readout") or "").strip()
@@ -866,7 +930,131 @@ async def run_viewport_suite(
             and zero_annual["statMargin"] == "Unavailable"
         )
 
-        # 5. Narrow 320px section fit check (on desktop/mobile run, check 320 resize on final state)
+        # 5. MISM: Conflicting dates under FY2025 (Revenue 2025-12-31 = $200, FCF 2025-06-30 = -$10).
+        # Verify table, chart, and summary agree and never report -5% for incompatible dates.
+        await search_and_wait_sec(page, "MISM", "Annual")
+        mism_annual = await read_panel_snapshot(page)
+        details["mism_annual"] = {
+            "verdict": mism_annual["verdict"],
+            "statRev": mism_annual["statRev"],
+            "statFcf": mism_annual["statFcf"],
+            "statMargin": mism_annual["statMargin"],
+            "overflow": mism_annual["horizontalOverflowPx"],
+        }
+        if screenshot_dir is not None:
+            await page.locator("#financial-fcf-translation").scroll_into_view_if_needed()
+            await page.screenshot(path=str(screenshot_dir / f"{viewport_name}_05_mism_conflicting_dates.png"))
+
+        checks["mism_overflow_and_titles_unclipped"] = (
+            mism_annual["horizontalOverflowPx"] <= 0
+            and mism_annual["titlesUnclipped"] is True
+            and mism_annual["translationSectionOverflowPx"] == 0
+        )
+        checks["mism_chart_preserves_unmatched_dates"] = (
+            len(mism_annual["revFcfChartTraces"]) == 2
+            and mism_annual["revFcfChartTraces"][0]["x"] == ["2023", "2024", "2025-06-30", "2025-12-31"]
+            and mism_annual["revFcfChartTraces"][0]["y"] == [100, 150, None, 200]
+            and mism_annual["revFcfChartTraces"][1]["y"] == [10, 0, -10, None]
+            and len(mism_annual["marginChartTraces"]) == 1
+            and mism_annual["marginChartTraces"][0]["x"] == ["2023", "2024", "2025-06-30", "2025-12-31"]
+            and mism_annual["marginChartTraces"][0]["y"] == [10, 0, None, None]
+        )
+        checks["mism_table_and_summary_agree"] = (
+            len(mism_annual["tableRows"]) == 4
+            and mism_annual["tableRows"][0]["key"] == "2025-12-31"
+            and "2025-12-31" in mism_annual["tableRows"][0]["cells"][0]
+            and mism_annual["tableRows"][0]["cells"][1] == "$200"
+            and mism_annual["tableRows"][0]["cells"][2] == "Missing"
+            and "missing FCF" in mism_annual["tableRows"][0]["cells"][3]
+            and mism_annual["tableRows"][1]["key"] == "2025-06-30"
+            and "2025-06-30" in mism_annual["tableRows"][1]["cells"][0]
+            and mism_annual["tableRows"][1]["cells"][1] == "Missing"
+            and mism_annual["tableRows"][1]["cells"][2] == "-$10"
+            and "missing revenue" in mism_annual["tableRows"][1]["cells"][3]
+            and mism_annual["tableRows"][2]["cells"][3] == "0%"
+            and mism_annual["statRev"] == "$200"
+            and "2025-12-31" in mism_annual["statRevMeta"]
+            and mism_annual["statFcf"] == "Missing"
+            and "2025-12-31" in mism_annual["statFcfMeta"]
+            and "-$10" in mism_annual["statFcfMeta"]
+            and "2025-06-30" in mism_annual["statFcfMeta"]
+            and mism_annual["statMargin"] == "Unavailable"
+            and "2025-12-31" in mism_annual["statMarginMeta"]
+            and "missing FCF" in mism_annual["statMarginMeta"]
+            and mism_annual["statWindow"] == "5%"
+            and "2 of 4" in mism_annual["statWindowMeta"]
+            and "Unmatched period ends" in mism_annual["verdict"]
+            and "2025-12-31" in mism_annual["verdict"]
+            and "2025-06-30" in mism_annual["verdict"]
+        )
+        mism_june_btn = page.locator('#fcf-translation-table-body button[data-fcf-row-key="2025-06-30"]')
+        await mism_june_btn.focus()
+        await page.keyboard.press("Enter")
+        mism_readout = (await page.text_content("#fcf-translation-selected-readout") or "").strip()
+        checks["mism_keyboard_row_select_unmatched_date"] = (
+            "FY2025" in mism_readout
+            and "2025-06-30" in mism_readout
+            and "Revenue Missing" in mism_readout
+            and "-$10" in mism_readout
+            and "missing revenue" in mism_readout
+        )
+
+        # 6. MISR: Reversed conflicting dates & reversed input order (Rev 2025-06-30 = $200, FCF 2025-12-31 = -$10).
+        await search_and_wait_sec(page, "MISR", "Annual")
+        misr_annual = await read_panel_snapshot(page)
+        checks["misr_reversed_order_table_chart_summary_agree"] = (
+            misr_annual["horizontalOverflowPx"] <= 0
+            and misr_annual["revFcfChartTraces"][0]["x"] == ["2023", "2024", "2025-06-30", "2025-12-31"]
+            and misr_annual["revFcfChartTraces"][0]["y"] == [100, 150, 200, None]
+            and misr_annual["revFcfChartTraces"][1]["y"] == [10, 0, None, -10]
+            and misr_annual["marginChartTraces"][0]["y"] == [10, 0, None, None]
+            and misr_annual["tableRows"][0]["key"] == "2025-12-31"
+            and misr_annual["tableRows"][0]["cells"][1] == "Missing"
+            and misr_annual["tableRows"][0]["cells"][2] == "-$10"
+            and "missing revenue" in misr_annual["tableRows"][0]["cells"][3]
+            and misr_annual["tableRows"][1]["key"] == "2025-06-30"
+            and misr_annual["tableRows"][1]["cells"][1] == "$200"
+            and misr_annual["tableRows"][1]["cells"][2] == "Missing"
+            and "missing FCF" in misr_annual["tableRows"][1]["cells"][3]
+            and misr_annual["statRev"] == "Missing"
+            and "$200" in misr_annual["statRevMeta"]
+            and "2025-06-30" in misr_annual["statRevMeta"]
+            and misr_annual["statFcf"] == "-$10"
+            and "2025-12-31" in misr_annual["statFcfMeta"]
+            and misr_annual["statMargin"] == "Unavailable"
+            and "missing revenue" in misr_annual["statMarginMeta"]
+            and misr_annual["statWindow"] == "5%"
+            and "Unmatched period ends" in misr_annual["verdict"]
+        )
+
+        # 7. QMIS: Sparse quarterly periods with unmatched quarter ends, zero FCF (0%), and matching -5%.
+        await search_and_wait_sec(page, "QMIS", "Annual")
+        await page.click('.financial-period-btn[data-financial-period="quarterly"]')
+        await page.wait_for_function(
+            "() => (document.getElementById('fin-period-fcf-trans-rev-fcf')?.textContent || '').trim() === 'Quarterly'",
+            timeout=10000,
+        )
+        qmis_quarterly = await read_panel_snapshot(page)
+        checks["qmis_sparse_quarterly_and_zero_fcf"] = (
+            qmis_quarterly["horizontalOverflowPx"] <= 0
+            and len(qmis_quarterly["tableRows"]) == 4
+            and qmis_quarterly["revFcfChartTraces"][0]["y"] == [100, None, 150, 200]
+            and qmis_quarterly["revFcfChartTraces"][1]["y"] == [None, -5, 0, -10]
+            and qmis_quarterly["marginChartTraces"][0]["y"] == [None, None, 0, -5]
+            and qmis_quarterly["tableRows"][0]["cells"][3] == "-5%"
+            and qmis_quarterly["tableRows"][1]["cells"][2] == "$0"
+            and qmis_quarterly["tableRows"][1]["cells"][3] == "0%"
+            and "missing revenue" in qmis_quarterly["tableRows"][2]["cells"][3]
+            and "missing FCF" in qmis_quarterly["tableRows"][3]["cells"][3]
+            and qmis_quarterly["statRev"] == "$200"
+            and qmis_quarterly["statFcf"] == "-$10"
+            and qmis_quarterly["statMargin"] == "-5%"
+            and qmis_quarterly["statWindow"] == "-2.5%"
+            and "2 of 4" in qmis_quarterly["statWindowMeta"]
+            and "negative (-$10)" in qmis_quarterly["verdict"].lower()
+        )
+
+        # 8. Narrow 320px section fit check (on desktop/mobile run, check 320 resize on final state)
         await page.set_viewport_size({"width": 320, "height": 844})
         narrow = await read_panel_snapshot(page)
         checks["translation_fits_320_viewport"] = (

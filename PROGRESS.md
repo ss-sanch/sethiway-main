@@ -127,3 +127,41 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run offline checks: `node --check sethistock-financial-history.js && node tests/test_sw13_trends_logic.cjs && node tests/test-sethistock-company-drivers.cjs && python3 tests/test_sw13_trends.py`.
 3. Visual preview with live CDNs: serve the branch locally (`python3 -m http.server 8000`) and open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT` at `390 px` and `1440 px` to inspect `#financial-fcf-translation` across `Annual`, `Quarterly`, `TTM`, `1Y`/`5Y`/`MAX`, the expand modal, and keyboard navigation through `#fcf-translation-table`.
 
+---
+
+## SW-13 (Revision 1) • Period-End Alignment & Summary Agreement • 18 December 2026
+
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-13`
+- **Output branch**: `gemini/sw-13-trends`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Revised from SHA**: `43842267e9138d6451769d734262f3f617fc3f72`
+- **Synthetic fixture source**: `tests/fixtures/sw13-trends-fixtures.json` plus in-memory cloned mismatch/reversed-order/sparse-quarterly fixtures in `tests/test_sw13_trends_logic.cjs` and `tests/test_sw13_trends.py` (no live production data touched)
+
+### What changed
+- Updated `sethistock-financial-history.js` so `collapseTranslationSlots` and `buildFcfTranslationModel` require compatible period ends before pairing revenue and free cash flow:
+  - Exact `YYYY-MM-DD` disclosures now key by exact `date:${end}` rather than fiscal year label alone, so a `2025-12-31` revenue disclosure and a `2025-06-30` FCF disclosure under `FY2025` are never paired into `-5%`.
+  - Unmatched disclosures are preserved chronologically as separate rows with exact fiscal dates (`2025-06-30`, `2025-12-31`), distinct chart categories, `Missing` on the unreported side, and `Unavailable` FCF margin (`Unavailable (missing revenue)` / `Unavailable (missing FCF)`).
+  - Updated `buildFcfTranslationSummary`, `drawFcfTranslationCharts`, and `renderFcfTranslationView` so the summary verdict, KPI cards, window margin count (`2 of 4 periods`), and FCF margin chart empty state agree with the period table when period ends do not match (highlighting unmatched period ends rather than reporting an earlier matched comparison as if it were the latest period).
+  - Trimmed `point.end` and `point.label` in `transformSecPayload` and kept undated legacy fallback slots isolated (`undated:...`) from exact-dated disclosures.
+- Expanded `tests/test_sw13_trends_logic.cjs` and `tests/test_sw13_trends.py` to test the exact in-memory `NEGF` `2025-06-30` / `2025-12-31` mutation, reversed conflicting dates, both input orders (forward chronological `revenue`-first and reverse chronological `free_cash_flow`-first), multiple conflicting dates under one `FY` label, matching dates (`200` and `-10` -> `-5%`), sparse quarterly periods, and zero FCF (`0%`), verifying table, chart, and summary agreement at both `390×844` and `1440×900`.
+
+### Verification evidence
+1. **Syntax & Node checks**:
+   - `node --check sethistock-financial-history.js` and VM parse of both inline `<script>` blocks in `sethistock.html` — passed.
+   - `node tests/test_sw13_trends_logic.cjs` — `SW-13 Node Cash Translation logic checks passed.` (covers `MISM`, reversed `MISR`, reversed key/series orders, multiple disclosures under one `FY2025`, matching `NEGF` `-5%` / `0%`, sparse quarterly `QMIS`/`QEND`, `MSFT`, `SPRS`, `ZERO`, undated legacy isolation, and intact DCF/LBO functions).
+   - `node tests/test-sethistock-company-drivers.cjs` — `Phase 3E Company Drivers regression checks passed.`
+2. **Playwright Chromium verification (`python3 tests/test_sw13_trends.py`)** — `SW-13 Playwright verification passed (2 / 2 viewports).` (`32 / 32` checks passed at `390×844` mobile and `32 / 32` passed at `1440×900` desktop, plus `320×844` section fit check, `0` console/page errors, `0` blocked external requests, `0 px` horizontal overflow):
+   - `MISM` (`NEGF` with `FY2025` FCF `end` mutated to `2025-06-30` and Revenue at `2025-12-31`): preserves `2025-06-30` (`Missing` rev, `-$10` FCF, `Unavailable (missing revenue)`) and `2025-12-31` (`$200` rev, `Missing` FCF, `Unavailable (missing FCF)`), plots `[100, 150, null, 200]` / `[10, 0, -10, null]` and margin `[10, 0, null, null]` (never `-5%`), agrees across table, chart, KPI cards, `5%` (`2 of 4 periods`), and warning verdict, and supports keyboard selection of `2025-06-30`.
+   - `MISR` (reversed dates & reversed input order: Revenue `2025-06-30` = `$200`, FCF `2025-12-31` = `-$10`): table, chart, and summary agree symmetrically at both widths.
+   - `QMIS` (sparse quarterly with unmatched `Q1`/`Q2`, zero FCF `0%` in `Q3`, matching `-5%` in `Q4`): table, chart, `Window Margin Avg` (`-2.5%`, `2 of 4`), and verdict agree at both widths.
+   - `MSFT`, `NEGF` (matching dates `200` / `-10` -> `-5%`, `0` FCF -> `0%`), `SPRS`, `ZERO`, and Valuation v2 / LBO checks all continue to pass.
+   - Private screenshots inspected visually at `390×844` and `1440×900` (stored outside the repository in the conversation scratch directory).
+
+### Unresolved limitations & untested behaviour
+- `tests/test_sw13_trends.py` substitutes `TEST_TAILWIND_JS` and `TEST_PLOTLY_JS` for `cdn.tailwindcss.com` and `cdn.plot.ly` and intercepts backend API routes with local synthetic fixtures; live `sethistock-api.onrender.com`, full Tailwind utility compilation, and native Plotly hover tooltips remain unverified until previewed in a networked browser.
+
+### Independent review & preview steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm only `sethistock.html`, `sethistock-financial-history.js`, `tests/fixtures/sw13-trends-fixtures.json`, `tests/test_sw13_trends_logic.cjs`, `tests/test_sw13_trends.py`, and `PROGRESS.md` differ from `6d9b52ea2b6156798438d7affc75abfe089cb558`.
+2. Run offline suite: `node --check sethistock-financial-history.js && node tests/test_sw13_trends_logic.cjs && node tests/test-sethistock-company-drivers.cjs && python3 tests/test_sw13_trends.py`.
+3. Preview visually with live CDNs by serving locally (`python3 -m http.server 8000`) and opening `http://127.0.0.1:8000/sethistock.html?ticker=MSFT` at `390 px` and `1440 px` (or intercepting `/api/sec/` with mismatched `2025-06-30` vs `2025-12-31` dates).

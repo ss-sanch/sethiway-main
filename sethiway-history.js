@@ -34,31 +34,110 @@
         return clean ? clean.replace(/\b\w/g, char => char.toUpperCase()) : '';
     }
 
-    function currentLabel() {
-        const details = [];
+    const TICKER_PATTERN = /^[A-Z0-9.^-]{1,20}$/;
+    let lastSuccessfulTicker = '';
+    let latestAnalysisSequence = 0;
+    let committedAnalysisSequence = 0;
+
+    function sanitiseTicker(value) {
+        const ticker = String(value || '').trim().toUpperCase();
+        return TICKER_PATTERN.test(ticker) ? ticker : '';
+    }
+
+    function parseSequence(value) {
+        if (value === undefined || value === null || value === '') return null;
+        if (typeof value === 'boolean') return -1;
+        const seq = Number(value);
+        return Number.isInteger(seq) && seq > 0 ? seq : -1;
+    }
+
+    function syncWindowSequence() {
+        const windowSeq = parseSequence(window.__sethiStockAnalysisSequence);
+        if (windowSeq !== null && windowSeq > latestAnalysisSequence) {
+            latestAnalysisSequence = windowSeq;
+        }
+    }
+
+    function destinationSearch(overrideTicker) {
+        if (page !== 'sethistock.html' || !overrideTicker) {
+            return window.location.search;
+        }
         const params = new URLSearchParams(window.location.search);
+        params.set('ticker', overrideTicker);
+        const query = params.toString();
+        return query ? `?${query}` : '';
+    }
+
+    function currentLabel(overrideTicker) {
+        const details = [];
         if (page === 'sethistock.html') {
-            const ticker = (params.get('ticker') || '').trim().toUpperCase();
-            if (/^[A-Z0-9.^-]{1,20}$/.test(ticker)) details.push(ticker);
+            const params = new URLSearchParams(window.location.search);
+            const ticker = overrideTicker || sanitiseTicker(params.get('ticker'));
+            if (ticker) details.push(ticker);
         }
         const hashKey = window.location.hash.replace(/^#/, '');
         if (hashKey) details.push(knownSections[hashKey] || fallbackSection(window.location.hash));
         return details.length ? `${tool} · ${details.join(' · ')}` : tool;
     }
 
-    function saveDestination() {
+    function saveDestination(overrideTicker = lastSuccessfulTicker) {
         try {
+            const search = destinationSearch(overrideTicker);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                href: `${page}${window.location.search}${window.location.hash}`,
-                label: currentLabel(),
+                href: `${page}${search}${window.location.hash}`,
+                label: currentLabel(overrideTicker),
                 updatedAt: Date.now()
             }));
         } catch {}
     }
 
+    function syncDestinationUrl(ticker) {
+        if (page !== 'sethistock.html' || !ticker) return;
+        try {
+            if (typeof window.history?.replaceState !== 'function') return;
+            const search = destinationSearch(ticker);
+            const nextUrl = `${window.location.pathname}${search}${window.location.hash}`;
+            const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+            if (nextUrl !== currentUrl) {
+                window.history.replaceState(window.history.state ?? null, '', nextUrl);
+            }
+        } catch {}
+    }
+
+    function handleAnalysisStart(event) {
+        syncWindowSequence();
+        const sequence = parseSequence(event?.detail?.sequence);
+        if (sequence !== null && sequence > latestAnalysisSequence) {
+            latestAnalysisSequence = sequence;
+        }
+    }
+
+    function handleAnalysisReady(event) {
+        syncWindowSequence();
+        const sequence = parseSequence(event?.detail?.sequence);
+        if (sequence === -1) return;
+        if (sequence !== null) {
+            if (sequence < latestAnalysisSequence || sequence <= committedAnalysisSequence) return;
+            latestAnalysisSequence = sequence;
+            committedAnalysisSequence = sequence;
+        } else if (latestAnalysisSequence > 0 || committedAnalysisSequence > 0) {
+            return;
+        }
+
+        const ticker = sanitiseTicker(event?.detail?.ticker);
+        if (!ticker) return;
+        lastSuccessfulTicker = ticker;
+        syncDestinationUrl(ticker);
+        saveDestination(ticker);
+    }
+
     saveDestination();
-    window.addEventListener('hashchange', saveDestination);
-    window.addEventListener('popstate', saveDestination);
+    window.addEventListener('hashchange', () => saveDestination());
+    window.addEventListener('popstate', () => saveDestination());
+    if (page === 'sethistock.html') {
+        window.addEventListener('sethistock:analysis-start', handleAnalysisStart);
+        window.addEventListener('sethistock:analysis-ready', handleAnalysisReady);
+    }
 
     if (page === 'sethistock.html') {
         if (!document.querySelector('script[data-sethistock-ui-stability]')) {

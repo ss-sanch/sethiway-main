@@ -90,3 +90,55 @@ All four scenarios were run against a local HTTP server serving the repository r
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
 
+
+---
+
+## SW-10 • Preserve Last Analysed Ticker in Local History • 18 December 2026
+
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-10`
+- **Output branch**: `gemini/sw-10-resume`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Synthetic fixture source**: `tests/fixtures/sw01-msft-fixtures.json` with in-memory cloned `AAPL`, `GOOGL` and `NVDA` fixtures in `tests/test_sw10_resume.py` (all external requests intercepted locally; zero live production traffic)
+
+### Queue selection & baseline check
+- Checked `origin/overnight/sethiway-pilot` (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`) and remote `gemini/*` branches before starting:
+  - `SW-13` (`gemini/sw-13-trends` at `7a12ea6f741c3ee700c7763ed2be8040f4d4bf9f`) already contains `SW-13 (Revision 1)` marked `SUBMITTED` revising `43842267e9138d6451769d734262f3f617fc3f72` — skipped.
+  - `SW-06` (`gemini/sw-06-visual` at `5bfca79f25145d70bc9b179f02ebec651f825d1d`) is marked `BLOCKED` — skipped.
+  - `SW-10` (`gemini/sw-10-resume`) had no remote branch and was selected as the first eligible `Ready for Gemini` item.
+- Baseline reproduction against unmodified `sethiway-history.js` confirmed that after `sethistock:analysis-start` and `sethistock:analysis-ready` for `AAPL` on `sethistock.html?ticker=MSFT#valuation`, `sethiwayLastDestination` remained `{"href":"sethistock.html?ticker=MSFT#valuation","label":"SethiStock · MSFT · Valuations"}` and `history.replaceState` was never called.
+
+### What changed
+- Updated `sethiway-history.js` only (leaving `sethistock.html`, `index.html`, valuation/risk logic and management files untouched):
+  - Listens for `sethistock:analysis-start` and `sethistock:analysis-ready` on `sethistock.html` without reading typed input from `#ticker-input` or adding any tracking keys or requests.
+  - Validates the resolved ticker against `/^[A-Z0-9.^-]{1,20}$/` and enforces monotonically increasing sequence checks (`event.detail.sequence` and `window.__sethiStockAnalysisSequence`) so failed searches, cached-snapshot/quote-only events, duplicate sequences and late older results cannot overwrite the last successfully analysed ticker.
+  - Preserves the existing `sethiwayLastDestination` format (`{ href, label, updatedAt }`), extra query parameters (for example `source=card`) and URL fragment (`#valuation`, `#key-metrics`, `#comparisons`, etc.), keeps `hashchange` and `popstate` aligned with `lastSuccessfulTicker`, and updates the current URL via `history.replaceState(window.history.state ?? null, '', nextUrl)` inside a `try/catch` so refresh reloads the last analysed ticker.
+  - Guards `localStorage` and `window.history` access (including throwing getters) so unavailable storage fails silently inside `sethiway-history.js`.
+  - Leaves non-SethiStock tools (`sethimacro.html`, `sethiportfolio.html`, `sethiquant.html`) and the Revenue Drivers / Valuation v2 loaders unchanged.
+- Added dedicated tests: `tests/test_sw10_resume_logic.cjs` (Node VM) and `tests/test_sw10_resume.py` (Playwright Chromium).
+
+### Verification evidence
+1. **Syntax & Node checks**:
+   - `node --check sethiway-history.js` — passed.
+   - `node tests/test_sw10_resume_logic.cjs` — `SW-10 Node resume history logic checks passed (9 suites).` Covers `MSFT` → `AAPL` switch preserving fragment/query params, exact `index.html` `getLastSethiwayDestination()` format compatibility, `hashchange`/`popstate`, smart-search resolution vs rejected typed strings, special tickers (`BRK.B`, `^GSPC`), failed search after snapshot/quote/partial events, late older and invalid/duplicate sequence rejection, unavailable `history.replaceState`, unavailable `localStorage`, simulated reload, zero extra storage keys or fetches, and untouched non-SethiStock pages.
+   - `node tests/test-sethistock-company-drivers.cjs` — `Phase 3E Company Drivers regression checks passed.`
+2. **Playwright Chromium verification (`python3 tests/test_sw10_resume.py`)** — `SW-10 Playwright verification passed (2 / 2 viewports).` (`390×844` mobile and `1440×900` desktop, `0` unexpected external requests, `0` console/page errors on standard flows):
+   - Loaded `sethistock.html?ticker=MSFT&source=card#valuation`, switched via keyboard `Enter` to `AAPL`, confirmed URL synced to `?ticker=AAPL&source=card#valuation` and `sethiwayLastDestination` saved `{ href: "sethistock.html?ticker=AAPL&source=card#valuation", label: "SethiStock · AAPL · Valuations", updatedAt }`.
+   - Verified unsubmitted typed text (`"unsaved typed text"`) is ignored across `#key-metrics` hash change, smart-search `"Apple Inc"` persists only resolved `AAPL`, and `localStorage` contains no new tracking keys (`{sethiwayLastDestination, sethiway_visitor_id}`).
+   - Verified HTTP 500 failure (`FAILCO`) and snapshot-only HTTP 500 failure (`FAILSNAP`) leave `AAPL` intact.
+   - Verified a delayed uncached `NVDA` request submitted before `GOOGL` (`form.requestSubmit()` while `#search-btn` is disabled), followed by releasing `NVDA` and dispatching a synthetic stale `sethistock:analysis-ready` event, does not overwrite `GOOGL`.
+   - Verified switching back to `AAPL`, refreshing (`page.reload()`), navigating to `index.html`, verifying `#hub-continue-label` (`SethiStock · AAPL · Valuations`) and activating `#hub-continue-link` with keyboard `Enter` reopens `sethistock.html?ticker=AAPL&source=card#valuation` and analyses `AAPL`.
+   - Verified starting at `sethistock.html#comparisons` (no query param), analysing `AAPL` and refreshing preserves `sethistock.html?ticker=AAPL#comparisons`.
+   - Verified blocked `localStorage` (`SecurityError` on get/set/remove/clear/key) keeps switching and URL sync working at both widths, leaves `#hub-continue` hidden on `index.html`, and raises `0` errors originating in `sethiway-history.js`.
+
+### Unresolved limitations & untested behaviour
+- **Offline CDN stubs in Playwright**: `tests/test_sw10_resume.py` substitutes minimal local CSS and Plotly stubs for `cdn.tailwindcss.com`, `cdn.plot.ly` and `cdn.jsdelivr.net` and mocks backend API hosts, so styled visual layout, real Plotly rendering and live backend responses remain untested in this run.
+- **Pre-existing unguarded storage reads in `sethistock.html`**: With `localStorage` blocked, `sethistock.html` still emits `3` `SecurityError` `pageerror` events from existing unguarded `localStorage.getItem('sethiway_visitor_id')` calls (lines `1100` and `2529`). `sethistock.html` was not modified to respect the `SW-10` file limit.
+- **Environment restrictions on `history.replaceState`**: If `history.replaceState` is blocked by the host browser/origin, `localStorage` and in-page `hashchange`/`popstate` still retain the last successful ticker, but a hard page reload will naturally reload the browser's original URL query parameter (for example `?ticker=MSFT`).
+- **Cache-busting query untouched**: `sethistock.html` line `2770` still references `sethiway-history.js?v=stock4h4`; updating that query string was left out of scope because `SW-10` restricts edits to `sethiway-history.js`, dedicated tests and `PROGRESS.md`.
+- **Untested**: cross-tab `storage` event synchronisation and combined behaviour alongside `SW-07` (`Clear` control on `index.html`).
+
+### Independent review & preview steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm only `sethiway-history.js`, `tests/test_sw10_resume_logic.cjs`, `tests/test_sw10_resume.py` and `PROGRESS.md` changed.
+2. Run offline checks: `node --check sethiway-history.js && node tests/test_sw10_resume_logic.cjs && node tests/test-sethistock-company-drivers.cjs && python3 tests/test_sw10_resume.py`.
+3. Manual preview: serve locally (`python3 -m http.server 8000`), open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT#valuation` at `390 px` and `1440 px`, analyse `AAPL`, confirm the address bar preserves `#valuation` with `?ticker=AAPL`, refresh, then open `index.html` and click Continue to confirm `AAPL` reopens.

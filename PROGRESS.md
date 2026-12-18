@@ -90,3 +90,31 @@ All four scenarios were run against a local HTTP server serving the repository r
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
 
+
+---
+
+## SW-06 • Styled Homepage & Four Tools Visual Review • 18 December 2026
+
+- **Submission status**: `BLOCKED`
+- **Task ID**: `SW-06`
+- **Output branch**: `gemini/sw-06-visual`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`, zero app edits)
+- **Synthetic fixture source**: `tests/fixtures/sw01-msft-fixtures.json` and `tests/fixtures/sw06-visual-fixtures.json` (all backend APIs intercepted locally; `0` live production data requests; `0` leaked/blocked external requests)
+- **Environment**: Python 3.12.16, Playwright Chromium, Node.js 22 (sandbox network cannot resolve non-GitHub CDN hosts; no local Tailwind CSS or Plotly bundle exists on disk)
+
+### Actual checks run & blocker evidence
+- Ran `python3 tests/test_sw06_visual_review.py` across all five pages (`index.html`, `sethistock.html?ticker=MSFT`, `sethimacro.html`, `sethiportfolio.html`, `sethiquant.html`) at both `390×844` (mobile) and `1440×900` (desktop), holding screenshots privately outside the repository in the conversation scratch directory.
+- Exit code `1` (`SW-06 asset readiness status: BLOCKED (10 page-viewport checks)`):
+  - **Tailwind CSS (`https://cdn.tailwindcss.com/`)**: Failed DNS resolution (`net::ERR_NAME_NOT_RESOLVED`) on all 10 page-viewport checks (`window.tailwind` undefined, `document.body` `bg-gray-50` computed as `rgba(0, 0, 0, 0)`, and `.hidden` probes such as `#hub-continue`, `#search-suggestions`, `#modal-risk-barometer`, `#series-menu` and `#derivatives-view` computed as `display: block`). Local `style.css` (`0` bytes), `sethiway-header.css?v=1`, and `sethiquant-layout.css?v=4` loaded from `127.0.0.1`.
+  - **Plotly (`https://cdn.plot.ly/plotly-*.min.js`)**: Failed DNS resolution (`net::ERR_NAME_NOT_RESOLVED`) across all four tools (`2.27.0` on SethiStock, `2.24.1` on SethiMacro, `2.35.2` on SethiPortfolio, `2.32.0` on SethiQuant). `window.Plotly` remained undefined (`0` chart SVGs rendered; SethiMacro threw uncaught `Plotly is not defined`, SethiPortfolio logged `ReferenceError: Plotly is not defined`, and SethiQuant displayed `Plotly is not defined` in `#risk-error` after clicking `#run-btn`).
+  - **Supabase UMD (`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2`)**: Also failed DNS resolution (`net::ERR_NAME_NOT_RESOLVED`) on `sethiquant.html`.
+- See [SW-06.md](SW-06.md) for the full per-page table and blocker analysis.
+
+### Unresolved limitations & untested behaviour
+- Because `SW-06` requires verifying CSS and chart scripts loaded before judging layout (and forbids substitute renderers or app edits), styled layout, typography, spacing, responsive clipping/overflow, colour contrast, chart rendering and styled keyboard focus states across `index.html`, `sethistock.html`, `sethimacro.html`, `sethiportfolio.html` and `sethiquant.html` at `390 px` and `1440 px` remain **untested** and unjudged.
+- Do not repeat `SW-06` until either CDN access (`cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net`) is available in the verification environment or a separate change bundles local Tailwind CSS and Plotly assets into the repository.
+
+### Independent review & preview steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm zero app or management files were edited (only `SW-06.md`, `PROGRESS.md`, `tests/fixtures/sw06-visual-fixtures.json` and `tests/test_sw06_visual_review.py`).
+2. Reproduce the offline asset-readiness check: `python3 tests/test_sw06_visual_review.py` (expected exit `1` with `BLOCKED` status when `cdn.tailwindcss.com` and `cdn.plot.ly` cannot resolve).
+3. To preview visually in a networked environment, run `python3 tests/test_sw06_visual_review.py --screenshot-dir /tmp/sw06-shots` (or serve locally via `python3 -m http.server 8000` and inspect `index.html`, `sethistock.html?ticker=MSFT`, `sethimacro.html`, `sethiportfolio.html` and `sethiquant.html` at `390 px` and `1440 px`).

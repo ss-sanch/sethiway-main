@@ -1,0 +1,261 @@
+{
+  "_fixture_notice": "SYNTHETIC MOCK DATA FOR SW-06 VISUAL AUDIT VERIFICATION ONLY — NOT LIVE OR PRODUCTION DATA.",
+  "macro": {
+    "pillar_jobs": {
+      "US_Unemp": [
+        { "date": "2026-09-01", "value": 4.1 },
+        { "date": "2026-10-01", "value": 4.1 },
+        { "date": "2026-11-01", "value": 4.2 }
+      ],
+      "UK_Unemp": [
+        { "date": "2026-09-01", "value": 4.3 },
+        { "date": "2026-10-01", "value": 4.4 },
+        { "date": "2026-11-01", "value": 4.4 }
+      ],
+      "DE_Unemp": [
+        { "date": "2026-09-01", "value": 3.5 },
+        { "date": "2026-10-01", "value": 3.6 },
+        { "date": "2026-11-01", "value": 3.6 }
+      ],
+      "US_NFP": [
+        { "date": "2026-11-01", "value": 165 },
+        { "date": "2026-10-01", "value": 148 },
+        { "date": "2026-09-01", "value": 172 }
+      ],
+      "US_JOLTS": [
+        { "date": "2026-11-01", "value": 7650 },
+        { "date": "2026-10-01", "value": 7720 },
+        { "date": "2026-09-01", "value": 7810 }
+      ],
+      "US_Wages": [
+        { "date": "2026-11-01", "value": 3.85 },
+        { "date": "2026-10-01", "value": 3.9 },
+        { "date": "2026-09-01", "value": 3.95 }
+      ],
+      "Unemployment_Metadata": {
+        "US": { "label": "US", "latest_date": "2026-11-01" },
+        "UK": { "label": "UK", "latest_date": "2026-11-01" },
+        "DE": { "label": "DE", "latest_date": "2026-11-01" }
+      }
+    },
+    "pillar_rates": {
+      "Fed_Funds": [
+        { "date": "2026-11-01", "value": 4.25 },
+        { "date": "2026-10-01", "value": 4.5 },
+        { "date": "2026-09-01", "value": 4.75 }
+      ],
+      "ECB_Rate": [
+        { "date": "2026-11-01", "value": 3.0 },
+        { "date": "2026-10-01", "value": 3.25 },
+        { "date": "2026-09-01", "value": 3.5 }
+      ],
+      "US_10Y": [
+        { "date": "2026-11-01", "value": 4.18 },
+        { "date": "2026-10-01", "value": 4.12 },
+        { "date": "2026-09-01", "value": 4.05 }
+      ],
+      "UK_10Y": [
+        { "date": "2026-11-01", "value": 4.35 },
+        { "date": "2026-10-01", "value": 4.28 },
+        { "date": "2026-09-01", "value": 4.2 }
+      ],
+      "GER_10Y": [
+        { "date": "2026-11-01", "value": 2.32 },
+        { "date": "2026-10-01", "value": 2.28 },
+        { "date": "2026-09-01", "value": 2.22 }
+      ],
+      "CPI": [
+        { "date": "2026-11-01", "value": 2.6 },
+        { "date": "2026-10-01", "value": 2.5 },
+        { "date": "2026-09-01", "value": 2.4 }
+      ],
+      "PCE": [
+        { "date": "2026-11-01", "value": 2.7 },
+        { "date": "2026-10-01", "value": 2.65 },
+        { "date": "2026-09-01", "value": 2.6 }
+      ],
+      "PPI": [
+        { "date": "2026-11-01", "value": 2.1 },
+        { "date": "2026-10-01", "value": 2.0 },
+        { "date": "2026-09-01", "value": 1.9 }
+      ],
+      "Breakeven": [
+        { "date": "2026-11-01", "value": 2.31 },
+        { "date": "2026-10-01", "value": 2.27 },
+        { "date": "2026-09-01", "value": 2.22 }
+      ],
+      "Real_Yield": [
+        { "date": "2026-11-01", "value": 1.87 },
+        { "date": "2026-10-01", "value": 1.85 },
+        { "date": "2026-09-01", "value": 1.83 }
+      ]
+    },
+    "pillar_gdp": {
+      "US_GDP": [
+        { "date": "2026-09-01", "value": 2.4 },
+        { "date": "2026-06-01", "value": 2.5 }
+      ],
+      "UK_GDP": [
+        { "date": "2026-09-01", "value": 1.2 },
+        { "date": "2026-06-01", "value": 1.1 }
+      ],
+      "EU_GDP": [
+        { "date": "2026-09-01", "value": 0.9 },
+        { "date": "2026-06-01", "value": 0.8 }
+      ],
+      "IndPro": [
+        { "date": "2026-11-01", "value": 103.2 },
+        { "date": "2026-10-01", "value": 102.9 }
+      ],
+      "Retail_Sales": [
+        { "date": "2026-11-01", "value": 715.4 },
+        { "date": "2026-10-01", "value": 712.1 }
+      ],
+      "Sentiment": [
+        { "date": "2026-11-01", "value": 71.8 },
+        { "date": "2026-10-01", "value": 70.5 }
+      ]
+    },
+    "pillar_fx": {
+      "Broad_USD": [
+        { "date": "2026-11-01", "value": 124.6 },
+        { "date": "2026-10-01", "value": 123.9 }
+      ],
+      "EUR_USD": [
+        { "date": "2026-11-01", "value": 1.072 },
+        { "date": "2026-10-01", "value": 1.081 }
+      ],
+      "GBP_USD": [
+        { "date": "2026-11-01", "value": 1.274 },
+        { "date": "2026-10-01", "value": 1.285 }
+      ],
+      "USD_JPY": [
+        { "date": "2026-11-01", "value": 152.3 },
+        { "date": "2026-10-01", "value": 150.8 }
+      ]
+    },
+    "pillar_yield_curve": {
+      "Term_Structure": {
+        "2Y": [{ "date": "2026-11-01", "value": 4.02 }, { "date": "2026-10-01", "value": 3.98 }],
+        "10Y": [{ "date": "2026-11-01", "value": 4.18 }, { "date": "2026-10-01", "value": 4.12 }],
+        "30Y": [{ "date": "2026-11-01", "value": 4.41 }, { "date": "2026-10-01", "value": 4.35 }]
+      },
+      "Inversion_Spread": [
+        { "date": "2026-11-01", "value": 0.16 },
+        { "date": "2026-10-01", "value": 0.14 },
+        { "date": "2026-09-01", "value": 0.08 }
+      ]
+    },
+    "pillar_commodities": {
+      "Oil": [
+        { "date": "2026-11-01", "value": 71.2 },
+        { "date": "2026-10-01", "value": 72.5 }
+      ],
+      "Gold": [
+        { "date": "2026-11-01", "value": 2650 },
+        { "date": "2026-10-01", "value": 2620 }
+      ],
+      "Credit_Spread": [
+        { "date": "2026-11-01", "value": 3.12 },
+        { "date": "2026-10-01", "value": 3.2 }
+      ]
+    },
+    "quant_signals": {
+      "summary": { "regime": "Balanced Expansion", "score": 62 },
+      "indicators": [
+        { "name": "Payrolls Momentum", "latest": 165, "change": 17, "unit": "k", "group": "growth", "signal": 1 }
+      ]
+    },
+    "calendar_timeline": {
+      "past": [
+        { "release_id": 10, "date": "2026-12-04", "ticker": "" }
+      ],
+      "future": [
+        { "release_id": "EARNINGS", "date": "2027-01-28", "ticker": "MSFT" }
+      ]
+    },
+    "macro_ai": {
+      "executive_summary": "Synthetic macro fixture summary for SW-06 verification.",
+      "jobs": "Synthetic labour summary.",
+      "inflation": "Synthetic inflation summary.",
+      "gdp": "Synthetic growth summary.",
+      "fx": "Synthetic FX summary.",
+      "commodities": "Synthetic commodities summary."
+    }
+  },
+  "portfolio": {
+    "core": {
+      "portfolio": {
+        "name": "Synthetic SW-06 Portfolio",
+        "description": "Synthetic two-position fixture for visual audit verification.",
+        "initial_capital": 100000,
+        "inception_date": "2025-01-02"
+      },
+      "snapshot": {
+        "portfolio_value": 114500,
+        "base_currency": "GBP",
+        "pricing_timestamp": "2026-12-15T16:00:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corporation (Synthetic)",
+            "weight_pct": 60.0,
+            "quantity": 160,
+            "average_cost": 310.0,
+            "current_price": 428.5,
+            "currency": "USD",
+            "unrealised_return_pct": 38.23,
+            "unrealised_pnl": 18960
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc. (Synthetic)",
+            "weight_pct": 40.0,
+            "quantity": 195,
+            "average_cost": 185.0,
+            "current_price": 234.8,
+            "currency": "USD",
+            "unrealised_return_pct": 26.92,
+            "unrealised_pnl": 9711
+          }
+        ]
+      }
+    },
+    "performance": {
+      "base_currency": "GBP",
+      "dates": ["2026-10-15", "2026-11-15", "2026-12-15"],
+      "portfolio": [108.0, 111.5, 114.5],
+      "benchmarks": {
+        "^SP500TR": { "values": [105.0, 107.2, 109.1] },
+        "QQQ": { "values": [106.5, 109.8, 112.0] },
+        "VWRL.L": { "values": [104.0, 105.9, 107.4] }
+      }
+    }
+  },
+  "quant": {
+    "risk_free_rate": { "rate": 4.25 },
+    "risk_portfolio": {
+      "models": {
+        "historical": { "var_loss": 2150.0, "expected_shortfall_loss": 2980.0 },
+        "monte_carlo": { "var_loss": 2310.0, "expected_shortfall_loss": 3120.0 }
+      },
+      "distribution": {
+        "monte_carlo_pnl_sample": [-3400, -2310, -1400, -450, 210, 890, 1650, 2400]
+      },
+      "attribution": {
+        "components": [
+          { "ticker": "MSFT", "component_var": 1380.0, "contribution_pct": 59.7, "standalone_var": 1650.0, "marginal_var_per_1000": 23.0, "weight_pct": 60.0 },
+          { "ticker": "AAPL", "component_var": 930.0, "contribution_pct": 40.3, "standalone_var": 1120.0, "marginal_var_per_1000": 23.3, "weight_pct": 40.0 }
+        ]
+      },
+      "stress_testing": {
+        "scenarios": [
+          { "name": "Severe Sell-off", "total_pnl": -14200.0 }
+        ]
+      },
+      "diagnostics": {
+        "historical_observations": 252
+      }
+    }
+  }
+}

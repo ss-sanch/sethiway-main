@@ -1,0 +1,108 @@
+{
+  "autocomplete": {
+    "results": [
+      { "symbol": "MSFT", "name": "Microsoft Corporation" },
+      { "symbol": "MSCI", "name": "MSCI Inc." }
+    ]
+  },
+  "runtime_status": {
+    "ok": true,
+    "mode": "synthetic"
+  },
+  "quote": {
+    "ticker": "MSFT",
+    "current_price": 425.5,
+    "pct_change": 1.15,
+    "updated_at": "2026-12-17T10:30:00Z"
+  },
+  "stock": {
+    "ticker": "MSFT",
+    "name": "Microsoft Corporation",
+    "current_price": 425.5,
+    "pct_change": 1.15,
+    "summary": "Synthetic Microsoft fixture for SW-09 navigation checks.",
+    "stats": {
+      "market_cap": 3160000000000,
+      "pe": 34.2,
+      "eps": 12.44
+    },
+    "financial_history": {
+      "annual": [],
+      "quarterly": []
+    }
+  },
+  "chart": {
+    "dates": ["2026-12-15", "2026-12-16", "2026-12-17"],
+    "close": [419.2, 420.7, 425.5],
+    "open": [418.0, 419.5, 422.1],
+    "high": [421.0, 422.0, 426.2],
+    "low": [417.5, 419.0, 421.4],
+    "volume": [18000000, 17500000, 19200000]
+  },
+  "peers": {
+    "peers": []
+  },
+  "research": {
+    "sections": []
+  },
+  "sec_fundamentals": {
+    "annual": [],
+    "quarterly": []
+  },
+  "macro_empty": {
+    "updated_at": "2026-12-17T10:30:00Z",
+    "data": []
+  },
+  "portfolio_fundamental": {
+    "portfolio": {
+      "name": "Fundamental Portfolio",
+      "description": "Synthetic SW-09 portfolio fixture.",
+      "initial_capital": 10000,
+      "inception_date": "2025-01-02"
+    },
+    "snapshot": {
+      "portfolio_value": 10850,
+      "cash_gbp": 1200,
+      "base_currency": "GBP",
+      "pricing_timestamp": "2026-12-17T10:30:00Z",
+      "holdings": [
+        {
+          "ticker": "MSFT",
+          "name": "Microsoft Corporation",
+          "quantity": 10,
+          "weight_pct": 55,
+          "market_value_gbp": 5500,
+          "cost_basis_gbp": 5000,
+          "pnl_gbp": 500,
+          "pnl_pct": 10.0,
+          "currency": "USD"
+        },
+        {
+          "ticker": "AAPL",
+          "name": "Apple Inc.",
+          "quantity": 20,
+          "weight_pct": 33.94,
+          "market_value_gbp": 4150,
+          "cost_basis_gbp": 3800,
+          "pnl_gbp": 350,
+          "pnl_pct": 9.21,
+          "currency": "USD"
+        }
+      ]
+    },
+    "decisions": []
+  },
+  "portfolio_performance": {
+    "base_currency": "GBP",
+    "dates": ["2026-12-15", "2026-12-16", "2026-12-17"],
+    "portfolio": [106.5, 107.2, 108.5],
+    "benchmarks": {
+      "^SP500TR": { "values": [104.0, 104.5, 105.0] },
+      "QQQ": { "values": [105.0, 105.8, 106.4] },
+      "VWRL.L": { "values": [103.5, 104.0, 104.3] }
+    }
+  },
+  "portfolio_attribution": {
+    "periods": {}
+  }
+}

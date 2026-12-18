@@ -89,4 +89,53 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+---
+
+## SW-09 • Homepage tool actions & plain-English page titles • 18 December 2026
+
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-09`
+- **Output branch**: `gemini/sw-09-labels`
+- **Tested base SHA**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Synthetic fixture source**: `tests/fixtures/sw09-labels-fixtures.json` (synthetic autocomplete, MSFT/AAPL quote/stock/chart, macro and SethiPortfolio payloads; zero production data touched)
+
+### What changed
+- **Homepage tool card actions & Command Palette (`index.html`)**:
+  - Replaced jargon CTAs (`Launch Dashboard`, `Launch Application`, `Unlock Vault`, `Launch Terminal`) with consistent plain-English verb-led actions matching each card's role and fitting cleanly on one line down to `320 px`:
+    - `SETHIMACRO.` (`sethimacro.html`): `Explore the economy →` (`title="Open SethiMacro"`)
+    - `SETHISTOCK.` (`sethistock.html`): `Research a company →` (`title="Open SethiStock"`)
+    - `SETHIPORTFOLIO.` (`sethiportfolio.html`): `Track a portfolio →` (`title="Open SethiPortfolio"`)
+    - `SETHIQUANT.` (`sethiquant.html`): `Test portfolio risk →` (`title="Open SethiQuant"`)
+  - Added explicit `focus-visible` outline classes to all four primary CTAs, preserved all 16 card links (`4` CTAs + `12` sub-links), brand banners and `Live` badges, and adjusted `SETHIPORTFOLIO.` responsive banner sizing (`text-[22px] md:text-2xl xl:text-[22px] min-[1400px]:text-[26px] 2xl:text-3xl`) so `Live` is never clipped at `640 px` or `1280 px` while keeping `1440 px` and banner heights (`72 px` mobile, `88 px` desktop) aligned.
+  - Updated the four top-level `platformCommands` descriptions and search keywords in Command Palette (`Economy and macro research`, `Company research and valuation`, `Portfolio tracking and performance`, `Risk analysis and strategy testing`) while preserving all 19 `href`s and legacy search terms, and restored focus to the opener element when closing `#command-palette`.
+  - Kept `#hub-continue` and surrounding markup untouched so `SW-09` stays cleanly separated from `SW-07`.
+- **Consistent plain-English page `<title>` tags**:
+  - `sethimacro.html`: `SethiMacro | Economy & Macro Research` (was `SethiMacro | Global Terminal`)
+  - `sethistock.html`: `SethiStock | Company Research & Valuation` (was `SethiStock | Proprietary Analytics`)
+  - `sethiportfolio.html`: `SethiPortfolio | Portfolio Tracking & Performance` (was `SethiPortfolio | Investment Journal`)
+  - `sethiquant.html`: `SethiQuant | Risk Analysis & Strategy Testing` (was `SethiQuant | Quantitative Engine`)
+  - `terms.html`: `Terms of Service | SethiWay` (fixed mislabelled `Privacy Policy | Sethiway`)
+  - `privacy.html`: `Privacy Policy | SethiWay` (standardised `SethiWay` casing)
+  - `admin.html`: `SethiWay Admin | Owner Dashboard` (was `Sethiway | Telemetry Command Center`)
+- **Tests & fixtures**: Added `tests/fixtures/sw09-labels-fixtures.json`, `tests/test_sw09_labels_logic.cjs` and `tests/test_sw09_labels.py`.
+
+### Verification evidence
+1. **Syntax & Node checks**:
+   - `node tests/test_sw09_labels_logic.cjs` — `SW-09 Node label, page title, link and Command Palette checks passed.` (validates inline `<script>` syntax on `index.html` and all four tool pages, all 11 `<title>` tags, all 4 CTA verbs/titles, all 12 sub-links, all fragment target IDs across `index.html` and `platformCommands`, and Command Palette VM search filtering).
+   - `node tests/test-sethistock-company-drivers.cjs` — `Phase 3E Company Drivers regression checks passed.`
+2. **Playwright Chromium verification (`python3 tests/test_sw09_labels.py`)** — `SW-09 Playwright verification passed (7 / 7 scenarios).` (`0` console errors, `0` page errors, `0` blocked external requests):
+   - `mobile_320` (`320×844`): `0 px` horizontal overflow, single-line CTAs (`44 px` height), zero clipping, Command Palette opens with `0 px` overflow.
+   - `mobile_390` (`390×844`): `0 px` overflow, single-line CTAs (`44 px`), full `22`-step keyboard `Tab` sequence across Quick Launch, all 4 tool cards and the 3 examples, Command Palette (`Ctrl+K`, plain-English queries, `Escape` focus restore, `MSFT` navigation), Quick Launch error/autocomplete/`AAPL` submit, and all 4 tool card navigations verifying updated `document.title`.
+   - `tablet_640` (`640×900`) & `tablet_768` (`768×900`): `0 px` overflow, 2-column row and CTA top/bottom alignment verified (`SETHIPORTFOLIO.` + `Live` unclipped).
+   - `desktop_1280` (`1280×900`) & `desktop_1440` (`1440×900`): `0 px` overflow, all 4 cards and 4 CTAs aligned (`44 px` height, identical top/bottom/banner height), `22`-step `Tab` order, Command Palette + Quick Launch search links, all 4 tool `<title>` checks and all 5 secondary page `<title>` checks (`privacy.html`, `terms.html`, `admin.html`, `account.html`, `sethiportfolio-admin.html`).
+   - `missing_cdn_fallback_390`: aborting Tailwind CDN still leaves all four homepage tool CTAs visible and labelled cleanly without page errors.
+   - Visual inspection completed on `320×844`, `390×844` and `1440×900` screenshots stored in the conversation scratch directory (not committed).
+
+### Unresolved limitations & untested behaviour
+- **Offline CDN & live backend stubs**: `cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net` and Google Fonts are unreachable in this sandbox, so `tests/test_sw09_labels.py` fulfilled them with local Tailwind CSS, Plotly and guest Supabase stubs (plus an SRI attribute strip harness for mocked `cdn.jsdelivr.net` in `sethiway-members.js`) and synthetic JSON fixtures. Live Tailwind JIT output and live backend responses remain untested until previewed with network access; `tests/test_sw01_price_chart.py` calls `route.continue_()` on `cdn.tailwindcss.com` / `cdn.plot.ly` and is therefore unavailable offline.
+
+### Independent review & preview steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and verify only `index.html`, `sethimacro.html`, `sethistock.html`, `sethiportfolio.html`, `sethiquant.html`, `terms.html`, `privacy.html`, `admin.html`, `tests/fixtures/sw09-labels-fixtures.json`, `tests/test_sw09_labels_logic.cjs`, `tests/test_sw09_labels.py` and `PROGRESS.md` changed.
+2. Run offline checks: `node tests/test_sw09_labels_logic.cjs && node tests/test-sethistock-company-drivers.cjs && python3 tests/test_sw09_labels.py`.
+3. Visual preview with live CDNs: serve the branch locally (`python3 -m http.server 8000`) and open `http://127.0.0.1:8000/index.html` at `320 px`, `390 px`, `1280 px` and `1440 px`. Confirm the four card actions (`Explore the economy →`, `Research a company →`, `Track a portfolio →`, `Test portfolio risk →`) stay single-line and aligned, test `Tab` order and `Ctrl+K` / `Search platform`, and click through each tool plus `Privacy` / `Terms` to verify the browser tab titles.
 

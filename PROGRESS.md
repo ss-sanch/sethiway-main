@@ -89,4 +89,35 @@ All four scenarios were run against a local HTTP server serving the repository r
 2. Run `python3 tests/test_sw01_price_chart.py` and confirm all 8 scenarios exit `0` with `0` console/page errors and `0` production data requests.
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
+## SW-11 • Two-Holding Portfolio to Market Risk Lab Audit • 19 December 2026
 
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-11`
+- **Output branch**: `gemini/sw-11-portfolio-audit`
+- **Tested base revision**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Scope**: Audit tests and documentation only (`tests/sw11/fixtures/sw11-portfolio-fixtures.json`, `tests/sw11/test_sw11_portfolio_audit_logic.cjs`, `tests/sw11/test_sw11_portfolio_audit.py`, `SW-11.md`, `PROGRESS.md`). Zero app or management files modified.
+- **Environment**: Node.js `v22.23.5`, Python `3.12.16`, Playwright Chromium `159.0.8154.6` (headless)
+- **Fixture source**: `tests/sw11/fixtures/sw11-portfolio-fixtures.json` (synthetic `MSFT 60%` / `AAPL 40%` portfolio, `£100,000`, `0%` cash). Every external request (`cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net`, `sethistock-api.onrender.com`) was intercepted locally (`0` unexpected external requests, `0` `/api/portfolio/*` mutations, `0` page errors).
+
+### Actual results
+- `node tests/sw11/test_sw11_portfolio_audit_logic.cjs` — exit `1` (`2 PASS / 5 FAIL` across 7 extracted-source VM checks).
+- `python3 tests/sw11/test_sw11_portfolio_audit.py --screenshot-dir <private-scratch-dir> --json-out <private-report.json>` — exit `1` (`10 PASS / 12 FAIL` across 22 browser checks at `390×844` and `1440×900`; `0` unexpected external requests, `0` portfolio mutations, `0` page errors).
+- **Verified passing behaviour (`390` and `1440 px`)**:
+  - `MSFT 60% / AAPL 40%` handoff from `sethiportfolio.html` (`[data-lab-tab="risk"]` → `Open full Market Risk Lab →`) displays `MSFT 60%`, `AAPL 40%`, submits `MSFT 0.6`, `AAPL 0.4` (`£100,000`), renders contribution trace `["MSFT", "AAPL"]`, and leaves the `localStorage` cache and synthetic fixture unchanged.
+  - Reversed order `AAPL 40% / MSFT 60%` preserves weights and order in Market Risk Lab (`AAPL 0.4`, `MSFT 0.6`, `£100,000`) and leaves the cache unchanged.
+  - `sethiportfolio.html` rejects a payload with a missing `weight_pct` without caching it; `sethiquant.html` disables run controls while import is in flight and retains a previously valid import on manual re-import HTTP `500`.
+- **Reproduced defects (full expected vs actual details in `SW-11.md`)**:
+  1. **Silent starter-position substitution after failed import** (`HTTP 500`, network abort, or both holdings missing weights): `sethiquant.html` keeps starter positions (`AAPL 30%`, `NVDA 25%`, `JPM 25%`, `GLD 20%`, `£100,000`) active and re-enables `#run-btn`, silently submitting the starter book on `POST /api/quant/risk/portfolio`.
+  2. **Silent drop and renormalisation for one missing weight** (omitted or `null`): `sethiquant.html` drops `AAPL`, rescales `MSFT` from `60%` to `100%`, shrinks `#portfolio-value` from `£100,000` to `£60,000`, and displays `"1 holdings imported"` with no warning (submit then stops at the `<2 assets` guard on this two-holding fixture).
+  3. **Misleading empty-holdings error when all holdings lack weights**: shows `"Import failed. No live holdings were returned."` even though two holdings were returned.
+  4. **Unsorted largest-position display on `sethiportfolio.html`**: for `[AAPL 40%, MSFT 60%]`, `#largest-position` shows `AAPL · 40.00%` instead of `MSFT · 60.00%`.
+
+### Unresolved limitations & untested behaviour
+- Tailwind CSS, Plotly, and Supabase JS CDNs were replaced with local offline stubs to guarantee `0` external requests; styled responsive layout, native Plotly rendering, live API behaviour, `3+` holding partial-missing-weight submissions, non-zero `cash_weight_pct` rounding, `Infinity`/negative weights, and the `source=sethiportfolio-analytics` link remain untested.
+- Optional private screenshots were saved outside the repository in the conversation scratch directory.
+
+### Preview & independent review steps
+1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm only `tests/sw11/*`, `SW-11.md`, and `PROGRESS.md` changed.
+2. Run `node tests/sw11/test_sw11_portfolio_audit_logic.cjs` (expected exit `1`: `2 PASS / 5 FAIL`).
+3. Run `python3 tests/sw11/test_sw11_portfolio_audit.py` (expected exit `1`: `10 PASS / 12 FAIL`, `0` unexpected external requests, `0` portfolio mutations).
+4. Review `SW-11.md` for full expected-vs-actual tables and suggested fixes before scoping remediation work.

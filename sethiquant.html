@@ -103,9 +103,13 @@
                 <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col">
                     <div class="mb-2 flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
                         <h3 id="risk-parameters" tabindex="-1" class="text-sm font-black text-gray-900">Portfolio Setup</h3>
-                        <button id="risk-import-portfolio" type="button" onclick="importRiskPortfolio()" class="shrink-0 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-2 py-1.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60">Import SethiPortfolio</button>
+                        <button id="risk-import-portfolio" type="button" onclick="importRiskPortfolio(failedImportSlug || 'fundamental')" class="shrink-0 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-2 py-1.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60">Import SethiPortfolio</button>
                     </div>
-                    <p id="portfolio-import-banner" role="status" hidden class="mb-2 text-[11px] leading-snug text-slate-600"></p>
+                    <p id="portfolio-import-banner" role="status" hidden class="mb-2 min-w-0 break-words text-[11px] leading-snug text-slate-600"></p>
+                    <div id="portfolio-import-actions" hidden class="mb-2 flex flex-wrap items-center gap-2">
+                        <button id="portfolio-import-retry" type="button" onclick="retryRiskPortfolioImport()" class="rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-800 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Retry import</button>
+                        <button id="portfolio-import-use-starter" type="button" onclick="useStarterPortfolioAfterImportFailure()" class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Use starter portfolio</button>
+                    </div>
                     <div id="risk-prefill-banner" role="status" hidden class="mb-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] leading-snug text-amber-950 min-w-0 break-words">
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
                             <span id="risk-prefill-badge" class="inline-flex items-center rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-900">Hypothetical example</span>
@@ -1773,6 +1777,9 @@
         let activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
         let positionsSource = 'starter';
         let activeHypotheticalTicker = '';
+        let importSubmissionBlocked = false;
+        let failedImportSlug = '';
+        let userChoseStarter = false;
 
         const urlParams = new URLSearchParams(window.location.search);
         const portfolioSlug = urlParams.get('portfolio')?.trim() || '';
@@ -1885,8 +1892,12 @@
             clearSavedRiskPositions();
             positionsSource = 'starter';
             activeHypotheticalTicker = '';
+            userChoseStarter = true;
+            importSubmissionBlocked = false;
+            failedImportSlug = '';
             activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
             renderPositions(activePositions);
+            if (typeof syncImportBlockedUI === 'function') syncImportBlockedUI();
             hideRiskPrefillBanner();
             document.getElementById('risk-error')?.classList.add('hidden');
         }
@@ -1946,6 +1957,11 @@
         function updatePositionsWeightSummary() {
             const summaryEl = document.getElementById('positions-weight-total');
             if (!summaryEl) return;
+            if (importSubmissionBlocked) {
+                summaryEl.textContent = 'Analysis blocked · import failed (starter preview inactive)';
+                summaryEl.className = 'mt-1.5 text-[11px] font-bold tabular-nums text-red-600';
+                return;
+            }
             const rows = readRawRiskPositionRows();
             const totalPct = rows.reduce((sum, row) => (
                 row.ticker && Number.isFinite(row.weightPct) && row.weightPct > 0 ? sum + row.weightPct : sum
@@ -1960,6 +1976,18 @@
             summaryEl.className = `mt-1.5 text-[11px] font-bold tabular-nums ${validSum ? 'text-emerald-700' : 'text-red-600'}`;
         }
 
+        function setRiskPositionInputsDisabled(disabled) {
+            const container = document.getElementById('positions');
+            if (!container) return;
+            container.setAttribute?.('aria-disabled', disabled ? 'true' : 'false');
+            container.classList?.toggle?.('opacity-50', disabled);
+            if (typeof container.querySelectorAll === 'function') {
+                container.querySelectorAll('input').forEach(input => {
+                    input.disabled = disabled;
+                });
+            }
+        }
+
         function renderPositions(posArray) {
             document.getElementById('positions').innerHTML = posArray.map((p, i) => `
                 <div class="grid grid-cols-5 gap-2">
@@ -1970,10 +1998,12 @@
                     </div>
                 </div>
             `).join('');
+            setRiskPositionInputsDisabled(importSubmissionBlocked);
             updatePositionsWeightSummary();
         }
 
         document.getElementById('positions').addEventListener('input', () => {
+            if (importSubmissionBlocked) return;
             updatePositionsWeightSummary();
             const rows = readRawRiskPositionRows()
                 .filter(row => Boolean(parseValidatedRiskTicker(row.ticker)) && Number.isFinite(row.weightPct) && row.weightPct >= 0)
@@ -2007,6 +2037,14 @@
         }
 
         function preparePortfolioOptimiser() {
+            if (importSubmissionBlocked) {
+                const error = document.getElementById('risk-error');
+                if (error) {
+                    error.textContent = 'Retry portfolio import or choose the starter portfolio before opening the Optimiser.';
+                    error.classList.remove('hidden');
+                }
+                return;
+            }
             const tickers = [...new Set(readRiskPositions().map(position => position.ticker))];
             const context = document.getElementById('mkw-portfolio-context');
             context.textContent = tickers.length >= 2 && tickers.length <= 5
@@ -2125,38 +2163,179 @@
             document.getElementById('risk-comparison-results').hidden = false;
         }
 
+        function parseFiniteImportNumber(raw) {
+            if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+            if (typeof raw === 'string') {
+                const trimmed = raw.trim();
+                if (!trimmed) return NaN;
+                const parsed = Number(trimmed);
+                return Number.isFinite(parsed) ? parsed : NaN;
+            }
+            return NaN;
+        }
+
+        function validatePortfolioImportSnapshot(payload) {
+            if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+                throw new Error('No live portfolio snapshot was returned.');
+            }
+            const snapshot = payload.snapshot;
+            if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+                throw new Error('No live portfolio snapshot was returned.');
+            }
+            if (!Array.isArray(snapshot.holdings) || snapshot.holdings.length === 0) {
+                throw new Error('No live holdings were returned.');
+            }
+
+            const hasCashWeight = Object.hasOwn(snapshot, 'cash_weight_pct') && snapshot.cash_weight_pct !== undefined && snapshot.cash_weight_pct !== null;
+            const cashWeight = hasCashWeight ? parseFiniteImportNumber(snapshot.cash_weight_pct) : 0;
+            if (!Number.isFinite(cashWeight) || cashWeight < 0 || cashWeight >= 100) {
+                throw new Error('Snapshot returned an invalid cash weight.');
+            }
+
+            const hasPortfolioValue = Object.hasOwn(snapshot, 'portfolio_value') && snapshot.portfolio_value !== undefined;
+            const portfolioValue = hasPortfolioValue ? parseFiniteImportNumber(snapshot.portfolio_value) : NaN;
+            if (hasPortfolioValue && (!Number.isFinite(portfolioValue) || portfolioValue <= 0)) {
+                throw new Error('Snapshot returned an invalid portfolio value.');
+            }
+
+            const invalidSymbolLabels = [];
+            const duplicateSymbols = [];
+            const invalidWeightLabels = [];
+            const seenSymbols = new Set();
+            const validated = [];
+
+            snapshot.holdings.forEach((holding, index) => {
+                if (!holding || typeof holding !== 'object' || Array.isArray(holding)) {
+                    invalidSymbolLabels.push(`holding ${index + 1}`);
+                    return;
+                }
+                const symbol = parseValidatedRiskTicker(holding.symbol);
+                if (!symbol) {
+                    const rawSymbol = String(holding.symbol ?? '').trim();
+                    invalidSymbolLabels.push(rawSymbol || `holding ${index + 1}`);
+                    return;
+                }
+                if (seenSymbols.has(symbol)) {
+                    if (!duplicateSymbols.includes(symbol)) duplicateSymbols.push(symbol);
+                    return;
+                }
+                seenSymbols.add(symbol);
+
+                const hasWeight = Object.hasOwn(holding, 'weight_pct') && holding.weight_pct !== undefined && holding.weight_pct !== null;
+                const weightPct = hasWeight ? parseFiniteImportNumber(holding.weight_pct) : NaN;
+                if (!Number.isFinite(weightPct) || weightPct <= 0 || weightPct > 100) {
+                    invalidWeightLabels.push(symbol);
+                    return;
+                }
+                validated.push({ symbol, weightPct });
+            });
+
+            if (invalidSymbolLabels.length) {
+                throw new Error(`Invalid ticker symbol(s) returned (${invalidSymbolLabels.join(', ')}).`);
+            }
+            if (duplicateSymbols.length) {
+                throw new Error(`Duplicate ticker symbol(s) returned (${duplicateSymbols.join(', ')}).`);
+            }
+            if (invalidWeightLabels.length) {
+                throw new Error(`Holdings were returned with missing or invalid weights (${invalidWeightLabels.join(', ')}).`);
+            }
+
+            const investedWeight = validated.reduce((sum, h) => sum + h.weightPct, 0);
+            if (!Number.isFinite(investedWeight) || investedWeight <= 0) {
+                throw new Error('Holdings were returned with missing or invalid weights.');
+            }
+            if (investedWeight + cashWeight > 100.5) {
+                throw new Error(`Portfolio weights exceed 100% (${(investedWeight + cashWeight).toFixed(1)}% including cash).`);
+            }
+
+            const positions = validated.map(h => [
+                h.symbol,
+                Number(((h.weightPct / investedWeight) * 100).toFixed(4))
+            ]);
+            const riskyCapital = hasPortfolioValue ? (portfolioValue * investedWeight) / 100 : NaN;
+            return { positions, investedWeight, cashWeight, riskyCapital };
+        }
+
+        function hasPriorValidRiskBook() {
+            return ['imported', 'custom', 'optimised', 'hypothetical'].includes(positionsSource) || userChoseStarter;
+        }
+
+        function syncImportBlockedUI() {
+            const actions = document.getElementById('portfolio-import-actions');
+            const retryBtn = document.getElementById('portfolio-import-retry');
+            const useStarterBtn = document.getElementById('portfolio-import-use-starter');
+            if (actions) actions.hidden = !importSubmissionBlocked;
+            if (retryBtn) retryBtn.disabled = false;
+            if (useStarterBtn) useStarterBtn.disabled = false;
+            setRiskPositionInputsDisabled(importSubmissionBlocked);
+            ['run-btn', 'run-baseline-btn', 'run-comparison-btn', 'remove-risk-comparison', 'open-portfolio-optimiser', 'workflow-open-optimiser']
+                .forEach(id => {
+                    const control = document.getElementById(id);
+                    if (control) control.disabled = importSubmissionBlocked;
+                });
+            updatePositionsWeightSummary();
+        }
+
+        function retryRiskPortfolioImport() {
+            return importRiskPortfolio(failedImportSlug || portfolioSlug || 'fundamental');
+        }
+
+        function useStarterPortfolioAfterImportFailure() {
+            importSubmissionBlocked = false;
+            failedImportSlug = '';
+            userChoseStarter = true;
+            positionsSource = 'starter';
+            activeHypotheticalTicker = '';
+            activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
+            renderPositions(activePositions);
+            const banner = document.getElementById('portfolio-import-banner');
+            if (banner) {
+                banner.hidden = false;
+                banner.setAttribute?.('role', 'status');
+                banner.classList.remove('text-red-700');
+                banner.textContent = 'Using starter portfolio (not SethiPortfolio).';
+            }
+            if (validatedTickerQuery) hideRiskPrefillBanner();
+            document.getElementById('risk-error')?.classList.add('hidden');
+            syncImportBlockedUI();
+            const runBtn = document.getElementById('run-btn');
+            if (runBtn) runBtn.innerText = comparisonAllocation ? 'Compare Portfolio Risk' : (latestRiskData ? 'Run Risk Analysis' : 'Run baseline analysis');
+        }
+
         async function importRiskPortfolio(slug = 'fundamental') {
             const importButton = document.getElementById('risk-import-portfolio');
             if (importButton.disabled) return;
+            const requestedSlug = String(slug || '').trim() || 'fundamental';
             const banner = document.getElementById('portfolio-import-banner');
+            const retryBtn = document.getElementById('portfolio-import-retry');
+            const useStarterBtn = document.getElementById('portfolio-import-use-starter');
             banner.hidden = false;
+            banner.setAttribute?.('role', 'status');
             banner.classList.remove('text-red-700');
             banner.textContent = 'Importing holdings…';
             const controls = [importButton, ...['run-btn', 'run-baseline-btn', 'run-comparison-btn', 'remove-risk-comparison', 'open-portfolio-optimiser', 'workflow-open-optimiser']
                 .map(id => document.getElementById(id))];
-            controls.forEach(control => { control.disabled = true; });
+            controls.forEach(control => { if (control) control.disabled = true; });
+            if (retryBtn) retryBtn.disabled = true;
+            if (useStarterBtn) useStarterBtn.disabled = true;
 
             try {
-                const res = await fetch(`https://sethistock-api.onrender.com/api/portfolio/${encodeURIComponent(slug)}`, {signal:AbortSignal.timeout(30000)});
+                const res = await fetch(`https://sethistock-api.onrender.com/api/portfolio/${encodeURIComponent(requestedSlug)}`, {signal:AbortSignal.timeout(30000)});
                 if (!res.ok) throw new Error(`Portfolio request failed (${res.status})`);
                 const payload = await res.json();
-                const snapshot = payload.snapshot || {};
-                const holdings = (snapshot.holdings || []).filter(h => h.symbol && Number(h.weight_pct) > 0);
-                if (!holdings.length) throw new Error('No live holdings were returned.');
+                const validated = validatePortfolioImportSnapshot(payload);
 
-                const investedWeight = holdings.reduce((sum, h) => sum + Number(h.weight_pct), 0);
-                const cashWeight = Math.max(0, Number(snapshot.cash_weight_pct || 0));
-                activePositions = holdings.map(h => [
-                    String(h.symbol).toUpperCase(),
-                    Number(((Number(h.weight_pct) / investedWeight) * 100).toFixed(4))
-                ]);
+                importSubmissionBlocked = false;
+                failedImportSlug = '';
+                activePositions = validated.positions.map(p => [...p]);
                 positionsSource = 'imported';
                 activeHypotheticalTicker = '';
                 saveRiskPositions('imported', activePositions);
                 renderPositions(activePositions);
                 document.getElementById('positions').scrollTop = 0;
-                const riskyCapital = Number(snapshot.portfolio_value || 0) * investedWeight / 100;
-                if (Number.isFinite(riskyCapital) && riskyCapital > 0) document.getElementById('portfolio-value').value = Math.round(riskyCapital);
+                if (Number.isFinite(validated.riskyCapital) && validated.riskyCapital > 0) {
+                    document.getElementById('portfolio-value').value = Math.round(validated.riskyCapital);
+                }
 
                 latestRiskData = null;
                 document.getElementById('risk-diagnostics').hidden = true;
@@ -2173,15 +2352,36 @@
                 } else {
                     hideRiskPrefillBanner();
                 }
-                const cashNote = cashWeight >= 0.05 ? ` · ${cashWeight.toFixed(1)}% cash excluded` : '';
-                const scrollNote = holdings.length > 4 ? ' · Scroll to see all' : '';
-                banner.textContent = `${holdings.length} holdings imported${cashNote}${scrollNote}`;
+                const holdingLabel = validated.positions.length === 1 ? 'holding' : 'holdings';
+                const cashNote = validated.cashWeight >= 0.05 ? ` · ${validated.cashWeight.toFixed(1)}% cash excluded` : '';
+                const scrollNote = validated.positions.length > 4 ? ' · Scroll to see all' : '';
+                banner.textContent = `${validated.positions.length} ${holdingLabel} imported${cashNote}${scrollNote}`;
             } catch (error) {
                 console.error('SethiPortfolio import failed:', error);
-                banner.textContent = `Import failed. ${error.message}`;
+                const rawReason = String(error?.message || 'Unexpected import error.').trim();
+                const reason = /[.!?]$/.test(rawReason) ? rawReason : `${rawReason}.`;
+                banner.setAttribute?.('role', 'alert');
                 banner.classList.add('text-red-700');
+                if (hasPriorValidRiskBook()) {
+                    importSubmissionBlocked = false;
+                    failedImportSlug = '';
+                    banner.textContent = `Import failed. ${reason} Previous ${positionsSource} positions kept unchanged.`;
+                } else {
+                    importSubmissionBlocked = true;
+                    failedImportSlug = requestedSlug;
+                    banner.textContent = `Import failed. ${reason} Analysis is blocked until retry succeeds or you choose the starter portfolio.`;
+                }
             } finally {
-                controls.forEach(control => { control.disabled = false; });
+                if (importButton) importButton.disabled = false;
+                if (importSubmissionBlocked) {
+                    syncImportBlockedUI();
+                } else {
+                    controls.forEach(control => { if (control) control.disabled = false; });
+                    const actions = document.getElementById('portfolio-import-actions');
+                    if (actions) actions.hidden = true;
+                    setRiskPositionInputsDisabled(false);
+                    updatePositionsWeightSummary();
+                }
             }
         }
 
@@ -2244,13 +2444,17 @@
         document.getElementById('risk-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('run-btn');
-            if (btn.disabled) return;
             const error = document.getElementById('risk-error');
             const showError = message => {
                 error.textContent = message;
                 error.classList.remove('hidden');
                 if (e.submitter && e.submitter !== btn) error.focus();
             };
+            if (importSubmissionBlocked) {
+                showError('Risk analysis is blocked until portfolio import succeeds or you choose the starter portfolio.');
+                return;
+            }
+            if (btn.disabled) return;
             error.classList.add('hidden');
 
             const rawRows = readRawRiskPositionRows();
@@ -2426,7 +2630,9 @@
                 showError(err.message);
                 if (allocation) document.getElementById('risk-comparison-status').textContent = 'Comparison unavailable. Check the Risk Lab inputs and try again.';
             } finally {
-                runControls.forEach(control => { control.disabled = false; });
+                runControls.forEach(control => {
+                    if (control) control.disabled = importSubmissionBlocked && control.id !== 'risk-import-portfolio';
+                });
                 baselineButton.textContent = 'Run baseline analysis';
                 comparisonButton.textContent = 'Run comparison';
                 btn.innerText = allocation ? 'Compare Portfolio Risk' : (latestRiskData ? 'Run Risk Analysis' : 'Run baseline analysis');

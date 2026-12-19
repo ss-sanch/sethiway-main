@@ -152,3 +152,55 @@ Submission status: SUBMITTED
 
 
 
+
+## SW-16 • SUBMITTED • 19 December 2026
+- **Task ID**: SW-16
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-16-import`
+- **Tested base revision**: `fabc48d1ad89de1feb22cab1d800215602eea7ea` (`gemini/sw-12-preview`)
+- **Reference fixtures adapted from**: `ae3dbaeca2179bb487f2e2449aa24899bf54961e` (`gemini/sw-11-portfolio-audit`, read-only inspection only; nothing merged)
+- **Changed files**:
+  - `sethiquant.html` (full snapshot validation before mutating positions, blocked state with Retry import and Use starter portfolio actions on first import failure, preserved valid prior positions with warning on failed re-import, disabled position inputs and submit/Optimiser guards while blocked, singular/plural holding grammar, trailing punctuation normalisation; no changes to risk maths)
+  - `tests/sw16/fixtures/sw16-portfolio-fixtures.json` (synthetic fixtures adapted from SW-11 plus 3-holding partial-null, single-holding, and cash-bearing cases)
+  - `tests/sw16/test_sw16_import_logic.cjs`
+  - `tests/sw16/test_sw16_import.py`
+  - `PROGRESS.md`
+
+### Summary of fixes (`sethiquant.html`)
+1. Added `parseFiniteImportNumber` and `validatePortfolioImportSnapshot` to validate the full response (`payload.snapshot`, non-empty `holdings` array, finite non-negative `cash_weight_pct < 100`, finite positive `portfolio_value` when present, valid distinct ticker symbols via `parseValidatedRiskTicker`, strict finite `0 < weight_pct <= 100` for every holding, and `investedWeight + cashWeight <= 100.5`) before mutating `activePositions`, `sessionStorage`, `#portfolio-value`, `latestRiskData`, `#risk-diagnostics`, or comparison state.
+2. On first import failure (`!hasPriorValidRiskBook()`, i.e. no prior `imported`, `custom`, `optimised`, `hypothetical`, or explicitly chosen starter book), set `importSubmissionBlocked = true`, mark `#portfolio-import-banner` as `role="alert"` with red text, display `#portfolio-import-actions` (**Retry import** and **Use starter portfolio**), disable `#positions` inputs (`aria-disabled="true"`), show `Analysis blocked · import failed (starter preview inactive)`, disable `#run-btn`, `#run-baseline-btn`, `#run-comparison-btn`, `#remove-risk-comparison`, `#open-portfolio-optimiser`, and `#workflow-open-optimiser`, and guard `#risk-form` submit and `preparePortfolioOptimiser()` so zero POST requests can be sent even if submit is triggered programmatically.
+3. On failed re-import when a valid prior book is active, preserve prior positions, `#portfolio-value`, diagnostics, and enabled controls, and display a red `role="alert"` warning stating `Previous <source> positions kept unchanged.`
+4. Retry (`retryRiskPortfolioImport()` and `#risk-import-portfolio` using `failedImportSlug`) retries the failed slug; **Use starter portfolio** (`useStarterPortfolioAfterImportFailure()`) explicitly switches to starter positions and clears the block.
+5. Fixed `"1 holdings imported"` to singular `"1 holding imported"` and normalised missing trailing punctuation before appending the recovery sentence. Risk calculation maths and allocation logic remain untouched.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- `node tests/sw16/test_sw16_import_logic.cjs` — **26 / 26 PASS** (extracts real validation, import, recovery, starter-selection, and submit-guard code from `sethiquant.html`):
+  - Valid `MSFT 60% / AAPL 40%` and reversed `AAPL 40% / MSFT 60%` preserve order, weights, value (`£100,000`), and source fixture.
+  - All 19 invalid payload cases on first import reject the full snapshot with `0` risk POSTs, blocked controls, disabled inputs, `role="alert"`, and unchanged `sessionStorage` (`missing_one_weight_omitted`, `missing_one_weight_null`, `missing_both_weights`, `three_holdings_one_null_weight`, `zero_weight`, `negative_weight`, `string_invalid_weight`, `empty_string_weight`, `boolean_weight`, `over_100_single_weight`, `weights_plus_cash_exceed_100`, `duplicate_symbol_case_insensitive`, `invalid_symbol`, `invalid_cash_weight`, `invalid_portfolio_value_zero`, `invalid_portfolio_value_null`, `empty_holdings`, `missing_snapshot`, `null_payload`), plus direct `NaN`/`Infinity` checks.
+  - Single holding grammar (`1 holding imported`) and cash exclusion maths (`48% / 32%` with `20%` cash -> `60% / 40%`, `£80,000`).
+  - HTTP `500` on first import blocks submission, retries the original slug (`custom-slug`), and submits exact `60/40`.
+  - Network loss (`Failed to fetch`) blocks submission until explicit **Use starter portfolio** unlocks intentional starter submission.
+  - Failed re-import (HTTP `500`, `AAPL: null`, network loss) preserves `MSFT 60% / AAPL 40%`, `£100,000`, and `#risk-diagnostics`.
+- `python3 tests/sw16/test_sw16_import.py` — **20 / 20 PASS** across `390×844` (mobile) and `1440×900` (desktop), `0` unexpected external requests, `0` page errors, `0` portfolio mutations, `0` horizontal overflow (`scrollWidth <= clientWidth` with stub sizing rules):
+  - `baseline_msft60_aapl40`, `reversed_aapl40_msft60`, `blocked_missing_one_weight_omitted`, `blocked_missing_one_weight_null`, `blocked_missing_both_weights`, `blocked_three_holdings_one_null_weight`, `http_500_block_then_keyboard_retry` (keyboard `Enter` on **Retry import**), `network_loss_block_then_explicit_starter` (keyboard `Enter` on **Use starter portfolio**), `failed_reimport_preserves_prior_positions` (HTTP `500` then `AAPL: null`), and `source_cache_unchanged_on_invalid_import`.
+  - Private `#section-var` screenshots reviewed outside the repository in the conversation scratch directory (no PNGs committed).
+- Regression checks (post-final edit):
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS**
+  - `python3 tests/test_sw05_risk_handoff.py` — **13 / 13 PASS**
+  - `python3 tests/test_sw12_preview_integration.py` — **6 / 6 PASS**
+
+### Limitations & Untested Behaviour
+- **Offline stubs**: `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` (Supabase) were replaced with local stubs to enforce 100% external traffic interception. Real Tailwind CSS responsive layout (including the unstubbed footer logo sizing at `390 px`), native Plotly `2.27.0` chart rendering, live backend responses, and authenticated member sessions remain **untested** here (tracked separately under `SW-14` / `SW-06`).
+- **Not directly exercised in browser**: `weight_pct: Infinity` / `NaN` (not valid JSON over HTTP; covered in Node validator checks), `3+` holdings with `cash_weight_pct` rounding drift, and the `source=sethiportfolio-analytics` entry link.
+- **No risk maths changes**: Monte Carlo, historical VaR/ES, attribution, stress testing, derivatives, and optimiser maths are untouched.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-16-import` and run:
+   - `node tests/sw16/test_sw16_import_logic.cjs` (expect `26 / 26 PASS`)
+   - `python3 tests/sw16/test_sw16_import.py` (expect `20 / 20 PASS`)
+   - `python3 tests/test_sw05_risk_handoff.py` (expect `13 / 13 PASS`)
+   - `python3 tests/test_sw12_preview_integration.py` (expect `6 / 6 PASS`)
+2. For manual visual preview with live styling, serve locally (e.g. `python3 -m http.server 8000`) and open `http://127.0.0.1:8000/sethiquant.html?portfolio=fundamental#section-var` at `390 px` and `1440 px` with mocked or throttled responses:
+   - Valid `MSFT 60% / AAPL 40%` and reversed `AAPL 40% / MSFT 60%` import and submit exact weights.
+   - Missing/null weight, HTTP `500`, or offline network blocks submission, greys out `#positions` inputs, and exposes keyboard-accessible **Retry import** and **Use starter portfolio** actions.
+   - Failed manual re-import after a valid import preserves prior `MSFT 60% / AAPL 40%` positions and diagnostics beside a red warning banner.

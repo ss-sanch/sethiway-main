@@ -1,0 +1,269 @@
+{
+  "metadata": {
+    "description": "Synthetic portfolio fixtures for SW-16 Market Risk Lab import validation tests, adapted from SW-11 (ae3dbaeca2179bb487f2e2449aa24899bf54961e). Contains no production or personal account data.",
+    "portfolioSlug": "fundamental",
+    "baseCurrency": "GBP",
+    "pricingTimestamp": "2026-12-18T10:30:00Z"
+  },
+  "portfolios": {
+    "baseline_msft60_aapl40": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Audit Portfolio",
+        "description": "Synthetic two-holding MSFT 60% / AAPL 40% test fixture",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-18T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 350,
+            "current_price": 400,
+            "currency": "USD",
+            "unrealised_return_pct": 14.29,
+            "unrealised_pnl": 7500
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "weight_pct": 40,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "USD",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          }
+        ]
+      }
+    },
+    "reversed_aapl40_msft60": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Audit Portfolio",
+        "description": "Synthetic two-holding reversed order AAPL 40% / MSFT 60% test fixture",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-18T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "weight_pct": 40,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "USD",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          },
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 350,
+            "current_price": 400,
+            "currency": "USD",
+            "unrealised_return_pct": 14.29,
+            "unrealised_pnl": 7500
+          }
+        ]
+      }
+    },
+    "missing_one_weight_omitted": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Audit Portfolio",
+        "description": "Synthetic two-holding fixture with AAPL weight_pct omitted",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-18T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 350,
+            "current_price": 400,
+            "currency": "USD",
+            "unrealised_return_pct": 14.29,
+            "unrealised_pnl": 7500
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "USD",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          }
+        ]
+      }
+    },
+    "missing_one_weight_null": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Audit Portfolio",
+        "description": "Synthetic two-holding fixture with AAPL weight_pct null",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-18T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 350,
+            "current_price": 400,
+            "currency": "USD",
+            "unrealised_return_pct": 14.29,
+            "unrealised_pnl": 7500
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "weight_pct": null,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "USD",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          }
+        ]
+      }
+    },
+    "missing_both_weights": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Audit Portfolio",
+        "description": "Synthetic two-holding fixture with both weight_pct keys omitted",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-18T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "average_cost": 350,
+            "current_price": 400,
+            "currency": "USD",
+            "unrealised_return_pct": 14.29,
+            "unrealised_pnl": 7500
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "USD",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          }
+        ]
+      }
+    },
+    "three_holdings_one_null_weight": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Three-Holding Portfolio",
+        "description": "Synthetic three-holding fixture with NVDA weight_pct null (would previously bypass 2-asset guard)",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-18T10:30:00Z",
+        "holdings": [
+          { "symbol": "MSFT", "weight_pct": 50 },
+          { "symbol": "AAPL", "weight_pct": 30 },
+          { "symbol": "NVDA", "weight_pct": null }
+        ]
+      }
+    },
+    "single_holding_valid": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Single-Holding Portfolio",
+        "initial_capital": 50000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 50000,
+        "cash_weight_pct": 0,
+        "holdings": [
+          { "symbol": "MSFT", "weight_pct": 100 }
+        ]
+      }
+    },
+    "valid_with_cash": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Portfolio With Cash",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 20,
+        "holdings": [
+          { "symbol": "MSFT", "weight_pct": 48 },
+          { "symbol": "AAPL", "weight_pct": 32 }
+        ]
+      }
+    }
+  },
+  "performance": {
+    "base_currency": "GBP",
+    "dates": ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"],
+    "portfolio": [100.0, 100.8, 100.4, 101.2, 102.0],
+    "benchmarks": {
+      "^SP500TR": { "values": [100.0, 100.5, 100.2, 100.9, 101.5] },
+      "QQQ": { "values": [100.0, 100.7, 100.1, 101.1, 101.9] },
+      "VWRL.L": { "values": [100.0, 100.3, 100.0, 100.6, 101.0] }
+    }
+  },
+  "starterPositions": [
+    ["AAPL", 30],
+    ["NVDA", 25],
+    ["JPM", 25],
+    ["GLD", 20]
+  ]
+}

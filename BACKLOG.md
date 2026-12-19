@@ -7,6 +7,9 @@ Fix Market Risk Lab portfolio import in sethiquant.html. Validate the complete s
 SW-17 | output gemini/sw-17-largest | base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558
 Correct the SethiPortfolio largest-position card in sethiportfolio.html without reordering holdings. Test 40% AAPL before 60% MSFT and the reverse. Both must show MSFT 60%. Test ties, missing weights, empty data and all invalid values with no fabricated percentage. Verify input remains unchanged.
 
+SW-20 | output gemini/sw-20-save-layout | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
+19 Dec founder review on local Chrome (about 1920 px): MSFT retry recovered and saving worked, but changing Save to Saved pushed Test Risk below the ticker. Keep all three desktop actions aligned on one row at this width in both states. Reserve enough space for both labels and adjust gaps as needed. Allow deliberate wrapping on narrow screens without movement on toggle. Preserve keyboard focus, aria-pressed, watchlist behaviour, price and score. Test Save → Saved → Save at 1920, 1440, 390 and 320 with synthetic MSFT. Compare button positions before and after, check overflow, and report any missing real styling as unverified. Limit changes to stock header layout and tests.
+
 SW-18 | output gemini/sw-18-storage | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
 Guard SethiStock visitor ID storage access in sethistock.html. Reproduce denied storage first. Skip unavailable tracking without persisting elsewhere. With synthetic MSFT then AAPL, blocked reads and writes must cause zero uncaught storage exceptions, working search and chart, and no leaked requests. Verify normal storage still works. Leave history and watchlist code untouched.
 

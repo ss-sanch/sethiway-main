@@ -150,5 +150,62 @@ Submission status: SUBMITTED
 4. On a loaded ticker, use `Tab` to reach `Test risk` and press `Enter` (`sethiquant.html?ticker=<TICKER>#section-var`); confirm `Hypothetical example` prefill sums to `100%`, run Risk Analysis, then import or add custom positions and revisit `Test risk` to verify `Existing portfolio kept`.
 5. Navigate back to `index.html` and verify dated `Continue` (`Visit time only (not price time)`) and **Clear history** (confirming `sethiWatchlist` stays intact). If signed in as an owner account, verify `+ Add to Portfolio` appears alongside `Test risk` without clipping on `390 px` or `1440 px`.
 
+---
 
+## SW-20 • SUBMITTED • 19 December 2026
+- **Task ID**: SW-20
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-20-save-layout`
+- **Tested base revision**: `fabc48d1ad89de1feb22cab1d800215602eea7ea` (`gemini/sw-12-preview`)
+- **Changed files**:
+  - `sethistock.html` (scoped `#stock-header` / `#stock-header-actions` layout and `#watchlist-btn` zero-shift width reservation CSS)
+  - `tests/sw20/test_sw20_save_layout.py` (Playwright regression suite covering `Save → Saved → Save` at `1920×1080`, `1440×900`, `390×844`, and `320×700` for guest and owner modes using local synthetic fixtures)
+  - `PROGRESS.md`
 
+### Summary of changes (`sethistock.html`)
+1. Separated the ticker/market-status and price/Sethi Score top row from a dedicated full-width `#stock-header-actions` row directly underneath inside `#stock-header` (`#watchlist-btn`, `#visitor-watchlist-btn`, `#owner-portfolio-btn`, and `#test-risk-link`), with `#stock-watchlist-status` and `#visitor-watchlist-panel` aligned underneath (`text-center md:text-left` and `mx-auto md:mx-0`).
+2. Added scoped CSS rules after the Tailwind script tag so `#stock-header-actions` uses `flex-wrap`, `gap: 0.5rem`, centered alignment below `768 px`, and start alignment at `768 px` and above.
+3. Reserved width for both `"☆ Save"` and `"★ Saved"` directly inside `#watchlist-btn` via zero-height hidden `::before` and `::after` pseudo-elements (`content: "☆ Save" / "";` and `content: "★ Saved" / "";` with inherited font, tracking, and casing) so the button never changes width across OS fonts, leaks pseudo-element text into `textContent` / `innerText` / accessible name, or shifts adjacent buttons on toggle.
+4. Left JavaScript handlers, `aria-pressed`, `aria-label`, watchlist persistence, Tab order, Sethi Score, price formatting, and unrelated page sections untouched.
+
+### Before vs After (Local Synthetic `MSFT` Measurements)
+Baseline reproduction on `fabc48d1ad89de1feb22cab1d800215602eea7ea` (with desktop `.hidden.md:flex` cascade patch so the Sethi Score button is visible):
+- **`1920×1080` (guest)**: `#watchlist-btn` widened `82.8 px → 93.9 px` (`+11.1 px`), shifting `#visitor-watchlist-btn` right by `11.2 px` (`x: 478 → 489.2 px`), while `#test-risk-link` wrapped below `MSFT` (`y: 745.2 px` vs ticker `y: 645.4 px`).
+- **`1440×900` (guest)**: `#watchlist-btn` widened `82.8 px → 93.9 px`, while `#visitor-watchlist-btn` and `#test-risk-link` wrapped below `MSFT`.
+- **`390×844` & `320×700` (guest)**: toggling to `★ Saved` shifted both `MSFT` and `#watchlist-btn` left by `5.6 px` (`390 px`: `209.5 → 203.9 px`; `320 px`: `174.5 → 168.9 px`).
+
+After fix on `gemini/sw-20-save-layout` (`Save → Saved → Save`, `watchW` constant at `93.91 px / 93.91 px / 93.91 px`):
+- **`1920×1080`**: guest (`rows=1`, `headerOverflow=0 px`, `pageOverflow=0 px`, `maxShift=0 px` inside `#stock-header`; `Save` `left=233, w=93.91`, `Watchlist & Workspace` `left=334.91, w=231.66`, `Test risk` `left=574.56, w=105.84`, all `centerY=814.22` after cached `MSFT` → `Retry` → live `$428.50`). Owner (`rows=1`, `headerOverflow=0 px`, `maxShift=0 px`).
+- **`1440×900`**: guest (`rows=1`, `headerOverflow=0 px`, `pageOverflow=0 px`, `maxShift=0 px`; `Save` `left=73, w=93.91`, `Watchlist & Workspace` `left=174.91, w=231.66`, `Test risk` `left=414.56, w=105.84`, all `centerY=814.22`). Owner (`rows=1`, `headerOverflow=0 px`, `maxShift=0 px`).
+- **`390×844`**: guest (`rows=3`, centered wrap, `headerOverflow=0 px`, `pageOverflow=0 px`, `maxShift=0 px`). Owner (`rows=3`, `headerOverflow=0 px`, `maxShift=0 px`).
+- **`320×700`**: guest (`rows=3`, centered wrap, `headerOverflow=0 px`, `maxShift=0 px`; out-of-scope `pageOverflow=33 px`, `cardOverflow=50 px`). Owner (`rows=4`, `headerOverflow=0 px`, `maxShift=0 px`).
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- `python3 tests/sw20/test_sw20_save_layout.py --screenshots-dir <scratch>/sw20_shots` — **8 / 8 PASS**, zero unexpected external requests, zero page errors, zero unexpected console errors (only the simulated `503` log during the `1920 px` cached-fallback outage before `Retry`):
+  - Verified `Enter` (`Save → Saved`) and `Space` (`Saved → Save`) keep focus on `#watchlist-btn`, update `aria-pressed` (`false → true → false`), update `aria-label`, update `localStorage['sethiWatchlist']` (`["MSFT"]` → `[]`), keep `textContent` / `innerText` free of pseudo-element text (`☆ Save` / `★ Saved`), keep `Tab` order intact (`#watchlist-btn → #visitor-watchlist-btn → [#owner-portfolio-btn] → #test-risk-link`), and leave `$428.50` and `80/100` unchanged.
+  - Private `#stock-header` screenshots (`1920`, `1440`, `390`, `320` in `Save` / `Saved`, plus `1920` owner `Saved`) inspected outside the repository (no PNGs committed).
+- Regression checks (post-edit):
+  - Inline `<script>` syntax validation on `sethistock.html` — **2 / 2 valid**
+  - `node tests/test_sw02_price_status_logic.cjs` — **PASS**
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS**
+  - `node tests/test_sw07_continue_logic.cjs` — **PASS**
+  - `node tests/test-sethistock-company-drivers.cjs` — **PASS**
+  - `python3 tests/test_sw12_preview_integration.py` — **6 / 6 PASS**
+  - `python3 tests/test_sw04_visitor_action.py` — **7 / 7 PASS**
+  - `python3 tests/test_sw05_risk_handoff.py` — **13 / 13 PASS**
+  - `python3 tests/test_sw02_quote_recovery.py` — **14 / 14 PASS**
+
+### Limitations & Untested Behaviour
+- **Missing real styling & chart assets (unverified)**: `cdn.tailwindcss.com`, `cdn.plot.ly` (Plotly `2.27.0`), and `cdn.jsdelivr.net` (Supabase) are not available locally and were intercepted with local stubs (`test_sw12_preview_integration.py` stub plus a targeted `.hidden.md\:flex` cascade patch so the Sethi Score button displays on desktop). Real Tailwind CSS computed layout, native OS font metrics (e.g. Windows/macOS Chrome), native Plotly charts, live API data, and authenticated member sessions remain **unverified** here.
+- **Out-of-scope observations (left untouched to keep SW-20 scoped to stock header layout)**:
+  - On desktop (`>=768 px`), adding the first ticker to an empty watchlist grows `#watchlist-ribbon` above `#dashboard` by `+10 px` (italic empty notice → chip button), shifting the entire `#dashboard` down by `10 px` even though `#stock-header` itself has `0.00 px` internal shift.
+  - At `320 px`, pre-existing horizontal overflow (`pageOverflowPx=33`, `cardOverflowPx=50`) remains outside `#stock-header` (from `site-header__actions`, the `By Segment` controls, the valuation sensitivity table, and the `320 px` chart stub).
+- **No merges, deployments, or management-file edits**: `main`, `AGENTS.md`, `BACKLOG.md`, and `REVIEW.md` are untouched.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-20-save-layout` and run:
+   - `python3 tests/sw20/test_sw20_save_layout.py` (expect `8 / 8 PASS`, `maxShift=0px`)
+   - `python3 tests/test_sw12_preview_integration.py` (expect `6 / 6 PASS`)
+2. For manual review with real Tailwind styling in Chrome (around `1920 px`, `1440 px`, `390 px`, and `320 px`), serve locally (e.g. `python3 -m http.server 8000`) and open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT`:
+   - Confirm `☆ Save`, `Watchlist & Workspace`, and `Test risk` (plus `＋ Add to Portfolio` if owner) stay aligned on one horizontal row beneath `MSFT` and price/score at `1920 px` and `1440 px`.
+   - Toggle `☆ Save → ★ Saved → ☆ Save` with mouse and keyboard (`Enter`/`Space`), verifying zero button-row shift, retained keyboard focus, `aria-pressed` updates, and clean centered wrapping at `390 px` and `320 px`.

@@ -90,3 +90,50 @@ All four scenarios were run against a local HTTP server serving the repository r
 3. Run `node tests/test-sethistock-company-drivers.cjs` and confirm it passes.
 
 
+
+## SW-17 • SUBMITTED • 19 December 2026
+- **Task ID**: SW-17
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-17-largest`
+- **Tested base revision**: `6d9b52ea2b6156798438d7affc75abfe089cb558` (`gemini/sw-01b-mobile`)
+- **Changed files**:
+  - `sethiportfolio.html` (`isFinitePercent`, `getLargestPositionSummary`, guarded `renderHoldings` without reordering `snapshot.holdings`, and `Unavailable` fallback for `#largest-position` when initial core load fails without saved cache)
+  - `tests/sw17/fixtures/sw17-largest-fixtures.json`
+  - `tests/sw17/test_sw17_largest_logic.cjs`
+  - `tests/sw17/test_sw17_largest.py`
+  - `PROGRESS.md`
+
+### Summary of fixes (`sethiportfolio.html`)
+1. Added `isFinitePercent(value, allowZero = true)` requiring `typeof value === 'number' && Number.isFinite(value)` within `[0, 100]` (or `(0, 100]` when `allowZero` is `false`), rejecting `null`, `undefined`, strings, booleans, objects, arrays, `NaN`, `Infinity`, `-Infinity`, negatives, and values above `100`.
+2. Added `getLargestPositionSummary(snapshot)` to scan `snapshot.holdings` without mutating or reordering the input array:
+   - Selects the maximum finite positive `weight_pct` regardless of input ordering (`[AAPL 40%, MSFT 60%]` and `[MSFT 60%, AAPL 40%]` both yield `MSFT · 60.00%`).
+   - Reports exact ties in original input order without fabricating a single winner (e.g. `AAPL, MSFT · 50.00%` and `AAPL, MSFT, NVDA · 30.00%`).
+   - Returns `Unavailable` (with no fabricated percentage) if any holding has a missing/blank symbol or missing/invalid `weight_pct` (avoiding a false largest-position claim when another holding's weight is unknown), or if all holdings are `0%` without a valid positive `cash_weight_pct`.
+   - Returns `Cash` (no fabricated percentage) when `holdings` is empty (or all `0%`) and `cash_weight_pct` is a valid positive number `<= 100`; returns `—` when `holdings` is missing, non-array, or empty without positive cash.
+3. Updated `renderHoldings(snapshot)` to use `getLargestPositionSummary(snapshot)` for `#largest-position`, guard chart slices to positive finite weights (showing `Allocation data unavailable.` when none exist), and guard row `weight_pct`, `quantity`, and `symbol` formatting against crashes or `NaN%` when invoked directly with malformed fixtures. Valid holdings rows and pie slices retain their exact original order.
+4. Set `#largest-position` to `Unavailable` in `loadPortfolio()`'s `catch` branch when no saved cache exists, preventing it from remaining stuck on `Loading…` after a rejected payload or HTTP `500` error. `hasPortfolioData()` remains unchanged.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- `node tests/sw17/test_sw17_largest_logic.cjs` — **35 / 35 PASS** (plus inline script syntax check: 1 script block valid; extracts real `isFinitePercent`, `getLargestPositionSummary`, `renderHoldings`, and `hasPortfolioData` from `sethiportfolio.html`):
+  - `aapl40_msft60` and `msft60_aapl40` both show `MSFT · 60.00%` with original table and chart order preserved and deep-frozen input JSON unchanged.
+  - Ties: `tie_aapl50_msft50` (`AAPL, MSFT · 50.00%`), `tie_msft50_aapl50` (`MSFT, AAPL · 50.00%`), `three_way_tie` (`AAPL, MSFT, NVDA · 30.00%`), `tie_below_leader` (`MSFT · 50.00%`), `tie_above_smaller` (`AAPL, MSFT · 40.00%`).
+  - Precision & zero weight: `decimal_precision` (`MSFT · 33.34%`), `zero_alongside_positive` (`MSFT · 60.00%`, `AAPL` kept first in table and omitted from pie slices).
+  - Missing, empty & invalid cases (zero fabricated `%`, zero `NaN`/`Infinity`): `missing_one_weight_omitted`, `missing_one_weight_null`, `all_missing_weights`, `empty_with_cash` (`Cash`), `empty_no_cash` (`—`), `all_zero_with_cash` (`Cash`), `all_zero_no_cash` (`Unavailable`), `negative_weight_only`, `negative_weight_mixed`, `over_100_weight`, `string_numeric_weight`, `string_invalid_weight`, `boolean_weight`, `missing_symbol`, plus direct JS-only cases for `NaN`, `Infinity`, `-Infinity`, `undefined`, `{}`, `[]`, `null` holding, `null`/`undefined` snapshot, missing `holdings`, and `holdings: null`.
+- `python3 tests/sw17/test_sw17_largest.py` — **26 / 26 PASS** across `390×844` (mobile) and `1440×900` (desktop), `0` unexpected external requests, `0` page errors, `0` unexpected console errors, `0` document/card horizontal overflow (under offline CSS stub):
+  - Verified `loadPortfolio()` end-to-end for `aapl40_msft60`, `msft60_aapl40`, `tie_aapl50_msft50`, `three_way_tie`, `empty_with_cash`, `empty_no_cash`, `missing_one_weight_omitted`, `missing_one_weight_null`, `negative_weight_mixed`, `over_100_weight`, `all_zero_no_cash`, and `http_500_error`, plus `direct_render_frozen_inputs` (9 frozen snapshots passed directly to `window.renderHoldings`).
+  - Confirmed keyboard focus reaches the first holding link (`sethistock.html?ticker=<first>&source=portfolio`) in input order at both widths.
+  - Private `#holdings` screenshots inspected outside the repository (no PNGs committed).
+
+### Limitations & Untested Behaviour
+- **Offline stubs**: `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` (Supabase) were replaced with local stubs to guarantee zero external traffic. Real Tailwind CSS responsive layout, native Plotly `2.35.2` pie chart rendering, live backend data, and authenticated sessions remain **untested** here.
+- **Out-of-scope observations**: On initial core load failure without saved cache, `#holdings-count` still remains on `Loading…` (left untouched to keep SW-17 scoped to `#largest-position`). `getLargestPositionSummary` validates individual holding weights within `[0, 100]` rather than cross-holding total sums above `100.5%`.
+- **No maths or queue-management changes**: Portfolio risk/valuation calculations, `hasPortfolioData()`, `main`, and management files (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`) are untouched.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-17-largest` and run:
+   - `node tests/sw17/test_sw17_largest_logic.cjs` (expect `35 / 35 PASS`)
+   - `python3 tests/sw17/test_sw17_largest.py` (expect `26 / 26 PASS`)
+2. For manual visual preview with live styling, serve locally (e.g. `python3 -m http.server 8000`) and open `http://127.0.0.1:8000/sethiportfolio.html#holdings` at `390 px` and `1440 px` with mocked API responses:
+   - `AAPL 40%` before `MSFT 60%` and the reverse both show **`MSFT · 60.00%`** in `#largest-position` while preserving table and chart order.
+   - Tied leaders show all tied symbols with their shared percentage (e.g. **`AAPL, MSFT · 50.00%`**).
+   - Empty holdings show **`Cash`** (with positive cash) or **`—`** (without cash); missing/invalid weights and HTTP `500` show **`Unavailable`** with no fabricated percentage.

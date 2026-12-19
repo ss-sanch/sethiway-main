@@ -1417,28 +1417,97 @@
     window.addEventListener('sethiway:member-change', renderPortfolioWatchlist);
     document.addEventListener('DOMContentLoaded', renderPortfolioWatchlist);
 
-    function renderHoldings(snapshot) {
-        const holdings = snapshot.holdings || [];
-        const chartLabels = holdings.map(h => h.symbol);
-        const chartValues = holdings.map(h => h.weight_pct);
-        if ((snapshot.cash_weight_pct || 0) > 0.01) { chartLabels.push('Cash'); chartValues.push(snapshot.cash_weight_pct); }
-        Plotly.react('weights-chart', [{labels:chartLabels,values:chartValues,type:'pie',hole:.62,textinfo:'label+percent',textposition:'auto',automargin:true,domain:{x:[0.03,0.88],y:[0.03,0.97]},hovertemplate:'%{label}: %{value:.2f}%<extra></extra>'}], {
-            margin:{t:12,r:44,l:18,b:12}, paper_bgcolor:'rgba(0,0,0,0)', showlegend:false,
-            uniformtext:{minsize:10,mode:'show'}
-        }, {displayModeBar:false,responsive:true});
+    function isFinitePercent(value, allowZero = true) {
+        return typeof value === 'number' && Number.isFinite(value)
+            && (allowZero ? value >= 0 : value > 0) && value <= 100;
+    }
 
-        const largest = holdings[0];
-        document.getElementById('largest-position').textContent = largest ? `${largest.symbol} · ${largest.weight_pct.toFixed(2)}%` : 'Cash';
+    function getLargestPositionSummary(snapshot) {
+        const holdings = snapshot?.holdings;
+        if (!Array.isArray(holdings)) {
+            return { status: 'unavailable', leaders: [], weight_pct: null, text: '—' };
+        }
+        if (holdings.length === 0) {
+            const hasCash = isFinitePercent(snapshot?.cash_weight_pct, false);
+            return {
+                status: hasCash ? 'cash' : 'empty',
+                leaders: [],
+                weight_pct: null,
+                text: hasCash ? 'Cash' : '—'
+            };
+        }
+
+        let maxWeight = null;
+        let leaders = [];
+        for (const holding of holdings) {
+            const symbol = typeof holding?.symbol === 'string' ? holding.symbol.trim() : '';
+            const weight = holding?.weight_pct;
+            if (!symbol || !isFinitePercent(weight, true)) {
+                return { status: 'unavailable', leaders: [], weight_pct: null, text: 'Unavailable' };
+            }
+            if (weight === 0) continue;
+            if (maxWeight === null || weight > maxWeight) {
+                maxWeight = weight;
+                leaders = [{ symbol, weight_pct: weight }];
+            } else if (weight === maxWeight) {
+                leaders.push({ symbol, weight_pct: weight });
+            }
+        }
+
+        if (!leaders.length) {
+            const hasCash = isFinitePercent(snapshot?.cash_weight_pct, false);
+            return {
+                status: hasCash ? 'cash' : 'unavailable',
+                leaders: [],
+                weight_pct: null,
+                text: hasCash ? 'Cash' : 'Unavailable'
+            };
+        }
+
+        return {
+            status: leaders.length > 1 ? 'tie' : 'single',
+            leaders,
+            weight_pct: maxWeight,
+            text: `${leaders.map(item => item.symbol).join(', ')} · ${maxWeight.toFixed(2)}%`
+        };
+    }
+
+    function renderHoldings(snapshot) {
+        const holdings = Array.isArray(snapshot?.holdings) ? snapshot.holdings : [];
+        const chartPoints = holdings.filter(h => typeof h?.symbol === 'string' && h.symbol.trim() && isFinitePercent(h?.weight_pct, false));
+        const chartLabels = chartPoints.map(h => h.symbol.trim());
+        const chartValues = chartPoints.map(h => h.weight_pct);
+        if (isFinitePercent(snapshot?.cash_weight_pct, false) && snapshot.cash_weight_pct > 0.01) {
+            chartLabels.push('Cash');
+            chartValues.push(snapshot.cash_weight_pct);
+        }
+        if (chartLabels.length) {
+            Plotly.react('weights-chart', [{labels:chartLabels,values:chartValues,type:'pie',hole:.62,textinfo:'label+percent',textposition:'auto',automargin:true,domain:{x:[0.03,0.88],y:[0.03,0.97]},hovertemplate:'%{label}: %{value:.2f}%<extra></extra>'}], {
+                margin:{t:12,r:44,l:18,b:12}, paper_bgcolor:'rgba(0,0,0,0)', showlegend:false,
+                uniformtext:{minsize:10,mode:'show'}
+            }, {displayModeBar:false,responsive:true});
+        } else {
+            document.getElementById('weights-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Allocation data unavailable.</div>';
+        }
+
+        const largest = getLargestPositionSummary(snapshot);
+        document.getElementById('largest-position').textContent = largest.text;
         document.getElementById('holdings-count').textContent = `${holdings.length} position${holdings.length === 1 ? '' : 's'}`;
-        document.getElementById('holdings-table').innerHTML = holdings.length ? holdings.map(h => `
+        document.getElementById('holdings-table').innerHTML = holdings.length ? holdings.map(h => {
+            const symbol = typeof h?.symbol === 'string' && h.symbol.trim() ? h.symbol.trim() : '—';
+            const name = typeof h?.name === 'string' && h.name.trim() ? h.name.trim() : symbol;
+            const weightLabel = isFinitePercent(h?.weight_pct, true) ? `${h.weight_pct.toFixed(2)}%` : '—';
+            const quantityLabel = typeof h?.quantity === 'number' && Number.isFinite(h.quantity) ? h.quantity.toLocaleString('en-GB') : '—';
+            return `
             <tr class="border-t border-gray-100 hover:bg-gray-50/60 transition">
-                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(h.symbol)}&source=portfolio" class="group inline-block" title="Analyse ${h.symbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${h.name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-blue-600 transition">${h.symbol} · ${h.quantity.toLocaleString('en-GB')} units · Analyse in SethiStock</div></a></td>
-                <td class="px-4 py-4 text-right font-black">${h.weight_pct.toFixed(2)}%</td>
-                <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.average_cost, h.currency)}</td>
-                <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.current_price, h.currency)}</td>
-                <td class="px-4 py-4 text-right font-black ${h.unrealised_return_pct>=0?'text-emerald-600':'text-red-600'}">${fmtPct(h.unrealised_return_pct)}</td>
-                <td class="px-5 py-4 text-right font-black ${h.unrealised_pnl>=0?'text-emerald-600':'text-red-600'}">${fmtMoney(h.unrealised_pnl, snapshot.base_currency)}</td>
-            </tr>`).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
+                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(symbol)}&source=portfolio" class="group inline-block" title="Analyse ${symbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-blue-600 transition">${symbol} · ${quantityLabel} units · Analyse in SethiStock</div></a></td>
+                <td class="px-4 py-4 text-right font-black">${weightLabel}</td>
+                <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h?.average_cost, h?.currency)}</td>
+                <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h?.current_price, h?.currency)}</td>
+                <td class="px-4 py-4 text-right font-black ${h?.unrealised_return_pct>=0?'text-emerald-600':'text-red-600'}">${fmtPct(h?.unrealised_return_pct)}</td>
+                <td class="px-5 py-4 text-right font-black ${h?.unrealised_pnl>=0?'text-emerald-600':'text-red-600'}">${fmtMoney(h?.unrealised_pnl, snapshot?.base_currency)}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
         updateExpandableList('holdings-table', holdings.length);
     }
 
@@ -2544,6 +2613,7 @@
                 document.getElementById('portfolio-brief-benchmark').textContent = 'Performance temporarily unavailable.';
                 status.textContent = 'Live data temporarily unavailable · please retry shortly';
                 document.getElementById('performance-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Unable to load live portfolio data.</div>';
+                document.getElementById('largest-position').textContent = 'Unavailable';
                 document.getElementById('holdings-table').innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Unable to load holdings.</td></tr>';
             }
         } finally {

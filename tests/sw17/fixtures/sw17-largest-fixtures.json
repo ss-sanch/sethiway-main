@@ -1,0 +1,339 @@
+{
+  "portfolio": {
+    "name": "Synthetic Fundamental Portfolio",
+    "description": "Local offline test fixture for SW-17 largest-position card verification.",
+    "initial_capital": 100000,
+    "inception_date": "2025-01-02"
+  },
+  "performance": {
+    "base_currency": "GBP",
+    "dates": ["2026-12-01", "2026-12-15"],
+    "portfolio": [100, 105],
+    "benchmarks": {
+      "^SP500TR": { "values": [100, 103] },
+      "QQQ": { "values": [100, 104] },
+      "VWRL.L": { "values": [100, 102] }
+    }
+  },
+  "base_snapshot": {
+    "portfolio_value": 105000,
+    "base_currency": "GBP",
+    "pricing_timestamp": "2026-12-15T10:30:00Z",
+    "cash_weight_pct": 0
+  },
+  "holdings_catalog": {
+    "AAPL": {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "quantity": 100,
+      "average_cost": 180,
+      "current_price": 210,
+      "currency": "USD",
+      "unrealised_return_pct": 16.67,
+      "unrealised_pnl": 3000
+    },
+    "MSFT": {
+      "symbol": "MSFT",
+      "name": "Microsoft Corp.",
+      "quantity": 150,
+      "average_cost": 350,
+      "current_price": 420,
+      "currency": "USD",
+      "unrealised_return_pct": 20.0,
+      "unrealised_pnl": 10500
+    },
+    "NVDA": {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corp.",
+      "quantity": 200,
+      "average_cost": 110,
+      "current_price": 135,
+      "currency": "USD",
+      "unrealised_return_pct": 22.73,
+      "unrealised_pnl": 5000
+    },
+    "JPM": {
+      "symbol": "JPM",
+      "name": "JPMorgan Chase",
+      "quantity": 80,
+      "average_cost": 190,
+      "current_price": 220,
+      "currency": "USD",
+      "unrealised_return_pct": 15.79,
+      "unrealised_pnl": 2400
+    }
+  },
+  "cases": [
+    {
+      "id": "aapl40_msft60",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 40 },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expected_text": "MSFT · 60.00%",
+      "expected_status": "single",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "msft60_aapl40",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expected_text": "MSFT · 60.00%",
+      "expected_status": "single",
+      "expected_order": ["MSFT", "AAPL"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "tie_aapl50_msft50",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 50 },
+        { "ref": "MSFT", "weight_pct": 50 }
+      ],
+      "expected_text": "AAPL, MSFT · 50.00%",
+      "expected_status": "tie",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "tie_msft50_aapl50",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 50 },
+        { "ref": "AAPL", "weight_pct": 50 }
+      ],
+      "expected_text": "MSFT, AAPL · 50.00%",
+      "expected_status": "tie",
+      "expected_order": ["MSFT", "AAPL"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "three_way_tie",
+      "cash_weight_pct": 10,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 30 },
+        { "ref": "MSFT", "weight_pct": 30 },
+        { "ref": "NVDA", "weight_pct": 30 }
+      ],
+      "expected_text": "AAPL, MSFT, NVDA · 30.00%",
+      "expected_status": "tie",
+      "expected_order": ["AAPL", "MSFT", "NVDA"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "tie_below_leader",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 25 },
+        { "ref": "NVDA", "weight_pct": 25 },
+        { "ref": "MSFT", "weight_pct": 50 }
+      ],
+      "expected_text": "MSFT · 50.00%",
+      "expected_status": "single",
+      "expected_order": ["AAPL", "NVDA", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "tie_above_smaller",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "JPM", "weight_pct": 20 },
+        { "ref": "AAPL", "weight_pct": 40 },
+        { "ref": "MSFT", "weight_pct": 40 }
+      ],
+      "expected_text": "AAPL, MSFT · 40.00%",
+      "expected_status": "tie",
+      "expected_order": ["JPM", "AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "decimal_precision",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 33.33 },
+        { "ref": "MSFT", "weight_pct": 33.34 },
+        { "ref": "JPM", "weight_pct": 33.33 }
+      ],
+      "expected_text": "MSFT · 33.34%",
+      "expected_status": "single",
+      "expected_order": ["AAPL", "MSFT", "JPM"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "zero_alongside_positive",
+      "cash_weight_pct": 40,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 0 },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expected_text": "MSFT · 60.00%",
+      "expected_status": "single",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "missing_one_weight_omitted",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "omit_weight": true },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": false
+    },
+    {
+      "id": "missing_one_weight_null",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": null },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": false
+    },
+    {
+      "id": "all_missing_weights",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "omit_weight": true },
+        { "ref": "MSFT", "weight_pct": null }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": false
+    },
+    {
+      "id": "empty_with_cash",
+      "cash_weight_pct": 100,
+      "holdings": [],
+      "expected_text": "Cash",
+      "expected_status": "cash",
+      "expected_order": [],
+      "expect_core_valid": true
+    },
+    {
+      "id": "empty_no_cash",
+      "cash_weight_pct": 0,
+      "holdings": [],
+      "expected_text": "—",
+      "expected_status": "empty",
+      "expected_order": [],
+      "expect_core_valid": true
+    },
+    {
+      "id": "all_zero_with_cash",
+      "cash_weight_pct": 100,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 0 },
+        { "ref": "MSFT", "weight_pct": 0 }
+      ],
+      "expected_text": "Cash",
+      "expected_status": "cash",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "all_zero_no_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 0 },
+        { "ref": "MSFT", "weight_pct": 0 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "negative_weight_only",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": -10 },
+        { "ref": "MSFT", "weight_pct": -5 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "negative_weight_mixed",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": -5 },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "over_100_weight",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 120 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL"],
+      "expect_core_valid": true
+    },
+    {
+      "id": "string_numeric_weight",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": "60" },
+        { "ref": "MSFT", "weight_pct": 40 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL", "MSFT"],
+      "expect_core_valid": false
+    },
+    {
+      "id": "string_invalid_weight",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": "abc" }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL"],
+      "expect_core_valid": false
+    },
+    {
+      "id": "boolean_weight",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": true }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["AAPL"],
+      "expect_core_valid": false
+    },
+    {
+      "id": "missing_symbol",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "symbol_override": "   ", "weight_pct": 60 },
+        { "ref": "MSFT", "weight_pct": 40 }
+      ],
+      "expected_text": "Unavailable",
+      "expected_status": "unavailable",
+      "expected_order": ["—", "MSFT"],
+      "expect_core_valid": true
+    }
+  ]
+}

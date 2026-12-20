@@ -4,14 +4,8 @@ Unless explicitly pinned below, each item uses the same independent base gemini/
 SW-16 | output gemini/sw-16-import | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
 Fix Market Risk Lab portfolio import in sethiquant.html. Validate the complete snapshot before changing positions. Missing, null or invalid weights must never produce a partial book. On first import failure block risk submission until a valid retry or explicit choice of another book. Preserve valid prior positions on failed re-import with a clear warning. Use synthetic SW-11 cases from ae3dbaeca2179bb487f2e2449aa24899bf54961e adapted to this preview. Check 60/40 in both orders, invalid weights, HTTP 500, network loss, retry, no starter submission and unchanged source at 390 and 1440 px. No changes to risk maths.
 
-SW-17 | output gemini/sw-17-largest | base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558
-Correct the SethiPortfolio largest-position card in sethiportfolio.html without reordering holdings. Test 40% AAPL before 60% MSFT and the reverse. Both must show MSFT 60%. Test ties, missing weights, empty data and all invalid values with no fabricated percentage. Verify input remains unchanged.
-
-SW-20 | output gemini/sw-20-save-layout | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
-19 Dec founder review on local Chrome (about 1920 px): MSFT retry recovered and saving worked, but changing Save to Saved pushed Test Risk below the ticker. Keep all three desktop actions aligned on one row at this width in both states. Reserve enough space for both labels and adjust gaps as needed. Allow deliberate wrapping on narrow screens without movement on toggle. Preserve keyboard focus, aria-pressed, watchlist behaviour, price and score. Test Save → Saved → Save at 1920, 1440, 390 and 320 with synthetic MSFT. Compare button positions before and after, check overflow, and report any missing real styling as unverified. Limit changes to stock header layout and tests.
-
-SW-21 | output gemini/sw-21-stock-preview | base main at 45a07d99e231a94442aa5ac362cbe7724e2d4e9d
-Prepare ONE development-only SethiStock preview combining reviewed mobile/search fixes (6d9b52ea2b6156798438d7affc75abfe089cb558), data recovery (68ce3b6de445ebcba7203ff1bc5b4be2c51de482) and financial trends (7a12ea6f741c3ee700c7763ed2be8040f4d4bf9f). Port only relevant app and test changes, preserving main homepage labels. Reconcile overlapping financial rendering explicitly. No other features. Use synthetic data to test autocomplete, cached → retry, ticker switching, matched and mismatched reporting dates and negative cash flow. Run existing relevant checks. Capture private desktop/mobile evidence with real styling where available, explicitly flag missing assets without repeating blocked dependency checks. Give one short review summary with visible changes, test outcomes, unresolved issues and preview path. No release or deployment.
+SW-22 | output gemini/sw-22-narrow | base gemini/sw-20-save-layout at 99b7ab4de0c6b944d165cd6e0248b809aa2b5012
+Investigate the reported 320 px overflow outside the SethiStock action row. Use synthetic MSFT and measure header actions, By Segment controls and page width at 320, 390, 1440 and 1920 px. Fix only confirmed SethiStock overflow with scoped CSS. Preserve keyboard reachability, chart sizing and Save toggle stability. No clipping or page-wide overflow hiding. If genuine styles are unavailable, submit a diagnostic test and measurements only, clearly distinguishing fixture CSS. No repeat asset checks.
 
 SW-18 | output gemini/sw-18-storage | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
 Guard SethiStock visitor ID storage access in sethistock.html. Reproduce denied storage first. Skip unavailable tracking without persisting elsewhere. With synthetic MSFT then AAPL, blocked reads and writes must cause zero uncaught storage exceptions, working search and chart, and no leaked requests. Verify normal storage still works. Leave history and watchlist code untouched.
@@ -45,3 +39,7 @@ SW-12 accepted for fixture preview only on 18 December 2026 at fabc48d1ad89de1fe
 SW-10 accepted in isolation on 19 December 2026 at bf3c3a7c17017bcc59d4380ed845d63c5ad57152.
 SW-11 accepted as audit evidence on 19 December 2026 at ae3dbaeca2179bb487f2e2449aa24899bf54961e.
 SW-13 accepted in isolation on 19 December 2026 at 7a12ea6f741c3ee700c7763ed2be8040f4d4bf9f.
+
+SW-17 accepted in isolation on 20 December 2026 at faf0d34cb06c33873d8dad21af3283df2f5c6daa.
+SW-20 accepted for fixture preview on 20 December 2026 at 99b7ab4de0c6b944d165cd6e0248b809aa2b5012.
+SW-21 accepted for fixture preview on 20 December 2026 at 06c033b57b97f93a9b896d3843f5d95613d06cee.

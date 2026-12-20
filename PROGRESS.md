@@ -209,3 +209,45 @@ After fix on `gemini/sw-20-save-layout` (`Save → Saved → Save`, `watchW` con
 2. For manual review with real Tailwind styling in Chrome (around `1920 px`, `1440 px`, `390 px`, and `320 px`), serve locally (e.g. `python3 -m http.server 8000`) and open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT`:
    - Confirm `☆ Save`, `Watchlist & Workspace`, and `Test risk` (plus `＋ Add to Portfolio` if owner) stay aligned on one horizontal row beneath `MSFT` and price/score at `1920 px` and `1440 px`.
    - Toggle `☆ Save → ★ Saved → ☆ Save` with mouse and keyboard (`Enter`/`Space`), verifying zero button-row shift, retained keyboard focus, `aria-pressed` updates, and clean centered wrapping at `390 px` and `320 px`.
+
+---
+
+## SW-22 • SUBMITTED • 20 December 2026
+- **Task ID**: SW-22
+- **Status**: **SUBMITTED** (diagnostic test and measurements only — no app code changed)
+- **Branch**: `gemini/sw-22-narrow`
+- **Tested base revision**: `99b7ab4de0c6b944d165cd6e0248b809aa2b5012` (`gemini/sw-20-save-layout`)
+- **Changed files**:
+  - `tests/sw22/test_sw22_narrow_diagnostic.py` (Playwright diagnostic measuring `320×700`, `390×844`, `1440×900`, and `1920×1080` in both `fixture_css` and `repo_css_only` modes using synthetic `MSFT`)
+  - `SW-22.md` (full diagnostic report clearly separating genuine repo CSS from fixture CSS/stubs)
+  - `PROGRESS.md`
+
+### Why diagnostic only (no app CSS edits)
+Per `BACKLOG.md` SW-22: *"If genuine styles are unavailable, submit a diagnostic test and measurements only, clearly distinguishing fixture CSS. No repeat asset checks."* `sethistock.html` loads external `cdn.tailwindcss.com` and Plotly `2.27.0` (`style.css` is empty), neither of which is available locally. Fixture stubs (`TEST_TAILWIND_CSS`, `TAILWIND_CASCADE_PATCH_CSS`, and `TEST_PLOTLY_JS`) materially affect measured widths (notably omitting `h-7`/`w-7`/`h-3.5`/`w-3.5` on `.financial-expand-btn`, collapsing it from `28×28 px` to `14×4 px` with a `0 px` icon, and hardcoding `#price-chart` `.svg-container` to `320 px` when drawn before layout width is positive). Therefore `sethistock.html`, `sethiway-header.css`, `sethistock-financial-history.js`, and all other app files were left untouched.
+
+### Verification Evidence (Local Synthetic `MSFT` & Offline Sandbox)
+- `python3 tests/sw22/test_sw22_narrow_diagnostic.py --json-out <scratch>/sw22_results.json --screenshots-dir <scratch>/sw22_shots` — **12 / 12 runs completed** (`0` unexpected external requests, `0` page errors, `0` console errors; private `320 px` header and `ind-rev` screenshots inspected outside the repo, no PNGs committed):
+  - **`320×700` (`fixture_css`, guest)**: `pageOverflow=33 px` (`353 px` total), caused entirely by `TEST_PLOTLY_JS` stub sizing `#price-chart` `.svg-container` to `320 px` (`left=33`, `right=353`). Outside that stub:
+    - `.site-header__row` (`sethiway-header.css` genuine rules + `system-ui` from fixture CSS): `280 px` inner width vs `102.97 px` logo + `198.88 px` actions (`Menu` `69.38 px` + `8 px` gap + `Back to Hub` `121.5 px`) = `301.85 px` (`+21.85 px` deficit, `Back to Hub` `right=321.84 px`, `rowOverflow=2 px`).
+    - `ind-rev` (`Revenue` / `By Segment`) header (`sethistock-financial-history.js:816`, `flex-wrap: nowrap`): `254 px` inner width vs `294 px` content (`+40 px` header overflow, `+24 px` card overflow; `.financial-expand-btn` `right=326.69 px`, stubbed at `14×4 px`).
+    - `#stock-header` / `#stock-header-actions`: `0 px` overflow, `0.0 px` shift on `Save → Saved → Save` (guest and owner).
+    - `#timeframe-controls`, `#type-controls`: `0 px` overflow.
+    - `#valuation-sensitivity`: `overflow-x: auto` scrolls its `431.45 px` table inside `238 px`.
+    - `#company-drivers` (`By Segment` modal, empty driver fixture): `Enter` opens, `Escape` closes, `dialogWidth=296 px`, `0 px` overflow.
+  - **`320×700` (`repo_css_only`, guest — no Tailwind stub)**: `"Times New Roman"` fallback with `8 px` body margin gives `264 px` header inner width vs `102.97 + 170.47 = 273.44 px` (`+9.44 px` intrusion into the `20 px` right gutter, `rowOverflow=0 px`). `pageOverflow=18 px` from unstyled sensitivity table (`330 px` at `left=8 px`) and Plotly stub (`320 px` at `left=8 px`).
+  - **`390×844` (`fixture_css` & `repo_css_only`)**: `pageOverflow=0 px`, `.site-header` fits (`−25.64 px` / `−38.05 px` slack), `ind-rev` header fits in fixture CSS (`324 / 324 px`, leaving ~`30 px` before `w-7` expands the button by ~`14 px`), `#stock-header` `0 px` overflow / `0.0 px` shift.
+  - **`1440×900` & `1920×1080` (`fixture_css` guest/owner & `repo_css_only`)**: `pageOverflow=0 px`, `0 px` header/card/action overflow, `0.0 px` Save toggle shift, `0` unclipped or clipped overflows.
+  - **Keyboard reachability**: `Menu`/`New Search` → `Tab` → `Back to Hub` verified in both CSS modes across all four widths; `#financial-segment-button` `Enter` / `Escape` verified in `fixture_css` guest runs.
+
+### Limitations & Untested Behaviour
+- Real Tailwind CSS (`cdn.tailwindcss.com`), native OS font metrics, real Plotly `2.27.0` responsive sizing, populated driver cards inside `#company-drivers`, and live API/authenticated sessions remain **unverified** offline.
+- Shared `.site-header` impact on non-SethiStock pages was not measured here.
+- Existing `SW-20` baseline measurements were not altered; no app code changed.
+- No merges, deployments, or edits to `main`, `AGENTS.md`, `BACKLOG.md`, or `REVIEW.md`.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-22-narrow` and run:
+   - `python3 tests/sw22/test_sw22_narrow_diagnostic.py` (expect `12 / 12 runs completed`, `0` unexpected external requests, `0` page errors).
+   - Optional: pass `--json-out /tmp/sw22.json --screenshots-dir /tmp/sw22_shots` outside the repo to inspect raw measurements and private screenshots.
+2. Read `SW-22.md` for the full comparison between genuine repo CSS (`sethiway-header.css` + inline `<style>`) and substitute fixture CSS/Plotly stubs.
+3. Once real Tailwind CSS and Plotly `2.27.0` are available locally, re-measure `320 px` and `390 px` for `.site-header` (across shared pages), `ind-rev` (`By Segment →` + period badge + `28×28 px` expand button), and `#price-chart` before applying scoped CSS fixes.

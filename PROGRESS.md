@@ -152,3 +152,64 @@ Submission status: SUBMITTED
 
 
 
+
+---
+
+## SW-18 • SUBMITTED • 20 December 2026
+- **Task ID**: SW-18
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-18-storage`
+- **Tested base revision**: `fabc48d1ad89de1feb22cab1d800215602eea7ea` (`gemini/sw-12-preview`)
+- **Changed files**:
+  - `sethistock.html` (guarded `localStorage` access in `getSethiStockVisitorId()`, skipped `/api/telemetry/sethistock-load` and `/api/telemetry/log` requests when no visitor ID can be read or persisted, reused `getSethiStockVisitorId()` in the delayed `page_view` timer)
+  - `tests/sw18/test_sw18_storage_logic.cjs` (10 Node VM cases extracted directly from `sethistock.html`)
+  - `tests/sw18/test_sw18_storage.py` (10 Playwright Chromium cases across `390×844` mobile and `1440×900` desktop using synthetic `MSFT` and `AAPL` fixtures from `tests/fixtures/sw02-recovery-fixtures.json`)
+  - `PROGRESS.md`
+
+### Queue Selection & Baseline Reproduction
+- Checked `origin/overnight/sethiway-pilot` (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`) and remote `gemini/*` branches:
+  - `SW-16` (`gemini/sw-16-import` at `46689f30cbf2aac4eb4b9dfde17435bba70a3548`) is `SUBMITTED (Revision 1)` awaiting review — skipped.
+  - `SW-22` (`gemini/sw-22-narrow` at `e7a1512e5d5964a6450c044dc2c2a1d08cc1225c`) is `SUBMITTED` awaiting review — skipped.
+  - `SW-18` (`gemini/sw-18-storage`) had no remote branch and was selected as the first eligible `Ready for Gemini` item.
+- Reproduced denied storage on unmodified `fabc48d1ad89de1feb22cab1d800215602eea7ea` before editing:
+  - `node tests/sw18/test_sw18_storage_logic.cjs` exited `1` (`ReferenceError: localStorage is not defined` inside `getSethiStockVisitorId()` when `localStorage` getter throws or is absent).
+  - `python3 tests/sw18/test_sw18_storage.py` — **2 / 10 PASS** (only `normal_storage` passed at `390×844` and `1440×900`). All four denied modes (`getter_denied`, `reads_and_writes_denied`, `read_only_denied`, `write_only_denied`) emitted **3** uncaught storage errors per run at both widths (`MSFT` load timing telemetry, delayed `page_view` timer, and `AAPL` load timing telemetry).
+
+### Summary of Changes (`sethistock.html`)
+1. Guarded `getSethiStockVisitorId()` against throwing `window.localStorage` getters, missing/incomplete storage objects, throwing `getItem()`, and throwing `setItem()` (`SecurityError` / `QuotaExceededError`). When storage reads fail, `setItem()` is not attempted. When no string ID can be read or persisted, returns `null` without persisting to `sessionStorage`, cookies, `indexedDB`, or in-memory state.
+2. Preserved the existing `crypto.randomUUID()` check and `visitor-<timestamp>-<random>` fallback format (now also shared safely by the delayed `page_view` block).
+3. Updated `logSethiStockLoadTiming()` and the delayed `page_view` `setTimeout` block to return early without calling `fetch()` when `getSethiStockVisitorId()` returns `null`.
+4. Left `sethiway-history.js`, `sethiway-members.js`, watchlist code, valuation/risk logic, and management files untouched.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- **Inline `<script>` syntax validation**: `sethistock.html` inline script blocks parsed cleanly (`2 / 2 OK`).
+- `node tests/sw18/test_sw18_storage_logic.cjs` — **10 / 10 PASS**:
+  - Normal empty `localStorage` persists one `sethiway_visitor_id` and reuses it across both telemetry endpoints.
+  - Pre-seeded `localStorage` reuses the existing ID without calling `setItem()`.
+  - Throwing `localStorage` getter, `null`/incomplete `localStorage`, blocked `getItem()`, blocked `setItem()` (`SecurityError` / `QuotaExceededError`), and blocked reads + writes together all return `null`, trigger `0` telemetry fetches, avoid `setItem()` when reads fail, and make `0` writes to `sessionStorage`, `document.cookie`, or `indexedDB`.
+  - Pre-seeded ID still works when `setItem()` throws `QuotaExceededError` without attempting a write.
+  - Missing `crypto` or `crypto.randomUUID` falls back cleanly when `localStorage` is writable.
+  - Confirmed zero remaining direct `localStorage.getItem`/`setItem` calls in `sethistock.html` outside the guarded helper.
+- `python3 tests/sw18/test_sw18_storage.py` — **10 / 10 PASS** (`390×844` mobile and `1440×900` desktop, synthetic `MSFT` then keyboard `Enter` search to `AAPL`, `0` unexpected external requests, `0` page errors, `0` console errors):
+  - `getter_denied`, `reads_and_writes_denied`, `read_only_denied`, and `write_only_denied` passed at both widths with `0` uncaught storage exceptions, `0` telemetry calls, working `MSFT` (`$428.50`) → `AAPL` (`$231.40`) search and rendered `#price-chart` SVG shapes, `0` `sessionStorage`/cookie/`indexedDB` writes, and `0` `sethiway_visitor_id` write attempts in `read_only_denied`.
+  - `normal_storage` passed at both widths, persisting one `sethiway_visitor_id`, sending matching IDs on both `/api/telemetry/sethistock-load` and `/api/telemetry/log`, and reusing the same ID after `page.reload()`.
+- **Regression suites**:
+  - `node tests/test_sw02_price_status_logic.cjs` — **PASS**
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS**
+  - `node tests/test_sw07_continue_logic.cjs` — **PASS**
+  - `node tests/test-sethistock-company-drivers.cjs` — **PASS**
+  - `python3 tests/test_sw12_preview_integration.py` — **6 / 6 PASS**
+
+### Limitations & Untested Behaviour
+- **Offline stubs**: `tests/sw18/test_sw18_storage.py` reuses local Tailwind, Plotly SVG, and Supabase stubs from `tests/test_sw12_preview_integration.py` and intercepts all external hosts. Real Tailwind CSS layout, Plotly `2.27.0` canvas/SVG rendering, live API calls, and live telemetry ingestion remain **unverified** offline.
+- **Real browser privacy restrictions**: Storage denial was simulated via `window.localStorage` property overrides in Chromium rather than native browser private-mode policies, third-party iframe sandboxing, or privacy extensions.
+- **Untouched modules**: `sethiway-history.js` and `sethiway-members.js` were intentionally left untouched as scoped; on `gemini/sw-12-preview`, `sethiway-history.js` already catches `localStorage.setItem` errors and `sethiway-members.js` catches guest read errors (guest Save click persistence in denied storage belongs to watchlist/member handling, not visitor ID tracking).
+- **No merges, deployments, or management-file edits**: `main`, `AGENTS.md`, `BACKLOG.md`, and `REVIEW.md` are untouched.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-18-storage` and verify the diff against `fabc48d1ad89de1feb22cab1d800215602eea7ea` touches only `sethistock.html`, `tests/sw18/test_sw18_storage_logic.cjs`, `tests/sw18/test_sw18_storage.py`, and `PROGRESS.md`.
+2. Run locally:
+   - `node tests/sw18/test_sw18_storage_logic.cjs` (expect `10 / 10 PASS`)
+   - `python3 tests/sw18/test_sw18_storage.py` (expect `10 / 10 PASS`)
+   - `python3 tests/test_sw12_preview_integration.py` (expect `6 / 6 PASS`)
+3. For manual preview with local server (`python3 -m http.server 8000`) at `390 px` and `1440 px`, open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT` with `localStorage` blocked (or overridden in DevTools before reload): confirm zero uncaught storage exceptions, no `/api/telemetry/*` requests, and working `MSFT` → `AAPL` search and chart; then re-enable `localStorage` and confirm `sethiway_visitor_id` persists across searches and reload.

@@ -1674,21 +1674,47 @@
         }
 
         function getSethiStockVisitorId() {
-            let visitorId = localStorage.getItem('sethiway_visitor_id');
-            if (!visitorId) {
-                visitorId = (crypto?.randomUUID?.() || `visitor-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-                localStorage.setItem('sethiway_visitor_id', visitorId);
+            let storage;
+            try {
+                storage = window.localStorage;
+                if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') {
+                    return null;
+                }
+            } catch {
+                return null;
             }
+
+            let visitorId = null;
+            try {
+                visitorId = storage.getItem('sethiway_visitor_id');
+            } catch {
+                return null;
+            }
+
+            if (typeof visitorId !== 'string' || !visitorId) {
+                const candidateId = (typeof crypto !== 'undefined' && typeof crypto?.randomUUID === 'function')
+                    ? crypto.randomUUID()
+                    : `visitor-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                try {
+                    storage.setItem('sethiway_visitor_id', candidateId);
+                } catch {
+                    return null;
+                }
+                visitorId = candidateId;
+            }
+
             return visitorId;
         }
 
         function logSethiStockLoadTiming(payload) {
+            const visitorId = getSethiStockVisitorId();
+            if (!visitorId) return;
             fetch(`${API_URL}/api/telemetry/sethistock-load`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...payload,
-                    visitor_id: getSethiStockVisitorId()
+                    visitor_id: visitorId
                 }),
                 keepalive: true
             }).catch(() => {});
@@ -3593,11 +3619,8 @@
         // TELEMETRY: ANONYMOUS VISITOR TRACKING
         // ==========================================
         setTimeout(() => {
-            let visitorId = localStorage.getItem('sethiway_visitor_id');
-            if (!visitorId) {
-                visitorId = crypto.randomUUID();
-                localStorage.setItem('sethiway_visitor_id', visitorId);
-            }
+            const visitorId = getSethiStockVisitorId();
+            if (!visitorId) return;
 
             // Using the telemetry endpoint we previously built in app.py
             fetch(`${API_URL}/api/telemetry/log`, { 

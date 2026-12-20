@@ -204,3 +204,58 @@ Submission status: SUBMITTED
    - Valid `MSFT 60% / AAPL 40%` and reversed `AAPL 40% / MSFT 60%` import and submit exact weights.
    - Missing/null weight, HTTP `500`, or offline network blocks submission, greys out `#positions` inputs, and exposes keyboard-accessible **Retry import** and **Use starter portfolio** actions.
    - Failed manual re-import after a valid import preserves prior `MSFT 60% / AAPL 40%` positions and diagnostics beside a red warning banner.
+
+## SW-16 • SUBMITTED (Revision 1) • 20 December 2026
+- **Task ID**: SW-16
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-16-import`
+- **Tested base revision**: `fabc48d1ad89de1feb22cab1d800215602eea7ea` (`gemini/sw-12-preview`)
+- **Prior reviewed SHA**: `6e3aa01c40232dfa1b45782831c18c9a2f4bc919` (`REVIEW.md`, 20 December 2026 revision request)
+- **Changed files**:
+  - `sethiquant.html` (symmetric total-weight check against `100%` within `±0.5` percentage points before normalising; clear directional error copy for over- and under-100% totals with non-rounding boundary formatting; no changes to risk maths or the existing 2-to-50 asset submit rule)
+  - `tests/sw16/fixtures/sw16-portfolio-fixtures.json` (added `valid_msft60_cash40`, `under_100_msft60_zero_cash`, `under_100_msft60_aapl20_zero_cash`, `boundary_99_5_zero_cash`, `boundary_99_49_zero_cash`, `boundary_100_5_zero_cash`, and `boundary_100_51_zero_cash`)
+  - `tests/sw16/test_sw16_import_logic.cjs` (expanded from 26 to 39 cases)
+  - `tests/sw16/test_sw16_import.py` (expanded from 20 to 36 viewport cases)
+  - `PROGRESS.md`
+
+### Summary of Revision (`sethiquant.html`)
+1. In `validatePortfolioImportSnapshot`, replaced the upper-bound-only check (`investedWeight + cashWeight > 100.5`) with a symmetric check on `totalWeight = investedWeight + cashWeight`: `!Number.isFinite(totalWeight) || Math.abs(totalWeight - 100) > 0.5`. Checking in percentage points matches the existing `0.005` rounding tolerance used in `updatePositionsWeightSummary` and the `#risk-form` submit handler without binary float division turning `99.5 / 100 - 1` into a false rejection.
+2. With zero cash (explicit `0` or omitted), `MSFT 60%` alone (`60.0%`) and `MSFT 60% + AAPL 20%` (`80.0%`) are now rejected before normalising instead of becoming `100%` or `75% / 25%`.
+3. Directional error messages report `exceed 100%` or `are below 100%`, append `including cash` only when `cashWeight > 0`, and expand precision up to 6 trimmed decimal places whenever 1-dp rounding would display `99.5` or `100.5` for an out-of-tolerance value (so `99.49%` and `100.51%` are labelled accurately).
+4. Valid `MSFT 60%` plus `40%` cash (`totalWeight === 100`) still imports cleanly as `MSFT 100%` with `£60,000` invested value and `1 holding imported · 40.0% cash excluded`. No risk maths or 2-to-50 asset submit constraints were modified.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- `node tests/sw16/test_sw16_import_logic.cjs` — **39 / 39 PASS, 0 FAIL**:
+  - Valid `MSFT 60 / AAPL 40` and reversed `AAPL 40 / MSFT 60` preserve exact order, weights, `£100,000` value, and source fixture.
+  - Zero-cash and omitted-cash `MSFT 60` alone (`60.0%`) and `MSFT 60 + AAPL 20` (`80.0%`), plus `MSFT 60 + cash 30` (`90.0% including cash`), `MSFT 60 + AAPL 41` (`101.0%`), `99.49%` (with and without cash), and `100.51%` (with and without cash) all reject the full snapshot with `0` risk POSTs, blocked controls, disabled inputs, `role="alert"`, and unchanged `sessionStorage`.
+  - Valid `MSFT 60 + 40 cash` imports as `MSFT 100%`, `£60,000`, `1 holding imported · 40.0% cash excluded`; submitting it triggers the existing `Market Risk Lab supports between 2 and 50 assets. Current portfolio: 1.` message with `0` risk POSTs.
+  - Inclusive rounding boundaries pass and normalise to `100%`: `59.5 / 40` (`99.5%`), `60.5 / 40` (`100.5%`), `60 + 39.5 cash` (`99.5%`), `60 + 40.5 cash` (`100.5%`), `33.3 + 33.3 + 32.9` (`99.5%`), and `33.4 + 33.4 + 33.7` (`100.5%`).
+  - Failure then retry succeeds for both HTTP `500` and under-100% zero-cash (`MSFT 60`) initial failures; network loss blocks until explicit **Use starter portfolio** unlocks starter submission.
+  - Failed re-imports (HTTP `500`, `AAPL: null`, `MSFT 60` zero cash, `MSFT 60 + AAPL 20` zero cash, network loss) preserve prior `MSFT 60 / AAPL 40`, `£100,000`, `#risk-diagnostics`, and `1` prior risk POST.
+  - All 19 prior invalid-payload cases and `NaN`/`Infinity` checks continue to pass.
+- `python3 tests/sw16/test_sw16_import.py` — **36 / 36 PASS, 0 FAIL** across `390×844` (mobile) and `1440×900` (desktop), `0` unexpected external requests, `0` page errors, `0` portfolio mutations, `0` horizontal overflow (stub CSS):
+  - `baseline_msft60_aapl40`, `reversed_aapl40_msft60`, all 4 missing/null weight blocks, `blocked_under_100_msft60_zero_cash`, `blocked_under_100_msft60_aapl20_zero_cash`, `blocked_boundary_99_49_zero_cash`, `blocked_boundary_100_51_zero_cash`, `valid_msft60_cash40` (import succeeds; 1-asset submit guard verified), `valid_boundary_99_5_zero_cash`, `valid_boundary_100_5_zero_cash`, `http_500_block_then_keyboard_retry`, `under_100_block_then_keyboard_retry`, `network_loss_block_then_explicit_starter`, `failed_reimport_preserves_prior_positions` (HTTP `500`, `AAPL: null`, `MSFT 60` zero cash, `MSFT 60 + AAPL 20` zero cash), and `source_cache_unchanged_on_invalid_import`.
+  - Reviewed private `sw16_mobile_390_02b_blocked_under_100.png` and `sw16_desktop_1440_02b_blocked_under_100.png` screenshots outside the repository (no PNGs committed).
+- Regression suites:
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS**
+  - `python3 tests/test_sw05_risk_handoff.py` — **13 / 13 PASS**
+  - `python3 tests/test_sw12_preview_integration.py` — **6 / 6 PASS**
+
+### Limitations & Untested Behaviour
+- **Offline stubs**: `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` (Supabase) remain stubbed locally to block all external traffic. Real Tailwind CSS layout, native Plotly `2.27.0` rendering, live API payloads, and authenticated sessions are **unverified** here (tracked under `SW-14` / `SW-06`).
+- **Single-holding Risk Lab submission**: `MSFT 60% + 40% cash` imports cleanly as a single holding, but Market Risk Lab itself requires 2–50 assets to run risk calculations (unchanged by design).
+- **Cash-bearing boundary variants in browser**: `60 + 39.49`, `60 + 39.5`, `60 + 40.5`, `60 + 40.51`, and 3-holding `99.5` / `100.5` sums were exercised in Node logic tests rather than Playwright.
+- **No risk maths changes**: Monte Carlo, historical VaR/ES, attribution, stress testing, derivatives, and optimiser maths are untouched.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-16-import` and run:
+   - `node tests/sw16/test_sw16_import_logic.cjs` (expect `39 / 39 PASS`)
+   - `python3 tests/sw16/test_sw16_import.py` (expect `36 / 36 PASS`)
+   - `node tests/test_sw05_risk_logic.cjs` (expect `PASS`)
+   - `python3 tests/test_sw05_risk_handoff.py` (expect `13 / 13 PASS`)
+   - `python3 tests/test_sw12_preview_integration.py` (expect `6 / 6 PASS`)
+2. For manual preview at `390 px` and `1440 px` with mocked responses on `sethiquant.html?portfolio=fundamental#section-var`:
+   - Confirm `MSFT 60` (0 cash) and `MSFT 60 + AAPL 20` (0 cash) are blocked on first import and do not overwrite prior `MSFT 60 / AAPL 40` positions on re-import.
+   - Confirm `60/40`, reversed `40/60`, `MSFT 60 + 40 cash`, `99.5%`, and `100.5%` import cleanly while `99.49%` and `100.51%` are rejected with exact percentages.
+   - Confirm keyboard `Enter` on **Retry import** recovers to `60/40` and **Use starter portfolio** explicitly unlocks starter positions.
+

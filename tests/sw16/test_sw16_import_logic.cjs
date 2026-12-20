@@ -336,6 +336,16 @@ async function run() {
         ['invalid_cash_weight', { snapshot: { portfolio_value: 100000, cash_weight_pct: -2, holdings: [{ symbol: 'MSFT', weight_pct: 60 }, { symbol: 'AAPL', weight_pct: 40 }] } }, /cash weight/i],
         ['invalid_portfolio_value_zero', { snapshot: { portfolio_value: 0, cash_weight_pct: 0, holdings: [{ symbol: 'MSFT', weight_pct: 60 }, { symbol: 'AAPL', weight_pct: 40 }] } }, /portfolio value/i],
         ['invalid_portfolio_value_null', { snapshot: { portfolio_value: null, cash_weight_pct: 0, holdings: [{ symbol: 'MSFT', weight_pct: 60 }, { symbol: 'AAPL', weight_pct: 40 }] } }, /portfolio value/i],
+        ['under_100_msft60_zero_cash', fixtures.portfolios.under_100_msft60_zero_cash, /below 100%.*60\.0%/i],
+        ['under_100_msft60_aapl20_zero_cash', fixtures.portfolios.under_100_msft60_aapl20_zero_cash, /below 100%.*80\.0%/i],
+        ['under_100_msft60_omitted_cash', { snapshot: { portfolio_value: 100000, holdings: [{ symbol: 'MSFT', weight_pct: 60 }] } }, /below 100%.*60\.0%/i],
+        ['under_100_msft60_aapl20_omitted_cash', { snapshot: { portfolio_value: 100000, holdings: [{ symbol: 'MSFT', weight_pct: 60 }, { symbol: 'AAPL', weight_pct: 20 }] } }, /below 100%.*80\.0%/i],
+        ['under_100_with_cash', { snapshot: { portfolio_value: 100000, cash_weight_pct: 30, holdings: [{ symbol: 'MSFT', weight_pct: 60 }] } }, /below 100%.*90\.0% including cash/i],
+        ['over_100_zero_cash', { snapshot: { portfolio_value: 100000, cash_weight_pct: 0, holdings: [{ symbol: 'MSFT', weight_pct: 60 }, { symbol: 'AAPL', weight_pct: 41 }] } }, /exceed 100%.*101\.0%/i],
+        ['boundary_99_49_zero_cash', fixtures.portfolios.boundary_99_49_zero_cash, /below 100%.*99\.49%/i],
+        ['boundary_100_51_zero_cash', fixtures.portfolios.boundary_100_51_zero_cash, /exceed 100%.*100\.51%/i],
+        ['boundary_99_49_with_cash', { snapshot: { portfolio_value: 100000, cash_weight_pct: 39.49, holdings: [{ symbol: 'MSFT', weight_pct: 60 }] } }, /below 100%.*99\.49% including cash/i],
+        ['boundary_100_51_with_cash', { snapshot: { portfolio_value: 100000, cash_weight_pct: 40.51, holdings: [{ symbol: 'MSFT', weight_pct: 60 }] } }, /exceed 100%.*100\.51% including cash/i],
         ['empty_holdings', { snapshot: { portfolio_value: 100000, cash_weight_pct: 0, holdings: [] } }, /No live holdings/i],
         ['missing_snapshot', {}, /No live portfolio snapshot/i],
         ['null_payload', null, /No live portfolio snapshot/i]
@@ -389,6 +399,73 @@ async function run() {
         assert.match(h2.getEl('portfolio-import-banner').textContent, /2 holdings imported · 20\.0% cash excluded/);
     });
 
+    // 5b. Valid MSFT 60 + 40 cash
+    await test('valid_msft60_cash40', async () => {
+        const h = createQuantHarness(async () => okJson(fixtures.portfolios.valid_msft60_cash40));
+        await h.sandbox.importRiskPortfolio('fundamental');
+        assert.deepEqual(h.getDisplayedPositions(), [{ ticker: 'MSFT', weight_pct: 100 }]);
+        assert.equal(h.getEl('portfolio-value').value, 60000);
+        assert.equal(h.getEl('portfolio-import-banner').textContent, '1 holding imported · 40.0% cash excluded');
+        assert.equal(h.getEl('run-btn').disabled, false);
+        await h.submitRiskForm();
+        const posts = h.getRiskPosts();
+        assert.equal(posts.length, 0);
+        assert.match(h.getEl('risk-error').textContent, /between 2 and 50 assets\. Current portfolio: 1\./);
+    });
+
+    // 5c. Inclusive rounding boundaries (99.5% and 100.5% accepted, with and without cash)
+    await test('rounding_boundaries_accepted', async () => {
+        const cases = [
+            {
+                label: 'zero_cash_99_5',
+                payload: fixtures.portfolios.boundary_99_5_zero_cash,
+                expectedPositions: [{ ticker: 'MSFT', weight_pct: 59.799 }, { ticker: 'AAPL', weight_pct: 40.201 }],
+                expectedValue: 99500
+            },
+            {
+                label: 'zero_cash_100_5',
+                payload: fixtures.portfolios.boundary_100_5_zero_cash,
+                expectedPositions: [{ ticker: 'MSFT', weight_pct: 60.199 }, { ticker: 'AAPL', weight_pct: 39.801 }],
+                expectedValue: 100500
+            },
+            {
+                label: 'cash_99_5',
+                payload: { snapshot: { portfolio_value: 100000, cash_weight_pct: 39.5, holdings: [{ symbol: 'MSFT', weight_pct: 60 }] } },
+                expectedPositions: [{ ticker: 'MSFT', weight_pct: 100 }],
+                expectedValue: 60000
+            },
+            {
+                label: 'cash_100_5',
+                payload: { snapshot: { portfolio_value: 100000, cash_weight_pct: 40.5, holdings: [{ symbol: 'MSFT', weight_pct: 60 }] } },
+                expectedPositions: [{ ticker: 'MSFT', weight_pct: 100 }],
+                expectedValue: 60000
+            },
+            {
+                label: 'three_holdings_99_5',
+                payload: { snapshot: { portfolio_value: 100000, cash_weight_pct: 0, holdings: [{ symbol: 'MSFT', weight_pct: 33.3 }, { symbol: 'AAPL', weight_pct: 33.3 }, { symbol: 'NVDA', weight_pct: 32.9 }] } },
+                expectedValue: 99500
+            },
+            {
+                label: 'three_holdings_100_5',
+                payload: { snapshot: { portfolio_value: 100000, cash_weight_pct: 0, holdings: [{ symbol: 'MSFT', weight_pct: 33.4 }, { symbol: 'AAPL', weight_pct: 33.4 }, { symbol: 'NVDA', weight_pct: 33.7 }] } },
+                expectedValue: 100500
+            }
+        ];
+
+        for (const c of cases) {
+            const h = createQuantHarness(async () => okJson(c.payload));
+            await h.sandbox.importRiskPortfolio('fundamental');
+            assert.equal(h.getEl('run-btn').disabled, false, `${c.label} should be accepted`);
+            assert.equal(h.getEl('portfolio-import-actions').hidden, true, `${c.label} should not show blocked actions`);
+            assert.equal(h.getEl('portfolio-value').value, c.expectedValue, `${c.label} value mismatch`);
+            if (c.expectedPositions) {
+                assert.deepEqual(h.getDisplayedPositions(), c.expectedPositions, `${c.label} positions mismatch`);
+            }
+            const sum = h.getDisplayedPositions().reduce((acc, p) => acc + p.weight_pct, 0);
+            assert.ok(Math.abs(sum - 100) <= 0.001, `${c.label} normalised sum ${sum}`);
+        }
+    });
+
     // 6. HTTP 500 on first import blocks submission, retry succeeds with exact 60/40
     await test('http_500_blocks_then_retry_succeeds', async () => {
         let attempt = 0;
@@ -406,6 +483,33 @@ async function run() {
         assert.match(h.requests[1].url, /\/api\/portfolio\/custom-slug$/);
         assert.equal(h.getEl('run-btn').disabled, false);
         assert.equal(h.getEl('portfolio-import-actions').hidden, true);
+        assert.deepEqual(h.getDisplayedPositions(), [
+            { ticker: 'MSFT', weight_pct: 60 },
+            { ticker: 'AAPL', weight_pct: 40 }
+        ]);
+        await h.submitRiskForm();
+        assert.equal(h.getRiskPosts().length, 1);
+        assert.deepEqual(h.getRiskPosts()[0].positions, [
+            { ticker: 'MSFT', weight: 0.6 },
+            { ticker: 'AAPL', weight: 0.4 }
+        ]);
+    });
+
+    // 6b. Under-100% zero-cash import blocks submission, retry succeeds with valid 60/40
+    await test('under_100_blocks_then_retry_succeeds', async () => {
+        let attempt = 0;
+        const h = createQuantHarness(async () => {
+            attempt += 1;
+            if (attempt === 1) return okJson(fixtures.portfolios.under_100_msft60_zero_cash);
+            return okJson(fixtures.portfolios.baseline_msft60_aapl40);
+        });
+        await h.sandbox.importRiskPortfolio('fundamental');
+        assert.match(h.getEl('portfolio-import-banner').textContent, /below 100%.*60\.0%/i);
+        assert.equal(h.getEl('run-btn').disabled, true);
+        await h.submitRiskForm();
+        assert.equal(h.getRiskPosts().length, 0);
+        await h.sandbox.retryRiskPortfolioImport();
+        assert.equal(h.getEl('run-btn').disabled, false);
         assert.deepEqual(h.getDisplayedPositions(), [
             { ticker: 'MSFT', weight_pct: 60 },
             { ticker: 'AAPL', weight_pct: 40 }
@@ -437,20 +541,23 @@ async function run() {
         assert.deepEqual(h.getRiskPosts()[0].positions.map(p => p.ticker), ['AAPL', 'NVDA', 'JPM', 'GLD']);
     });
 
-    // 8. Failed re-import (HTTP 500, network loss, null weight) preserves prior valid positions & diagnostics
+    // 8. Failed re-import (HTTP 500, network loss, null weight, MSFT 60 zero cash, MSFT 60 + AAPL 20 zero cash) preserves prior valid positions & diagnostics
     await test('failed_reimport_preserves_prior_valid_positions', async () => {
         let mode = 'ok';
         const h = createQuantHarness(async () => {
             if (mode === 'ok') return okJson(fixtures.portfolios.baseline_msft60_aapl40);
             if (mode === 'null') return okJson(fixtures.portfolios.missing_one_weight_null);
+            if (mode === 'under60') return okJson(fixtures.portfolios.under_100_msft60_zero_cash);
+            if (mode === 'under80') return okJson(fixtures.portfolios.under_100_msft60_aapl20_zero_cash);
             if (mode === 'net') throw new TypeError('Failed to fetch');
             return { ok: false, status: 500, json: async () => ({ detail: 'Boom' }) };
         });
         await h.sandbox.importRiskPortfolio('fundamental');
         await h.submitRiskForm();
+        assert.equal(h.getRiskPosts().length, 1);
         assert.equal(h.getEl('risk-diagnostics').hidden, false);
 
-        for (const nextMode of ['500', 'null', 'net']) {
+        for (const nextMode of ['500', 'null', 'under60', 'under80', 'net']) {
             mode = nextMode;
             await h.sandbox.importRiskPortfolio('fundamental');
             assert.deepEqual(h.getDisplayedPositions(), [
@@ -461,7 +568,13 @@ async function run() {
             assert.equal(h.getEl('risk-diagnostics').hidden, false);
             assert.equal(h.getEl('run-btn').disabled, false);
             assert.equal(h.getEl('portfolio-import-actions').hidden, true);
+            assert.equal(h.getRiskPosts().length, 1);
             assert.match(h.getEl('portfolio-import-banner').textContent, /Previous imported positions kept unchanged\./);
+            if (nextMode === 'under60') {
+                assert.match(h.getEl('portfolio-import-banner').textContent, /below 100%.*60\.0%/i);
+            } else if (nextMode === 'under80') {
+                assert.match(h.getEl('portfolio-import-banner').textContent, /below 100%.*80\.0%/i);
+            }
         }
     });
 

@@ -493,6 +493,99 @@ def run_suite(shot_dir: pathlib.Path | None) -> dict[str, Any]:
                         record(vp_name, f"blocked_{case_name}", ok, {"banner": st["bannerText"], "riskPosts": len(state["risk_posts"]), "overflow": st["horizontalOverflow"]}, state)
                         ctx.close()
 
+                    # 3b. Under-100% zero-cash and out-of-tolerance rounding boundaries reject & block submission
+                    total_reject_cases = [
+                        ("under_100_msft60_zero_cash", "below 100%", "60.0%"),
+                        ("under_100_msft60_aapl20_zero_cash", "below 100%", "80.0%"),
+                        ("boundary_99_49_zero_cash", "below 100%", "99.49%"),
+                        ("boundary_100_51_zero_cash", "exceed 100%", "100.51%"),
+                    ]
+                    for case_name, expected_dir, expected_pct in total_reject_cases:
+                        bad_payload = copy.deepcopy(fixtures["portfolios"][case_name])
+                        bad_before = json.dumps(bad_payload, sort_keys=True)
+                        state = new_state("ok", bad_payload)
+                        ctx, page = open_page(browser, vp_size, state)
+                        page.goto(f"{base_url}/sethiquant.html?portfolio=fundamental#section-var", wait_until="domcontentloaded")
+                        wait_for_import_settled(page)
+                        force_submit_form(page)
+                        st = read_state(page)
+                        if case_name == "under_100_msft60_aapl20_zero_cash":
+                            save_shot(page, shot_dir, f"sw16_{vp_name}_02b_blocked_under_100")
+                        ok = (
+                            "Import failed." in st["bannerText"]
+                            and expected_dir in st["bannerText"]
+                            and expected_pct in st["bannerText"]
+                            and st["bannerRole"] == "alert"
+                            and st["bannerHasRed"] is True
+                            and st["runBtnDisabled"] is True
+                            and st["runBaselineBtnDisabled"] is True
+                            and st["optimiserDisabled"] is True
+                            and st["inputsAllDisabled"] is True
+                            and st["positionsAriaDisabled"] == "true"
+                            and st["actionsHidden"] is False
+                            and st["retryVisible"] is True
+                            and st["useStarterVisible"] is True
+                            and "Analysis blocked" in st["weightSummary"]
+                            and len(state["risk_posts"]) == 0
+                            and not st["horizontalOverflow"]
+                            and json.dumps(bad_payload, sort_keys=True) == bad_before
+                            and len(state["unexpected_external"]) == 0
+                            and len(state["page_errors"]) == 0
+                        )
+                        record(vp_name, f"blocked_{case_name}", ok, {"banner": st["bannerText"], "riskPosts": len(state["risk_posts"]), "overflow": st["horizontalOverflow"]}, state)
+                        ctx.close()
+
+                    # 3c. Valid MSFT 60 + 40 cash
+                    cash_payload = copy.deepcopy(fixtures["portfolios"]["valid_msft60_cash40"])
+                    state = new_state("ok", cash_payload)
+                    ctx, page = open_page(browser, vp_size, state)
+                    page.goto(f"{base_url}/sethiquant.html?portfolio=fundamental#section-var", wait_until="domcontentloaded")
+                    wait_for_import_settled(page)
+                    pre = read_state(page)
+                    page.locator("#run-btn").click()
+                    page.wait_for_function("() => !document.getElementById('risk-error')?.classList.contains('hidden')", timeout=10000)
+                    post = read_state(page)
+                    ok = (
+                        pre["positions"] == [{"ticker": "MSFT", "weight_pct": 100}]
+                        and pre["portfolioValue"] == 60000
+                        and pre["bannerText"] == "1 holding imported · 40.0% cash excluded"
+                        and pre["actionsHidden"] is True
+                        and not pre["horizontalOverflow"]
+                        and len(state["risk_posts"]) == 0
+                        and "between 2 and 50 assets. Current portfolio: 1." in post["errorText"]
+                        and len(state["unexpected_external"]) == 0
+                        and len(state["page_errors"]) == 0
+                    )
+                    record(vp_name, "valid_msft60_cash40", ok, {"pre": pre["positions"], "value": pre["portfolioValue"], "banner": pre["bannerText"], "submitError": post["errorText"]}, state)
+                    ctx.close()
+
+                    # 3d. Inclusive rounding boundaries (99.5% and 100.5% with zero cash) accepted & normalised
+                    for case_name, expected_value, expected_positions in [
+                        ("boundary_99_5_zero_cash", 99500, [{"ticker": "MSFT", "weight_pct": 59.799}, {"ticker": "AAPL", "weight_pct": 40.201}]),
+                        ("boundary_100_5_zero_cash", 100500, [{"ticker": "MSFT", "weight_pct": 60.199}, {"ticker": "AAPL", "weight_pct": 39.801}]),
+                    ]:
+                        bnd_payload = copy.deepcopy(fixtures["portfolios"][case_name])
+                        state = new_state("ok", bnd_payload)
+                        ctx, page = open_page(browser, vp_size, state)
+                        page.goto(f"{base_url}/sethiquant.html?portfolio=fundamental#section-var", wait_until="domcontentloaded")
+                        wait_for_import_settled(page)
+                        pre = read_state(page)
+                        page.locator("#run-btn").click()
+                        page.wait_for_function("() => !document.getElementById('risk-diagnostics')?.hidden", timeout=10000)
+                        risk_post = state["risk_posts"][0] if state["risk_posts"] else None
+                        ok = (
+                            pre["positions"] == expected_positions
+                            and pre["portfolioValue"] == expected_value
+                            and pre["actionsHidden"] is True
+                            and not pre["horizontalOverflow"]
+                            and risk_post is not None
+                            and len(state["risk_posts"]) == 1
+                            and len(state["unexpected_external"]) == 0
+                            and len(state["page_errors"]) == 0
+                        )
+                        record(vp_name, f"valid_{case_name}", ok, {"pre": pre["positions"], "value": pre["portfolioValue"], "banner": pre["bannerText"]}, state)
+                        ctx.close()
+
                     # 4. HTTP 500 blocks first import -> keyboard Retry succeeds with valid 60/40
                     state = new_state(sequence=["http_500", fixtures["portfolios"]["baseline_msft60_aapl40"]])
                     ctx, page = open_page(browser, vp_size, state)
@@ -525,6 +618,41 @@ def run_suite(shot_dir: pathlib.Path | None) -> dict[str, Any]:
                         and len(state["page_errors"]) == 0
                     )
                     record(vp_name, "http_500_block_then_keyboard_retry", ok, {"blockedBanner": blocked["bannerText"], "retriedBanner": retried["bannerText"], "gets": state["portfolio_gets"], "posts": len(state["risk_posts"])}, state)
+                    ctx.close()
+
+                    # 4b. Under-100% zero cash blocks first import -> keyboard Retry succeeds with valid 60/40
+                    state = new_state(sequence=[
+                        fixtures["portfolios"]["under_100_msft60_zero_cash"],
+                        fixtures["portfolios"]["baseline_msft60_aapl40"],
+                    ])
+                    ctx, page = open_page(browser, vp_size, state)
+                    page.goto(f"{base_url}/sethiquant.html?portfolio=fundamental#section-var", wait_until="domcontentloaded")
+                    wait_for_import_settled(page)
+                    force_submit_form(page)
+                    blocked = read_state(page)
+                    retry_btn = page.locator("#portfolio-import-retry")
+                    retry_btn.focus()
+                    retry_btn.press("Enter")
+                    wait_for_import_settled(page)
+                    retried = read_state(page)
+                    page.locator("#run-btn").click()
+                    page.wait_for_function("() => !document.getElementById('risk-diagnostics')?.hidden", timeout=10000)
+                    risk_post = state["risk_posts"][0] if state["risk_posts"] else None
+                    ok = (
+                        blocked["runBtnDisabled"] is True
+                        and "below 100%" in blocked["bannerText"]
+                        and "60.0%" in blocked["bannerText"]
+                        and blocked["actionsHidden"] is False
+                        and not blocked["horizontalOverflow"]
+                        and retried["runBtnDisabled"] is False
+                        and retried["actionsHidden"] is True
+                        and retried["positions"] == [{"ticker": "MSFT", "weight_pct": 60}, {"ticker": "AAPL", "weight_pct": 40}]
+                        and len(state["risk_posts"]) == 1
+                        and risk_post["positions"] == [{"ticker": "MSFT", "weight": 0.6}, {"ticker": "AAPL", "weight": 0.4}]
+                        and len(state["unexpected_external"]) == 0
+                        and len(state["page_errors"]) == 0
+                    )
+                    record(vp_name, "under_100_block_then_keyboard_retry", ok, {"blockedBanner": blocked["bannerText"], "retriedBanner": retried["bannerText"], "gets": state["portfolio_gets"], "posts": len(state["risk_posts"])}, state)
                     ctx.close()
 
                     # 5. Network abort blocks first import -> keyboard Use starter portfolio explicitly unlocks starter
@@ -560,11 +688,13 @@ def run_suite(shot_dir: pathlib.Path | None) -> dict[str, Any]:
                     record(vp_name, "network_loss_block_then_explicit_starter", ok, {"blockedBanner": blocked["bannerText"], "unlockedBanner": unlocked["bannerText"], "posts": len(state["risk_posts"])}, state)
                     ctx.close()
 
-                    # 6. Failed re-import (HTTP 500 + null weight) preserves prior valid MSFT 60 / AAPL 40 and diagnostics
+                    # 6. Failed re-import (HTTP 500, null weight, MSFT 60 zero cash, MSFT 60 + AAPL 20 zero cash) preserves prior valid MSFT 60 / AAPL 40 and diagnostics
                     state = new_state(sequence=[
                         fixtures["portfolios"]["baseline_msft60_aapl40"],
                         "http_500",
                         fixtures["portfolios"]["missing_one_weight_null"],
+                        fixtures["portfolios"]["under_100_msft60_zero_cash"],
+                        fixtures["portfolios"]["under_100_msft60_aapl20_zero_cash"],
                     ])
                     ctx, page = open_page(browser, vp_size, state)
                     page.goto(f"{base_url}/sethiquant.html?portfolio=fundamental#section-var", wait_until="domcontentloaded")
@@ -583,25 +713,48 @@ def run_suite(shot_dir: pathlib.Path | None) -> dict[str, Any]:
                     wait_for_import_settled(page)
                     after_null = read_state(page)
 
+                    # Manual re-import -> MSFT 60 zero cash
+                    page.locator("#risk-import-portfolio").click()
+                    wait_for_import_settled(page)
+                    after_under60 = read_state(page)
+
+                    # Manual re-import -> MSFT 60 + AAPL 20 zero cash
+                    page.locator("#risk-import-portfolio").click()
+                    wait_for_import_settled(page)
+                    after_under80 = read_state(page)
+
+                    def preserved(st: dict[str, Any]) -> bool:
+                        return (
+                            st["positions"] == [{"ticker": "MSFT", "weight_pct": 60}, {"ticker": "AAPL", "weight_pct": 40}]
+                            and st["portfolioValue"] == 100000
+                            and st["diagnosticsHidden"] is False
+                            and st["runBtnDisabled"] is False
+                            and st["actionsHidden"] is True
+                            and "Previous imported positions kept unchanged." in st["bannerText"]
+                            and not st["horizontalOverflow"]
+                        )
+
                     ok = (
-                        after_500["positions"] == [{"ticker": "MSFT", "weight_pct": 60}, {"ticker": "AAPL", "weight_pct": 40}]
-                        and after_500["portfolioValue"] == 100000
-                        and after_500["diagnosticsHidden"] is False
-                        and after_500["runBtnDisabled"] is False
-                        and after_500["actionsHidden"] is True
-                        and "Previous imported positions kept unchanged." in after_500["bannerText"]
-                        and after_null["positions"] == [{"ticker": "MSFT", "weight_pct": 60}, {"ticker": "AAPL", "weight_pct": 40}]
-                        and after_null["portfolioValue"] == 100000
-                        and after_null["diagnosticsHidden"] is False
-                        and after_null["runBtnDisabled"] is False
-                        and after_null["actionsHidden"] is True
+                        preserved(after_500)
+                        and preserved(after_null)
                         and "AAPL" in after_null["bannerText"]
-                        and "Previous imported positions kept unchanged." in after_null["bannerText"]
-                        and not after_null["horizontalOverflow"]
+                        and preserved(after_under60)
+                        and "below 100%" in after_under60["bannerText"]
+                        and "60.0%" in after_under60["bannerText"]
+                        and preserved(after_under80)
+                        and "below 100%" in after_under80["bannerText"]
+                        and "80.0%" in after_under80["bannerText"]
+                        and len(state["risk_posts"]) == 1
                         and len(state["unexpected_external"]) == 0
                         and len(state["page_errors"]) == 0
                     )
-                    record(vp_name, "failed_reimport_preserves_prior_positions", ok, {"after500": after_500["bannerText"], "afterNull": after_null["bannerText"]}, state)
+                    record(vp_name, "failed_reimport_preserves_prior_positions", ok, {
+                        "after500": after_500["bannerText"],
+                        "afterNull": after_null["bannerText"],
+                        "afterUnder60": after_under60["bannerText"],
+                        "afterUnder80": after_under80["bannerText"],
+                        "riskPosts": len(state["risk_posts"]),
+                    }, state)
                     ctx.close()
 
                     # 7. Unchanged source localStorage cache across SethiPortfolio -> Risk Lab import failure

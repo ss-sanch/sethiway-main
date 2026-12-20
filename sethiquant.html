@@ -2244,8 +2244,15 @@
             if (!Number.isFinite(investedWeight) || investedWeight <= 0) {
                 throw new Error('Holdings were returned with missing or invalid weights.');
             }
-            if (investedWeight + cashWeight > 100.5) {
-                throw new Error(`Portfolio weights exceed 100% (${(investedWeight + cashWeight).toFixed(1)}% including cash).`);
+            const totalWeight = investedWeight + cashWeight;
+            if (!Number.isFinite(totalWeight) || Math.abs(totalWeight - 100) > 0.5) {
+                const scope = cashWeight > 0 ? ' including cash' : '';
+                const direction = totalWeight > 100 ? 'exceed 100%' : 'are below 100%';
+                const oneDp = totalWeight.toFixed(1);
+                const totalLabel = (oneDp === '99.5' || oneDp === '100.5')
+                    ? totalWeight.toFixed(6).replace(/0+$/, '').replace(/\.$/, '')
+                    : oneDp;
+                throw new Error(`Portfolio weights ${direction} (${totalLabel}%${scope}; must total 100%).`);
             }
 
             const positions = validated.map(h => [

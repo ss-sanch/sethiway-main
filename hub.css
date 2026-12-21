@@ -17,32 +17,32 @@ kbd { font:500 11px var(--type); padding:3px 6px; border:1px solid #8796ac50; bo
 
 /* A quiet background behind the real, selectable annual data. */
 .hero {
-    background: radial-gradient(ellipse at 84% 70%, #0d4c4c 0, transparent 48%),
-                linear-gradient(110deg,var(--night) 35%,#0d2639);
+    background: radial-gradient(ellipse at 84% 70%, #174591 0, transparent 48%),
+                linear-gradient(110deg,var(--night) 35%,#102c60);
     position:relative; color:#fff; isolation:isolate;
 }
 .hero:before {
     content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-    background-image:radial-gradient(#c0faff25 .9px,transparent 1px);
+    background-image:radial-gradient(#b2daff30 .9px,transparent 1px);
     background-size:18px 18px; mask-image:linear-gradient(90deg,transparent 10%,black 80%);
 }
 .hero-content { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:6%; padding-block:clamp(44px,4.4vw,74px) }
 .intro { min-width:0 }
 .intro h1 { font-weight:690; font-size:clamp(42px,4.66vw,74px); line-height:1.065; letter-spacing:-.062em }
-.intro h1 span { color:var(--mint) }
+.intro h1 span { color:#70aaff }
 .intro>p { color:#bdccda; font-size:clamp(16px,1.25vw,19px); line-height:1.58; margin:19px 0 27px; max-width:49ch; text-wrap:pretty }
 #stock-launcher { max-width:540px; padding:6px 6px 6px 18px; background:#fff; border-radius:13px; position:relative; color:var(--quiet); gap:12px }
-#stock-launcher:focus-within { box-shadow:0 0 0 4px #60efbf65 }
+#stock-launcher:focus-within { box-shadow:0 0 0 4px #5f9cff77 }
 #launcher-ticker { width:100%; min-width:0; outline:none; font-size:15px; color:var(--ink); height:44px }
 #launcher-ticker::placeholder { color:#66748b }
 body:has([aria-modal="true"]:not(.hidden)) { overflow:hidden }
-#stock-launcher>[type=submit] { display:flex; font-weight:650; font-size:14px; gap:12px; align-items:center; padding:0 18px; height:44px; border-radius:9px; background:#102537; color:white }
-#stock-launcher>[type=submit]:hover { background:var(--sea) }
+#stock-launcher>[type=submit] { display:flex; font-weight:650; font-size:14px; gap:12px; align-items:center; padding:0 18px; height:44px; border-radius:9px; background:var(--blue); color:white }
+#stock-launcher>[type=submit]:hover { background:var(--blue-deep) }
 #stock-launcher>[type=submit] span+span { font-size:19px; font-weight:400 }
 .intro #launcher-error { color:#ffbda8; margin:10px 0; font-size:14px }
 #launcher-suggestions { position:absolute; top:calc(100% + 6px); inset-inline:0; z-index:4; border-radius:14px; padding:6px; background:white; box-shadow:0 10px 35px #06152536; font-size:14px }
 #launcher-suggestions button { width:100%; text-align:left; display:flex; align-items:center; gap:10px; padding:12px; border-radius:8px }
-#launcher-suggestions button:hover,#launcher-suggestions button[aria-selected=true] { background:#e7faf5 }
+#launcher-suggestions button:hover,#launcher-suggestions button[aria-selected=true] { background:#eff6ff }
 #launcher-suggestions button span:first-child { font-weight:700; color:var(--ink); min-width:64px }
 #launcher-suggestions button span:nth-child(2) { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .try-tickers,#hub-watchlist,#hub-watchlist-items,#hub-continue { display:flex; gap:9px; flex-wrap:wrap; align-items:center; color:#a7bdcf; font-size:13px }
@@ -50,9 +50,10 @@ body:has([aria-modal="true"]:not(.hidden)) { overflow:hidden }
 .intro:has(#hub-watchlist:not(.hidden)) .try-tickers { display:none }
 .try-tickers a,#hub-watchlist-items a { color:#e1edf6; background:#ffffff0a; border:1px solid #d2f1ff2e; padding:4px 11px; border-radius:7px; font-size:12px; font-weight:550 }
 .try-tickers a:hover,#hub-watchlist-items a:hover { background:#ffffff20 }
-#hub-continue a { color:var(--mint); overflow-wrap:anywhere }
+#hub-continue a { color:var(--blue-light); overflow-wrap:anywhere }
 
 .company-example {
+    --mint:#67ebc6;
     min-width:0; width:100%; background:linear-gradient(120deg,#142d3e,#102534);
     border:1px solid #bbefec33; border-radius:20px; padding:23px 27px 17px;
     box-shadow:0 20px 44px #0002,inset 0 1px #ffffff06;
@@ -114,27 +115,27 @@ body:has([aria-modal="true"]:not(.hidden)) { overflow:hidden }
 .tool p { flex:1 }
 .shortcuts { display:flex; gap:4px 10px; flex-wrap:wrap; margin:14px 0 16px }
 .shortcuts a { font-size:12px; font-weight:500; color:var(--quiet); text-decoration:underline; text-decoration-color:#d9e0e7; text-underline-offset:4px; padding-block:3px }
-.shortcuts a:hover { color:var(--sea); text-decoration-color:currentColor }
+.shortcuts a:hover { color:var(--blue-deep); text-decoration-color:currentColor }
 .tool>a { border-top:1px solid #e9edf1; padding:15px 0 0; font-size:14px; font-weight:625; min-height:39px }
 .tool>a:hover { color:var(--accent) }
 #recently-added { padding-block:0 55px }
 #recently-added>div>div { grid-template-columns:repeat(3,minmax(0,1fr)) }
 #recently-added a { padding:22px; background:white; border:1px solid var(--line); border-radius:16px }
-#recently-added a:hover { border-color:var(--sea) }
-#recently-added a>p:first-child { font-size:12px; color:var(--sea); font-weight:650; margin-bottom:5px }
+#recently-added a:hover { border-color:var(--blue-deep) }
+#recently-added a>p:first-child { font-size:12px; color:var(--blue-deep); font-weight:650; margin-bottom:5px }
 #recently-added h3 { font-size:18px; letter-spacing:-.02em }
 #about { background:white; border-block:1px solid var(--line) }
 #about>div,#feedback>div,footer>div { display:flex; align-items:center; justify-content:center; gap:5vw; padding:58px 0 }
 #about img { display:block; width:clamp(130px,18vw,215px); border-radius:50%; height:auto }
 #about p,#feedback>div>div:first-child p { max-width:62ch; line-height:1.7; margin-bottom:14px; color:var(--quiet) }
-#about a { font-weight:600; color:var(--sea) }
+#about a { font-weight:600; color:var(--blue-deep) }
 #feedback>div { align-items:flex-start }
 #feedback>div>div { flex:1; max-width:540px }
 #idea-form>div:first-of-type { display:flex; gap:12px }
 #idea-form input,#idea-form textarea,#login-modal input { width:100%; padding:10px; border:1px solid var(--line); background:white; border-radius:9px; margin:4px 0 12px }
 label { font-size:14px; font-weight:550 }
-form button[type=submit] { color:white; background:var(--night); padding:10px 18px; border-radius:9px; font-weight:600 }
-form button[type=submit]:hover { background:var(--sea) }
+form button[type=submit] { color:white; background:var(--blue); padding:10px 18px; border-radius:9px; font-weight:600 }
+form button[type=submit]:hover { background:var(--blue-deep) }
 #feedback-error,#portal-error { color:#a11414 }
 footer { background:var(--night); color:#c7d9e5 }
 footer>div { justify-content:space-between; font-size:13px; padding-block:32px }
@@ -146,12 +147,12 @@ footer a+a { margin-left:16px }
 #command-palette>div>div:first-child>div,#command-palette-results button,#command-palette>div>div:last-child { display:flex; align-items:center; gap:12px; padding:16px }
 #command-palette-input { flex:1; min-width:0; outline:none }
 #command-palette>div>div:first-child { border-bottom:1px solid var(--line) }
-#command-palette>div>div:first-child:focus-within { box-shadow:inset 0 -2px var(--sea) }
+#command-palette>div>div:first-child:focus-within { box-shadow:inset 0 -2px var(--blue-deep) }
 #command-palette svg,#login-modal svg { width:20px; height:20px }
 #command-palette-results { padding:8px; max-height:56dvh; overflow:auto }
 #command-palette-results button { padding:10px; width:100%; border-radius:8px; text-align:left }
-#command-palette-results button:is(.active,:hover) { background:#edf6f4 }
-#command-palette-results button>span:first-child { font-size:12px; font-weight:600; color:var(--sea); width:60px }
+#command-palette-results button:is(.active,:hover) { background:#eff6ff }
+#command-palette-results button>span:first-child { font-size:12px; font-weight:600; color:var(--blue-deep); width:60px }
 #command-palette-results button>span:nth-child(2) { flex:1; min-width:0 }
 #command-palette-results button span span { display:block; font-size:14px; font-weight:620; overflow-wrap:anywhere }
 #command-palette-results button span span+span { font-size:12px; font-weight:400; color:var(--quiet) }
@@ -168,7 +169,8 @@ footer a+a { margin-left:16px }
     #workflow { gap:12px }
     .tool { padding:16px }
     .hero-content { gap:4% }
-    .company-example { padding-inline:20px }
+    .company-example {
+    --mint:#67ebc6; padding-inline:20px }
 }
 @media(max-width:1100px) {
     #workflow { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
@@ -207,7 +209,8 @@ footer a+a { margin-left:16px }
     #launcher-ticker { font-size:16px; height:42px }
     #stock-launcher>[type=submit] { height:42px; justify-content:center; min-width:44px }
     #stock-launcher>[type=submit] span:first-child { display:none }
-    .company-example { padding:16px 15px 12px; border-radius:15px }
+    .company-example {
+    --mint:#67ebc6; padding:16px 15px 12px; border-radius:15px }
     .company-head { gap:8px }
     .company-head h2 { font-size:16px }
     .company-head a,.reading span,.source-line { font-size:11px }

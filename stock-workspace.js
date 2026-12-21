@@ -6,7 +6,7 @@
             const current = tab === active;
             tab.setAttribute('aria-selected', String(current));
             tab.tabIndex = current ? 0 : -1;
-            document.getElementById(tab.getAttribute('aria-controls')).hidden = !current;
+            document.getElementById(tab.getAttribute('aria-controls')).inert = !current;
         });
     }
     tabs.forEach((tab, i) => {

@@ -132,8 +132,8 @@
             </div>
             <div class="site-header__actions">
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('ticker-input').focus(), 300);" class="site-header__button site-header__secondary">New Search</button>
-                <button type="button" class="site-header__button site-header__menu" popovertarget="site-header-menu">
-                    <span class="site-header__menu-label">Menu</span>
+                <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
+                    <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
                 <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
             </div>
@@ -145,6 +145,9 @@
                 <a href="#valuation" class="site-header__mobile-link">Valuation</a>
                 <a href="#extra" class="site-header__mobile-link">More</a>
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('ticker-input').focus(), 300);" class="site-header__mobile-extra">New Search</button>
+                <a href="sethimacro.html" class="site-header__tool-link">SethiMacro</a>
+                <a href="sethiportfolio.html" class="site-header__tool-link">SethiPortfolio</a>
+                <a href="sethiquant.html" class="site-header__tool-link">SethiQuant</a>
             </div>
         </div>
     </nav>
@@ -155,8 +158,8 @@
     </div>
 
     <header class="stock-launch">
+        <h1>SETHI<span>STOCK</span></h1>
         <div class="stock-toolbar">
-            <h1>Sethi<span>Stock</span></h1>
             <form id="search-form" role="search" aria-label="Search stocks">
                 <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
                 <input type="text" id="ticker-input" autocomplete="off" oninput="fetchSuggestions(this.value)" required placeholder="Search a company or ticker" aria-label="Company or ticker">
@@ -191,7 +194,7 @@
         <!-- DYNAMIC LOADING BUBBLE (Hidden by default) -->
         <div id="loading-bubble" role="status" aria-live="polite" class="hidden mx-auto mt-6 flex justify-center items-center py-2 px-6 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 shadow-sm overflow-hidden">
             <svg class="animate-spin h-4 w-4 text-blue-600 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            <span id="loading-bubble-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initializing SethiStock...</span>
+            <span id="loading-bubble-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initialising SethiStock...</span>
         </div>
 
     </header>
@@ -249,54 +252,54 @@
                     <strong id="sethi-score">--</strong>
                     <small>Breakdown →</small>
                 </button>
-                <div role="tablist" aria-label="Stock statistics" class="stats-tabs">
-                    <button type="button" role="tab" id="metrics-tab-0" aria-selected="true" aria-controls="metrics-0">Key stats</button>
-                    <button type="button" role="tab" id="metrics-tab-1" aria-selected="false" aria-controls="metrics-1" tabindex="-1">Technicals</button>
-                    <button type="button" role="tab" id="metrics-tab-2" aria-selected="false" aria-controls="metrics-2" tabindex="-1">Risk</button>
+                <div class="stat-rows">
+                    <div><span>Market cap</span><span id="stat-mkt">--</span></div>
+                    <div><span>P/E <span>TTM | NTM</span></span><span id="stat-pe-pair">--</span></div>
+                    <div><span>EPS <span>TTM | NTM</span></span><span id="stat-eps-pair">--</span></div>
                 </div>
-          <div class="stats-panel" id="metrics-0" aria-labelledby="metrics-tab-0" role="tabpanel" tabindex="0">
-              <h4>Valuation & Quality</h4>
-              <div>
-                  <div><span>Mkt Cap</span><span id="stat-mkt">--</span></div>
-                  <div><span>EV/EBITDA</span><span id="stat-ev">--</span></div>
-                  <div><span>P/E <span>TTM | NTM</span></span><span id="stat-pe-pair">--</span></div>
-                  <div><span>EPS <span>TTM | NTM</span></span><span id="stat-eps-pair">--</span></div>
-                  <div><span>Revenue Growth</span><span id="stat-rev-growth">--</span></div>
-                  <div><span>Net Margin</span><span id="stat-net-margin">--</span></div>
-                  <div><span>ROE</span><span id="roe">--</span></div>
-                  <div><span>FCF Yield</span><span id="stat-fcf">--</span></div>
-              </div>
-          </div>
-
-          <div class="stats-panel" id="metrics-1" aria-labelledby="metrics-tab-1" role="tabpanel" tabindex="0" hidden>
-              <h4>Technicals & Momentum</h4>
-              <div>
-                  <div><span>14d RSI</span><span id="stat-rsi">--</span></div>
-                  <div><span>Stochastic</span><span id="stat-stoch">--</span></div>
-                  <div><span>vs 200D MA</span><span id="stat-sma">--</span></div>
-                  <div><span>vs 52W High</span><span id="stat-52w">--</span></div>
-              </div>
-          </div>
-
-          <div class="stats-panel" id="metrics-2" aria-labelledby="metrics-tab-2" role="tabpanel" tabindex="0" hidden>
-              <h4>Risk & Capital</h4>
-              <div>
-                  <div><span>Beta</span><span id="stat-beta">--</span></div>
-                  <div><span>Ann. Volatility</span><span id="stat-vol">--</span></div>
-                  <div><span>Daily VaR (95%)</span><span id="stat-var">--</span></div>
-                  <div><span>Short Interest</span><span id="stat-short">--</span></div>
-                  <div><span>Dividend Yield</span><span id="stat-div">--</span></div>
-                  <div><span id="stat-balance-label">Net Debt/EBITDA</span><span id="stat-balance">--</span></div>
-              </div>
-          </div>
-
-          <div class="stats-events">
-              <h4>Catalysts</h4>
-              <div>
-                  <div><div><span>Next Earnings</span><span><span id="stat-earn">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
-                  <div><div><span>Ex-Dividend</span><span><span id="stat-exdiv">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
-              </div>
-          </div>
+                <div class="stats-detail">
+                    <div role="tablist" aria-label="Stock statistics" class="stats-tabs">
+                        <button type="button" role="tab" id="metrics-tab-0" aria-selected="true" aria-controls="metrics-0">Key stats</button>
+                        <button type="button" role="tab" id="metrics-tab-1" aria-selected="false" aria-controls="metrics-1" tabindex="-1">Technicals</button>
+                        <button type="button" role="tab" id="metrics-tab-2" aria-selected="false" aria-controls="metrics-2" tabindex="-1">Risk</button>
+                    </div>
+                    <div class="stats-pages">
+                        <div class="stats-panel" id="metrics-0" aria-labelledby="metrics-tab-0" role="tabpanel" tabindex="0">
+                            <div class="stat-rows">
+                                <div><span>EV/EBITDA</span><span id="stat-ev">--</span></div>
+                                <div><span>Revenue growth</span><span id="stat-rev-growth">--</span></div>
+                                <div><span>Net margin</span><span id="stat-net-margin">--</span></div>
+                                <div><span>ROE</span><span id="roe">--</span></div>
+                                <div><span>FCF yield</span><span id="stat-fcf">--</span></div>
+                            </div>
+                        </div>
+                        <div class="stats-panel" id="metrics-1" aria-labelledby="metrics-tab-1" role="tabpanel" tabindex="0" inert>
+                            <div class="stat-rows">
+                                <div><span>14d RSI</span><span id="stat-rsi">--</span></div>
+                                <div><span>Stochastic</span><span id="stat-stoch">--</span></div>
+                                <div><span>vs 200D MA</span><span id="stat-sma">--</span></div>
+                                <div><span>vs 52W high</span><span id="stat-52w">--</span></div>
+                                <div><span>Short interest</span><span id="stat-short">--</span></div>
+                            </div>
+                        </div>
+                        <div class="stats-panel" id="metrics-2" aria-labelledby="metrics-tab-2" role="tabpanel" tabindex="0" inert>
+                            <div class="stat-rows">
+                                <div><span>Beta</span><span id="stat-beta">--</span></div>
+                                <div><span>Annualised volatility</span><span id="stat-vol">--</span></div>
+                                <div><span>Daily VaR (95%)</span><span id="stat-var">--</span></div>
+                                <div><span>Dividend yield</span><span id="stat-div">--</span></div>
+                                <div><span id="stat-balance-label">Net Debt/EBITDA</span><span id="stat-balance">--</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-events">
+                    <h4>Catalysts</h4>
+                    <div>
+                        <div><div><span>Next earnings</span><span><span id="stat-earn">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
+                        <div><div><span>Ex-dividend</span><span><span id="stat-exdiv">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
+                    </div>
+                </div>
             </aside>
         </div>
 
@@ -3059,7 +3062,7 @@
                     });
                 }
 
-                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#008b7a', width: 2.25} };
+                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#2563eb', width: 2.25} };
             }
 
             const xaxis = { showgrid: false, rangeslider: {visible: false} };

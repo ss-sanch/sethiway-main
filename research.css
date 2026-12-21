@@ -1,9 +1,10 @@
 /* Shared by the research hub and the stock workspace only. */
 :root {
     --ink: #101d31;
-    --night: #091827;
-    --mint: #67ebc6;
-    --sea: #00765e;
+    --night: #0a1830;
+    --blue: #2563eb;
+    --blue-light: #80b4ff;
+    --blue-deep: #1d4ed8;
     --line: #dfe5ec;
     --quiet: #536478;
     --wash: #f5f8fb;
@@ -11,7 +12,7 @@
     --edge: clamp(20px, 5.5vw, 96px);
     --type: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
 }
-body .site-header {
+.hub .site-header {
     --header-width: calc(var(--page) + 2 * var(--edge));
     --header-gutter: var(--edge);
     --header-height: 72px;
@@ -19,33 +20,33 @@ body .site-header {
     box-shadow: inset 0 -1px #ffffff15;
     font-family: var(--type);
 }
-body .site-header__brand img { filter: none; height: 28px }
-body .site-header__sections { gap: 30px }
-body .site-header__link { color: #c4d0dc; font-size: 14px; font-weight: 500; padding: 6px 0 }
-body .site-header__link:hover { color: var(--mint) }
-body .site-header__button {
+.hub .site-header__brand img { filter: none; height: 28px }
+.hub .site-header__sections { gap: 30px }
+.hub .site-header__link { color: #c4d0dc; font-size: 14px; font-weight: 500; padding: 6px 0 }
+.hub .site-header__link:hover { color: var(--blue-light) }
+.hub .site-header__button {
     background: transparent; color: white; border: 1px solid #ffffff38; border-radius: 9px;
     height: 38px; padding-inline: 15px; font-size: 13px; font-weight: 600;
 }
-body .site-header__button:hover { background: #ffffff1a; border-color: #ffffff70; color: white }
-body .site-header__primary { color: var(--night); background: var(--mint); border-color: transparent }
-body .site-header__primary:hover { color: var(--night); background: #92f9d7 }
-body .site-header__panel { background: white; color: var(--ink) }
-body .site-header__panel :is(a,button) { font-size: 14px; font-weight: 550 }
-body .site-header__actions { gap: 12px }
-body .site-header :focus-visible { outline: 3px solid #339fff; outline-offset: 3px }
+.hub .site-header__button:hover { background: #ffffff1a; border-color: #ffffff70; color: white }
+.hub .site-header__primary { color: white; background: var(--blue); border-color: transparent }
+.hub .site-header__primary:hover { color: white; background: var(--blue-deep) }
+.hub .site-header__panel { background: white; color: var(--ink) }
+.hub .site-header__panel :is(a,button) { font-size: 14px; font-weight: 550 }
+.hub .site-header__actions { gap: 12px }
+.hub .site-header :focus-visible { outline: 3px solid #339fff; outline-offset: 3px }
 @media (max-width: 800px) {
-    body .site-header { --header-height: 62px }
-    body .site-header__brand img { height: 23px }
-    body .site-header__actions { gap: 8px }
-    body .site-header__button { padding-inline: 10px; height: 36px }
+    .hub .site-header { --header-height: 62px }
+    .hub .site-header__brand img { height: 23px }
+    .hub .site-header__actions { gap: 8px }
+    .hub .site-header__button { padding-inline: 10px; height: 36px }
 }
 @media (max-width: 480px) {
     :root { --edge: 16px }
-    body .site-header__brand img { height: clamp(17px,5vw,22px) }
-    body .site-header__button { font-size: 12px; padding-inline: 9px }
+    .hub .site-header__brand img { height: clamp(17px,5vw,22px) }
+    .hub .site-header__button { font-size: 12px; padding-inline: 9px }
 }
 @media (max-width: 370px) {
-    body .site-header__actions { gap: 5px }
-    body .site-header__button { padding-inline: 7px }
+    .hub .site-header__actions { gap: 5px }
+    .hub .site-header__button { padding-inline: 7px }
 }

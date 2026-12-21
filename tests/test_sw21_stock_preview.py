@@ -5,6 +5,7 @@ Combines checks for:
 - main (SW-09) homepage CTA labels + SW-01B Price Chart link & command palette
 - SW-01B autocomplete suggestion selection & #price-chart deep-link focus
 - SW-02 cached snapshot -> Retry recovery + stale ticker-switch race guard
+- Shared tool navigation and stable, fully populated overview tabs
 - SW-13 Cash Translation matched dates, mismatched dates, and negative FCF
 - SW-02 + SW-13 reconciliation: missing-Plotly fallback on Cash Translation charts
 
@@ -444,18 +445,66 @@ def run_viewport_suite(
         save.click()
         page.locator('#watchlist-btn[aria-pressed="false"]').wait_for()
         restored = geometry()
-        page.locator("#metrics-tab-0").press("ArrowRight")
-        tech = page.locator("#stat-rsi").is_visible()
-        page.locator("#metrics-tab-1").press("End")
-        risk = page.locator("#stat-beta").is_visible()
-        page.locator("#metrics-tab-2").press("Home")
         checks.append({
-            "check": f"{name}:save_layout_and_stats_tabs",
-            "passed": (before == after == restored and tech and risk
-                and page.locator("#stat-mkt").is_visible()
+            "check": f"{name}:watchlist_actions_stay_in_place",
+            "passed": (len(before) == 2 and before == after == restored),
+            "detail": {"before": before, "after": after, "restored": restored},
+        })
+
+        # Each page gets five equal rows beneath the same three valuation figures.
+        # Check the actual card and catalyst geometry, independent of browser scroll.
+        def stats_state():
+            return page.evaluate("""() => {
+                const card = document.querySelector('.stock-insights');
+                const top = card.getBoundingClientRect().top;
+                const offset = sel => card.querySelector(sel).getBoundingClientRect().top - top;
+                const visible = el => el && getComputedStyle(el).visibility === 'visible' &&
+                    el.getBoundingClientRect().height > 0;
+                const panels = Array.from(card.querySelectorAll('[role=tabpanel]')).filter(visible);
+                const active = card.querySelector('[aria-selected=true]');
+                const rows = Array.from(card.querySelectorAll('.stat-rows>div')).filter(visible);
+                return {
+                    height: card.getBoundingClientRect().height,
+                    tabs: offset('.stats-tabs'), events: offset('.stats-events'),
+                    rows: rows.length,
+                    pinned: ['stat-mkt','stat-pe-pair','stat-eps-pair'].every(
+                        id => visible(document.getElementById(id))),
+                    content: rows.every(row => row.lastElementChild.textContent.trim().length > 0),
+                    unclipped: rows.every(row => row.scrollWidth <= row.clientWidth + 1) &&
+                        card.getBoundingClientRect().right <= innerWidth && card.scrollHeight <= card.clientHeight + 1,
+                    page: panels.length === 1 && panels[0].id === active.getAttribute('aria-controls') &&
+                        !panels[0].inert ? panels[0].id : null
+                };
+            }""")
+
+        states = [stats_state()]
+        for tab, key in [(0, 'ArrowRight'), (1, 'End'), (2, 'Home')]:
+            page.locator(f"#metrics-tab-{tab}").press(key)
+            states.append(stats_state())
+        checks.append({
+            "check": f"{name}:stable_full_stats_tabs",
+            "passed": (
+                [x["page"] for x in states] == ["metrics-0", "metrics-1", "metrics-2", "metrics-0"]
+                and all(x["rows"] == 8 and x["pinned"] and x["content"] and x["unclipped"] for x in states)
+                and all(max(x[k] for x in states) - min(x[k] for x in states) <= 0.1
+                        for k in ("height", "tabs", "events"))
+                and page.locator("#stat-ev").is_visible()
                 and not page.locator("#stat-beta").is_visible()
-                and page.evaluate("document.querySelector('.stock-grid').getBoundingClientRect().right <= innerWidth")),
-            "detail": {"before":before, "after":after, "restored":restored, "technical":tech, "risk":risk},
+            ),
+            "detail": states,
+        })
+
+        menu = page.locator(".site-header__menu")
+        menu.click()
+        tools = page.locator("#site-header-menu .site-header__tool-link")
+        nav = tools.evaluate_all("els => els.map(a => a.getAttribute('href'))")
+        visible = all(link.is_visible() for link in tools.all())
+        page.keyboard.press("Escape")
+        checks.append({
+            "check": f"{name}:other_tools_available",
+            "passed": (sorted(nav) == ['sethimacro.html', 'sethiportfolio.html', 'sethiquant.html']
+                       and visible and not page.locator("#site-header-menu").is_visible()),
+            "detail": nav,
         })
 
         # 4. Ticker switching race: delayed MSFT must never overwrite AAPL
@@ -620,7 +669,8 @@ def main() -> int:
     results: list[dict[str, Any]] = []
     try:
         with sync_playwright() as playwright:
-            for name, width, height in [("desktop_1440", 1440, 900), ("mobile_390", 390, 844)]:
+            for name, width, height in [("desktop_1440", 1440, 900), ("mobile_390", 390, 844),
+                                        ("compact_320", 320, 740), ("tablet_768", 768, 1024)]:
                 results.extend(
                     run_viewport_suite(
                         playwright, base_url, sw01, sw02, sw13, name, width, height, args.screenshot_dir, args.chromium, plotly, tailwind

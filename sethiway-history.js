@@ -81,6 +81,7 @@
     }
 
     function saveDestination(overrideTicker = lastSuccessfulTicker) {
+        if (page === 'sethistock.html' && !sanitiseTicker(overrideTicker)) return;
         try {
             const search = destinationSearch(overrideTicker);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -131,7 +132,9 @@
         saveDestination(ticker);
     }
 
-    saveDestination();
+    if (page !== 'sethistock.html') {
+        saveDestination();
+    }
     window.addEventListener('hashchange', () => saveDestination());
     window.addEventListener('popstate', () => saveDestination());
     if (page === 'sethistock.html') {

@@ -175,13 +175,14 @@ function createHarness({
 // 1. Successful switch from MSFT to AAPL preserves fragment, extra query params, format and Continue compatibility.
 {
     const h = createHarness({ search: '?ticker=MSFT&source=card', hash: '#valuation' });
-    assert.deepEqual([...h.store.keys()], ['sethiwayLastDestination'], 'No extra tracking keys allowed');
-    assert.equal(h.getSaved().href, 'sethistock.html?ticker=MSFT&source=card#valuation');
-    assert.equal(h.getSaved().label, 'SethiStock · MSFT · Valuations');
+    assert.deepEqual([...h.store.keys()], [], 'SW-23: sethistock.html must not write before analysis succeeds');
+    assert.equal(h.getSaved(), null);
 
     h.emitStart('MSFT', 1);
     h.emitReady('MSFT', 1);
+    assert.deepEqual([...h.store.keys()], ['sethiwayLastDestination'], 'No extra tracking keys allowed');
     assert.equal(h.getSaved().href, 'sethistock.html?ticker=MSFT&source=card#valuation');
+    assert.equal(h.getSaved().label, 'SethiStock · MSFT · Valuations');
     assert.equal(h.replaceCalls.length, 0, 'No redundant replaceState when URL already matches');
 
     h.emitStart('AAPL', 2);
@@ -223,7 +224,7 @@ function createHarness({
 {
     const h = createHarness({ search: '?ticker=MSFT', hash: '#comparisons' });
     h.emitStart('APPLE INC', 1);
-    assert.equal(h.getSaved().href, 'sethistock.html?ticker=MSFT#comparisons');
+    assert.equal(h.getSaved(), null);
     h.emitReady('aapl', 1);
     assert.equal(h.getSaved().href, 'sethistock.html?ticker=AAPL#comparisons');
     assert.equal(h.getSaved().label, 'SethiStock · AAPL · Comparisons');
@@ -239,7 +240,7 @@ function createHarness({
 // 3. Special ticker characters (^GSPC, BRK.B, VOD.L) encode and reopen cleanly.
 {
     const h = createHarness({ search: '', hash: '#extra' });
-    assert.equal(h.getSaved().href, 'sethistock.html#extra');
+    assert.equal(h.getSaved(), null);
     h.emitStart('brk.b', 1);
     h.emitReady('brk.b', 1);
     assert.equal(h.getSaved().href, 'sethistock.html?ticker=BRK.B#extra');
@@ -279,7 +280,7 @@ function createHarness({
 
     // Older MSFT arrives while AAPL is still pending -> ignored.
     h.emitReady('MSFT', 1);
-    assert.equal(h.getSaved().href, 'sethistock.html?ticker=MSFT#valuation');
+    assert.equal(h.getSaved(), null);
     assert.equal(h.replaceCalls.length, 0);
 
     // Newer AAPL arrives -> committed.

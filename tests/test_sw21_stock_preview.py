@@ -8,9 +8,9 @@ Combines checks for:
 - SW-13 Cash Translation matched dates, mismatched dates, and negative FCF
 - SW-02 + SW-13 reconciliation: missing-Plotly fallback on Cash Translation charts
 
-All external traffic is intercepted with local synthetic fixtures and test-only
-Tailwind/Plotly stubs. Real Tailwind CSS and Plotly 2.27.0 assets are NOT present
-locally, so visual styling and native Plotly rendering remain unverified here.
+External traffic is intercepted. Use --plotly-js and --tailwind-js to supply
+trusted local browser bundles for visual checks, otherwise these are stubbed.
+The hub uses its own CSS. Stock data is always synthetic.
 """
 
 from __future__ import annotations
@@ -138,9 +138,12 @@ def run_viewport_suite(
     width: int,
     height: int,
     screenshot_dir: pathlib.Path | None,
+    executable: str | None = None,
+    plotly: str = TEST_PLOTLY_JS,
+    tailwind: str = COMBINED_TAILWIND_JS,
 ) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
-    browser = playwright.chromium.launch(headless=True)
+    browser = playwright.chromium.launch(headless=True, executable_path=executable)
     try:
         context = browser.new_context(viewport={"width": width, "height": height})
         page = context.new_page()
@@ -177,7 +180,7 @@ def run_viewport_suite(
                 route.fulfill(
                     status=200,
                     headers={"Content-Type": "application/javascript"},
-                    body=COMBINED_TAILWIND_JS,
+                    body=tailwind,
                 )
                 return
 
@@ -186,7 +189,7 @@ def run_viewport_suite(
                     route.fulfill(
                         status=200,
                         headers={"Content-Type": "application/javascript"},
-                        body=TEST_PLOTLY_JS,
+                        body=plotly,
                     )
                 else:
                     route.abort("failed")
@@ -291,6 +294,22 @@ def run_viewport_suite(
 
         # 1. Homepage preserves main SW-09 labels and exposes SW-01B Price Chart link/palette
         page.goto(f"{base_url}/index.html", wait_until="networkidle")
+        # Exercise the real historical example without contacting any issuer.
+        page.locator(".series-picker button").last.click()
+        page.locator(".columns button").last.press("Home")
+        first = page.locator(".reading").inner_text()
+        page.locator(".columns button").first.press("ArrowRight")
+        growth = page.locator(".reading").inner_text()
+        page.locator(".columns button").nth(1).press("End")
+        page.locator(".series-picker button").first.click()
+        final = page.locator(".reading").inner_text()
+        checks.append({
+            "check": f"{name}:historical_chart_and_keyboard",
+            "passed": ("$20.54B" in first and "YoY" not in first and "$25.49B" in growth
+                and "FY2025" in final and "$281.72B" in final and "+14.9%" in final
+                and page.evaluate("document.documentElement.scrollWidth <= innerWidth")),
+            "detail": [first, growth, final],
+        })
         home_text = page.locator("body").inner_text()
         missing_labels = [lbl for lbl in EXPECTED_HOME_LABELS if lbl not in home_text]
         has_price_chart_link = page.locator('a[href="sethistock.html#price-chart"]').count() > 0
@@ -331,6 +350,12 @@ def run_viewport_suite(
         suggestion.click()
         page.wait_for_function("() => document.getElementById('display-ticker')?.textContent?.trim() === 'MSFT'")
         page.wait_for_function("() => document.querySelectorAll('#price-chart.js-plotly-plot svg').length > 0")
+        if plotly != TEST_PLOTLY_JS:
+            page.wait_for_function("""() => {
+                const chart = document.querySelector('#price-chart');
+                const canvas = chart.querySelector('.svg-container');
+                return canvas && chart.clientWidth > 0 && Math.abs(chart.clientWidth - canvas.clientWidth) <= 1;
+            }""")
         page.wait_for_timeout(150)
         ac_state = page.evaluate("""() => ({
             hash: window.location.hash,
@@ -373,6 +398,10 @@ def run_viewport_suite(
         page.locator("#error-banner button", has_text="Retry").click()
         page.wait_for_function("() => document.getElementById('error-banner')?.classList.contains('hidden')")
         page.wait_for_function("() => !(document.getElementById('market-data-status')?.textContent || '').toUpperCase().includes('CACHED')")
+        # Both the banner and the previous timestamp clear before the new response.
+        # Wait for a completed quote rather than reading the temporary "--" price.
+        page.wait_for_function("""() => document.querySelector('#market-data-status')?.dataset.statusMode === 'live'
+            && !document.querySelector('#search-btn')?.hasAttribute('aria-busy')""")
         retry_state = page.evaluate("""() => ({
             price: document.getElementById('display-price')?.textContent?.trim(),
             status: document.getElementById('market-data-status')?.textContent?.trim(),
@@ -397,6 +426,36 @@ def run_viewport_suite(
                 and retry_state["attempts"] == 2
             ),
             "detail": {"cached": cached_state, "retry": retry_state},
+        })
+
+        # Verify geometry, focus and visible values through a real state change.
+        actions = page.locator(".quote-actions button")
+        def geometry():
+            return [x.evaluate("""el => {
+                const rect = el.getBoundingClientRect();
+                return [rect.left + scrollX, rect.top + scrollY, rect.width, rect.height];
+            }""") for x in actions.all()]
+
+        before = geometry()
+        save = page.locator("#watchlist-btn")
+        save.click()
+        page.locator('#watchlist-btn[aria-pressed="true"]').wait_for()
+        after = geometry()
+        save.click()
+        page.locator('#watchlist-btn[aria-pressed="false"]').wait_for()
+        restored = geometry()
+        page.locator("#metrics-tab-0").press("ArrowRight")
+        tech = page.locator("#stat-rsi").is_visible()
+        page.locator("#metrics-tab-1").press("End")
+        risk = page.locator("#stat-beta").is_visible()
+        page.locator("#metrics-tab-2").press("Home")
+        checks.append({
+            "check": f"{name}:save_layout_and_stats_tabs",
+            "passed": (before == after == restored and tech and risk
+                and page.locator("#stat-mkt").is_visible()
+                and not page.locator("#stat-beta").is_visible()
+                and page.evaluate("document.querySelector('.stock-grid').getBoundingClientRect().right <= innerWidth")),
+            "detail": {"before":before, "after":after, "restored":restored, "technical":tech, "risk":risk},
         })
 
         # 4. Ticker switching race: delayed MSFT must never overwrite AAPL
@@ -435,7 +494,7 @@ def run_viewport_suite(
         page.locator("#search-btn").click()
         page.wait_for_function("() => document.getElementById('display-ticker')?.textContent?.trim() === 'NEGF'")
         page.wait_for_function("() => /[-−]5(\\.0)?%/.test((document.getElementById('fcf-trans-stat-margin')?.textContent || '').trim())")
-        page.wait_for_function("() => document.querySelectorAll('#fcf-trans-rev-fcf svg, #fcf-trans-margin svg').length === 2")
+        page.wait_for_function("() => ['#fcf-trans-rev-fcf', '#fcf-trans-margin'].every(el => document.querySelector(el + ' svg'))")
         matched_state = page.evaluate("""() => {
             const rows = Array.from(document.querySelectorAll('#fcf-translation-table-body tr')).map(tr => tr.innerText.replace(/\\s+/g, ' ').trim());
             const marginChart = document.getElementById('fcf-trans-margin');
@@ -542,7 +601,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run SW-21 combined offline preview checks.")
     parser.add_argument("--screenshot-dir", type=pathlib.Path, default=None)
     parser.add_argument("--json-out", type=pathlib.Path, default=None)
+    parser.add_argument("--chromium", help="Path to local Chromium")
+    parser.add_argument("--plotly-js", type=pathlib.Path)
+    parser.add_argument("--tailwind-js", type=pathlib.Path)
     args = parser.parse_args()
+    plotly = args.plotly_js.read_text() if args.plotly_js else TEST_PLOTLY_JS
+    tailwind = args.tailwind_js.read_text() if args.tailwind_js else COMBINED_TAILWIND_JS
+    print("Plotly:", args.plotly_js or "stub", "Tailwind:", args.tailwind_js or "stub")
 
     if args.screenshot_dir:
         args.screenshot_dir.mkdir(parents=True, exist_ok=True)
@@ -558,7 +623,7 @@ def main() -> int:
             for name, width, height in [("desktop_1440", 1440, 900), ("mobile_390", 390, 844)]:
                 results.extend(
                     run_viewport_suite(
-                        playwright, base_url, sw01, sw02, sw13, name, width, height, args.screenshot_dir
+                        playwright, base_url, sw01, sw02, sw13, name, width, height, args.screenshot_dir, args.chromium, plotly, tailwind
                     )
                 )
     finally:
@@ -567,7 +632,8 @@ def main() -> int:
     passed = sum(1 for r in results if r["passed"])
     total = len(results)
     payload = {
-        "stub_notice": "Offline test-only Tailwind CSS and Plotly SVG stubs used; real CDN assets unavailable locally.",
+        "assets": {"plotly": args.plotly_js.name if args.plotly_js else "stub",
+                   "tailwind": args.tailwind_js.name if args.tailwind_js else "stub"},
         "passed": passed,
         "total": total,
         "checks": results,

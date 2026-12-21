@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="SethiWay is a connected financial research and portfolio platform spanning macro analysis, equity research, portfolio management and quantitative risk.">
     <title>SethiWay | Connected Financial Research Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css">
     <style>
         html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=1">
+    <link rel="stylesheet" href="research.css">
+    <link rel="stylesheet" href="hub.css">
+    <script src="company-example.js" defer></script>
     <script src="sethiway-members.js" defer></script>
 </head>
-<body class="bg-gray-50 text-gray-900 font-sans antialiased">
+<body class="hub">
 
     <nav class="site-header" aria-label="SethiWay navigation">
         <div class="site-header__row">
@@ -22,11 +23,16 @@
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
-                <a href="#platform" class="site-header__link">Platform</a>
+                <a href="#platform" class="site-header__link">Tools</a>
+                <a href="#recently-added" class="site-header__link">Examples</a>
                 <a href="#about" class="site-header__link">About</a>
                 <a href="#feedback" class="site-header__link">Feedback</a>
             </div>
             <div class="site-header__actions">
+                <button type="button" id="command-palette-trigger" aria-label="Search platform" aria-haspopup="dialog">
+                    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg>
+                    <span>Search</span> <kbd id="command-shortcut">Ctrl K</kbd>
+                </button>
                 <button type="button" class="site-header__button site-header__menu" popovertarget="site-header-menu">
                     <span class="site-header__menu-label">Menu</span>
                 </button>
@@ -34,7 +40,8 @@
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiWay navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
-                <a href="#platform" class="site-header__mobile-link">Platform</a>
+                <a href="#platform" class="site-header__mobile-link">Tools</a>
+                <a href="#recently-added" class="site-header__mobile-link">Examples</a>
                 <a href="#about" class="site-header__mobile-link">About</a>
                 <a href="#feedback" class="site-header__mobile-link">Feedback</a>
             </div>
@@ -42,300 +49,231 @@
     </nav>
 
     <main id="top">
-        <header class="px-6 lg:px-10 pt-5 sm:pt-6 pb-3 sm:pb-5 bg-gradient-to-b from-white to-gray-50">
-            <div class="max-w-4xl mx-auto text-center">
-                <h1 class="text-4xl md:text-5xl font-black tracking-tight leading-[1.02] text-gray-950">
-                    One connected platform for <span class="text-blue-600">financial research and risk.</span>
-                </h1>
-                <p class="mt-3 text-base md:text-lg text-gray-500 max-w-3xl mx-auto leading-relaxed">
-                    Understand the market. Analyse a stock. Track a portfolio. Test the risk.
-                </p>
-                <div class="mt-3 sm:mt-4 max-w-2xl mx-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-sm text-left">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 px-1 mb-2">
-                        <span class="text-[10px] font-black uppercase tracking-[0.18em] text-gray-500">Quick Launch</span>
-                        <button id="command-palette-trigger" type="button" class="inline-flex items-center gap-2 self-start rounded-lg text-xs font-semibold text-gray-400 transition hover:text-blue-600 sm:self-auto">
-                            Search platform
-                            <kbd id="command-shortcut" class="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-bold text-gray-500">Ctrl K</kbd>
-                        </button>
-                    </div>
-                    <form id="stock-launcher" class="flex flex-col sm:flex-row gap-2">
+        <header class="hero">
+            <div class="hub-width hero-content">
+                <div class="intro">
+                    <h1>Research stocks.<br><span>Understand risk.</span></h1>
+                    <p>Look inside a business, follow the economy and see how each holding shapes your portfolio.</p>
+                    <form id="stock-launcher" role="search" aria-label="Company research">
                         <label for="launcher-ticker" class="sr-only">Company or ticker</label>
-                        <div class="relative min-w-0 flex-1">
-                            <input id="launcher-ticker" name="ticker" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Company or ticker, e.g. Microsoft or MSFT" aria-autocomplete="list" aria-controls="launcher-suggestions" aria-expanded="false" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100">
-                            <div id="launcher-suggestions" class="hidden absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl" role="listbox" aria-label="Company suggestions"></div>
-                        </div>
-                        <button type="submit" class="shrink-0 rounded-xl bg-gray-900 px-5 py-3 text-sm font-black text-white transition hover:bg-blue-600">Open in SethiStock →</button>
+                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16.5 16.5 5 5"/></svg>
+                        <input id="launcher-ticker" name="ticker" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Search a company or ticker" role="combobox" aria-autocomplete="list" aria-controls="launcher-suggestions" aria-expanded="false">
+                        <div id="launcher-suggestions" class="hidden" role="listbox" aria-label="Company suggestions"></div>
+                        <button type="submit" aria-label="Analyse in SethiStock"><span>Analyse</span> <span aria-hidden="true">→</span></button>
                     </form>
-                    <div id="hub-watchlist" class="hidden mt-2 items-center gap-2 px-1 text-xs">
-                        <span class="shrink-0 font-medium text-gray-400">Watchlist:</span>
-                        <div id="hub-watchlist-items" class="flex min-w-0 flex-wrap gap-1.5"></div>
+                    <p id="launcher-error" class="hidden" role="alert">Choose a company or enter a valid ticker.</p>
+                    <div class="try-tickers">
+                        <span>Try</span>
+                        <a href="sethistock.html?ticker=MSFT">MSFT</a>
+                        <a href="sethistock.html?ticker=AAPL">AAPL</a>
+                        <a href="sethistock.html?ticker=NVDA">NVDA</a>
+                        <a href="sethistock.html?ticker=AMZN">AMZN</a>
                     </div>
-                    <div id="hub-continue" class="hidden mt-2 items-center gap-2 px-1 text-xs">
-                        <span class="shrink-0 font-medium text-gray-400">Continue:</span>
-                        <a id="hub-continue-link" href="#" class="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 font-bold text-blue-700 transition hover:border-blue-200 hover:bg-blue-100">
-                            <span id="hub-continue-label" class="truncate"></span>
-                            <span aria-hidden="true">→</span>
-                        </a>
+                    <div id="hub-watchlist" class="hidden"><span>Watchlist</span><div id="hub-watchlist-items"></div></div>
+                    <div id="hub-continue" class="hidden">
+                        <span>Continue</span>
+                        <a id="hub-continue-link" href="#"><span id="hub-continue-label"></span> <span aria-hidden="true">→</span></a>
                     </div>
-                    <p id="launcher-error" class="hidden mt-2 px-1 text-xs font-semibold text-red-600">Choose a company or enter a valid ticker.</p>
                 </div>
+
+                <section class="company-example" aria-labelledby="example-name">
+                    <div class="company-head">
+                        <span class="ms-mark" aria-hidden="true"></span>
+                        <h2 id="example-name">Microsoft <span>MSFT</span></h2>
+                        <a href="sethistock.html?ticker=MSFT" aria-label="Open Microsoft in SethiStock">View stock <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <div class="series-picker" role="group" aria-label="Annual financial measure">
+                        <button type="button" aria-pressed="true">Revenue</button>
+                        <button type="button" aria-pressed="false">Operating income</button>
+                        <button type="button" aria-pressed="false">Net income</button>
+                    </div>
+                    <div class="reading">
+                        <strong>$281.72B</strong><span>+14.9% YoY</span><small>FY2025</small>
+                    </div>
+                    <div class="chart-body">
+                        <div class="scale" aria-hidden="true"></div>
+                        <div class="columns" role="group" aria-label="Financial years 2016 to 2025"></div>
+                    </div>
+                    <div class="source-line">
+                        <span>Historical example · USD</span>
+                        <a href="https://www.microsoft.com/investor/reports/ar25/index.html" target="_blank" rel="noopener noreferrer">Annual report ↗</a>
+                    </div>
+                </section>
             </div>
         </header>
-
-
-        <section id="platform" class="px-6 lg:px-10 pt-1 pb-8 bg-gray-50">
-            <div class="max-w-[1720px] mx-auto">
-                <div class="mb-3">
-                    <h2 class="text-2xl md:text-3xl font-black">Four tools. One connected workflow.</h2>
-                </div>
-
-                <div id="workflow" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5">
-                    <div class="flex flex-col">
-                        <div class="h-8 flex items-center px-1 mb-1.5">
-                            <div class="flex items-center w-[130px] shrink-0">
-                                <span class="text-3xl leading-none font-black tracking-tighter text-red-500">01</span>
-                                <span class="ml-3 text-xs font-black uppercase tracking-[0.18em] text-gray-500">Macro</span>
-                            </div>
-                            <svg class="hidden xl:block flex-1 h-3 ml-4 overflow-visible translate-y-[2px]" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0 5 H98 M93.5 1.2 L98 5 L93.5 8.8" fill="none" stroke="#d1d5db" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <article class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-300 flex flex-col flex-grow">
-                            <div class="min-h-[72px] sm:min-h-[88px] bg-gray-900 flex items-center justify-between gap-2 px-4 py-2 text-white">
-                                <span class="text-[22px] sm:text-2xl xl:text-[26px] 2xl:text-3xl leading-tight font-black tracking-tighter">SETHI<span class="text-red-500">MACRO.</span></span>
-                                <span class="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-700">Live</span>
-                            </div>
-                            <div class="flex flex-grow flex-col gap-4 p-4 sm:py-6 min-[1400px]:px-5">
-                                <div class="flex-grow space-y-1.5">
-                                    <h3 class="text-lg/6 min-[1400px]:text-xl/6 font-black tracking-tight text-gray-900">What’s moving markets?</h3>
-                                    <p class="text-sm leading-snug min-[1400px]:leading-relaxed text-gray-600">Track economic releases, central banks and market conditions.</p>
-                                </div>
-                                <div class="space-y-2">
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <a href="sethimacro.html#job-market" class="px-1.5 py-1 text-[11px] font-semibold text-red-600 bg-red-50 rounded border border-red-100 hover:bg-red-100 transition" title="Open the Job Market section">Job Market</a>
-                                        <a href="sethimacro.html#inflation-rates" class="px-1.5 py-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 rounded border border-emerald-100 hover:bg-emerald-100 transition" title="Open Inflation &amp; Rates">Inflation &amp; Rates</a>
-                                        <a href="sethimacro.html#currencies" class="px-1.5 py-1 text-[11px] font-semibold text-purple-600 bg-purple-50 rounded border border-purple-100 hover:bg-purple-100 transition" title="Open the Currencies section">Currencies</a>
-                                    </div>
-                                    <a href="sethimacro.html" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" title="Open SethiMacro">Explore the economy →</a>
-                                </div>
-                            </div>
-                        </article>
+        <section id="platform" class="hub-width" aria-labelledby="tool-heading">
+            <h2 id="tool-heading">Research tools</h2>
+            <div id="workflow">
+                <article class="tool tool-macro">
+                    <div class="tool-art" aria-hidden="true">
+                        <svg class="tool-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>
+                        <svg class="tool-curve" viewBox="0 0 184 72"><defs><linearGradient id="macro-fill" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path d="M-4 56L13 50 26 55 40 37 51 41 66 18 78 25 87 10 99 27 110 24 122 38 143 16 152 22 164 14 173 19 191 2V80H-4" fill="url(#macro-fill)"/>
+<path d="M-4 56L13 50 26 55 40 37 51 41 66 18 78 25 87 10 99 27 110 24 122 38 143 16 152 22 164 14 173 19 191 2"/>
+<path d="M-5 64 Q26 30 56 52T116 43T189 31" opacity=".46" stroke-dasharray="3 4"/></svg>
                     </div>
-
-                    <div class="flex flex-col">
-                        <div class="h-8 flex items-center px-1 mb-1.5">
-                            <div class="flex items-center w-[130px] shrink-0">
-                                <span class="text-3xl leading-none font-black tracking-tighter text-emerald-500">02</span>
-                                <span class="ml-3 text-xs font-black uppercase tracking-[0.18em] text-gray-500">Stock</span>
-                            </div>
-                            <svg class="hidden xl:block flex-1 h-3 ml-4 overflow-visible translate-y-[2px]" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0 5 H98 M93.5 1.2 L98 5 L93.5 8.8" fill="none" stroke="#d1d5db" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <article class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-300 flex flex-col flex-grow">
-                            <div class="min-h-[72px] sm:min-h-[88px] bg-gray-900 flex items-center justify-between gap-2 px-4 py-2 text-white">
-                                <span class="text-[22px] sm:text-2xl xl:text-[26px] 2xl:text-3xl leading-tight font-black tracking-tighter">SETHI<span class="text-green-500">STOCK.</span></span>
-                                <span class="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-700">Live</span>
-                            </div>
-                            <div class="flex flex-grow flex-col gap-4 p-4 sm:py-6 min-[1400px]:px-5">
-                                <div class="flex-grow space-y-1.5">
-                                    <h3 class="text-lg/6 min-[1400px]:text-xl/6 font-black tracking-tight text-gray-900">What is this business worth?</h3>
-                                    <p class="text-sm leading-snug min-[1400px]:leading-relaxed text-gray-600">Explore company fundamentals, price history and valuation.</p>
-                                </div>
-                                <div class="space-y-2">
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <a href="sethistock.html#key-metrics" class="px-1.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 rounded border border-blue-100 hover:bg-blue-100 transition" title="Open SethiStock key metrics">Key Metrics</a>
-                                        <a href="sethistock.html#price-chart" class="px-1.5 py-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 rounded border border-emerald-100 hover:bg-emerald-100 transition" title="Open SethiStock Price Chart">Price Chart</a>
-                                        <a href="sethistock.html#valuation" class="px-1.5 py-1 text-[11px] font-semibold text-purple-600 bg-purple-50 rounded border border-purple-100 hover:bg-purple-100 transition" title="Open SethiStock valuations">Valuations</a>
-                                    </div>
-                                    <a href="sethistock.html" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" title="Open SethiStock">Research a company →</a>
-                                </div>
-                            </div>
-                        </article>
+                    <h3>SethiMacro</h3>
+                    <p>Follow inflation, interest rates and the jobs market.</p>
+                    <div class="shortcuts"><a href="sethimacro.html#job-market" title="Open the Job Market section">Job Market</a> <a href="sethimacro.html#inflation-rates" title="Open Inflation &amp; Rates">Inflation &amp; Rates</a> <a href="sethimacro.html#currencies" title="Open the Currencies section">Currencies</a></div>
+                    <a href="sethimacro.html" title="Open SethiMacro">Explore the economy →</a>
+                </article>
+                <article class="tool tool-stock">
+                    <div class="tool-art" aria-hidden="true">
+                        <svg class="tool-icon" viewBox="0 0 24 24"><path d="M5 3v4m0 8v4M12 5v5m0 8v3M19 2v3m0 7v4"/><rect x="3" y="7" width="4" height="8" rx=".6"/><rect x="10" y="10" width="4" height="8" rx=".6"/><rect x="17" y="5" width="4" height="7" rx=".6"/></svg>
+                        <svg class="tool-curve" viewBox="0 0 184 72"><path d="M7 47v25" opacity=".8"/><rect x="3" y="53" width="8" height="13" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M21 39v27" opacity=".8"/><rect x="17" y="45" width="8" height="15" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M35 35v24" opacity=".8"/><rect x="31" y="41" width="8" height="12" rx="1" stroke="none" fill="currentColor" opacity="0.45"/><path d="M49 30v20" opacity=".8"/><rect x="45" y="36" width="8" height="8" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M63 22v26" opacity=".8"/><rect x="59" y="28" width="8" height="14" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M77 26v29" opacity=".8"/><rect x="73" y="32" width="8" height="17" rx="1" stroke="none" fill="currentColor" opacity="0.45"/><path d="M91 36v19" opacity=".8"/><rect x="87" y="42" width="8" height="7" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M105 19v26" opacity=".8"/><rect x="101" y="25" width="8" height="14" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M119 8v29" opacity=".8"/><rect x="115" y="14" width="8" height="17" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M133 12v22" opacity=".8"/><rect x="129" y="18" width="8" height="10" rx="1" stroke="none" fill="currentColor" opacity="0.45"/><path d="M147 20v20" opacity=".8"/><rect x="143" y="26" width="8" height="8" rx="1" stroke="none" fill="currentColor" opacity="0.45"/><path d="M161 12v24" opacity=".8"/><rect x="157" y="18" width="8" height="12" rx="1" stroke="none" fill="currentColor" opacity="1"/><path d="M175 3v27" opacity=".8"/><rect x="171" y="9" width="8" height="15" rx="1" stroke="none" fill="currentColor" opacity="1"/></svg>
                     </div>
-
-                    <div class="flex flex-col">
-                        <div class="h-8 flex items-center px-1 mb-1.5">
-                            <div class="flex items-center w-[130px] shrink-0">
-                                <span class="text-3xl leading-none font-black tracking-tighter text-amber-500">03</span>
-                                <span class="ml-3 text-xs font-black uppercase tracking-[0.18em] text-gray-500">Portfolio</span>
-                            </div>
-                            <svg class="hidden xl:block flex-1 h-3 ml-4 overflow-visible translate-y-[2px]" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0 5 H98 M93.5 1.2 L98 5 L93.5 8.8" fill="none" stroke="#d1d5db" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <article class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-300 flex flex-col flex-grow">
-                            <div class="min-h-[72px] sm:min-h-[88px] bg-gray-900 flex items-center justify-between gap-2 px-4 py-2 text-white">
-                                <span class="text-[22px] sm:text-2xl xl:text-[26px] 2xl:text-3xl leading-tight font-black tracking-tighter">SETHI<span class="text-yellow-500">PORTFOLIO.</span></span>
-                                <span class="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-700">Live</span>
-                            </div>
-                            <div class="flex flex-grow flex-col gap-4 p-4 sm:py-6 min-[1400px]:px-5">
-                                <div class="flex-grow space-y-1.5">
-                                    <h3 class="text-lg/6 min-[1400px]:text-xl/6 font-black tracking-tight text-gray-900">How is your portfolio doing?</h3>
-                                    <p class="text-sm leading-snug min-[1400px]:leading-relaxed text-gray-600">Track holdings, benchmark performance, exposures and rebalances.</p>
-                                </div>
-                                <div class="space-y-2">
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <a href="sethiportfolio.html#performance" class="px-1.5 py-1 text-[11px] font-semibold text-amber-700 bg-amber-50 rounded border border-amber-100 hover:bg-amber-100 transition" title="Open portfolio performance">Performance</a>
-                                        <a href="sethiportfolio.html#portfolio-lab" class="px-1.5 py-1 text-[11px] font-semibold text-fuchsia-600 bg-fuchsia-50 rounded border border-fuchsia-100 hover:bg-fuchsia-100 transition" title="Open Portfolio Lab">Portfolio Lab</a>
-                                        <a href="sethiportfolio.html#decisions" class="px-1.5 py-1 text-[11px] font-semibold text-teal-700 bg-teal-50 rounded border border-teal-100 hover:bg-teal-100 transition" title="Open investment decisions">Decisions</a>
-                                    </div>
-                                    <a href="sethiportfolio.html" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" title="Open SethiPortfolio">Track a portfolio →</a>
-                                </div>
-                            </div>
-                        </article>
+                    <h3>SethiStock</h3>
+                    <p>Compare financial results and estimate fair value.</p>
+                    <div class="shortcuts"><a href="sethistock.html#key-metrics" title="Open SethiStock key metrics">Key Metrics</a> <a href="sethistock.html#price-chart" title="Open SethiStock Price Chart">Price Chart</a> <a href="sethistock.html#valuation" title="Open SethiStock valuations">Valuations</a></div>
+                    <a href="sethistock.html" title="Open SethiStock">Research a company →</a>
+                </article>
+                <article class="tool tool-portfolio">
+                    <div class="tool-art" aria-hidden="true">
+                        <svg class="tool-icon" viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z"/></svg>
+                        <svg class="tool-curve" viewBox="0 0 184 72"><g transform="translate(138 36) rotate(-90)" stroke-width="14" style="stroke-linecap:butt">
+                            <circle r="28" stroke-dasharray="77 180"/>
+                            <circle r="28" stroke-dasharray="52 180" stroke-dashoffset="-80" opacity=".65"/>
+                            <circle r="28" stroke-dasharray="38 180" stroke-dashoffset="-135" opacity=".32"/>
+                        </g>
+                        <g stroke-width="6">
+                            <path d="M26 20h57"/><path d="M26 36h39" opacity=".65"/><path d="M26 52h22" opacity=".32"/>
+                        </g></svg>
                     </div>
-
-                    <div class="flex flex-col">
-                        <div class="h-8 flex items-center px-1 mb-1.5">
-                            <div class="flex items-center w-[130px] shrink-0">
-                                <span class="text-3xl leading-none font-black tracking-tighter text-blue-500">04</span>
-                                <span class="ml-3 text-xs font-black uppercase tracking-[0.18em] text-gray-500">Quant</span>
-                            </div>
-                        </div>
-                        <article class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-300 flex flex-col flex-grow">
-                            <div class="min-h-[72px] sm:min-h-[88px] bg-gray-900 flex items-center justify-between gap-2 px-4 py-2 text-white">
-                                <span class="text-[22px] sm:text-2xl xl:text-[26px] 2xl:text-3xl leading-tight font-black tracking-tighter">SETHI<span class="text-blue-500">QUANT.</span></span>
-                                <span class="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-700">Live</span>
-                            </div>
-                            <div class="flex flex-grow flex-col gap-4 p-4 sm:py-6 min-[1400px]:px-5">
-                                <div class="flex-grow space-y-1.5">
-                                    <h3 class="text-lg/6 min-[1400px]:text-xl/6 font-black tracking-tight text-gray-900">What does the risk look like?</h3>
-                                    <p class="text-sm leading-snug min-[1400px]:leading-relaxed text-gray-600">Price options, test strategies, optimise weights and measure risk.</p>
-                                </div>
-                                <div class="space-y-2">
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <a href="sethiquant.html#section-options" class="px-1.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 rounded border border-blue-100 hover:bg-blue-100 transition" title="Open Options Valuation">Options</a>
-                                        <a href="sethiquant.html#section-backtest" class="px-1.5 py-1 text-[11px] font-semibold text-purple-600 bg-purple-50 rounded border border-purple-100 hover:bg-purple-100 transition" title="Open Strategy Backtest">Backtesting</a>
-                                        <a href="sethiquant.html#section-var" class="px-1.5 py-1 text-[11px] font-semibold text-gray-700 bg-gray-100 rounded border border-gray-200 hover:bg-gray-200 transition" title="Open Market Risk Lab">Market Risk Lab</a>
-                                    </div>
-                                    <a href="sethiquant.html" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" title="Open SethiQuant">Test portfolio risk →</a>
-                                </div>
-                            </div>
-                        </article>
+                    <h3>SethiPortfolio</h3>
+                    <p>Track returns, exposures and investment decisions.</p>
+                    <div class="shortcuts"><a href="sethiportfolio.html#performance" title="Open portfolio performance">Performance</a> <a href="sethiportfolio.html#portfolio-lab" title="Open Portfolio Lab">Portfolio Lab</a> <a href="sethiportfolio.html#decisions" title="Open investment decisions">Decisions</a></div>
+                    <a href="sethiportfolio.html" title="Open SethiPortfolio">Track a portfolio →</a>
+                </article>
+                <article class="tool tool-quant">
+                    <div class="tool-art" aria-hidden="true">
+                        <svg class="tool-icon" viewBox="0 0 24 24"><path d="M2 17c6 0 5-13 10-13s4 13 10 13M3 20h18m-9-8v2m0 3v1"/></svg>
+                        <svg class="tool-curve" viewBox="0 0 184 72"><defs><linearGradient id="quant-fill" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path d="M0 67C65 67 57 10 98 10S132 67 190 67V70H0Z" fill="url(#quant-fill)" stroke="none"/><path d="M0 67C65 67 57 10 98 10S132 67 190 67"/><path d="M0 67C54 67 44 25 81 25S111 67 190 67" opacity=".5"/><path d="M98 9V69M59 38V68M137 38V68" stroke-dasharray="2 4" opacity=".65"/></svg>
                     </div>
-                </div>
+                    <h3>SethiQuant</h3>
+                    <p>Stress-test positions and measure potential losses.</p>
+                    <div class="shortcuts"><a href="sethiquant.html#section-options" title="Open Options Valuation">Options</a> <a href="sethiquant.html#section-backtest" title="Open Strategy Backtest">Backtesting</a> <a href="sethiquant.html#section-var" title="Open Market Risk Lab">Market Risk Lab</a></div>
+                    <a href="sethiquant.html" title="Open SethiQuant">Test portfolio risk →</a>
+                </article>
             </div>
         </section>
 
-        <section id="recently-added" aria-labelledby="explore-title" class="px-6 lg:px-10 pb-10 sm:pb-14 bg-gray-50">
-            <div class="max-w-[1720px] mx-auto border-t border-gray-200 pt-7 sm:pt-9">
-                <h2 id="explore-title" class="text-2xl md:text-3xl font-black tracking-tight text-gray-950">Try it with an example</h2>
-                <div class="mt-4 grid grid-cols-1 divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
-                    <a href="sethistock.html?ticker=MSFT" class="block p-5 transition hover:bg-emerald-50 focus-visible:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 sm:p-6">
-                        <p class="text-sm font-bold text-emerald-700">SethiStock</p>
-                        <h3 class="mt-2 text-xl font-black tracking-tight text-gray-950">Research Microsoft</h3>
-                        <p class="mt-2 text-base leading-relaxed text-gray-600">Start with MSFT and explore its financials, valuation and operating drivers.</p>
+        <section class="hub-width" id="recently-added" aria-labelledby="explore-title">
+            <div>
+                <h2 id="explore-title">Try an example</h2>
+                <div>
+                    <a href="sethistock.html?ticker=MSFT">
+                        <p>SethiStock</p>
+                        <h3>Research Microsoft</h3>
+                        <p>Start with MSFT and explore its financials, valuation and operating drivers.</p>
                     </a>
-                    <a href="sethiportfolio.html#attribution" class="block p-5 transition hover:bg-amber-50 focus-visible:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-700 sm:p-6">
-                        <p class="text-sm font-bold text-amber-700">SethiPortfolio</p>
-                        <h3 class="mt-2 text-xl font-black tracking-tight text-gray-950">See what moved a portfolio</h3>
-                        <p class="mt-2 text-base leading-relaxed text-gray-600">Break down portfolio returns and see which holdings contributed most.</p>
+                    <a href="sethiportfolio.html#attribution">
+                        <p>SethiPortfolio</p>
+                        <h3>See what moved a portfolio</h3>
+                        <p>Break down portfolio returns and see which holdings contributed most.</p>
                     </a>
-                    <a href="sethiquant.html#section-var" class="block p-5 transition hover:bg-blue-50 focus-visible:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 sm:p-6">
-                        <p class="text-sm font-bold text-blue-700">SethiQuant</p>
-                        <h3 class="mt-2 text-xl font-black tracking-tight text-gray-950">Stress-test an allocation</h3>
-                        <p class="mt-2 text-base leading-relaxed text-gray-600">Use the Market Risk Lab to see how a portfolio might respond to a market shock.</p>
+                    <a href="sethiquant.html#section-var">
+                        <p>SethiQuant</p>
+                        <h3>Stress-test an allocation</h3>
+                        <p>Use the Market Risk Lab to see how a portfolio might respond to a market shock.</p>
                     </a>
                 </div>
             </div>
         </section>
 
-        <section id="about" aria-labelledby="about-title" class="border-y border-gray-200 bg-white px-6 py-10 sm:py-14 lg:px-10">
-            <div class="mx-auto grid max-w-5xl items-center gap-6 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
-                <div class="aspect-square w-36 overflow-hidden rounded-full bg-gray-100 sm:w-full">
-                    <img src="profile.jpg?v=2" alt="Sanchit Sethi" width="400" height="400" class="h-full w-full scale-[1.1] object-cover" loading="lazy" decoding="async">
+        <section id="about" aria-labelledby="about-title">
+            <div>
+                <div>
+                    <img src="profile.jpg?v=2" alt="Sanchit Sethi" width="400" height="400" loading="lazy" decoding="async">
                 </div>
                 <div>
-                    <h2 id="about-title" class="text-3xl font-black tracking-tight text-gray-950 md:text-4xl">Hi, I’m Sanchit.</h2>
-                    <p class="mt-3 text-base leading-relaxed text-gray-600">I study MORSE at the University of Warwick. I started SethiWay because I kept switching between spreadsheets and separate models to answer one question about a stock or portfolio.</p>
-                    <p class="mt-3 text-base leading-relaxed text-gray-600">I wanted to follow an idea from the initial research through to what it would do to a portfolio, and test how it might hold up when markets move.</p>
-                    <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-bold text-gray-900 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Connect on LinkedIn</a>
+                    <h2 id="about-title">Hi, I’m Sanchit.</h2>
+                    <p>I study MORSE at the University of Warwick. I started SethiWay because I kept switching between spreadsheets and separate models to answer one question about a stock or portfolio.</p>
+                    <p>I wanted to follow an idea from the initial research through to what it would do to a portfolio, and test how it might hold up when markets move.</p>
+                    <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a>
                 </div>
             </div>
         </section>
 
-        <section id="feedback" aria-labelledby="feedback-title" class="bg-gray-50 px-6 py-10 sm:py-14 lg:px-10">
-            <div class="mx-auto grid max-w-5xl gap-6 rounded-2xl bg-gray-950 p-5 text-white sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+        <section id="feedback" aria-labelledby="feedback-title">
+            <div>
                 <div>
-                    <h2 id="feedback-title" class="text-2xl font-black tracking-tight md:text-3xl">Help improve SethiWay</h2>
-                    <p class="mt-3 text-base leading-relaxed text-gray-300">Found a bug, have a feature idea or want to work together? Send me a note.</p>
+                    <h2 id="feedback-title">Help improve SethiWay</h2>
+                    <p>Found a bug, have a feature idea or want to work together? Send me a note.</p>
                 </div>
                 <div>
-                    <form id="idea-form" class="space-y-4">
+                    <form id="idea-form">
                         <input type="hidden" name="access_key" value="cd2ce7dc-37bf-4573-9c3b-680d8ccf17aa">
                         <input type="hidden" name="subject" value="New SethiWay feedback submission">
                         <input type="checkbox" name="botcheck" style="display:none">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div><label for="name" class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Name</label><input id="name" name="name" type="text" required class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500" autocomplete="name"></div>
-                            <div><label for="email" class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Email</label><input id="email" name="email" type="email" required class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500" autocomplete="email"></div>
+                        <div>
+                            <div><label for="name">Name</label><input id="name" name="name" type="text" required autocomplete="name"></div>
+                            <div><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
                         </div>
-                        <div><label for="message" class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Message</label><textarea id="message" name="message" required rows="4" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500 resize-y" placeholder="Tell me what you have in mind"></textarea></div>
-                        <button type="submit" class="min-h-11 w-full rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:opacity-70 sm:w-auto">Send feedback</button>
-                        <p id="feedback-error" role="alert" class="hidden text-sm text-red-300">Couldn’t send your message. Please try again.</p>
+                        <div><label for="message">Message</label><textarea id="message" name="message" required rows="4" placeholder="Tell me what you have in mind"></textarea></div>
+                        <button type="submit">Send feedback</button>
+                        <p id="feedback-error" role="alert" class="hidden">Couldn’t send your message. Please try again.</p>
                     </form>
-                    <div id="success-message" tabindex="-1" class="hidden py-4">
-                        <div class="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto text-xl font-black">✓</div>
-                        <h3 class="text-xl font-black mt-4">Message sent.</h3>
-                        <p class="text-gray-400 mt-2">Thanks. I’ll take a look.</p>
+                    <div id="success-message" tabindex="-1" class="hidden">
+                        <div>✓</div>
+                        <h3>Message sent.</h3>
+                        <p>Thanks. I’ll take a look.</p>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <div id="command-palette" class="hidden fixed inset-0 z-[110] items-start justify-center bg-gray-950/45 px-4 pt-[12vh] backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="command-palette-title">
-        <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-            <div class="border-b border-gray-100 p-3">
-                <div class="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3">
-                    <svg class="h-5 w-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"></path></svg>
+    <div id="command-palette" class="hidden" role="dialog" aria-modal="true" aria-labelledby="command-palette-title">
+        <div>
+            <div>
+                <div>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"></path></svg>
                     <label id="command-palette-title" for="command-palette-input" class="sr-only">Search SethiWay</label>
-                    <input id="command-palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search tools, sections or enter a ticker" class="min-w-0 flex-1 bg-transparent text-sm font-semibold text-gray-900 outline-none placeholder:font-medium placeholder:text-gray-400">
-                    <kbd class="rounded-md border border-gray-200 bg-white px-2 py-1 text-[10px] font-bold text-gray-400">Esc</kbd>
+                    <input id="command-palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search tools, sections or enter a ticker">
+                    <kbd>Esc</kbd>
                 </div>
             </div>
-            <div id="command-palette-results" class="max-h-[52vh] overflow-y-auto p-2"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-4 py-2.5 text-[10px] font-semibold text-gray-400">
+            <div id="command-palette-results"></div>
+            <div>
                 <span>Type a ticker to open it in SethiStock.</span>
-                <span class="hidden sm:inline">↑ ↓ move · Enter open · Esc close</span>
+                <span class="keyboard-guide">↑ ↓ move · Enter open · Esc close</span>
             </div>
         </div>
     </div>
 
-    <div id="login-modal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-gray-950/55 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
-        <div class="relative w-full max-w-md rounded-2xl border border-gray-200 bg-white p-7 shadow-2xl">
-            <button type="button" onclick="closeAdminModal()" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-900" aria-label="Close sign in">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    <div id="login-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+        <div>
+            <button type="button" onclick="closeAdminModal()" aria-label="Close sign in">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
-            <div class="pr-10">
-                <p class="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600">Admin Access</p>
-                <h2 id="admin-login-title" class="mt-1 text-2xl font-black text-gray-950">Sign in to the dashboard</h2>
-                <p class="mt-2 text-sm leading-relaxed text-gray-500">Enter the admin credentials to open the telemetry dashboard.</p>
+            <div>
+                <p>Admin Access</p>
+                <h2 id="admin-login-title">Sign in to the dashboard</h2>
+                <p>Enter the admin credentials to open the telemetry dashboard.</p>
             </div>
-            <form id="admin-login-form" class="mt-6 space-y-4">
+            <form id="admin-login-form">
                 <div>
-                    <label for="portal-user" class="mb-1.5 block text-xs font-bold text-gray-500">Username</label>
-                    <input type="text" id="portal-user" autocomplete="username" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100" placeholder="Username">
+                    <label for="portal-user">Username</label>
+                    <input type="text" id="portal-user" autocomplete="username" placeholder="Username">
                 </div>
                 <div>
-                    <label for="portal-pass" class="mb-1.5 block text-xs font-bold text-gray-500">Master password</label>
-                    <input type="password" id="portal-pass" autocomplete="current-password" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100" placeholder="Password">
+                    <label for="portal-pass">Master password</label>
+                    <input type="password" id="portal-pass" autocomplete="current-password" placeholder="Password">
                 </div>
-                <p id="portal-error" class="hidden text-xs font-semibold text-red-600">Those admin details are not recognised.</p>
-                <button type="submit" class="w-full rounded-xl bg-gray-900 px-5 py-3 text-sm font-black text-white transition hover:bg-blue-600">Open Dashboard</button>
+                <p id="portal-error" class="hidden">Those admin details are not recognised.</p>
+                <button type="submit">Open Dashboard</button>
             </form>
         </div>
     </div>
 
-    <footer class="bg-gray-950 text-white px-6 lg:px-10 py-10">
-        <div class="max-w-[1720px] mx-auto flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
-            <div><img src="logo.png" alt="SethiWay" class="h-8 w-auto opacity-90"><p class="text-xs text-gray-500 mt-3">Finance · Maths · Engineering</p></div>
-            <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-gray-400">
-                <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">LinkedIn</a>
-                <a href="privacy.html" class="hover:text-white transition">Privacy</a>
-                <a href="terms.html" class="hover:text-white transition">Terms</a>
+    <footer>
+        <div>
+            <div><img src="logo.png" alt="SethiWay"><p>Finance · Maths · Engineering</p></div>
+            <div>
+                <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="privacy.html">Privacy</a>
+                <a href="terms.html">Terms</a>
             </div>
-            <p class="text-xs text-gray-500">© 2026 SethiWay. Made in the UK.</p>
+            <p>© 2026 SethiWay. Made in the UK.</p>
         </div>
     </footer>
 
@@ -370,12 +308,6 @@
         { tool: 'SethiQuant', label: 'Market Risk Lab', detail: 'VaR, stress tests and risk attribution', href: 'sethiquant.html#section-var', keywords: 'market risk var stress correlation attribution' }
     ];
 
-    const commandToolTone = {
-        SethiMacro: 'text-red-600 bg-red-50 border-red-100',
-        SethiStock: 'text-emerald-700 bg-emerald-50 border-emerald-100',
-        SethiPortfolio: 'text-amber-700 bg-amber-50 border-amber-100',
-        SethiQuant: 'text-blue-700 bg-blue-50 border-blue-100'
-    };
 
     function commandSearchText(command) {
         return `${command.tool} ${command.label} ${command.detail} ${command.keywords || ''}`.toLowerCase();
@@ -408,7 +340,6 @@
 
         if (!visibleCommands.length) {
             const empty = document.createElement('p');
-            empty.className = 'px-4 py-8 text-center text-sm font-semibold text-gray-400';
             empty.textContent = 'No matching tool or section.';
             commandPaletteResults.appendChild(empty);
             return;
@@ -418,30 +349,31 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.dataset.index = String(index);
-            button.className = `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${index === commandSelection ? 'bg-gray-100' : 'hover:bg-gray-50'}`;
+            button.classList.toggle('active', index === commandSelection);
 
             const badge = document.createElement('span');
-            badge.className = `shrink-0 rounded-md border px-2 py-1 text-[9px] font-black uppercase tracking-wider ${commandToolTone[command.tool] || 'text-gray-600 bg-gray-50 border-gray-200'}`;
             badge.textContent = command.tool.replace('Sethi', '');
 
             const copy = document.createElement('span');
-            copy.className = 'min-w-0 flex-1';
             const title = document.createElement('span');
-            title.className = 'block truncate text-sm font-black text-gray-900';
             title.textContent = command.label;
             const detail = document.createElement('span');
-            detail.className = 'mt-0.5 block truncate text-xs text-gray-400';
             detail.textContent = command.detail;
             copy.append(title, detail);
 
             const arrow = document.createElement('span');
-            arrow.className = 'shrink-0 text-sm font-bold text-gray-300';
             arrow.textContent = '→';
             button.append(badge, copy, arrow);
-            button.addEventListener('mouseenter', () => { commandSelection = index; });
+            button.addEventListener('pointermove', () => {
+                if (commandSelection === index) return;
+                commandSelection = index;
+                commandPaletteResults.querySelector('.active')?.classList.remove('active');
+                button.classList.add('active');
+            });
             button.addEventListener('click', () => openCommand(index));
             commandPaletteResults.appendChild(button);
         });
+        commandPaletteResults.querySelector('.active')?.scrollIntoView({block:'nearest'});
     }
 
     function openCommand(index = commandSelection) {
@@ -451,6 +383,7 @@
     }
 
     function openCommandPalette() {
+        hideLauncherSuggestions();
         commandPalette.classList.remove('hidden');
         commandPalette.classList.add('flex');
         commandPaletteInput.value = '';
@@ -462,6 +395,7 @@
     function closeCommandPalette() {
         commandPalette.classList.add('hidden');
         commandPalette.classList.remove('flex');
+        commandPaletteTrigger.focus({preventScroll: true});
     }
 
     commandShortcut.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
@@ -494,6 +428,23 @@
             else closeCommandPalette();
         } else if (event.key === 'Escape' && !commandPalette.classList.contains('hidden')) {
             closeCommandPalette();
+        }
+    });
+
+    // Keep keyboard navigation inside the open overlay.
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const dialog = document.querySelector('[aria-modal="true"]:not(.hidden)');
+        if (!dialog) return;
+        const fields = dialog.querySelectorAll('input:not([type="hidden"]),button:not([disabled])');
+        const first = fields[0], last = fields[fields.length - 1];
+        if (!fields.length) return;
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
         }
     });
 
@@ -556,6 +507,7 @@
         launcherSuggestionItems = [];
         launcherSuggestionSelection = -1;
         launcherTicker.setAttribute('aria-expanded', 'false');
+        launcherTicker.removeAttribute('aria-activedescendant');
     }
 
     function openLauncherTicker(ticker, source = 'hub-company-search') {
@@ -576,27 +528,26 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.setAttribute('role', 'option');
-            button.className = `flex w-full items-center gap-3 px-4 py-3 text-left transition ${index === launcherSuggestionSelection ? 'bg-blue-50' : 'hover:bg-gray-50'}`;
+            button.id = 'launcher-option-' + index;
+            button.setAttribute('aria-selected', String(index === launcherSuggestionSelection));
 
             const symbol = document.createElement('span');
-            symbol.className = 'w-20 shrink-0 text-sm font-black text-gray-900';
             symbol.textContent = item.symbol;
 
             const name = document.createElement('span');
-            name.className = 'min-w-0 flex-1 truncate text-sm text-gray-500';
             name.textContent = item.name || 'Security';
 
             const arrow = document.createElement('span');
-            arrow.className = 'shrink-0 text-sm font-bold text-gray-300';
             arrow.textContent = '→';
 
             button.append(symbol, name, arrow);
-            button.addEventListener('mouseenter', () => { launcherSuggestionSelection = index; });
+
             button.addEventListener('click', () => openLauncherTicker(item.symbol));
             launcherSuggestions.appendChild(button);
         });
         launcherSuggestions.classList.remove('hidden');
         launcherTicker.setAttribute('aria-expanded', 'true');
+        if (launcherSuggestionSelection >= 0) launcherTicker.setAttribute('aria-activedescendant', 'launcher-option-' + launcherSuggestionSelection);
     }
 
     async function fetchLauncherSuggestions(query) {
@@ -615,7 +566,7 @@
                 .map(item => ({ symbol: String(item.symbol || '').trim().toUpperCase(), name: String(item.name || '').trim() }))
                 .filter(item => /^[A-Z0-9.^-]{1,20}$/.test(item.symbol))
                 .slice(0, 5) : [];
-            renderLauncherSuggestions(items);
+            if (cleanQuery === launcherTicker.value.trim() && document.activeElement === launcherTicker) renderLauncherSuggestions(items);
         } catch (error) {
             if (error.name !== 'AbortError') hideLauncherSuggestions();
         }
@@ -637,7 +588,8 @@
     launcherTicker.addEventListener('input', () => {
         launcherError.classList.add('hidden');
         clearTimeout(launcherSuggestionTimer);
-        launcherSuggestionSelection = -1;
+        launcherSuggestionController?.abort();
+        hideLauncherSuggestions();
         launcherSuggestionTimer = setTimeout(() => fetchLauncherSuggestions(launcherTicker.value), 250);
     });
 
@@ -693,7 +645,6 @@
             const link = document.createElement('a');
             link.href = `sethistock.html?ticker=${encodeURIComponent(ticker)}&source=hub-watchlist`;
             link.textContent = ticker;
-            link.className = 'rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-bold text-gray-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700';
             hubWatchlistItems.appendChild(link);
         });
 

@@ -110,9 +110,12 @@
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=1">
+    <link rel="stylesheet" href="research.css">
+    <link rel="stylesheet" href="stock-workspace.css">
+    <script src="stock-workspace.js" defer></script>
     <script src="sethiway-members.js" defer></script>
 </head>
-<body class="bg-gray-50 text-gray-900 font-sans antialiased pb-20">
+<body class="stock-page bg-gray-50 text-gray-900 font-sans antialiased pb-20">
 
     <!-- SETHIWAY UNIFIED NAVIGATION -->
     <nav class="site-header" aria-label="SethiStock navigation">
@@ -151,19 +154,30 @@
         <div id="progress-bar" class="h-full bg-blue-600 w-0 transition-all duration-300 ease-out"></div>
     </div>
 
-    <header class="max-w-[1600px] mx-auto pt-8 pb-7 flex flex-col justify-center items-center text-center px-5 md:px-8">
-        <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-gray-900">SETHI<span class="text-emerald-600">STOCK</span></h1>
-        <form id="search-form" class="w-full max-w-xl flex shadow-sm rounded-xl mt-5 border border-gray-200 bg-white relative">
-            <input type="text" id="ticker-input" autocomplete="off" oninput="fetchSuggestions(this.value)" required placeholder="Enter ticker or company, e.g. AAPL or Apple" class="w-full px-5 py-3.5 text-base border-none focus:outline-none uppercase font-bold text-gray-700 rounded-l-xl bg-transparent">
-            <button type="submit" id="search-btn" class="px-7 bg-blue-600 text-white font-bold hover:bg-blue-700 transition rounded-r-xl z-10">Analyse</button>
-            
-            <ul id="search-suggestions" class="absolute top-full left-0 w-full bg-white border border-gray-200 rounded-xl shadow-xl mt-2 hidden overflow-hidden text-left z-50">
-            </ul>
-        </form>
-        <div id="watchlist-ribbon" class="hidden md:flex mt-4 max-w-2xl w-full items-center gap-3 overflow-x-auto whitespace-nowrap rounded-xl border border-gray-200 bg-white px-4 py-2.5 shadow-sm text-left">
-            <span class="shrink-0 text-[10px] font-black text-gray-400 uppercase tracking-widest">Watchlist</span>
-            <div id="watchlist-container" class="flex space-x-2"></div>
+    <header class="stock-launch">
+        <div class="stock-toolbar">
+            <h1>Sethi<span>Stock</span></h1>
+            <form id="search-form" role="search" aria-label="Search stocks">
+                <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="text" id="ticker-input" autocomplete="off" oninput="fetchSuggestions(this.value)" required placeholder="Search a company or ticker" aria-label="Company or ticker">
+                <button type="submit" id="search-btn">Analyse</button>
+                <ul id="search-suggestions" class="hidden"></ul>
+            </form>
+            <div id="watchlist-ribbon">
+                <span>Watchlist</span>
+                <div id="watchlist-container"></div>
+            </div>
         </div>
+        <section class="stock-start" aria-labelledby="start-heading">
+            <h2 id="start-heading">Which company are you researching?</h2>
+            <p>Search above or start with a company below to explore its share price, financial history and valuation.</p>
+            <div>
+                <a href="sethistock.html?ticker=MSFT">Microsoft <small>MSFT ↗</small></a>
+                <a href="sethistock.html?ticker=AAPL">Apple <small>AAPL ↗</small></a>
+                <a href="sethistock.html?ticker=NVDA">Nvidia <small>NVDA ↗</small></a>
+                <a href="sethistock.html?ticker=AMZN">Amazon <small>AMZN ↗</small></a>
+            </div>
+        </section>
         <div id="error-banner" role="alert" aria-live="assertive" class="hidden mt-4 w-full max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left shadow-sm">
             <div class="sw-error-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="min-w-0">
@@ -183,129 +197,107 @@
     </header>
 
     <section id="dashboard" class="hidden px-4 sm:px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center space-x-4 mb-2">
-            <div class="hidden md:flex p-3 bg-blue-50 text-blue-600 rounded-xl">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-                <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Company Overview</h3>
-                <p id="company-summary" class="text-sm text-gray-700 leading-relaxed font-medium">Loading profile...</p>
-            </div>
-        </div>
-        
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <div class="xl:col-span-2 bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0">
-                <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-6 md:mb-8 border-b pb-6 gap-4 md:gap-2">
-                    <div class="w-full md:w-auto min-w-0">
-                        <div class="flex flex-wrap xl:flex-nowrap items-center justify-center md:justify-start gap-2 sm:gap-3">
-                            <h2 id="display-ticker" class="text-4xl sm:text-5xl font-black tracking-tighter">--</h2>
-                            <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors whitespace-nowrap">☆ Save</button>
-                            <button type="button" onclick="openPortfolioAdminFromStock()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors whitespace-nowrap" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
-                        </div>
-                            <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
-                        <div class="flex items-center justify-center md:justify-start gap-2 mt-1 flex-wrap">
-                            <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Market Data</p>
-                            <span id="market-data-status" class="hidden inline-flex max-w-full flex-wrap items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
-                        </div>
+        <div class="stock-grid">
+            <article class="quote-panel" aria-label="Share price">
+                <div class="quote-head">
+                    <div class="quote-identity">
+                        <h2 id="display-ticker">--</h2>
+                        <span id="market-data-status" class="hidden"></span>
+                        <span id="market-data-label" class="sr-only">Market Data</span>
                     </div>
-                    <div class="text-center md:text-right mt-2 md:mt-0 flex items-center space-x-6">
-                        <button type="button" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown" title="View Sethi Score breakdown" class="group flex flex-col items-center justify-center p-3 bg-gray-50 rounded-xl border border-gray-200 hidden md:flex cursor-pointer transition-all hover:bg-blue-50/70 hover:border-blue-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
-                  <div class="flex items-center space-x-1">
-                      <span class="text-[10px] text-gray-400 group-hover:text-blue-600 font-bold tracking-widest uppercase transition-colors">Sethi Score</span>
-                      <span class="text-gray-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6" /></svg>
-                      </span>
-                  </div>
-                  <span id="sethi-score" class="text-3xl font-black mt-1">--</span>
-                  <span class="mt-0.5 text-[9px] font-black uppercase tracking-widest text-blue-600 opacity-75 group-hover:opacity-100 transition-opacity">View breakdown</span>
-              </button>
-                        <div>
-                            <h1 id="display-price" class="text-5xl sm:text-6xl font-light mb-2">--</h1>
-                            <div class="flex items-center justify-center md:justify-end space-x-3">
-                                <span id="display-change" class="text-xl font-semibold">--</span>
-                                <span id="display-pct" class="px-3 py-1 text-sm font-bold text-gray-500 rounded-full">--</span>
-                            </div>
-                        </div>
+                    <div class="quote-actions">
+                        <button type="button" id="watchlist-btn" aria-pressed="false" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()">☆ Save</button>
+                        <button type="button" onclick="openPortfolioAdminFromStock()" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
                     </div>
                 </div>
-                <div class="flex flex-col lg:flex-row lg:justify-between items-center mb-4 gap-3 lg:gap-4 w-full min-w-0">
-                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto min-w-0">
-                        <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1 w-full sm:w-auto bg-gray-100 p-1 rounded-lg border border-gray-200" id="timeframe-controls">
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1d" data-interval="5m">1D</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5d" data-interval="15m">1W</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1mo" data-interval="1d">1M</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="3mo" data-interval="1d">3M</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="ytd" data-interval="1d">YTD</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center active" data-period="1y" data-interval="1d">1Y</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5y" data-interval="1wk">5Y</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="max" data-interval="1mo">MAX</button>
+                <p id="stock-watchlist-status" role="status"></p>
+                <div class="quote-readout">
+                    <strong id="display-price">--</strong>
+                    <span id="display-change">--</span>
+                    <span id="display-pct">--</span>
+                </div>
+                <div class="chart-toolbar">
+                    <div id="timeframe-controls">
+                            <button class="tf-btn" data-period="1d" data-interval="5m">1D</button>
+                            <button class="tf-btn" data-period="5d" data-interval="15m">1W</button>
+                            <button class="tf-btn" data-period="1mo" data-interval="1d">1M</button>
+                            <button class="tf-btn" data-period="3mo" data-interval="1d">3M</button>
+                            <button class="tf-btn" data-period="ytd" data-interval="1d">YTD</button>
+                            <button class="tf-btn active" data-period="1y" data-interval="1d">1Y</button>
+                            <button class="tf-btn" data-period="5y" data-interval="1wk">5Y</button>
+                            <button class="tf-btn" data-period="max" data-interval="1mo">MAX</button>
                         </div>
-                        <span id="period-pct-pill" class="hidden px-3 py-1 text-sm font-bold text-white rounded-full shadow-sm">0.00%</span>
-                    </div>
-                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200 shrink-0" id="type-controls">
-                        <button class="type-btn active px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="line">Line</button>
-                        <button class="type-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="candlestick">Candle</button>
+                    <span id="period-pct-pill" class="hidden" title="Return over selected chart period">0.00%</span>
+                    <div id="type-controls">
+                        <button class="type-btn active" data-type="line">Line</button>
+                        <button class="type-btn" data-type="candlestick">Candle</button>
                     </div>
                 </div>
-                <div id="price-chart" class="w-full h-[500px] mt-auto"></div>
-            </div>
-
-
-            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col relative h-full min-w-0">
-                <h3 class="text-xl font-black text-gray-900 mb-6 flex items-center justify-between">
-                    Insights & Stats
-                    <button onclick="toggleModal('stats-modal')" aria-label="Explain Insights and Stats" title="Explain Insights & Stats" class="text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </button>
-                </h3>
-                
-                <div class="flex-grow flex flex-col justify-between space-y-4">
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Valuation & Quality</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Mkt Cap</span><span id="stat-mkt" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">EV/EBITDA</span><span id="stat-ev" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center gap-3 py-1"><span class="text-sm font-bold text-gray-500 whitespace-nowrap">P/E <span class="text-[10px] text-gray-400">TTM | NTM</span></span><span id="stat-pe-pair" class="text-sm font-black text-gray-900 whitespace-nowrap">--</span></div>
-                  <div class="flex justify-between items-center gap-3 py-1"><span class="text-sm font-bold text-gray-500 whitespace-nowrap">EPS <span class="text-[10px] text-gray-400">TTM | NTM</span></span><span id="stat-eps-pair" class="text-sm font-black text-gray-900 whitespace-nowrap">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Revenue Growth</span><span id="stat-rev-growth" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Net Margin</span><span id="stat-net-margin" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-blue-600">ROE</span><span id="roe" class="text-sm font-black text-blue-700">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-green-600">FCF Yield</span><span id="stat-fcf" class="text-sm font-black text-green-700">--</span></div>
+                <div id="price-chart"></div>
+                <details class="company-note">
+                    <summary>Company overview</summary>
+                    <p id="company-summary">Loading profile...</p>
+                </details>
+            </article>
+            <aside class="stock-insights" aria-label="Stock fundamentals">
+                <div class="stats-head">
+                    <h3>Insights &amp; stats</h3>
+                    <button type="button" onclick="toggleModal('stats-modal')" aria-label="Explain Insights and Stats">i</button>
+                </div>
+                <button type="button" class="stock-score" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown">
+                    <span>Sethi Score</span>
+                    <strong id="sethi-score">--</strong>
+                    <small>Breakdown →</small>
+                </button>
+                <div role="tablist" aria-label="Stock statistics" class="stats-tabs">
+                    <button type="button" role="tab" id="metrics-tab-0" aria-selected="true" aria-controls="metrics-0">Key stats</button>
+                    <button type="button" role="tab" id="metrics-tab-1" aria-selected="false" aria-controls="metrics-1" tabindex="-1">Technicals</button>
+                    <button type="button" role="tab" id="metrics-tab-2" aria-selected="false" aria-controls="metrics-2" tabindex="-1">Risk</button>
+                </div>
+          <div class="stats-panel" id="metrics-0" aria-labelledby="metrics-tab-0" role="tabpanel" tabindex="0">
+              <h4>Valuation & Quality</h4>
+              <div>
+                  <div><span>Mkt Cap</span><span id="stat-mkt">--</span></div>
+                  <div><span>EV/EBITDA</span><span id="stat-ev">--</span></div>
+                  <div><span>P/E <span>TTM | NTM</span></span><span id="stat-pe-pair">--</span></div>
+                  <div><span>EPS <span>TTM | NTM</span></span><span id="stat-eps-pair">--</span></div>
+                  <div><span>Revenue Growth</span><span id="stat-rev-growth">--</span></div>
+                  <div><span>Net Margin</span><span id="stat-net-margin">--</span></div>
+                  <div><span>ROE</span><span id="roe">--</span></div>
+                  <div><span>FCF Yield</span><span id="stat-fcf">--</span></div>
               </div>
           </div>
 
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Technicals & Momentum</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">14d RSI</span><span id="stat-rsi" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Stochastic</span><span id="stat-stoch" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">vs 200D MA</span><span id="stat-sma" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">vs 52W High</span><span id="stat-52w" class="text-sm font-black text-gray-900">--</span></div>
+          <div class="stats-panel" id="metrics-1" aria-labelledby="metrics-tab-1" role="tabpanel" tabindex="0" hidden>
+              <h4>Technicals & Momentum</h4>
+              <div>
+                  <div><span>14d RSI</span><span id="stat-rsi">--</span></div>
+                  <div><span>Stochastic</span><span id="stat-stoch">--</span></div>
+                  <div><span>vs 200D MA</span><span id="stat-sma">--</span></div>
+                  <div><span>vs 52W High</span><span id="stat-52w">--</span></div>
               </div>
           </div>
 
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Risk & Capital</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Beta</span><span id="stat-beta" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Ann. Volatility</span><span id="stat-vol" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Daily VaR (95%)</span><span id="stat-var" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-red-500">Short Interest</span><span id="stat-short" class="text-sm font-black text-red-600">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Dividend Yield</span><span id="stat-div" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span id="stat-balance-label" class="text-sm font-bold text-gray-500">Net Debt/EBITDA</span><span id="stat-balance" class="text-sm font-black text-gray-900">--</span></div>
+          <div class="stats-panel" id="metrics-2" aria-labelledby="metrics-tab-2" role="tabpanel" tabindex="0" hidden>
+              <h4>Risk & Capital</h4>
+              <div>
+                  <div><span>Beta</span><span id="stat-beta">--</span></div>
+                  <div><span>Ann. Volatility</span><span id="stat-vol">--</span></div>
+                  <div><span>Daily VaR (95%)</span><span id="stat-var">--</span></div>
+                  <div><span>Short Interest</span><span id="stat-short">--</span></div>
+                  <div><span>Dividend Yield</span><span id="stat-div">--</span></div>
+                  <div><span id="stat-balance-label">Net Debt/EBITDA</span><span id="stat-balance">--</span></div>
               </div>
           </div>
 
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Catalysts</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="py-1 min-w-0"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold text-purple-600">Next Earnings</span><span class="inline-flex items-center gap-1.5"><span id="stat-earn" class="text-sm font-black text-gray-900 text-right">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
-                  <div class="py-1 min-w-0"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold text-purple-600">Ex-Dividend</span><span class="inline-flex items-center gap-1.5"><span id="stat-exdiv" class="text-sm font-black text-gray-900 text-right">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
+          <div class="stats-events">
+              <h4>Catalysts</h4>
+              <div>
+                  <div><div><span>Next Earnings</span><span><span id="stat-earn">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
+                  <div><div><span>Ex-Dividend</span><span><span id="stat-exdiv">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
               </div>
           </div>
-      </div>
-            </div>
-            </div>
+            </aside>
         </div>
 
         <div id="key-metrics" class="scroll-mt-24 w-[calc(100vw-2rem)] max-w-[1800px] relative left-1/2 -translate-x-1/2">
@@ -1850,7 +1842,7 @@
         function renderWatchlist() {
             const container = document.getElementById('watchlist-container');
             if(watchlist.length === 0) {
-                container.innerHTML = '<span class="text-sm text-gray-400 italic">Your watchlist is empty. Save a ticker to see it here.</span>';
+                container.innerHTML = '<span class="text-sm text-gray-400 italic">Save a ticker to pin it here.</span>';
                 return;
             }
             container.innerHTML = watchlist.map(t => `<button onclick="loadTicker('${t}')" class="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm">${t}</button>`).join('');
@@ -1915,6 +1907,7 @@
 
         function updateWatchlistBtn() {
             const btn = document.getElementById('watchlist-btn');
+            btn.setAttribute('aria-pressed', String(watchlist.includes(state.ticker)));
             if(watchlist.includes(state.ticker)) {
                 btn.innerHTML = '★ Saved';
                 btn.classList.add('text-yellow-500', 'border-yellow-500');
@@ -3066,7 +3059,7 @@
                     });
                 }
 
-                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#2563eb', width: 2.5} };
+                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#008b7a', width: 2.25} };
             }
 
             const xaxis = { showgrid: false, rangeslider: {visible: false} };
@@ -3078,7 +3071,13 @@
                 xaxis.hoverformat = '%a %d %b, %H:%M';
             }
 
-            const layout = { margin: {t: 10, b: 30, l: 40, r: 10}, xaxis: xaxis, yaxis: {showgrid: true, gridcolor: '#f1f5f9'}, plot_bgcolor: 'transparent', paper_bgcolor: 'transparent', autosize: true };
+            const layout = {
+                margin: {t: 12, b: 30, l: 12, r: 20},
+                font: {family: 'Inter, Arial, sans-serif', size: 11, color: '#64758a'},
+                xaxis: {...xaxis, automargin: true, nticks: window.innerWidth < 560 ? 4 : 8},
+                yaxis: {side: 'right', automargin: true, showgrid: true, gridcolor: '#e3ebef'},
+                plot_bgcolor: 'transparent', paper_bgcolor: 'transparent', autosize: true
+            };
             const rendered = Plotly.react('price-chart', [trace], layout, {displayModeBar: false, responsive: true});
             if (pendingPriceChart && rendered && typeof rendered.then === 'function') {
                 rendered.then(() => completePendingPriceChartNavigation());

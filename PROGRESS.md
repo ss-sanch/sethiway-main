@@ -150,5 +150,60 @@ Submission status: SUBMITTED
 4. On a loaded ticker, use `Tab` to reach `Test risk` and press `Enter` (`sethiquant.html?ticker=<TICKER>#section-var`); confirm `Hypothetical example` prefill sums to `100%`, run Risk Analysis, then import or add custom positions and revisit `Test risk` to verify `Existing portfolio kept`.
 5. Navigate back to `index.html` and verify dated `Continue` (`Visit time only (not price time)`) and **Clear history** (confirming `sethiWatchlist` stays intact). If signed in as an owner account, verify `+ Add to Portfolio` appears alongside `Test risk` without clipping on `390 px` or `1440 px`.
 
+---
 
+## SW-25 • Reject Implausible Future & Invalid Quote Timestamps • 21 December 2026
 
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-25`
+- **Output branch**: `gemini/sw-25-quote-clock`
+- **Tested base branch / SHA**: `gemini/sw-12-preview` at `fabc48d1ad89de1feb22cab1d800215602eea7ea`
+- **Management ref inspected**: `origin/overnight/sethiway-pilot` at `69c0094fa469e2173d9e3fb2f7965bb08427face` (`SW-23` already `SUBMITTED` at `e7a928ce164f6fdcc2163a15007a853af1b1fc5a`; `SW-24` already `SUBMITTED` at `1846bfa5e2663963e36db8f7a8740337552dc5be`; `SW-25` was the first eligible `Ready for Gemini` item)
+- **Financial calculations / API requests**: Unchanged (no valuation, DCF, LBO, risk logic or new network requests added).
+
+### What changed
+1. **Timestamp helpers and status text in `sethistock.html`** (placed inside the existing helper range so `SW-02` and `SW-05` VM extraction markers stay intact, plus one matching line in `quoteHydrationPromise`):
+   - Added `QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS` (`5 * 60 * 1000` ms) to allow minor client/server clock drift without displaying implausible future timestamps as current, while `formatSnapshotAge()` continues returning `''` for any negative `diffMs` (never `'just now'`).
+   - Hardened `isValidTimestampValue()` with `ISO_TIMESTAMP_RE` calendar/time/offset validation and bare-number rejection so rollover dates (such as `2026-02-30T10:00:00Z` or non-leap `2026-02-29T10:00:00Z`) and numeric strings (`2026`, `12345`) are rejected whilst keeping valid leap-year dates and syntactic checks for `chart_updated_at`/`analysis_updated_at`.
+   - Added `hasProvidedTimestamp()`, `parsePlausibleQuoteTimestampMs()`, `isPlausibleQuoteTimestamp()`, `pickQuoteTimestampFromCandidates()` and `hasQuoteTimestampField()`.
+   - Updated `formatSnapshotAge()`, `formatMarketTimestamp()`, `extractPayloadTimestamp()`, `resolveAnalysisMarketState()`, `setMarketDataStatus()` and `quoteUnknownTime` so:
+     - Implausible future or invalid explicit/payload quote timestamps return `null` without silently falling through to fallback timestamps (`fetched_at`, `cached_at`, `row.updated_at`).
+     - `setMarketDataStatus()` clears `data-timestamp` and `title` and displays `quote time unknown` whenever a timestamp is rejected, while preserving displayed price, `Market Data` / `Live Market Data` labels and cache mode (`cached`, `cached-fallback`, `cached-complete`, `price-live`, `price-live-partial`, `live`).
+     - Untimestamped live payloads with no timestamp fields keep displaying `Live` (preserving `SW-02`).
+2. **Added dedicated `SW-25` regression tests** (reusing `SW-02` synthetic fixtures and stubbed offline routes with frozen clock `2026-12-21T12:00:00Z`):
+   - `tests/sw25/test_sw25_quote_clock_logic.cjs`
+   - `tests/sw25/test_sw25_quote_clock.py`
+
+### Verification evidence (local synthetic fixtures only)
+- **Syntax & Node checks**:
+  - Inline `<script>` parse check (`sethistock.html`: 2 scripts) — **2 / 2 PASS**
+  - `python3 -m py_compile tests/sw25/test_sw25_quote_clock.py` — **PASS**
+  - `node tests/sw25/test_sw25_quote_clock_logic.cjs` — **PASS** (`5` suites: 1 day ahead across helpers/modes/states; `+5m` skew allowed without `'just now'` vs `+5m1s`/`+1h`/`+1d` rejected; invalid/rollover/missing dates including `2026-02-30`, `2026-02-29`, `2026-13-01`, `2026`, `12345`, numeric input, valid leap year `2024-02-29`; older cached quote with future chart time; valid UTC past/now/offset quotes).
+  - `node tests/test_sw02_price_status_logic.cjs` — **PASS**
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS**
+  - `node tests/test-sethistock-company-drivers.cjs` — **PASS**
+- **Playwright Chromium offline suites** (`390×844` and `1440×900`, `0` leaked external requests, `0` page/console errors):
+  - `python3 tests/sw25/test_sw25_quote_clock.py --screenshot-dir <scratch>/sw25_shots` — **10 / 10 PASS**:
+    - `future_cached_snapshot_and_retry` (mobile & desktop): mid-load `Cached · quote time unknown · updating` when observed; fallback `$421.10`, `Market Data`, `cached-fallback`, `Cached · quote time unknown`, cleared `data-timestamp` and `title`; keyboard `Enter` on `#retry-analysis-btn` recovers to `$428.50` / `Live · 21 Dec 2026, 11:55 UTC`. Exact core counts: `stock=1, quote=1, chart_1y=0, supabase=1` before retry (`2, 2, 0, 2` after retry).
+    - `invalid_and_missing_dates` (mobile & desktop): calendar-rollover `2026-02-30T10:00:00Z` and missing timestamp both retain `$421.10`, `Market Data`, `cached-fallback`, `Cached · quote time unknown`, no `data-timestamp`. Exact core counts: `stock=1, quote=1, chart_1y=0, supabase=1`.
+    - `live_quote_and_analysis_future` (mobile & desktop): future live quote + 503 analysis displays `$428.50`, `Live price · quote time unknown · analytics unavailable`; future live analysis displays `$428.50`, `Live · quote time unknown`. Exact core counts: `stock=1, quote=1, chart_1y=1, supabase=1`.
+    - `older_quote_with_future_chart` (mobile & desktop): `10:30 UTC` quote paired with future `22 Dec 16:00 UTC` chart/analysis displays `$421.10`, `Cached · 15 Dec 2026, 10:30 UTC (6d ago)`, `data-timestamp="2026-12-15T10:30:00Z"`, no `22 Dec` or `16:00`. Exact core counts: `stock=1, quote=1, chart_1y=0, supabase=1`.
+    - `valid_utc_quote_cached_and_live` (mobile & desktop): `2026-12-21T11:55:00Z` displays `Cached · 21 Dec 2026, 11:55 UTC (5m ago)` (`$421.10`) and `Live · 21 Dec 2026, 11:55 UTC` (`$428.50`). Exact core counts: `stock=1, quote=1, chart_1y=1, supabase=1`.
+  - `python3 tests/test_sw02_quote_recovery.py` — **14 / 14 PASS** (`missing_cdn_503_then_retry`, `bounded_timeouts_then_retry`, `cached_vs_live_status`, `cached_quote_incomplete_analysis`, `snapshot_timestamp_precedence`, `switching_tickers_late_response`, `autocomplete_and_chart_nav` at `390×844` and `1440×900`).
+- **Private screenshot inspection**: Inspected `sw25_future_cached_mobile_390.png`, `sw25_future_cached_desktop_1440.png`, `sw25_older_quote_mobile_390.png` and `sw25_valid_live_desktop_1440.png` outside the repository (no PNGs committed). Confirm chip text, price preservation and zero overlap with `#display-price` using substitute Tailwind/Plotly test stubs.
+
+### Unresolved limitations & untested behaviour
+- **Offline CDN stubs**: Playwright runs use `SW-02`'s substitute Tailwind CSS utility stub and SVG Plotly stub; real Tailwind Play CDN styling, webfonts, native Plotly `2.27.0` rendering, live backend timestamp payloads and authenticated sessions remain **unverified** here.
+- **Unchanged related items**:
+  - `index.html` `Continue` future `updatedAt` lower bound (`SW-19` `M-L4d`) and premature `sethiway-history.js` writes (`SW-23`) are separate items and untouched on this base.
+  - Pre-existing `sethistock.html` `sethiway_visitor_id` storage guards (`SW-18`), stock overview layout (`SW-24`) and `SW-20` action-row layout live on separate branches and should be retested together before release.
+- **Clock skew assumption**: Uses a `5`-minute future tolerance (`QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS = 300000`); timestamps within `+5m` show the formatted UTC time with no age label (never `'just now'`), while timestamps beyond `+5m` show `quote time unknown`.
+- **Untested**: Non-ISO locale strings beyond standard `Date.parse`, extreme past timestamps (e.g. year `1970`) and combined `SW-25` + `SW-20`/`SW-21`/`SW-24` preview styling.
+
+### Independent review & preview steps (local only — do not merge/deploy)
+1. Compare against base: `git diff fabc48d1ad89de1feb22cab1d800215602eea7ea..HEAD --stat` and confirm only `sethistock.html`, `tests/sw25/test_sw25_quote_clock_logic.cjs`, `tests/sw25/test_sw25_quote_clock.py` and `PROGRESS.md` changed.
+2. Run offline checks:
+   - `node tests/sw25/test_sw25_quote_clock_logic.cjs && node tests/test_sw02_price_status_logic.cjs && node tests/test_sw05_risk_logic.cjs && node tests/test-sethistock-company-drivers.cjs`
+   - `python3 tests/sw25/test_sw25_quote_clock.py` (expect `10 / 10 PASS`)
+   - `python3 tests/test_sw02_quote_recovery.py` (expect `14 / 14 PASS`)
+3. Manual preview: serve locally (`python3 -m http.server 8000`) and inspect `http://127.0.0.1:8000/sethistock.html` at `390 px` and `1440 px` with mocked or intercepted future/invalid/older/valid UTC quote timestamps (with browser clock fixed to `2026-12-21T12:00:00Z`).

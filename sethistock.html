@@ -956,8 +956,8 @@
         }
 
         function formatSnapshotAge(rawTimestamp) {
-            const ts = Date.parse(rawTimestamp || '');
-            if (!Number.isFinite(ts)) return '';
+            const ts = parsePlausibleQuoteTimestampMs(rawTimestamp);
+            if (ts === null) return '';
             const diffMs = Date.now() - ts;
             if (diffMs < 0) return '';
             const minutes = Math.floor(diffMs / 60000);
@@ -969,9 +969,29 @@
             return `${days}d ago`;
         }
 
+        // Allow minor clock drift without presenting implausible future timestamps as current.
+        const QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
+        const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):?(\d{2}))?)?$/i;
+
+        function hasProvidedTimestamp(value) {
+            return value !== null && value !== undefined && !(typeof value === 'string' && value.trim() === '');
+        }
+
+        function parsePlausibleQuoteTimestampMs(rawTimestamp, nowMs = Date.now()) {
+            if (!isValidTimestampValue(rawTimestamp)) return null;
+            const ts = Date.parse(rawTimestamp.trim());
+            if (!Number.isFinite(ts) || !Number.isFinite(nowMs)) return null;
+            if (ts > nowMs + QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS) return null;
+            return ts;
+        }
+
+        function isPlausibleQuoteTimestamp(value, nowMs = Date.now()) {
+            return parsePlausibleQuoteTimestampMs(value, nowMs) !== null;
+        }
+
         function formatMarketTimestamp(rawTimestamp) {
-            const ts = Date.parse(rawTimestamp || '');
-            if (!Number.isFinite(ts)) return '';
+            const ts = parsePlausibleQuoteTimestampMs(rawTimestamp);
+            if (ts === null) return '';
             try {
                 return new Intl.DateTimeFormat('en-GB', {
                     day: '2-digit',
@@ -995,8 +1015,36 @@
         }
 
         function isValidTimestampValue(value) {
-            if (typeof value !== 'string' || !value.trim()) return false;
-            return Number.isFinite(Date.parse(value));
+            if (typeof value !== 'string') return false;
+            const trimmed = value.trim();
+            if (!trimmed || /^\d+(?:\.\d+)?$/.test(trimmed)) return false;
+            const isoMatch = ISO_TIMESTAMP_RE.exec(trimmed);
+            if (isoMatch) {
+                const year = Number(isoMatch[1]);
+                const month = Number(isoMatch[2]);
+                const day = Number(isoMatch[3]);
+                if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+                const calCheck = new Date(Date.UTC(year, month - 1, day));
+                if (
+                    calCheck.getUTCFullYear() !== year ||
+                    calCheck.getUTCMonth() !== month - 1 ||
+                    calCheck.getUTCDate() !== day
+                ) {
+                    return false;
+                }
+                if (isoMatch[4] !== undefined) {
+                    const hour = Number(isoMatch[4]);
+                    const minute = Number(isoMatch[5]);
+                    const second = isoMatch[6] !== undefined ? Number(isoMatch[6]) : 0;
+                    if (hour > 23 || minute > 59 || second > 59) return false;
+                }
+                if (isoMatch[8] !== undefined) {
+                    const offsetHour = Number(isoMatch[9]);
+                    const offsetMinute = Number(isoMatch[10]);
+                    if (offsetHour > 23 || offsetMinute > 59) return false;
+                }
+            }
+            return Number.isFinite(Date.parse(trimmed));
         }
 
         function pickFirstValidTimestamp(candidates) {
@@ -1004,6 +1052,14 @@
                 if (isValidTimestampValue(candidate)) {
                     return candidate.trim();
                 }
+            }
+            return null;
+        }
+
+        function pickQuoteTimestampFromCandidates(candidates) {
+            for (const candidate of candidates) {
+                if (!hasProvidedTimestamp(candidate)) continue;
+                return isPlausibleQuoteTimestamp(candidate) ? candidate.trim() : null;
             }
             return null;
         }
@@ -1051,12 +1107,12 @@
             );
         }
 
-        function extractPayloadTimestamp(payload, snapshot = null) {
+        function hasQuoteTimestampField(payload, snapshot = null) {
             const p = payload && typeof payload === 'object' ? payload : null;
             const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
             const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
 
-            const explicitQuoteTs = pickFirstValidTimestamp([
+            const explicitQuoteCandidates = [
                 p?.quote_updated_at,
                 meta.quote_updated_at,
                 p?.quote_timestamp,
@@ -1064,8 +1120,8 @@
                 p?.price_updated_at,
                 meta.price_updated_at,
                 s?.quote_updated_at
-            ]);
-            if (explicitQuoteTs) return explicitQuoteTs;
+            ];
+            if (explicitQuoteCandidates.some(hasProvidedTimestamp)) return true;
 
             const looksLikeSnapshotRow = Boolean(
                 p && (
@@ -1077,7 +1133,7 @@
                 )
             );
             if (p && !looksLikeSnapshotRow) {
-                const payloadTs = pickFirstValidTimestamp([
+                const payloadCandidates = [
                     p.as_of,
                     meta.as_of,
                     p.updated_at,
@@ -1088,14 +1144,66 @@
                     meta.fetched_at,
                     p.cached_at,
                     meta.cached_at
-                ]);
-                if (payloadTs) return payloadTs;
+                ];
+                if (payloadCandidates.some(hasProvidedTimestamp)) return true;
             }
 
             const row = s || (looksLikeSnapshotRow ? p : null);
             if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at)) {
-                const snapshotRowTs = pickFirstValidTimestamp([row.updated_at]);
-                if (snapshotRowTs) return snapshotRowTs;
+                return hasProvidedTimestamp(row.updated_at);
+            }
+
+            return false;
+        }
+
+        function extractPayloadTimestamp(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+
+            const explicitQuoteCandidates = [
+                p?.quote_updated_at,
+                meta.quote_updated_at,
+                p?.quote_timestamp,
+                meta.quote_timestamp,
+                p?.price_updated_at,
+                meta.price_updated_at,
+                s?.quote_updated_at
+            ];
+            if (explicitQuoteCandidates.some(hasProvidedTimestamp)) {
+                return pickQuoteTimestampFromCandidates(explicitQuoteCandidates);
+            }
+
+            const looksLikeSnapshotRow = Boolean(
+                p && (
+                    'quote_payload' in p ||
+                    'analysis_payload' in p ||
+                    'chart_payload' in p ||
+                    ('chart_updated_at' in p && parsePositivePrice(p.current_price) === null) ||
+                    ('analysis_updated_at' in p && parsePositivePrice(p.current_price) === null)
+                )
+            );
+            if (p && !looksLikeSnapshotRow) {
+                const payloadCandidates = [
+                    p.as_of,
+                    meta.as_of,
+                    p.updated_at,
+                    meta.updated_at,
+                    p.timestamp,
+                    meta.timestamp,
+                    p.fetched_at,
+                    meta.fetched_at,
+                    p.cached_at,
+                    meta.cached_at
+                ];
+                if (payloadCandidates.some(hasProvidedTimestamp)) {
+                    return pickQuoteTimestampFromCandidates(payloadCandidates);
+                }
+            }
+
+            const row = s || (looksLikeSnapshotRow ? p : null);
+            if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at)) {
+                return pickQuoteTimestampFromCandidates([row.updated_at]);
             }
 
             return null;
@@ -1108,7 +1216,11 @@
             const analysisPrice = parsePositivePrice(analysis.current_price);
             const analysisIsCached = isCachedOrStalePayload(analysis);
             const analysisTimestamp = extractPayloadTimestamp(analysis);
-            const unknownQuoteTime = !analysisTimestamp && (analysisIsCached || hasNonQuoteTimestamp(analysis));
+            const unknownQuoteTime = !analysisTimestamp && (
+                analysisIsCached ||
+                hasNonQuoteTimestamp(analysis) ||
+                hasQuoteTimestampField(analysis)
+            );
 
             if (analysisPrice !== null) {
                 const mode = analysisIsCached
@@ -1131,7 +1243,7 @@
             const priorPrice = parsePositivePrice(priorQuoteState?.price);
             if (priorPrice !== null) {
                 const priorIsCached = Boolean(priorQuoteState?.isCached);
-                const priorTimestamp = isValidTimestampValue(priorQuoteState?.timestamp)
+                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp)
                     ? priorQuoteState.timestamp.trim()
                     : null;
                 const mode = priorIsCached
@@ -1145,7 +1257,11 @@
                     pctChange: Number(priorQuoteState?.pctChange) || 0,
                     isCached: priorIsCached,
                     timestamp: priorTimestamp,
-                    unknownQuoteTime: !priorTimestamp && (priorIsCached || Boolean(priorQuoteState?.unknownQuoteTime)),
+                    unknownQuoteTime: !priorTimestamp && (
+                        priorIsCached ||
+                        Boolean(priorQuoteState?.unknownQuoteTime) ||
+                        hasProvidedTimestamp(priorQuoteState?.timestamp)
+                    ),
                     mode,
                     isDegraded
                 };
@@ -1180,11 +1296,12 @@
                 'bg-blue-50', 'text-blue-700', 'border-blue-200'
             );
 
-            const validTs = isValidTimestampValue(timestamp) ? timestamp.trim() : null;
+            const rawTsProvided = hasProvidedTimestamp(timestamp);
+            const validTs = isPlausibleQuoteTimestamp(timestamp) ? timestamp.trim() : null;
             const formatted = formatMarketTimestamp(validTs);
             const age = formatSnapshotAge(validTs);
             const stampText = formatted ? `${formatted}${age ? ` (${age})` : ''}` : age;
-            const unknownQuoteTime = Boolean(options?.unknownQuoteTime);
+            const unknownQuoteTime = Boolean(options?.unknownQuoteTime) || (rawTsProvided && !validTs);
             chip.dataset.statusMode = mode;
             if (validTs && (formatted || age)) {
                 chip.dataset.timestamp = validTs;
@@ -2405,7 +2522,11 @@
                         state.price = qPrice;
                         quoteIsCached = isCachedOrStalePayload(quoteData);
                         quoteTimestamp = extractPayloadTimestamp(quoteData);
-                        const quoteUnknownTime = !quoteTimestamp && (quoteIsCached || hasNonQuoteTimestamp(quoteData));
+                        const quoteUnknownTime = !quoteTimestamp && (
+                            quoteIsCached ||
+                            hasNonQuoteTimestamp(quoteData) ||
+                            hasQuoteTimestampField(quoteData)
+                        );
                         const quoteChange = Number(quoteData.change || 0);
                         const quotePct = Number(quoteData.pct_change || 0);
                         displayedQuote = {

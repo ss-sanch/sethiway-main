@@ -110,6 +110,444 @@
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=1">
+    <style id="sw24-overview-styles">
+        /* SW-24: Scoped stock overview layout, state hierarchy and focus styles */
+        #search-form #ticker-input { min-width: 0; }
+        #search-form #ticker-input:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
+        #search-form #search-btn { flex-shrink: 0; cursor: pointer; }
+        #search-form #search-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+        #error-banner.sw-state-banner {
+            box-sizing: border-box;
+            margin: 1rem auto 0;
+            width: 100%;
+            max-width: 36rem;
+            border-radius: 0.75rem;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            background-color: #fef2f2;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+        }
+        #error-banner.sw-state-banner.sw-banner-warning {
+            border-color: #fde68a;
+            border-left-color: #d97706;
+            background-color: #fffbeb;
+        }
+        #error-banner.sw-state-banner #error-title,
+        #error-banner.sw-state-banner #error-message {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            margin: 0;
+        }
+        #error-banner.sw-state-banner #error-title {
+            color: #7f1d1d;
+            font-size: 0.8125rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-top: 0.25rem;
+        }
+        #error-banner.sw-state-banner.sw-banner-warning #error-title { color: #78350f; }
+        #error-banner.sw-state-banner #error-message {
+            color: #991b1b;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-top: 0.25rem;
+        }
+        #error-banner.sw-state-banner.sw-banner-warning #error-message { color: #92400e; }
+        #error-banner.sw-state-banner #retry-analysis-btn:focus-visible { outline: 3px solid #991b1b; outline-offset: 2px; }
+        #error-banner.sw-state-banner.sw-banner-warning #retry-analysis-btn:focus-visible { outline: 3px solid #92400e; outline-offset: 2px; }
+
+        #loading-bubble.sw-state-loading {
+            box-sizing: border-box;
+            margin: 1rem auto 0;
+            width: 100%;
+            max-width: 36rem;
+            border-radius: 0.75rem;
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid #2563eb;
+            background-color: #eff6ff;
+            padding: 0.7rem 1rem;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: left;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+        }
+        #loading-bubble.sw-state-loading .sw-loading-spinner {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0;
+            color: #2563eb;
+            flex: 0 0 auto;
+        }
+        #loading-bubble.sw-state-loading .sw-loading-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+            min-width: 0;
+        }
+        #loading-bubble.sw-state-loading #loading-bubble-text {
+            color: #1e3a8a;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            text-transform: none;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .sw-state-badge {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 0.125rem 0.45rem;
+            border-radius: 9999px;
+            font-size: 0.625rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            line-height: 1.25;
+        }
+        .sw-state-badge--loading {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        .sw-state-badge--error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .sw-state-badge--warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        #stock-overview-card.sw-overview-card {
+            border-top: 3px solid #e5e7eb;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        #stock-overview-card.sw-overview-card[data-quote-state="live"] { border-top-color: #10b981; }
+        #stock-overview-card.sw-overview-card[data-quote-state="cached"] { border-top-color: #d97706; }
+        #stock-overview-card.sw-overview-card[data-quote-state="partial"] { border-top-color: #f59e0b; }
+
+        #stock-overview-card .sw-overview-header {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            min-width: 0;
+        }
+        #stock-overview-card .sw-overview-quote-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: left;
+        }
+        #stock-overview-card .sw-overview-ticker-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.75rem;
+            min-width: 0;
+        }
+        #stock-overview-card #display-ticker {
+            margin: 0;
+            font-size: clamp(1.5rem, 5.2vw, 2.75rem);
+            line-height: 1.05;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #111827;
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        #stock-overview-card .sw-overview-actions {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+            max-width: 100%;
+        }
+        #stock-overview-card #watchlist-btn,
+        #stock-overview-card .sw-overview-portfolio-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #4b5563;
+        }
+        #stock-overview-card .sw-overview-portfolio-btn {
+            border-color: #bfdbfe;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        #stock-overview-card #watchlist-btn:hover { border-color: #d97706; color: #b45309; }
+        #stock-overview-card .sw-overview-portfolio-btn:hover { background-color: #dbeafe; border-color: #93c5fd; }
+        #stock-overview-card #watchlist-btn:focus-visible,
+        #stock-overview-card .sw-overview-portfolio-btn:focus-visible,
+        #stock-overview-card .sw-overview-score-btn:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 2px;
+        }
+        #stock-overview-card #stock-watchlist-status { margin: 0; }
+        #stock-overview-card #stock-watchlist-status:empty { display: none; }
+
+        #stock-overview-card .sw-overview-price-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.375rem 0.875rem;
+            min-width: 0;
+        }
+        #stock-overview-card #display-price {
+            margin: 0;
+            font-size: clamp(2rem, 8.5vw, 3.375rem);
+            line-height: 1.05;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            color: #111827;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+            max-width: 100%;
+        }
+        #stock-overview-card .sw-overview-deltas {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+            margin: 0;
+        }
+        #stock-overview-card #display-change {
+            font-size: clamp(1rem, 3.8vw, 1.25rem);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        #stock-overview-card #display-pct {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.8125rem;
+            line-height: 1.2;
+        }
+        #stock-overview-card .sw-overview-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.375rem 0.625rem;
+            min-width: 0;
+        }
+        #stock-overview-card #market-data-label {
+            margin: 0;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #4b5563;
+        }
+        #stock-overview-card #market-data-status[data-status-mode="price-live"] {
+            border: 1px solid #bfdbfe;
+            background-color: #eff6ff;
+            color: #1e40af;
+            border-radius: 9999px;
+            padding: 0.2rem 0.55rem;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        #stock-overview-card #market-data-status[data-status-mode="price-live-partial"] {
+            border: 1px solid #fde68a;
+            background-color: #fffbeb;
+            color: #92400e;
+            border-radius: 9999px;
+            padding: 0.2rem 0.55rem;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        #stock-overview-card .sw-overview-score-slot {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: flex-start;
+        }
+        #stock-overview-card .sw-overview-score-btn {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            min-width: 7.5rem;
+            cursor: pointer;
+        }
+        @media (min-width: 768px) {
+            #stock-overview-card .sw-overview-header {
+                flex-direction: row;
+                align-items: center;
+                gap: 1.5rem;
+            }
+        }
+
+        #stock-overview-card .sw-overview-toolbar {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.625rem;
+            margin-bottom: 0.875rem;
+            min-width: 0;
+        }
+        #stock-overview-card .sw-overview-tf-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+            min-width: 0;
+            width: 100%;
+        }
+        #timeframe-controls {
+            scroll-margin-top: 5.5rem;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.25rem;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #f3f4f6;
+            padding: 0.25rem;
+            border-radius: 0.625rem;
+            border: 1px solid #d1d5db;
+        }
+        #stock-overview-card #price-chart {
+            scroll-margin-top: 10rem;
+        }
+        #stock-overview-card #timeframe-controls .tf-btn,
+        #stock-overview-card #type-controls .type-btn {
+            appearance: none;
+            border: 1px solid transparent;
+            background-color: transparent;
+            color: #374151;
+            font-weight: 700;
+            border-radius: 0.45rem;
+            min-height: 2.25rem;
+            padding: 0.35rem 0.55rem;
+            cursor: pointer;
+            transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+        }
+        #stock-overview-card #timeframe-controls .tf-btn:hover:not(.active),
+        #stock-overview-card #type-controls .type-btn:hover:not(.active) {
+            background-color: #e5e7eb;
+            color: #111827;
+        }
+        #stock-overview-card #timeframe-controls .tf-btn.active {
+            background-color: #1d4ed8;
+            color: #ffffff;
+            border-color: #1e3a8a;
+            font-weight: 800;
+            box-shadow: 0 1px 2px rgb(29 78 216 / 35%), inset 0 -2px 0 rgb(255 255 255 / 75%);
+        }
+        #stock-overview-card #type-controls {
+            display: inline-flex;
+            align-self: flex-start;
+            gap: 0.25rem;
+            background-color: #f3f4f6;
+            padding: 0.25rem;
+            border-radius: 0.625rem;
+            border: 1px solid #d1d5db;
+        }
+        #stock-overview-card #type-controls .type-btn.active {
+            background-color: #111827;
+            color: #ffffff;
+            border-color: #030712;
+            font-weight: 800;
+            box-shadow: 0 1px 2px rgb(17 24 39 / 25%);
+        }
+        #stock-overview-card #timeframe-controls .tf-btn:focus-visible,
+        #stock-overview-card #type-controls .type-btn:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 2px;
+            position: relative;
+            z-index: 2;
+        }
+        #stock-overview-card .sw-overview-period-summary {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+        #stock-overview-card .sw-period-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+        #stock-overview-card #period-pct-pill {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.8125rem;
+        }
+        #stock-overview-card #period-pct-pill.hidden { display: none; }
+        @media (min-width: 640px) {
+            #stock-overview-card .sw-overview-tf-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.625rem 0.75rem;
+            }
+            #timeframe-controls {
+                display: inline-flex;
+                flex-wrap: wrap;
+                width: auto;
+            }
+            #stock-overview-card #timeframe-controls .tf-btn {
+                padding: 0.35rem 0.75rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            #stock-overview-card .sw-overview-toolbar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+            #stock-overview-card .sw-overview-tf-group { width: auto; }
+            #stock-overview-card #type-controls { align-self: auto; }
+            #stock-overview-card #price-chart { scroll-margin-top: 2rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #loading-bubble.sw-state-loading .sw-loading-spinner,
+            #market-data-status .animate-spin { animation: none; }
+        }
+    </style>
     <script src="sethiway-members.js" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased pb-20">
@@ -164,9 +602,10 @@
             <span class="shrink-0 text-[10px] font-black text-gray-400 uppercase tracking-widest">Watchlist</span>
             <div id="watchlist-container" class="flex space-x-2"></div>
         </div>
-        <div id="error-banner" role="alert" aria-live="assertive" class="hidden mt-4 w-full max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left shadow-sm">
+        <div id="error-banner" role="alert" aria-live="assertive" class="sw-state-banner hidden mt-4 w-full max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left shadow-sm">
             <div class="sw-error-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="min-w-0">
+                    <span id="error-state-badge" class="sw-state-badge sw-state-badge--error">Load failed</span>
                     <p id="error-title" class="text-xs font-black uppercase tracking-wider text-red-800">Unable to load quote</p>
                     <p id="error-message" class="hidden text-sm font-semibold text-red-700 mt-0.5 break-words"></p>
                 </div>
@@ -175,79 +614,77 @@
         </div>
 
         <!-- DYNAMIC LOADING BUBBLE (Hidden by default) -->
-        <div id="loading-bubble" role="status" aria-live="polite" class="hidden mx-auto mt-6 flex justify-center items-center py-2 px-6 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 shadow-sm overflow-hidden">
-            <svg class="animate-spin h-4 w-4 text-blue-600 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            <span id="loading-bubble-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initializing SethiStock...</span>
+        <div id="loading-bubble" role="status" aria-live="polite" class="sw-state-loading hidden mx-auto mt-6 flex justify-center items-center py-2 px-6 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 shadow-sm overflow-hidden">
+            <svg class="sw-loading-spinner animate-spin h-4 w-4 text-blue-600 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <div class="sw-loading-copy">
+                <span class="sw-state-badge sw-state-badge--loading">Loading</span>
+                <span id="loading-bubble-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initializing SethiStock...</span>
+            </div>
         </div>
 
     </header>
 
     <section id="dashboard" class="hidden px-4 sm:px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center space-x-4 mb-2">
-            <div class="hidden md:flex p-3 bg-blue-50 text-blue-600 rounded-xl">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-                <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Company Overview</h3>
-                <p id="company-summary" class="text-sm text-gray-700 leading-relaxed font-medium">Loading profile...</p>
-            </div>
-        </div>
-        
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <div class="xl:col-span-2 bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0">
-                <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-6 md:mb-8 border-b pb-6 gap-4 md:gap-2">
-                    <div class="w-full md:w-auto min-w-0">
-                        <div class="flex flex-wrap xl:flex-nowrap items-center justify-center md:justify-start gap-2 sm:gap-3">
+            <div id="stock-overview-card" class="sw-overview-card xl:col-span-2 bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0">
+                <div class="sw-overview-header border-b pb-6">
+                    <div class="sw-overview-quote-group">
+                        <div class="sw-overview-ticker-row">
                             <h2 id="display-ticker" class="text-4xl sm:text-5xl font-black tracking-tighter">--</h2>
-                            <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors whitespace-nowrap">☆ Save</button>
-                            <button type="button" onclick="openPortfolioAdminFromStock()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors whitespace-nowrap" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
+                            <div class="sw-overview-actions">
+                                <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors whitespace-nowrap">☆ Save</button>
+                                <button type="button" onclick="openPortfolioAdminFromStock()" class="sw-overview-portfolio-btn px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors whitespace-nowrap" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
+                            </div>
                         </div>
-                            <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
-                        <div class="flex items-center justify-center md:justify-start gap-2 mt-1 flex-wrap">
-                            <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Market Data</p>
-                            <span id="market-data-status" class="hidden inline-flex max-w-full flex-wrap items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
-                        </div>
-                    </div>
-                    <div class="text-center md:text-right mt-2 md:mt-0 flex items-center space-x-6">
-                        <button type="button" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown" title="View Sethi Score breakdown" class="group flex flex-col items-center justify-center p-3 bg-gray-50 rounded-xl border border-gray-200 hidden md:flex cursor-pointer transition-all hover:bg-blue-50/70 hover:border-blue-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
-                  <div class="flex items-center space-x-1">
-                      <span class="text-[10px] text-gray-400 group-hover:text-blue-600 font-bold tracking-widest uppercase transition-colors">Sethi Score</span>
-                      <span class="text-gray-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6" /></svg>
-                      </span>
-                  </div>
-                  <span id="sethi-score" class="text-3xl font-black mt-1">--</span>
-                  <span class="mt-0.5 text-[9px] font-black uppercase tracking-widest text-blue-600 opacity-75 group-hover:opacity-100 transition-opacity">View breakdown</span>
-              </button>
-                        <div>
-                            <h1 id="display-price" class="text-5xl sm:text-6xl font-light mb-2">--</h1>
-                            <div class="flex items-center justify-center md:justify-end space-x-3">
+                        <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
+                        <div class="sw-overview-price-row">
+                            <p id="display-price" class="text-5xl sm:text-6xl font-light tabular-nums">--</p>
+                            <div class="sw-overview-deltas">
                                 <span id="display-change" class="text-xl font-semibold">--</span>
                                 <span id="display-pct" class="px-3 py-1 text-sm font-bold text-gray-500 rounded-full">--</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="flex flex-col lg:flex-row lg:justify-between items-center mb-4 gap-3 lg:gap-4 w-full min-w-0">
-                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto min-w-0">
-                        <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1 w-full sm:w-auto bg-gray-100 p-1 rounded-lg border border-gray-200" id="timeframe-controls">
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1d" data-interval="5m">1D</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5d" data-interval="15m">1W</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1mo" data-interval="1d">1M</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="3mo" data-interval="1d">3M</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="ytd" data-interval="1d">YTD</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center active" data-period="1y" data-interval="1d">1Y</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5y" data-interval="1wk">5Y</button>
-                            <button class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="max" data-interval="1mo">MAX</button>
+                        <div class="sw-overview-meta-row">
+                            <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Market Data</p>
+                            <span id="market-data-status" class="hidden inline-flex max-w-full flex-wrap items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
                         </div>
-                        <span id="period-pct-pill" class="hidden px-3 py-1 text-sm font-bold text-white rounded-full shadow-sm">0.00%</span>
                     </div>
-                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200 shrink-0" id="type-controls">
-                        <button class="type-btn active px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="line">Line</button>
-                        <button class="type-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="candlestick">Candle</button>
+                    <div class="sw-overview-score-slot">
+                        <button type="button" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown" title="View Sethi Score breakdown" class="sw-overview-score-btn group flex flex-col items-center justify-center p-3 bg-gray-50 rounded-xl border border-gray-200 hidden md:flex cursor-pointer transition-all hover:bg-blue-50/70 hover:border-blue-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+                            <div class="flex items-center space-x-1">
+                                <span class="text-[10px] text-gray-400 group-hover:text-blue-600 font-bold tracking-widest uppercase transition-colors">Sethi Score</span>
+                                <span class="text-gray-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6" /></svg>
+                                </span>
+                            </div>
+                            <span id="sethi-score" class="text-3xl font-black mt-1">--</span>
+                            <span class="mt-0.5 text-[9px] font-black uppercase tracking-widest text-blue-600 opacity-75 group-hover:opacity-100 transition-opacity">View breakdown</span>
+                        </button>
                     </div>
                 </div>
-                <div id="price-chart" class="w-full h-[500px] mt-auto"></div>
+                <div class="sw-overview-toolbar w-full min-w-0">
+                    <div class="sw-overview-tf-group">
+                        <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1 w-full sm:w-auto bg-gray-100 p-1 rounded-lg border border-gray-200" id="timeframe-controls" role="group" aria-label="Price chart timeframe">
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1d" data-interval="5m" aria-pressed="false">1D</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5d" data-interval="15m" aria-pressed="false">1W</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="1mo" data-interval="1d" aria-pressed="false">1M</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="3mo" data-interval="1d" aria-pressed="false">3M</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="ytd" data-interval="1d" aria-pressed="false">YTD</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center active" data-period="1y" data-interval="1d" aria-pressed="true">1Y</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="5y" data-interval="1wk" aria-pressed="false">5Y</button>
+                            <button type="button" class="tf-btn px-2 sm:px-4 py-1.5 sm:py-1 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition text-center" data-period="max" data-interval="1mo" aria-pressed="false">MAX</button>
+                        </div>
+                        <div class="sw-overview-period-summary">
+                            <span id="price-chart-period-label" class="sw-period-label">1Y · Line</span>
+                            <span id="period-pct-pill" class="hidden px-3 py-1 text-sm font-bold text-white rounded-full shadow-sm">0.00%</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200 shrink-0" id="type-controls" role="group" aria-label="Price chart display type">
+                        <button type="button" class="type-btn active px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="line" aria-pressed="true">Line</button>
+                        <button type="button" class="type-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="candlestick" aria-pressed="false">Candle</button>
+                    </div>
+                </div>
+                <div id="price-chart" role="region" aria-label="Price chart" class="w-full h-[500px] mt-auto"></div>
             </div>
 
 
@@ -306,6 +743,15 @@
       </div>
             </div>
             </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center space-x-4 mt-2">
+            <div class="hidden md:flex p-3 bg-blue-50 text-blue-600 rounded-xl">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+                <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Company Overview</h3>
+                <p id="company-summary" class="text-sm text-gray-700 leading-relaxed font-medium">Loading profile...</p>
+            </div>
+        </div>
         </div>
 
         <div id="key-metrics" class="scroll-mt-24 w-[calc(100vw-2rem)] max-w-[1800px] relative left-1/2 -translate-x-1/2">
@@ -1221,6 +1667,13 @@
                 chip.removeAttribute('title');
             }
 
+            const overviewCard = _originalGetElementById.call(document, 'stock-overview-card');
+            if (overviewCard && overviewCard.dataset) {
+                if (mode === 'live') overviewCard.dataset.quoteState = 'live';
+                else if (mode === 'cached' || mode === 'cached-fallback' || mode === 'cached-complete') overviewCard.dataset.quoteState = 'cached';
+                else if (mode === 'price-live' || mode === 'price-live-partial') overviewCard.dataset.quoteState = 'partial';
+                else delete overviewCard.dataset.quoteState;
+            }
             if (mode === 'cached') {
                 chip.innerHTML = `${spinner}<span>Cached · ${stampText || 'quote time unknown'} · updating</span>`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
@@ -1250,6 +1703,7 @@
 
         function hideErrorBanner() {
             const banner = _originalGetElementById.call(document, 'error-banner');
+            const badgeEl = _originalGetElementById.call(document, 'error-state-badge');
             const titleEl = _originalGetElementById.call(document, 'error-title');
             const msgEl = _originalGetElementById.call(document, 'error-message');
             const retryBtn = _originalGetElementById.call(document, 'retry-analysis-btn');
@@ -1257,6 +1711,10 @@
                 banner.classList.add('hidden');
                 banner.classList.remove('sw-banner-warning', 'border-amber-200', 'bg-amber-50');
                 banner.classList.add('border-red-200', 'bg-red-50');
+            }
+            if (badgeEl) {
+                badgeEl.textContent = 'Load failed';
+                badgeEl.className = 'sw-state-badge sw-state-badge--error';
             }
             if (titleEl) titleEl.textContent = 'Unable to load quote';
             if (msgEl) {
@@ -1272,6 +1730,7 @@
 
         function showRecoveryBanner({ title, message, tone = 'error', retryTicker = '' }) {
             const banner = _originalGetElementById.call(document, 'error-banner');
+            const badgeEl = _originalGetElementById.call(document, 'error-state-badge');
             const titleEl = _originalGetElementById.call(document, 'error-title');
             const msgEl = _originalGetElementById.call(document, 'error-message');
             const retryBtn = _originalGetElementById.call(document, 'retry-analysis-btn');
@@ -1280,6 +1739,13 @@
                 banner.classList.remove('hidden', 'sw-banner-warning', 'border-red-200', 'bg-red-50', 'border-amber-200', 'bg-amber-50');
                 if (warning) banner.classList.add('sw-banner-warning', 'border-amber-200', 'bg-amber-50');
                 else banner.classList.add('border-red-200', 'bg-red-50');
+            }
+            if (badgeEl) {
+                const isCached = warning && /cached/i.test(String(title || ''));
+                badgeEl.textContent = warning ? (isCached ? 'Cached data' : 'Partial data') : 'Load failed';
+                badgeEl.className = warning
+                    ? 'sw-state-badge sw-state-badge--warning'
+                    : 'sw-state-badge sw-state-badge--error';
             }
             if (titleEl) {
                 titleEl.textContent = title || (warning ? 'Partial data loaded' : 'Unable to load quote');
@@ -2893,12 +3359,27 @@
             safeCompPlot('comp-ocf-capex', fin.ocf, 'OCF', '#10b981', fin.capex, 'CapEx', '#ef4444');
         }
 
+        function syncPriceChartSelectionLabel() {
+            const labelEl = _originalGetElementById.call(document, 'price-chart-period-label');
+            if (!labelEl) return;
+            const activeTf = document.querySelector('#timeframe-controls .tf-btn.active');
+            const activeType = document.querySelector('#type-controls .type-btn.active');
+            const tfText = (activeTf?.textContent || state.period || '1Y').trim().toUpperCase();
+            const typeText = (activeType?.textContent || (state.type === 'candlestick' ? 'Candle' : 'Line')).trim();
+            labelEl.textContent = `${tfText} · ${typeText}`;
+        }
+
         document.querySelectorAll('.tf-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                state.period = e.target.dataset.period;
-                state.interval = e.target.dataset.interval;
+                const targetBtn = e.currentTarget || btn;
+                document.querySelectorAll('.tf-btn').forEach(b => {
+                    const isSelected = b === targetBtn;
+                    b.classList.toggle('active', isSelected);
+                    b.setAttribute('aria-pressed', String(isSelected));
+                });
+                state.period = targetBtn.dataset.period;
+                state.interval = targetBtn.dataset.interval;
+                syncPriceChartSelectionLabel();
                 const key = `${String(state.ticker || '').trim().toUpperCase()}|${state.period}|${state.interval}`;
                 if (!chartMemoryCache.has(key)) state.chartData = null;
                 fetchChart({ fromUserAction: true }).catch(() => null);
@@ -2906,9 +3387,14 @@
         });
         document.querySelectorAll('.type-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                state.type = e.target.dataset.type;
+                const targetBtn = e.currentTarget || btn;
+                document.querySelectorAll('.type-btn').forEach(b => {
+                    const isSelected = b === targetBtn;
+                    b.classList.toggle('active', isSelected);
+                    b.setAttribute('aria-pressed', String(isSelected));
+                });
+                state.type = targetBtn.dataset.type;
+                syncPriceChartSelectionLabel();
                 drawPriceChart();
             });
         });

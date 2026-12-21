@@ -21,3 +21,17 @@ Open the branch through Live Server. Try the stock card and search for Price Cha
 The SW-21 Chromium suite passed 20/20 with stubs and 20/20 with a local Plotly 2.30.0 bundle. The cash translation Node checks passed. A separate synthetic MSFT journey through search, save, chart switching and the return to the hub passed at 320, 390, 768, 1024, 1280, 1440 and 1920 px. No page overflow appeared in those checks.
 
 This is a visual preview, with no release approval. The stock checks used synthetic responses and substitute Tailwind utilities. Before release, check the production styling and Plotly 2.27.0, live data, sign-in and the separate SW-20 controls, including Test risk. Keep these branches separate pending integration review. This note does not change the assignment queue.
+
+## Founder feedback and blue design revision • 21 December 2026
+
+[e71aa267](https://github.com/ss-sanch/sethiway-main/commit/e71aa2670d9c7b0f3264702313e49683121c40d2) on codex/research-workspace is the latest design preview. The founder prefers blue for primary controls, headings and the price line, with green retained in the homepage company example. Keep the tools visually related. SethiStock now uses the same white navigation, Tools menu and centred two-tone heading as the other tools. Market cap, P/E and EPS stay in view. Five measures change per tab and the catalyst dates stay in place. Retain these preferences when comparing the independent SW-24 preview.
+
+Offline verification passed 48/48 using stubs and 48/48 using local Plotly 2.30.0, as well as the Node cash translation checks. Tab changes moved neither the card bottom nor the catalyst dates across nine widths from 320 to 1920 px, including a separate check with long values. The previous release limitations still apply. No public deployment.
+
+### Product ideas for discussion
+
+- **SethiReplay** is the first concept to try. Give users a company report, the economic backdrop and a virtual portfolio. They choose a weight, record their reasoning and see the next quarter only after committing. Compare their result with the index and fixed weights. The standalone concept uses a fictional business, three rounds and four choices per round. For a historical edition, restrict each decision to information available on its date, including the original release dates of filings. A useful first test is whether a new visitor completes the three rounds and replays a decision.
+- **Earnings review** could turn the watchlist into a short report on how revenue, margins and cash flow have changed since the previous filing, with links to the underlying figures and an optional note about the original thesis.
+- **Portfolio event calendar** could combine upcoming macro announcements and company results in one timeline weighted by portfolio exposure, with a link to run a hypothetical stress test.
+
+These are discussion items only. The assignment queue and release approvals are unchanged.

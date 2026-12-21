@@ -142,3 +142,51 @@ All four scenarios were run against a local HTTP server serving the repository r
 1. Compare against base: `git diff 6d9b52ea2b6156798438d7affc75abfe089cb558..HEAD --stat` and confirm only `sethiway-history.js`, `tests/test_sw10_resume_logic.cjs`, `tests/test_sw10_resume.py` and `PROGRESS.md` changed.
 2. Run offline checks: `node --check sethiway-history.js && node tests/test_sw10_resume_logic.cjs && node tests/test-sethistock-company-drivers.cjs && python3 tests/test_sw10_resume.py`.
 3. Manual preview: serve locally (`python3 -m http.server 8000`), open `http://127.0.0.1:8000/sethistock.html?ticker=MSFT#valuation` at `390 px` and `1440 px`, analyse `AAPL`, confirm the address bar preserves `#valuation` with `?ticker=AAPL`, refresh, then open `index.html` and click Continue to confirm `AAPL` reopens.
+
+---
+
+## SW-19 • SUBMITTED • 21 December 2026
+- **Task ID**: `SW-19`
+- **Status**: **SUBMITTED**
+- **Output branch**: `gemini/sw-19-resume-date`
+- **Tested base SHA**: `bf3c3a7c17017bcc59d4380ed845d63c5ad57152` (`gemini/sw-10-resume`)
+- **Changed files** (no app edits):
+  - `tests/sw19/test_sw19_resume_date_logic.cjs` (5 Node VM suites extracting exact functions from `index.html`, `sethistock.html` and `sethiway-history.js`)
+  - `tests/sw19/test_sw19_resume_date.py` (12 Playwright Chromium scenarios across `390×844` mobile and `1440×900` desktop with deterministic clock, mocked Supabase REST `/rest/v1/sethistock_public_snapshots`, and 100% external traffic interception)
+  - `SW-19.md` (returning-visitor comparison matrix and 12 recorded mismatch findings)
+  - `PROGRESS.md`
+
+### Queue selection
+- Checked `origin/overnight/sethiway-pilot` (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`) and remote `gemini/*` branches:
+  - `SW-16` (`gemini/sw-16-import` at `46689f30cbf2aac4eb4b9dfde17435bba70a3548`) is `SUBMITTED (Revision 1)` awaiting review — skipped.
+  - `SW-22` (`gemini/sw-22-narrow` at `e7a1512e5d5964a6450c044dc2c2a1d08cc1225c`) is `SUBMITTED` awaiting review — skipped.
+  - `SW-18` (`gemini/sw-18-storage` at `c5522efcaa0ac7c93d23dbc9cd733107c2486d7d`) is `SUBMITTED` (under 6 hours old) awaiting review — skipped.
+  - `SW-19` (`gemini/sw-19-resume-date`) had no remote branch and was selected as the first eligible `Ready for Gemini` item.
+
+### Verification evidence (synthetic fixtures only, offline)
+- **Fixture source**: `tests/fixtures/sw01-msft-fixtures.json` with in-memory `AAPL` and `GOOGL` clones and deterministic UTC clock (`2026-12-10` old quote, `2026-12-15` initial visit, `2026-12-19` newer analysis, `2026-12-20` return visit).
+- `node tests/sw19/test_sw19_resume_date_logic.cjs` — **5 / 5 suites PASS**, recording **11 mismatches** (`M-L1`–`M-L5`).
+- `python3 tests/sw19/test_sw19_resume_date.py` — **12 / 12 scenarios PASS** (`390×844` and `1440×900`), `0` unexpected external requests, `0` page errors, `0` console errors (excluding expected HTTP `500` resource failures).
+- Key mismatches recorded in `SW-19.md` without editing app files:
+  - `index.html` `Continue` discards and hides `updatedAt` (no visit date shown).
+  - `sethiway-history.js:134` overwrites `updatedAt` on return load before analysis succeeds (and writes failed direct URL loads immediately).
+  - `hydrateCachedSnapshot()` chooses the newest timestamp across quote/chart/analysis, masking a 10-day-old `quote_updated_at` behind a 1-day-old `analysis_updated_at` (`"Cached · 1d ago · updating"`).
+  - `#market-data-label` remains `"Live Market Data"` during cached hydration and after failed uncached second searches.
+  - `setMarketDataStatus('cached-fallback')` drops cached quote age completely (`"Cached data"`), and `live` shows no quote timestamp.
+  - Absent/malformed timestamps are silently omitted (`"Cached · updating"` / `"Cached data"`); future timestamps clamp to `"just now"` (and future `updatedAt` passes `Continue`).
+  - Failed second search with cached `AAPL` snapshot (`5d ago`) displays `AAPL` `$225.10` (`"Cached data"`, age dropped) while URL stays `?ticker=MSFT` and `Continue` reloads `MSFT`.
+- Private screenshots captured outside the repo (`sw19_mobile_390_b1_continue.png`, `sw19_mobile_390_b3_cached_masked.png`, `sw19_desktop_1440_b6_failed_second_snapshot.png`) were reviewed locally (no PNGs committed).
+- Regression checks (base untouched):
+  - `node tests/test_sw10_resume_logic.cjs` — **9 / 9 suites PASS**
+  - `python3 tests/test_sw10_resume.py` — **2 / 2 viewports PASS**
+
+### Unresolved limitations & untested behaviour
+- Real Tailwind CSS (`cdn.tailwindcss.com`), native Plotly `2.27.0` (`cdn.plot.ly`), Supabase JS (`cdn.jsdelivr.net`), live backend timestamps and authenticated member sessions are stubbed/intercepted offline and remain unverified here.
+- Other SethiWay tools, cross-tab `storage` events, and combined `SW-07` (`Clear`) / `SW-18` (guarded visitor ID storage) branches were not tested on this isolated `SW-10` base.
+- Harmless `BrokenPipeError` traceback from Python `SimpleHTTPRequestHandler` was observed when Chromium aborted a local asset read during fast navigation; it did not affect test results.
+- No app code, `main`, or management files (`AGENTS.md`, `BACKLOG.md`, `REVIEW.md`) were modified; no merges or deployments performed.
+
+### Preview & review steps (local only — do not merge/deploy)
+1. Checkout `gemini/sw-19-resume-date` and check `git diff bf3c3a7c17017bcc59d4380ed845d63c5ad57152..HEAD --stat` shows only `tests/sw19/test_sw19_resume_date_logic.cjs`, `tests/sw19/test_sw19_resume_date.py`, `SW-19.md` and `PROGRESS.md`.
+2. Run `node tests/sw19/test_sw19_resume_date_logic.cjs` and `python3 tests/sw19/test_sw19_resume_date.py`.
+3. Read `SW-19.md` for the full comparison matrix and line-referenced mismatches.

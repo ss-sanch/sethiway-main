@@ -1,0 +1,83 @@
+:root {--sw-card:white;--sw-fg:#101d31;--sw-bg:#f5f8fb;--sw-line:#dfe5ef;--sw-link:#205bd9}
+:root[data-theme="dark"]{
+    color-scheme:dark;
+    --sw-bg:#091322;--sw-card:#122137;--sw-fg:#edf4ff;--sw-line:#2a3d56;--sw-link:#8ab6ff;
+    --ink:var(--sw-fg);--muted:#abbdd6;--surface:var(--sw-bg);--paper:var(--sw-card);--quiet:var(--muted);
+    --line:var(--sw-line);--grey:var(--muted);--soft:#1c3555;--light:var(--soft);--wash:var(--sw-bg);
+    --up:#49dfb7;--down:#ff899a
+}
+.site-header #sw-appearance{
+    width:36px;height:36px;min-width:32px;display:grid;place-items:center;padding:0;border-radius:50%;
+    border:1px solid var(--sw-line);background:transparent;cursor:pointer;color:var(--sw-fg)
+}
+.hub .site-header #sw-appearance{color:white;border-color:#ffffff45}
+.site-header #sw-appearance:hover{background:#6597ed25}
+.site-header #sw-modes{
+    box-sizing:border-box;position:fixed;inset:auto;margin:0;background:var(--sw-card);color:var(--sw-fg);
+    width:196px;border:1px solid var(--sw-line);border-radius:14px;padding:8px;box-shadow:0 16px 48px #08153233;
+    font:14px/1.4 system-ui,sans-serif;max-height:72vh;overflow:auto
+}
+#sw-modes strong{display:block;padding:6px 10px}
+.site-header #sw-modes button{
+    width:100%;display:block;text-align:left;padding:10px;border-radius:8px;background:none;color:inherit;border:0;
+    cursor:pointer;font:500 14px system-ui,sans-serif
+}
+.site-header #sw-modes button:is(:hover,[aria-pressed=true]){background:#3878f21c;color:var(--sw-link)}
+#sw-modes button[aria-pressed=true]:after{content:'✓';float:right}
+@media(max-width:520px){
+  .site-header #sw-appearance{height:32px;width:32px}
+  .hub .site-header .site-header__row{padding-inline:9px;gap:2px}
+  .hub .site-header .site-header__actions{gap:4px}
+  .hub #command-palette-trigger{padding:4px}
+  .hub .site-header .site-header__brand img{width:clamp(65px,22vw,100px);height:auto}
+}
+@media(max-width:360px){.hub .site-header .site-header__button{padding-inline:6px;font-size:11px}}
+html[data-theme=dark] .home-page{--edge:var(--sw-line);--blue:var(--sw-link)}
+html[data-theme=dark] body{background-color:var(--sw-bg);color:var(--sw-fg)}
+html[data-theme=dark] .site-header{background:var(--sw-card);box-shadow:0 1px var(--sw-line)}
+html[data-theme=dark] .site-header__brand img{filter:none}
+html[data-theme=dark] .site-header :is(.site-header__link,.site-header__button:not(.site-header__primary),.site-header__panel,.site-header__panel a,.site-header__panel button){
+    background:var(--sw-card);color:var(--sw-fg);border-color:var(--sw-line)
+}
+html[data-theme=dark] .site-header .site-header__primary{background:#235cdc;color:white}
+html[data-theme=dark] .site-header :is(.site-header__link,.site-header__panel a,.site-header__button):is(:hover,[aria-current]){
+    background:#214476;color:white
+}
+/* The legacy tools mix Tailwind surfaces and locally styled cards. Keep data series and brand accents separate. */
+html[data-theme=dark] body:not(.home-page) :is(.bg-white,.bg-gray-50,.bg-slate-50,.bg-gray-100,.bg-slate-100,.bg-gray-200,
+    .tool,.card,.stock-start a,.quote-panel,.stock-insights,.game-controls select,.quant-card,.quant-panel,
+    #stock-launcher,#launcher-suggestions,#command-palette>div,#login-modal>div,#recently-added a,#about,
+    #search-suggestions,#watchlist-container button,#fcf-translation-table-wrap,#history section,
+    dialog,textarea,input:not([type=range],[type=checkbox],[type=radio]),select) {
+    background-color:var(--sw-card)!important;color:var(--sw-fg);border-color:var(--sw-line)!important
+}
+html[data-theme=dark] :is(.border-gray-100,.border-gray-200,.border-slate-200,.border-gray-300,.divide-y>*+*,th,td){border-color:var(--sw-line)!important}
+html[data-theme=dark] body:not(.home-page) :is(.bg-blue-50,.bg-indigo-50,.bg-blue-100,.bg-purple-50,.bg-amber-50,.bg-green-50,.bg-red-50,.bg-emerald-50,
+    .bg-yellow-50,.stats-tabs,#type-controls,.metrics-controls>div,.toggle,.badge,.callout,.stress,#command-palette-results button.active,.hover\:bg-gray-50:hover){
+    background-color:var(--soft)!important;color:var(--sw-fg)
+}
+html[data-theme=dark] :is(.text-gray-950,.text-gray-900,.text-gray-800,.text-gray-700,.text-slate-900,.text-slate-800,.text-slate-700,.text-black){color:var(--sw-fg)!important}
+html[data-theme=dark] :is(.text-gray-600,.text-gray-500,.text-gray-400,.text-slate-600,.text-slate-500,.text-slate-400,.muted,.sub){color:var(--muted)!important}
+html[data-theme=dark] :is(.text-blue-800,.text-blue-700,.text-blue-600,.text-blue-900,.text-indigo-700,.text-indigo-600,.blue,.stock-start a,#watchlist-container button){color:var(--sw-link)!important}
+html[data-theme=dark] :is(.text-emerald-600,.text-emerald-700,.text-green-600,.text-green-700,.up){color:var(--up)!important}
+html[data-theme=dark] :is(.text-red-500,.text-red-600,.text-red-700,.down){color:var(--down)!important}
+html[data-theme=dark] :is(.text-amber-700,.text-amber-800,.text-yellow-700,.text-orange-600){color:#ffca72!important}
+html[data-theme=dark] :is(.text-purple-600,.text-purple-700,.text-violet-700){color:#cbb2ff!important}
+html[data-theme=dark] .game-title+main button:not(.primary),
+html[data-theme=dark] .card button:not(.primary),
+html[data-theme=dark] .game-controls button:not(.primary){background-color:var(--sw-card);color:var(--sw-fg)}
+html[data-theme=dark] :is(.toggle,.weights,.stats-tabs,#type-controls) button:is([aria-pressed=true],[aria-selected=true],.active){background:#275ce0!important;color:white!important}
+html[data-theme=dark] .js-plotly-plot .main-svg{background:transparent!important}
+html[data-theme=dark] .js-plotly-plot .bglayer .bg{fill:var(--sw-card)!important}
+html[data-theme=dark] .js-plotly-plot :is(.xtick,.ytick,.legend,.g-xtitle,.g-ytitle,.gtitle,.colorbar) text{fill:var(--sw-fg)!important}
+html[data-theme=dark] .js-plotly-plot :is(.gridlayer,.zerolinelayer) path{stroke:var(--sw-line)!important}
+html[data-theme=dark] .js-plotly-plot :is(.legend .bg,.hovertext path){fill:var(--sw-card)!important}
+html[data-theme=dark] .js-plotly-plot .hovertext text{fill:var(--sw-fg)!important}
+html[data-theme=dark] :is(#search-form,#individual-charts-container .financial-card,.cash-charts>article,#comparisons [data-financial-card],#fcf-translation-table-toggle,#key-metrics .financial-expand-btn,dialog button:not(.primary)){
+    background:var(--sw-card);color:var(--sw-fg);border-color:var(--sw-line)
+}
+html[data-theme=dark] #saved-tickers .monogram{background:var(--soft);color:var(--sw-link)}
+html[data-theme=dark] #saved-tickers li:nth-child(3n+2) .monogram{background:#173e3c;color:#72e0c1}
+html[data-theme=dark] #saved-tickers li:nth-child(3n) .monogram{background:#322959;color:#c5adff}
+html[data-theme=dark] .home-page #saved-tickers a{color:var(--sw-fg)}
+html[data-theme=dark] .home-page :is(#workspace-ticker,#paper-form input,#paper-benchmark){background:#0d1a2d}

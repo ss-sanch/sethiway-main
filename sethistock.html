@@ -1455,6 +1455,106 @@
             return clean;
         }
 
+        // Apply the same tab values to a public snapshot as to a completed analysis.
+        // Freshness and retry controls remain under the quote controller.
+        function renderOverviewStats(data, stats, price, marketCap) {
+            const display = value => value === 0 ? '0' : (value || 'N/A');
+            injectText('stat-mkt', marketCap || 'N/A');
+            injectText('stat-ev', display(stats.ev_ebitda));
+            injectText('roe', display(stats.roe));
+            injectText('stat-fcf', display(stats.fcf_yield));
+
+            const asFiniteNumber = value => {
+                if (value === null || value === undefined || value === '' || value === 'N/A') return NaN;
+                const raw = String(value).replace(/[%,$x]/g, '').trim();
+                if (!raw) return NaN;
+                const number = Number(raw);
+                return Number.isFinite(number) ? number : NaN;
+            };
+            const ttmPe = asFiniteNumber(stats.pe);
+            const ttmEps = asFiniteNumber(stats.eps);
+            const ntmEps = asFiniteNumber(stats.forward_eps);
+            const currentPriceForStats = asFiniteNumber(price);
+            const ntmPe = Number.isFinite(ntmEps) && ntmEps > 0 && Number.isFinite(currentPriceForStats) ? currentPriceForStats / ntmEps : NaN;
+            injectText('stat-pe-pair', `${Number.isFinite(ttmPe) ? ttmPe.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmPe) ? ntmPe.toFixed(2) : 'N/A'}`);
+            injectText('stat-eps-pair', `${Number.isFinite(ttmEps) ? '$' + ttmEps.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmEps) ? '$' + ntmEps.toFixed(2) : 'N/A'}`);
+
+            const revenues = Array.isArray(data.financials?.revenue)
+                ? data.financials.revenue.map(Number).filter(value => Number.isFinite(value) && value > 0)
+                : [];
+            const revenueGrowth = revenues.length >= 2
+                ? ((revenues[revenues.length - 1] / revenues[revenues.length - 2]) - 1) * 100
+                : NaN;
+            const revGrowthEl = document.getElementById('stat-rev-growth');
+            if (revGrowthEl) {
+                revGrowthEl.innerText = Number.isFinite(revenueGrowth) ? `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth.toFixed(1)}%` : 'N/A';
+                revGrowthEl.className = `text-sm font-black ${Number.isFinite(revenueGrowth) ? (revenueGrowth >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
+            }
+
+            const netMargin = data.dupont_analysis?.error ? NaN : asFiniteNumber(data.dupont_analysis?.net_profit_margin);
+            const netMarginEl = document.getElementById('stat-net-margin');
+            if (netMarginEl) {
+                netMarginEl.innerText = Number.isFinite(netMargin) ? `${netMargin.toFixed(1)}%` : 'N/A';
+                netMarginEl.className = `text-sm font-black ${Number.isFinite(netMargin) ? (netMargin >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
+            }
+
+            // Never treat a missing cash or debt figure as zero or combine different periods.
+            const debts = data.financials?.debt;
+            const balances = data.financials?.cash;
+            const last = Array.isArray(debts) && Array.isArray(balances)
+                ? Math.max(debts.length, balances.length) - 1 : -1;
+            const debt = last < 0 ? NaN : asFiniteNumber(debts[last]);
+            const cash = last < 0 ? NaN : asFiniteNumber(balances[last]);
+            const sharesForCapital = asFiniteNumber(data.shares);
+            const evEbitda = asFiniteNumber(stats.ev_ebitda);
+            const balanceLabel = document.getElementById('stat-balance-label');
+            const balanceValue = document.getElementById('stat-balance');
+            if (balanceLabel && balanceValue && Number.isFinite(debt) && Number.isFinite(cash)) {
+                const netDebt = debt - cash;
+                if (netDebt <= 0) {
+                    const netCash = Math.abs(netDebt);
+                    const formatBalanceCash = value => value >= 1e12 ? `$${(value / 1e12).toFixed(2)}T` : value >= 1e9 ? `$${(value / 1e9).toFixed(1)}B` : value >= 1e6 ? `$${(value / 1e6).toFixed(0)}M` : `$${Math.round(value).toLocaleString('en-GB')}`;
+                    balanceLabel.innerText = 'Net Cash';
+                    balanceValue.innerText = formatBalanceCash(netCash);
+                    balanceValue.className = 'text-sm font-black text-emerald-600';
+                } else {
+                    const marketCapRaw = sharesForCapital > 0 && currentPriceForStats > 0 ? sharesForCapital * currentPriceForStats : NaN;
+                    const enterpriseValue = Number.isFinite(marketCapRaw) ? marketCapRaw + netDebt : NaN;
+                    const impliedEbitda = Number.isFinite(enterpriseValue) && Number.isFinite(evEbitda) && evEbitda > 0 ? enterpriseValue / evEbitda : NaN;
+                    balanceLabel.innerText = 'Net Debt/EBITDA';
+                    balanceValue.innerText = Number.isFinite(impliedEbitda) && impliedEbitda > 0 ? `${(netDebt / impliedEbitda).toFixed(1)}x` : 'N/A';
+                    balanceValue.className = 'text-sm font-black text-gray-900';
+                }
+            } else if (balanceLabel && balanceValue) {
+                balanceLabel.innerText = 'Net Debt/EBITDA';
+                balanceValue.innerText = 'N/A';
+                balanceValue.className = 'text-sm font-black text-gray-400';
+            }
+
+            injectText('stat-rsi', display(stats.rsi_14));
+            injectText('stat-stoch', display(stats.stoch_k));
+            const smaEl = document.getElementById('stat-sma');
+            if (smaEl) {
+                smaEl.innerText = display(stats.sma_200_pct);
+                const movingAverage = asFiniteNumber(stats.sma_200_pct);
+                smaEl.className = !Number.isFinite(movingAverage) ? 'text-xs font-black text-gray-400' :
+                    movingAverage >= 0 ? 'text-xs font-black text-green-600' : 'text-xs font-black text-red-600';
+            }
+            injectText('stat-52w', display(stats.dist_52w_high));
+
+            injectText('stat-beta', display(stats.beta));
+            const risk = data.risk_profile?.error ? null : data.risk_profile;
+            const annualisedVolatility = asFiniteNumber(risk?.annualized_volatility);
+            injectText('stat-vol', Number.isFinite(annualisedVolatility) ? `${annualisedVolatility.toFixed(1)}%` : 'N/A');
+            const dailyVar95 = asFiniteNumber(risk?.daily_var_95);
+            injectText('stat-var', Number.isFinite(dailyVar95) ? `${dailyVar95.toFixed(2)}%` : 'N/A');
+            injectText('stat-short', display(stats.short_interest));
+            injectText('stat-div', display(stats.div_yield));
+
+            injectText('stat-earn', display(stats.next_earnings));
+            injectText('stat-exdiv', display(stats.next_dividend));
+        }
+
         function hydrateCachedSnapshot(snapshot, analysisSequence) {
             if (!snapshot || analysisSequence !== window.__sethiStockAnalysisSequence) return null;
             const analysis = snapshot.analysis_payload && typeof snapshot.analysis_payload === 'object' ? snapshot.analysis_payload : {};
@@ -1489,24 +1589,7 @@
                 pctEl.className = change >= 0 ? 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500' : 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
             }
 
-            injectText('stat-mkt', quote.market_cap || stats.mkt_cap || 'N/A');
-            injectText('stat-ev', stats.ev_ebitda || 'N/A');
-            injectText('roe', stats.roe || 'N/A');
-            injectText('stat-fcf', stats.fcf_yield || 'N/A');
-            injectText('stat-rsi', stats.rsi_14 || 'N/A');
-            injectText('stat-stoch', stats.stoch_k || 'N/A');
-            injectText('stat-beta', stats.beta || 'N/A');
-            injectText('stat-short', stats.short_interest || 'N/A');
-            injectText('stat-div', stats.div_yield || 'N/A');
-            injectText('stat-earn', stats.next_earnings || 'N/A');
-            injectText('stat-exdiv', stats.next_dividend || 'N/A');
-
-            const ttmPe = Number(String(stats.pe ?? '').replace(/[^0-9.\-]/g, ''));
-            const ttmEps = Number(String(stats.eps ?? '').replace(/[^0-9.\-]/g, ''));
-            const ntmEps = Number(String(stats.forward_eps ?? '').replace(/[^0-9.\-]/g, ''));
-            const ntmPe = Number.isFinite(ntmEps) && ntmEps > 0 && state.price > 0 ? state.price / ntmEps : NaN;
-            injectText('stat-pe-pair', `${Number.isFinite(ttmPe) ? ttmPe.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmPe) ? ntmPe.toFixed(2) : 'N/A'}`);
-            injectText('stat-eps-pair', `${Number.isFinite(ttmEps) ? '$' + ttmEps.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmEps) ? '$' + ntmEps.toFixed(2) : 'N/A'}`);
+            renderOverviewStats(analysis, stats, price, quote.market_cap || stats.mkt_cap);
 
             const score = Number(stats.sethi_score);
             if (Number.isFinite(score)) {
@@ -2367,98 +2450,7 @@
                 // --- BULLETPROOF INSIGHTS & STATS MAPPING ---
                 const stats = data.stats && typeof data.stats === 'object' ? data.stats : {};
                 if (data.stats) {
-                    injectText('stat-mkt', stats.mkt_cap || 'N/A');
-                    injectText('stat-ev', stats.ev_ebitda || 'N/A');
-                    injectText('roe', stats.roe || 'N/A');
-                    injectText('stat-fcf', stats.fcf_yield || 'N/A');
-
-                    const asFiniteNumber = value => {
-                        if (value === null || value === undefined || value === '' || value === 'N/A') return NaN;
-                        const number = Number(String(value).replace(/[%,$x]/g, '').trim());
-                        return Number.isFinite(number) ? number : NaN;
-                    };
-                    const ttmPe = asFiniteNumber(stats.pe);
-                    const ttmEps = asFiniteNumber(stats.eps);
-                    const ntmEps = asFiniteNumber(stats.forward_eps);
-                    const currentPriceForStats = asFiniteNumber(data.current_price);
-                    const ntmPe = Number.isFinite(ntmEps) && ntmEps > 0 && Number.isFinite(currentPriceForStats) ? currentPriceForStats / ntmEps : NaN;
-                    injectText('stat-pe-pair', `${Number.isFinite(ttmPe) ? ttmPe.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmPe) ? ntmPe.toFixed(2) : 'N/A'}`);
-                    injectText('stat-eps-pair', `${Number.isFinite(ttmEps) ? '$' + ttmEps.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmEps) ? '$' + ntmEps.toFixed(2) : 'N/A'}`);
-
-                    const revenues = Array.isArray(data.financials?.revenue)
-                        ? data.financials.revenue.map(Number).filter(value => Number.isFinite(value) && value > 0)
-                        : [];
-                    const revenueGrowth = revenues.length >= 2
-                        ? ((revenues[revenues.length - 1] / revenues[revenues.length - 2]) - 1) * 100
-                        : NaN;
-                    const revGrowthEl = document.getElementById('stat-rev-growth');
-                    if (revGrowthEl) {
-                        revGrowthEl.innerText = Number.isFinite(revenueGrowth) ? `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth.toFixed(1)}%` : 'N/A';
-                        revGrowthEl.className = `text-sm font-black ${Number.isFinite(revenueGrowth) ? (revenueGrowth >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
-                    }
-
-                    const netMargin = asFiniteNumber(data.dupont_analysis?.net_profit_margin);
-                    const netMarginEl = document.getElementById('stat-net-margin');
-                    if (netMarginEl) {
-                        netMarginEl.innerText = Number.isFinite(netMargin) ? `${netMargin.toFixed(1)}%` : 'N/A';
-                        netMarginEl.className = `text-sm font-black ${Number.isFinite(netMargin) ? (netMargin >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
-                    }
-
-                    const latestNumeric = values => {
-                        if (!Array.isArray(values)) return NaN;
-                        for (let i = values.length - 1; i >= 0; i--) {
-                            const value = Number(values[i]);
-                            if (Number.isFinite(value)) return value;
-                        }
-                        return NaN;
-                    };
-                    const debt = latestNumeric(data.financials?.debt);
-                    const cash = latestNumeric(data.financials?.cash);
-                    const sharesForCapital = asFiniteNumber(data.shares);
-                    const evEbitda = asFiniteNumber(stats.ev_ebitda);
-                    const balanceLabel = document.getElementById('stat-balance-label');
-                    const balanceValue = document.getElementById('stat-balance');
-                    if (balanceLabel && balanceValue && Number.isFinite(debt) && Number.isFinite(cash)) {
-                        const netDebt = debt - cash;
-                        if (netDebt <= 0) {
-                            const netCash = Math.abs(netDebt);
-                            const formatBalanceCash = value => value >= 1e12 ? `$${(value / 1e12).toFixed(2)}T` : value >= 1e9 ? `$${(value / 1e9).toFixed(1)}B` : value >= 1e6 ? `$${(value / 1e6).toFixed(0)}M` : `$${Math.round(value).toLocaleString('en-GB')}`;
-                            balanceLabel.innerText = 'Net Cash';
-                            balanceValue.innerText = formatBalanceCash(netCash);
-                            balanceValue.className = 'text-sm font-black text-emerald-600';
-                        } else {
-                            const marketCapRaw = Number.isFinite(sharesForCapital) && Number.isFinite(currentPriceForStats) ? sharesForCapital * currentPriceForStats : NaN;
-                            const enterpriseValue = Number.isFinite(marketCapRaw) ? marketCapRaw + netDebt : NaN;
-                            const impliedEbitda = Number.isFinite(enterpriseValue) && Number.isFinite(evEbitda) && evEbitda > 0 ? enterpriseValue / evEbitda : NaN;
-                            balanceLabel.innerText = 'Net Debt/EBITDA';
-                            balanceValue.innerText = Number.isFinite(impliedEbitda) && impliedEbitda > 0 ? `${(netDebt / impliedEbitda).toFixed(1)}x` : 'N/A';
-                            balanceValue.className = 'text-sm font-black text-gray-900';
-                        }
-                    } else if (balanceLabel && balanceValue) {
-                        balanceLabel.innerText = 'Net Debt/EBITDA';
-                        balanceValue.innerText = 'N/A';
-                        balanceValue.className = 'text-sm font-black text-gray-400';
-                    }
-
-                    injectText('stat-rsi', stats.rsi_14 || 'N/A');
-                    injectText('stat-stoch', stats.stoch_k || 'N/A');
-                    const smaEl = document.getElementById('stat-sma');
-                    if (smaEl) {
-                        smaEl.innerText = stats.sma_200_pct || 'N/A';
-                        smaEl.className = parseFloat(stats.sma_200_pct) > 0 ? 'text-xs font-black text-green-600' : 'text-xs font-black text-red-600';
-                    }
-                    injectText('stat-52w', stats.dist_52w_high || 'N/A');
-
-                    injectText('stat-beta', stats.beta || 'N/A');
-                    const annualisedVolatility = asFiniteNumber(data.risk_profile?.annualized_volatility);
-                    injectText('stat-vol', Number.isFinite(annualisedVolatility) ? `${annualisedVolatility.toFixed(1)}%` : 'N/A');
-                    const dailyVar95 = asFiniteNumber(data.risk_profile?.daily_var_95);
-                    injectText('stat-var', Number.isFinite(dailyVar95) ? `${dailyVar95.toFixed(2)}%` : 'N/A');
-                    injectText('stat-short', stats.short_interest || 'N/A');
-                    injectText('stat-div', stats.div_yield || 'N/A');
-
-                    injectText('stat-earn', stats.next_earnings || 'N/A');
-                    injectText('stat-exdiv', stats.next_dividend || 'N/A');
+                    renderOverviewStats(data, stats, data.current_price, stats.mkt_cap);
                     const setCatalystCountdown = (id, rawValue) => {
                         const el = document.getElementById(id);
                         if (!el) return;

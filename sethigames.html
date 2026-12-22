@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>Market Replay | SethiGames · SethiWay</title>
+    <meta name="description" content="Play Market Replay. Invest a virtual £100,000 over three fictional quarters, test your decisions and compare your return with an index.">
+    <link rel="stylesheet" href="sethigames.css?v=1">
+    <link rel="stylesheet" href="sethiway-header.css?v=2">
+    <script defer src="sethigames.js?v=1"></script>
+</head>
+<body>
+<nav class="site-header" aria-label="SethiGames navigation">
+    <div class="site-header__row">
+        <a href="index.html" class="site-header__brand" aria-label="SethiWay home"><img src="logo.png" alt="" width="40" height="40"></a>
+        <div class="site-header__actions">
+            <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
+                <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
+            </button>
+            <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
+        </div>
+        <div id="site-header-menu" class="site-header__panel" popover aria-label="All tools">
+            <a href="sethimacro.html" class="site-header__tool-link">SethiMacro</a>
+            <a href="sethistock.html" class="site-header__tool-link">SethiStock</a>
+            <a href="sethiportfolio.html" class="site-header__tool-link">SethiPortfolio</a>
+            <a href="sethiquant.html" class="site-header__tool-link">SethiQuant</a>
+        </div>
+    </div>
+</nav>
+<main>
+<h1>SETHI<span>GAMES</span></h1>
+<p class="sub">Three quarters. £100,000 of virtual capital. Can you beat the index?</p>
+<div class="game-controls">
+    <h2><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-3h8a4 4 0 0 1 4 3l2 9a2 2 0 0 1-3.5 1.5L15 15H9l-3.5 3.5A2 2 0 0 1 2 17Z"/><path d="M6 10h5M8.5 7.5v5M15 11h1M17 9h1"/></svg>Market Replay</h2>
+    <select id="scenario" aria-label="Choose a fictional case">
+        <option value="cloud">Cloud software</option>
+        <option value="airline">Airline</option>
+        <option value="retail">Sports retailer</option>
+    </select>
+    <button id="help" aria-haspopup="dialog">How to play</button>
+    <button id="restart">Restart</button>
+</div>
+<noscript>Enable JavaScript to play Market Replay.</noscript>
+<div class="track" aria-live="polite"><div><div id="progress" aria-hidden="true"></div><p id="stage"></p></div>
+<dl><div><dt>Your portfolio</dt><dd id="total"></dd></div><div><dt>Benchmark</dt><dd id="bench"></dd></div><div><dt>Difference</dt><dd id="gap"></dd></div></dl></div>
+<div class="layout">
+<section class="card">
+<div class="between"><span class="label blue" id="sector">Cloud software</span><span class="badge">Fictional business</span></div>
+<h2 id="headline" tabindex="-1"></h2><p id="brief"></p>
+<div class="between chart-head"><h3>Quarterly results <span class="small muted">(£m)</span></h3><div class="toggle" role="group" aria-label="Chart metric"><button id="rev" aria-pressed="true">Revenue</button><button id="fcf" aria-pressed="false">Free cash flow</button></div></div>
+<div class="metric"><strong id="current"></strong><span id="change"></span></div>
+<figure id="bars" class="chart" role="img"></figure>
+<div class="callout"><strong id="context"></strong> <span id="contextNote"></span></div>
+</section>
+<section class="card" id="choice">
+<span class="label blue">Your decision</span>
+<h2>How much would you invest?</h2>
+<p>Choose the share of your portfolio to put into the company. The rest tracks the index.</p>
+<div class="weights" role="group" aria-label="Company weight"></div>
+<div class="divider"><div id="fill"></div></div>
+<dl class="exposure"><div><dt>Company</dt><dd id="position">—</dd></div><div><dt>Index</dt><dd id="rest">—</dd></div></dl>
+<div class="stress" id="impact" aria-live="polite"></div>
+<label for="note"><strong class="small">What tipped the balance?</strong> <span class="muted small">Optional</span></label>
+<textarea rows="2" maxlength="220" id="note" autocomplete="off" placeholder="I think the biggest factor is…"></textarea>
+<button class="primary" id="reveal" disabled>Lock in and reveal →</button>
+</section>
+<section class="card" id="result" hidden>
+<span class="label blue" id="resultLabel"></span><h2 id="resultTitle" tabindex="-1"></h2><p id="explain"></p>
+<dl class="list" id="returns"></dl><div id="summary" class="note"></div>
+<button id="next" class="primary"></button>
+<button id="another" hidden></button>
+</section>
+</div>
+<div id="history"></div>
+</main>
+<footer>All companies, figures and events in this game are fictional. No account is needed. Your decisions and notes stay on this page and disappear when you restart or reload.</footer>
+<dialog id="rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">How to play Market Replay</h2>
+    <ol>
+        <li>Read the report. Switch between revenue and free cash flow to see how much cash the company generates after capital spending.</li>
+        <li>Invest 0%, 5%, 10% or 20% of your virtual portfolio in the company. The rest tracks the index. Choose 0% to match the index for that quarter.</li>
+        <li>Lock in your decision to reveal the next quarter. You can change the allocation at the start of each round.</li>
+        <li>After three decisions, compare your result with the benchmark and each fixed allocation.</li>
+    </ol>
+    <p>Each case follows the same sequence when you replay it. Returns compound in pounds, with no fees or taxes. Figures are rounded for display. The 20% stress example assumes the index stays flat.</p>
+    <button id="close-help" class="primary">Back to the game</button>
+</dialog>
+<dialog id="confirm-reset" aria-labelledby="reset-title">
+    <h2 id="reset-title">Start a new game?</h2>
+    <p>This will clear this run’s decisions and notes.</p>
+    <div class="dialog-buttons">
+        <button id="cancel-reset">Keep playing</button>
+        <button id="do-reset" class="primary">Start again</button>
+    </div>
+</dialog>
+</body>
+</html>

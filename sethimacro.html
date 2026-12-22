@@ -27,7 +27,7 @@
             .macro-mini-chart { height: 165px; }
         }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=1">
+    <link rel="stylesheet" href="sethiway-header.css?v=2">
     <script src="sethiway-members.js" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
@@ -48,8 +48,8 @@
             </div>
             <div class="site-header__actions">
                 <button type="button" onclick="refreshMacroData(true)" class="site-header__button site-header__secondary">Refresh Data</button>
-                <button type="button" class="site-header__button site-header__menu" popovertarget="site-header-menu">
-                    <span class="site-header__menu-label">Menu</span>
+                <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
+                    <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
                 <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
             </div>
@@ -62,6 +62,10 @@
                 <a href="#currencies" class="site-header__mobile-link">FX</a>
                 <a href="#pillar-commodities" class="site-header__mobile-link">Commodities</a>
                 <button type="button" onclick="refreshMacroData(true)" class="site-header__mobile-extra">Refresh Data</button>
+                <a href="sethistock.html" class="site-header__tool-link">SethiStock</a>
+                <a href="sethiportfolio.html" class="site-header__tool-link">SethiPortfolio</a>
+                <a href="sethiquant.html" class="site-header__tool-link">SethiQuant</a>
+                <a href="sethigames.html" class="site-header__tool-link">SethiGames</a>
             </div>
         </div>
     </nav>

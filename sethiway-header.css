@@ -183,3 +183,10 @@
         display: inline;
     }
 }
+
+/* Leave room between the wordmark and navigation on narrow phones. */
+@media (max-width: 380px) {
+    .site-header { --header-gutter: 14px }
+    .site-header__actions { gap: 6px }
+    .site-header__button { padding-inline: 8px; font-size: 12px }
+}

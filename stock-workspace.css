@@ -1,0 +1,207 @@
+/* Limited to SethiStock. Core search and overview styling is independent of the CDN. */
+.stock-page {
+    --page:1436px; --edge:32px;
+    margin:0; font-family:var(--type); color:var(--ink); background:var(--wash);
+    font-variant-numeric:tabular-nums;
+}
+.stock-launch,.stock-page #dashboard {
+    width:min(var(--page), 100% - 2 * var(--edge)); padding-inline:0; margin-inline:auto; max-width:none;
+}
+.stock-page :is(.stock-launch,.stock-grid,.site-header) * { box-sizing:border-box }
+:where(.stock-page .stock-launch,.stock-page .stock-grid) :where(h1,h2,h3,h4,p,ul) { margin:0 }
+:where(.stock-page .stock-launch,.stock-page .stock-grid) :where(button,input) {
+    font-family:inherit; border:0; padding:0; background:transparent; color:inherit;
+}
+.stock-page :is(.stock-grid,.stock-launch) button { cursor:pointer; transition:background-color .15s,color .15s }
+.stock-page :is(.stock-grid,.stock-launch) button:disabled { cursor:wait; opacity:.68 }
+.stock-page :is(.stock-grid,.stock-launch) :is(button,summary,a):focus-visible { outline:3px solid #299df5; outline-offset:3px }
+.stock-page #progress-container { height:3px }
+.stock-page #progress-bar { background:var(--blue) }
+/* Use the same centred wordmark, page gutters and header as the other tools. */
+.stock-launch { padding-block:18px 20px }
+.stock-launch h1 {
+    font-size:clamp(32px,4vw,54px); line-height:1.05; font-weight:900;
+    letter-spacing:-.045em; text-align:center; margin-bottom:15px;
+}
+.stock-launch h1 span { color:var(--blue) }
+.stock-toolbar {
+    display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);
+    gap:24px; align-items:center; max-width:920px; margin:auto;
+}
+#search-form {
+    width:100%; display:flex; align-items:center; position:relative; gap:10px;
+    border-radius:12px; padding:5px 5px 5px 14px; background:white; border:1px solid var(--line);
+}
+#search-form:focus-within { box-shadow:0 0 0 3px #2563eb24; border-color:#5086f4 }
+#search-form>svg { color:var(--quiet); flex-shrink:0 }
+#ticker-input { min-width:0; width:100%; outline:none; font-size:15px; font-weight:530 }
+#search-btn { background:var(--blue); color:white; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:610; line-height:1.4 }
+#search-btn:hover { background:var(--blue-deep) }
+#search-suggestions { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:35; background:white; padding:4px; border-radius:12px; list-style:none; box-shadow:0 10px 26px #06152524; border:1px solid var(--line) }
+#search-suggestions li { display:flex; padding:12px; gap:12px; align-items:center; cursor:pointer; font-size:13px; overflow-wrap:anywhere }
+#search-suggestions li:hover { background:#eff6ff }
+#watchlist-ribbon { min-height:40px; display:flex; align-items:center; gap:14px; min-width:0; justify-content:flex-start; white-space:nowrap }
+#watchlist-ribbon>span { font-size:13px; font-weight:650 }
+#watchlist-container { display:flex; height:40px; align-items:center; gap:6px; overflow-x:auto; min-width:0; padding:4px; scrollbar-width:thin }
+#watchlist-container>span { color:var(--quiet); font-size:13px; font-style:normal; white-space:normal }
+#watchlist-container button { flex-shrink:0; font-size:12px; color:var(--blue-deep); border:1px solid #cde1ff; background:#eff6ff; border-radius:7px; font-weight:630; line-height:1.5; padding:5px 10px; margin:0 }
+#watchlist-container button:hover { background:#dceaff }
+.stock-launch #error-banner { max-width:100%; padding:13px 18px }
+.stock-launch #loading-bubble:not(.hidden) { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:16px }
+#loading-bubble svg { width:17px; height:17px }
+.stock-start {
+    padding:clamp(24px,5vw,68px); margin-top:25px; border-radius:20px; color:white;
+    background:radial-gradient(ellipse at top right,#1f489f,transparent 72%),var(--night);
+}
+.stock-start h2 { letter-spacing:-.05em; line-height:1.15; font-weight:660; font-size:clamp(28px,3.5vw,50px); max-width:22ch }
+.stock-start p { max-width:57ch; font-size:16px; line-height:1.6; color:#c4d3e2; margin-block:14px 28px }
+.stock-start>div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
+.stock-start a { display:flex; flex-direction:column; padding:18px; color:white; background:#ffffff0d; border:1px solid #ffffff38; border-radius:12px; font-size:18px; font-weight:600; text-decoration:none }
+.stock-start a:hover { background:#ffffff1c }
+.stock-start a small { color:var(--blue-light); font-size:13px; margin-top:4px }
+.stock-page:has(#dashboard:not(.hidden)) .stock-start,.stock-launch:has(#error-banner:not(.hidden),#loading-bubble:not(.hidden),#search-btn[aria-busy=true]) .stock-start { display:none }
+
+.stock-grid { display:grid; grid-template-columns:minmax(0,1fr) clamp(350px,29vw,430px); gap:20px; align-items:start }
+.quote-panel,.stock-insights { min-width:0; border:1px solid var(--line); border-radius:18px; background:white; box-shadow:0 4px 12px #10274704; padding:24px }
+.quote-head,.quote-identity,.quote-actions,.quote-readout,.chart-toolbar,.stats-head { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.quote-head,.stats-head { justify-content:space-between }
+.quote-identity { min-width:0 }
+#display-ticker { overflow-wrap:anywhere; font-size:27px; line-height:1.22; letter-spacing:-.04em; font-weight:690 }
+#market-data-label { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.quote-identity #market-data-status { font-size:10px; font-weight:680; letter-spacing:.02em; line-height:1.45; overflow-wrap:anywhere }
+.quote-actions { gap:7px }
+.quote-actions button {
+    font-size:13px; font-weight:590; color:#314761; padding:7px 11px;
+    border:1px solid var(--line); border-radius:8px; white-space:nowrap; line-height:1.4;
+}
+.quote-actions button:hover { background:var(--wash) }
+#watchlist-btn { min-width:85px }
+#watchlist-btn[aria-pressed=true] { color:#93500e; background:#fff6db; border-color:#f8e0a1 }
+#stock-watchlist-status { color:#ad3030; font-size:13px }
+.quote-readout { margin:13px 0 18px; line-height:1.2; font-size:16px; font-weight:570 }
+#display-price { font-size:clamp(32px,2.95vw,46px); font-weight:640; letter-spacing:-.05em; overflow-wrap:anywhere; margin-right:4px }
+#display-change { font-size:15px; font-weight:580 }
+#display-pct,#period-pct-pill { font-size:13px; font-weight:640; padding:4px 8px; border-radius:6px; box-shadow:none; text-align:center }
+:is(#display-pct,#period-pct-pill).bg-green-500 { color:#007651; background:#ddf8ed }
+:is(#display-pct,#period-pct-pill).bg-red-500 { color:#b02d42; background:#ffebef }
+.stock-grid .text-green-600 { color:#007651 }
+.stock-grid .text-red-600 { color:#b02d42 }
+.stock-grid .text-yellow-600 { color:#94590d }
+.chart-toolbar { padding-top:16px; border-top:1px solid #edf0f4; gap:12px }
+#timeframe-controls,#type-controls,.stats-tabs { display:flex; flex-wrap:wrap; gap:3px; align-items:center; scroll-margin-top:14px }
+#type-controls,.stats-tabs { margin-left:auto; border-radius:9px; background:#f0f4f7; padding:3px }
+.chart-toolbar button,.stats-tabs button { color:var(--quiet); font-size:12px; font-weight:610; line-height:1.3; border-radius:7px; min-height:32px; padding:6px 11px }
+.chart-toolbar button:hover,.stats-tabs button:hover { background:#e9eff4; color:var(--ink) }
+#timeframe-controls button.active { background:var(--blue); color:white }
+#type-controls button.active,.stats-tabs button[aria-selected=true] { background:white; box-shadow:0 1px 4px #1227461a; color:var(--blue-deep) }
+#price-chart { width:100%; height:clamp(280px,24vw,375px); margin-block:14px; min-width:0 }
+.company-note { border-top:1px solid var(--line); font-size:14px; line-height:1.6 }
+.company-note summary { padding-top:14px; cursor:pointer; font-size:14px; font-weight:600 }
+#company-summary { padding-top:8px; color:var(--quiet); overflow-wrap:anywhere }
+.stock-insights { padding:21px }
+.stats-head h3 { font-weight:660; line-height:1.35; font-size:20px; letter-spacing:-.035em }
+.stats-head button { border:1px solid #96a8b6; border-radius:50%; color:var(--quiet); font-size:13px; font-weight:600; width:20px; height:20px }
+.stock-insights .stock-score {
+    display:flex; align-items:center; width:100%; gap:10px; padding:12px 14px; margin:14px 0 6px;
+    background:#edf4ff; color:#163978; border:1px solid #dbe8ff; border-radius:12px;
+    font-size:13px; font-weight:650; line-height:1.35; flex-wrap:wrap;
+}
+.stock-insights .stock-score:hover { background:#e1ecff }
+.stock-score #sethi-score { color:var(--blue-deep); font-size:21px; margin:0; font-weight:700; letter-spacing:-.035em }
+.stock-score #sethi-score.text-red-500 { color:#b02d42 }
+.stock-score #sethi-score.text-yellow-500 { color:#94590d }
+.stock-score small { margin-left:auto; color:var(--blue-deep); font-size:12px }
+.stats-tabs { flex-wrap:nowrap; margin:9px 0 5px }
+.stats-tabs button { flex:1; white-space:nowrap; padding-inline:6px }
+/* All three panels contribute to intrinsic height, including when figures wrap.
+   Only the active panel is visible, focusable or exposed to assistive technology. */
+.stats-pages { display:grid; min-width:0 }
+.stats-panel { grid-area:1 / 1; min-width:0; display:grid }
+.stats-panel[inert] { visibility:hidden }
+.stat-rows { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr }
+.stat-rows>div,.stats-events>div>div>div { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; font-size:13px; line-height:1.48; color:var(--quiet) }
+.stat-rows>div+div { border-top:1px solid #edf1f5 }
+.stat-rows>div>span:first-child span { color:#637285; font-size:10px }
+.stat-rows>div>span:last-child,.stats-events>div>div>div>span:last-child { text-align:right; font-weight:610; overflow-wrap:anywhere; color:var(--ink); font-size:13px; min-width:0 }
+.stats-events h4 { margin-top:9px; padding:13px 0 4px; border-top:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:650 }
+.stats-events>div>div>div { padding-block:5px }
+#stat-earn-countdown,#stat-exdiv-countdown { margin-left:6px }
+.stock-page #key-metrics { width:100%; max-width:100%; left:auto; transform:none; margin-top:26px }
+#key-metrics>div:first-child { margin-top:0 }
+#key-metrics>div:first-child h3 { letter-spacing:-.04em; font-weight:680 }
+#key-metrics :is(.financial-period-btn,.financial-window-btn).active { background:var(--blue); border-color:var(--blue) }
+#financial-fcf-translation { box-shadow:none; border:1px solid var(--line) }
+#fcf-translation-heading { font-size:20px; letter-spacing:-.025em; font-weight:650 }
+#fcf-translation-summary>div { background:var(--wash); border-color:var(--line) }
+
+/* Keep the overview cards flush without a fixed height or an internal scroll area. */
+@media(min-width:1021px) {
+    .stock-grid { align-items:stretch }
+    .quote-panel,.stock-insights,.stats-detail { display:flex; flex-direction:column }
+    #price-chart { flex-grow:1 }
+    .stats-detail,.stats-pages { flex:1 0 auto }
+}
+@media(max-width:1250px) {
+    .quote-panel,.stock-insights { padding:18px }
+    .chart-toolbar button { padding-inline:8px }
+    #watchlist-container>span { white-space:normal; font-size:12px }
+}
+@media(max-width:1020px) {
+    .stock-grid { grid-template-columns:minmax(0,1fr) }
+    .stock-insights { display:grid; grid-template-columns:1fr 1fr; column-gap:26px; align-content:start }
+    .stock-insights .stock-score,.stats-head { grid-column:1/-1 }
+    .stock-insights>.stat-rows { grid-column:1; grid-row:3 }
+    .stats-events { grid-column:1; grid-row:4 }
+    .stats-detail { grid-column:2; grid-row:3/5 }
+    .stock-toolbar { gap:14px }
+    .stock-start>div { grid-template-columns:1fr 1fr }
+}
+@media(max-width:767px) {
+    .stock-page { --edge:16px }
+    .stock-launch { padding-block:14px 8px }
+    .stock-launch h1 { margin-bottom:12px }
+    .stock-toolbar { grid-template-columns:minmax(0,1fr); gap:5px }
+    #search-form { padding-left:10px; gap:7px }
+    #ticker-input { font-size:16px }
+    #ticker-input::placeholder { font-size:13px }
+    #search-btn { padding:9px 12px }
+    #watchlist-ribbon { gap:6px; justify-content:center }
+    #watchlist-ribbon>span { font-size:12px }
+    .stock-grid { gap:14px }
+    .quote-panel,.stock-insights { padding:15px; border-radius:14px }
+    .stock-insights { display:block }
+    .stock-start a { font-size:15px; padding:12px }
+    .quote-actions { width:100% }
+    .quote-readout { margin-block:14px }
+    .chart-toolbar { gap:10px }
+    #timeframe-controls { display:grid; grid-template-columns:repeat(8,1fr); width:100%; gap:1px }
+    #timeframe-controls button { padding:5px 0; font-size:11px }
+    #price-chart { height:255px }
+    .stock-page #key-metrics .financial-window-btn { padding-inline:9px }
+    .stock-page #key-metrics .financial-period-btn { padding-inline:10px }
+}
+@media(max-width:380px) {
+    .quote-readout { gap:6px }
+    #display-price { font-size:29px }
+    #display-change,#display-pct { font-size:12px }
+    .stock-page .site-header__button { padding-inline:8px; font-size:12px }
+    .stock-score small { font-size:11px }
+    .stock-insights .stock-score { padding:12px 8px; gap:5px }
+    .stock-score #sethi-score { font-size:18px }
+    .quote-actions button { font-size:12px }
+    .stats-tabs button { font-size:11px }
+    .stock-start { padding:16px }
+    .stock-start>div { gap:8px }
+}
+@media(prefers-reduced-motion:reduce) {
+    .stock-page :is(.stock-grid,.stock-launch) * { transition:none !important }
+}
+#market-data-status[data-status-mode^="price-live"] { border-radius:6px; padding:4px 7px }
+#market-data-status[data-status-mode="price-live-partial"] { color:#894903; background:#fff3d7 }
+#market-data-status[data-status-mode="price-live"] { color:#20589a; background:#eaf3fe }
+
+/* Keep the period badge and expand control together beneath long financial titles. */
+#individual-charts-container .financial-card { min-width:0 }
+#individual-charts-container .financial-card>div:first-child { flex-wrap:wrap; row-gap:4px }
+#individual-charts-container .financial-card>div:first-child>div { flex-wrap:wrap; margin-left:auto }
+#individual-charts-container .financial-card h4 { min-width:0; overflow-wrap:anywhere }

@@ -4,20 +4,118 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SethiStock | Proprietary Analytics</title>
+    <style>
+        .hidden { display: none; }
+        img { max-width: 100%; }
+        .h-8 { height: 2rem; width: auto; }
+        @media (min-width: 768px) {
+            .md\:flex { display: flex; }
+            .md\:block { display: block; }
+        }
+        #error-banner {
+            box-sizing: border-box;
+            margin: 1rem auto 0;
+            width: 100%;
+            max-width: 36rem;
+            border-radius: 0.75rem;
+            border: 1px solid #fecaca;
+            background-color: #fef2f2;
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        #error-banner.sw-banner-warning {
+            border-color: #fde68a;
+            background-color: #fffbeb;
+        }
+        #error-banner .sw-error-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        @media (min-width: 640px) {
+            #error-banner .sw-error-row {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+        #retry-analysis-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 0;
+            background-color: #dc2626;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        #retry-analysis-btn:hover { background-color: #b91c1c; }
+        #retry-analysis-btn:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
+        #error-banner.sw-banner-warning #retry-analysis-btn { background-color: #d97706; }
+        #error-banner.sw-banner-warning #retry-analysis-btn:hover { background-color: #b45309; }
+        #error-banner.sw-banner-warning #retry-analysis-btn:focus-visible { outline-color: #d97706; }
+        #market-data-status {
+            max-width: 100%;
+            flex-wrap: wrap;
+            line-height: 1.3;
+        }
+        #market-data-status.hidden { display: none; }
+        #market-data-status:not(.hidden) {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        #market-data-status[data-status-mode^="cached"] {
+            border: 1px solid #fde68a;
+            background-color: #fffbeb;
+            color: #b45309;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        #market-data-status[data-status-mode="live"] {
+            border: 1px solid #a7f3d0;
+            background-color: #ecfdf5;
+            color: #047857;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+    </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <link rel="stylesheet" href="style.css">
     <style>
         html { scroll-behavior: smooth; scroll-padding-top: 8rem; }
         #dashboard, #key-metrics, #comparisons, #valuation, #extra { scroll-margin-top: 8rem; }
+        [hidden] { display: none !important; }
         .tf-btn.active, .type-btn.active, .financial-period-btn.active, .financial-window-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; }
         .modal-active { overflow: hidden; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        #financial-fcf-translation .fcf-trans-row { transition: background-color 150ms ease; }
+        #financial-fcf-translation .fcf-trans-row[aria-selected="true"] { background-color: #eff6ff; }
+        #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=1">
+    <link rel="stylesheet" href="sethiway-header.css?v=2">
+    <link rel="stylesheet" href="research.css">
+    <link rel="stylesheet" href="stock-workspace.css">
+    <script src="stock-workspace.js" defer></script>
     <script src="sethiway-members.js" defer></script>
 </head>
-<body class="bg-gray-50 text-gray-900 font-sans antialiased pb-20">
+<body class="stock-page bg-gray-50 text-gray-900 font-sans antialiased pb-20">
 
     <!-- SETHIWAY UNIFIED NAVIGATION -->
     <nav class="site-header" aria-label="SethiStock navigation">
@@ -34,8 +132,8 @@
             </div>
             <div class="site-header__actions">
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('ticker-input').focus(), 300);" class="site-header__button site-header__secondary">New Search</button>
-                <button type="button" class="site-header__button site-header__menu" popovertarget="site-header-menu">
-                    <span class="site-header__menu-label">Menu</span>
+                <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
+                    <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
                 <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
             </div>
@@ -47,6 +145,10 @@
                 <a href="#valuation" class="site-header__mobile-link">Valuation</a>
                 <a href="#extra" class="site-header__mobile-link">More</a>
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('ticker-input').focus(), 300);" class="site-header__mobile-extra">New Search</button>
+                <a href="sethimacro.html" class="site-header__tool-link">SethiMacro</a>
+                <a href="sethiportfolio.html" class="site-header__tool-link">SethiPortfolio</a>
+                <a href="sethiquant.html" class="site-header__tool-link">SethiQuant</a>
+                <a href="sethigames.html" class="site-header__tool-link">SethiGames</a>
             </div>
         </div>
     </nav>
@@ -56,153 +158,150 @@
         <div id="progress-bar" class="h-full bg-blue-600 w-0 transition-all duration-300 ease-out"></div>
     </div>
 
-    <header class="max-w-[1600px] mx-auto pt-8 pb-7 flex flex-col justify-center items-center text-center px-5 md:px-8">
-        <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-gray-900">SETHI<span class="text-emerald-600">STOCK</span></h1>
-        <form id="search-form" class="w-full max-w-xl flex shadow-sm rounded-xl mt-5 border border-gray-200 bg-white relative">
-            <input type="text" id="ticker-input" autocomplete="off" oninput="fetchSuggestions(this.value)" required placeholder="Enter ticker or company, e.g. AAPL or Apple" class="w-full px-5 py-3.5 text-base border-none focus:outline-none uppercase font-bold text-gray-700 rounded-l-xl bg-transparent">
-            <button type="submit" id="search-btn" class="px-7 bg-blue-600 text-white font-bold hover:bg-blue-700 transition rounded-r-xl z-10">Analyse</button>
-            
-            <ul id="search-suggestions" class="absolute top-full left-0 w-full bg-white border border-gray-200 rounded-xl shadow-xl mt-2 hidden overflow-hidden text-left z-50">
-            </ul>
-        </form>
-        <div id="watchlist-ribbon" class="hidden md:flex mt-4 max-w-2xl w-full items-center gap-3 overflow-x-auto whitespace-nowrap rounded-xl border border-gray-200 bg-white px-4 py-2.5 shadow-sm text-left">
-            <span class="shrink-0 text-[10px] font-black text-gray-400 uppercase tracking-widest">Watchlist</span>
-            <div id="watchlist-container" class="flex space-x-2"></div>
+    <header class="stock-launch">
+        <h1>SETHI<span>STOCK</span></h1>
+        <div class="stock-toolbar">
+            <form id="search-form" role="search" aria-label="Search stocks">
+                <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="text" id="ticker-input" autocomplete="off" oninput="fetchSuggestions(this.value)" required placeholder="Search a company or ticker" aria-label="Company or ticker">
+                <button type="submit" id="search-btn">Analyse</button>
+                <ul id="search-suggestions" class="hidden"></ul>
+            </form>
+            <div id="watchlist-ribbon">
+                <span>Watchlist</span>
+                <div id="watchlist-container"></div>
+            </div>
         </div>
-        <p id="error-message" class="text-red-500 mt-4 hidden font-semibold"></p>
+        <section class="stock-start" aria-labelledby="start-heading">
+            <h2 id="start-heading">Which company are you researching?</h2>
+            <p>Search above or start with a company below to explore its share price, financial history and valuation.</p>
+            <div>
+                <a href="sethistock.html?ticker=MSFT">Microsoft <small>MSFT ↗</small></a>
+                <a href="sethistock.html?ticker=AAPL">Apple <small>AAPL ↗</small></a>
+                <a href="sethistock.html?ticker=NVDA">Nvidia <small>NVDA ↗</small></a>
+                <a href="sethistock.html?ticker=AMZN">Amazon <small>AMZN ↗</small></a>
+            </div>
+        </section>
+        <div id="error-banner" role="alert" aria-live="assertive" class="hidden mt-4 w-full max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left shadow-sm">
+            <div class="sw-error-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="min-w-0">
+                    <p id="error-title" class="text-xs font-black uppercase tracking-wider text-red-800">Unable to load quote</p>
+                    <p id="error-message" class="hidden text-sm font-semibold text-red-700 mt-0.5 break-words"></p>
+                </div>
+                <button type="button" id="retry-analysis-btn" class="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-black uppercase tracking-wider hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 transition">Retry</button>
+            </div>
+        </div>
 
         <!-- DYNAMIC LOADING BUBBLE (Hidden by default) -->
-        <div id="loading-bubble" class="hidden mx-auto mt-6 flex justify-center items-center py-2 px-6 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 shadow-sm overflow-hidden">
+        <div id="loading-bubble" role="status" aria-live="polite" class="hidden mx-auto mt-6 flex justify-center items-center py-2 px-6 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 shadow-sm overflow-hidden">
             <svg class="animate-spin h-4 w-4 text-blue-600 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            <span id="loading-bubble-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initializing SethiStock...</span>
+            <span id="loading-bubble-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initialising SethiStock...</span>
         </div>
 
     </header>
 
-    <section id="dashboard" class="hidden px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center space-x-4 mb-2">
-            <div class="hidden md:flex p-3 bg-blue-50 text-blue-600 rounded-xl">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-                <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Company Overview</h3>
-                <p id="company-summary" class="text-sm text-gray-700 leading-relaxed font-medium">Loading profile...</p>
-            </div>
-        </div>
-        
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <div class="xl:col-span-2 bg-white p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col">
-                <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-8 border-b pb-6">
-                    <div>
-                        <div class="flex items-center space-x-4">
-                            <h2 id="display-ticker" class="text-5xl font-black tracking-tighter">AAPL</h2>
-                            <button id="watchlist-btn" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-gray-200 text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors">☆ Save</button>
-                            <button type="button" onclick="openPortfolioAdminFromStock()" class="px-3 py-1 text-xs font-bold uppercase tracking-widest rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
-                        </div>
-                            <p id="stock-watchlist-status" role="status" class="text-xs font-semibold text-red-600"></p>
-                        <div class="flex items-center gap-2 mt-1 flex-wrap">
-                            <p id="market-data-label" class="text-sm font-bold text-gray-400 uppercase tracking-widest">Live Market Data</p>
-                            <span id="market-data-status" class="hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[9px] font-black uppercase tracking-wider"></span>
-                        </div>
+    <section id="dashboard" class="hidden px-4 sm:px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
+        <div class="stock-grid">
+            <article class="quote-panel" aria-label="Share price">
+                <div class="quote-head">
+                    <div class="quote-identity">
+                        <h2 id="display-ticker">--</h2>
+                        <span id="market-data-status" class="hidden"></span>
+                        <span id="market-data-label" class="sr-only">Market Data</span>
                     </div>
-                    <div class="text-right mt-6 md:mt-0 flex items-center space-x-6">
-                        <button type="button" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown" title="View Sethi Score breakdown" class="group flex flex-col items-center justify-center p-3 bg-gray-50 rounded-xl border border-gray-200 hidden md:flex cursor-pointer transition-all hover:bg-blue-50/70 hover:border-blue-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
-                  <div class="flex items-center space-x-1">
-                      <span class="text-[10px] text-gray-400 group-hover:text-blue-600 font-bold tracking-widest uppercase transition-colors">Sethi Score</span>
-                      <span class="text-gray-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6" /></svg>
-                      </span>
-                  </div>
-                  <span id="sethi-score" class="text-3xl font-black mt-1">0/100</span>
-                  <span class="mt-0.5 text-[9px] font-black uppercase tracking-widest text-blue-600 opacity-75 group-hover:opacity-100 transition-opacity">View breakdown</span>
-              </button>
-                        <div>
-                            <h1 id="display-price" class="text-6xl font-light mb-2">$0.00</h1>
-                            <div class="flex items-center justify-end space-x-3">
-                                <span id="display-change" class="text-xl font-semibold">0.00</span>
-                                <span id="display-pct" class="px-3 py-1 text-sm font-bold text-white rounded-full">0.00%</span>
+                    <div class="quote-actions">
+                        <button type="button" id="watchlist-btn" aria-pressed="false" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()">☆ Save</button>
+                        <button type="button" onclick="openPortfolioAdminFromStock()" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
+                    </div>
+                </div>
+                <p id="stock-watchlist-status" role="status"></p>
+                <div class="quote-readout">
+                    <strong id="display-price">--</strong>
+                    <span id="display-change">--</span>
+                    <span id="display-pct">--</span>
+                </div>
+                <div class="chart-toolbar">
+                    <div id="timeframe-controls">
+                            <button class="tf-btn" data-period="1d" data-interval="5m">1D</button>
+                            <button class="tf-btn" data-period="5d" data-interval="15m">1W</button>
+                            <button class="tf-btn" data-period="1mo" data-interval="1d">1M</button>
+                            <button class="tf-btn" data-period="3mo" data-interval="1d">3M</button>
+                            <button class="tf-btn" data-period="ytd" data-interval="1d">YTD</button>
+                            <button class="tf-btn active" data-period="1y" data-interval="1d">1Y</button>
+                            <button class="tf-btn" data-period="5y" data-interval="1wk">5Y</button>
+                            <button class="tf-btn" data-period="max" data-interval="1mo">MAX</button>
+                        </div>
+                    <span id="period-pct-pill" class="hidden" title="Return over selected chart period">0.00%</span>
+                    <div id="type-controls">
+                        <button class="type-btn active" data-type="line">Line</button>
+                        <button class="type-btn" data-type="candlestick">Candle</button>
+                    </div>
+                </div>
+                <div id="price-chart"></div>
+                <details class="company-note">
+                    <summary>Company overview</summary>
+                    <p id="company-summary">Loading profile...</p>
+                </details>
+            </article>
+            <aside class="stock-insights" aria-label="Stock fundamentals">
+                <div class="stats-head">
+                    <h3>Insights &amp; stats</h3>
+                    <button type="button" onclick="toggleModal('stats-modal')" aria-label="Explain Insights and Stats">i</button>
+                </div>
+                <button type="button" class="stock-score" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown">
+                    <span>Sethi Score</span>
+                    <strong id="sethi-score">--</strong>
+                    <small>Breakdown →</small>
+                </button>
+                <div class="stat-rows">
+                    <div><span>Market cap</span><span id="stat-mkt">--</span></div>
+                    <div><span>P/E <span>TTM | NTM</span></span><span id="stat-pe-pair">--</span></div>
+                    <div><span>EPS <span>TTM | NTM</span></span><span id="stat-eps-pair">--</span></div>
+                </div>
+                <div class="stats-detail">
+                    <div role="tablist" aria-label="Stock statistics" class="stats-tabs">
+                        <button type="button" role="tab" id="metrics-tab-0" aria-selected="true" aria-controls="metrics-0">Key stats</button>
+                        <button type="button" role="tab" id="metrics-tab-1" aria-selected="false" aria-controls="metrics-1" tabindex="-1">Technicals</button>
+                        <button type="button" role="tab" id="metrics-tab-2" aria-selected="false" aria-controls="metrics-2" tabindex="-1">Risk</button>
+                    </div>
+                    <div class="stats-pages">
+                        <div class="stats-panel" id="metrics-0" aria-labelledby="metrics-tab-0" role="tabpanel" tabindex="0">
+                            <div class="stat-rows">
+                                <div><span>EV/EBITDA</span><span id="stat-ev">--</span></div>
+                                <div><span>Revenue growth</span><span id="stat-rev-growth">--</span></div>
+                                <div><span>Net margin</span><span id="stat-net-margin">--</span></div>
+                                <div><span>ROE</span><span id="roe">--</span></div>
+                                <div><span>FCF yield</span><span id="stat-fcf">--</span></div>
+                            </div>
+                        </div>
+                        <div class="stats-panel" id="metrics-1" aria-labelledby="metrics-tab-1" role="tabpanel" tabindex="0" inert>
+                            <div class="stat-rows">
+                                <div><span>14d RSI</span><span id="stat-rsi">--</span></div>
+                                <div><span>Stochastic</span><span id="stat-stoch">--</span></div>
+                                <div><span>vs 200D MA</span><span id="stat-sma">--</span></div>
+                                <div><span>vs 52W high</span><span id="stat-52w">--</span></div>
+                                <div><span>Short interest</span><span id="stat-short">--</span></div>
+                            </div>
+                        </div>
+                        <div class="stats-panel" id="metrics-2" aria-labelledby="metrics-tab-2" role="tabpanel" tabindex="0" inert>
+                            <div class="stat-rows">
+                                <div><span>Beta</span><span id="stat-beta">--</span></div>
+                                <div><span>Annualised volatility</span><span id="stat-vol">--</span></div>
+                                <div><span>Daily VaR (95%)</span><span id="stat-var">--</span></div>
+                                <div><span>Dividend yield</span><span id="stat-div">--</span></div>
+                                <div><span id="stat-balance-label">Net Debt/EBITDA</span><span id="stat-balance">--</span></div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="flex flex-col lg:flex-row justify-between items-center mb-4 space-y-4 lg:space-y-0">
-                    <div class="flex items-center space-x-4">
-                        <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200" id="timeframe-controls">
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="1d" data-interval="5m">1D</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="5d" data-interval="15m">1W</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="1mo" data-interval="1d">1M</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="3mo" data-interval="1d">3M</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="ytd" data-interval="1d">YTD</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition active" data-period="1y" data-interval="1d">1Y</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="5y" data-interval="1wk">5Y</button>
-                            <button class="tf-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-period="max" data-interval="1mo">MAX</button>
-                        </div>
-                        <span id="period-pct-pill" class="hidden px-3 py-1 text-sm font-bold text-white rounded-full shadow-sm">0.00%</span>
-                    </div>
-                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200" id="type-controls">
-                        <button class="type-btn active px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="line">Line</button>
-                        <button class="type-btn px-4 py-1 text-sm font-bold rounded-md text-gray-600 transition" data-type="candlestick">Candle</button>
+                <div class="stats-events">
+                    <h4>Catalysts</h4>
+                    <div>
+                        <div><div><span>Next earnings</span><span><span id="stat-earn">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
+                        <div><div><span>Ex-dividend</span><span><span id="stat-exdiv">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
                     </div>
                 </div>
-                <div id="price-chart" class="w-full h-[500px] mt-auto"></div>
-            </div>
-
-
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col relative h-full">
-                <h3 class="text-xl font-black text-gray-900 mb-6 flex items-center justify-between">
-                    Insights & Stats
-                    <button onclick="toggleModal('stats-modal')" aria-label="Explain Insights and Stats" title="Explain Insights & Stats" class="text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </button>
-                </h3>
-                
-                <div class="flex-grow flex flex-col justify-between space-y-4">
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Valuation & Quality</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Mkt Cap</span><span id="stat-mkt" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">EV/EBITDA</span><span id="stat-ev" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center gap-3 py-1"><span class="text-sm font-bold text-gray-500 whitespace-nowrap">P/E <span class="text-[10px] text-gray-400">TTM | NTM</span></span><span id="stat-pe-pair" class="text-sm font-black text-gray-900 whitespace-nowrap">--</span></div>
-                  <div class="flex justify-between items-center gap-3 py-1"><span class="text-sm font-bold text-gray-500 whitespace-nowrap">EPS <span class="text-[10px] text-gray-400">TTM | NTM</span></span><span id="stat-eps-pair" class="text-sm font-black text-gray-900 whitespace-nowrap">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Revenue Growth</span><span id="stat-rev-growth" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Net Margin</span><span id="stat-net-margin" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-blue-600">ROE</span><span id="roe" class="text-sm font-black text-blue-700">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-green-600">FCF Yield</span><span id="stat-fcf" class="text-sm font-black text-green-700">--</span></div>
-              </div>
-          </div>
-
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Technicals & Momentum</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">14d RSI</span><span id="stat-rsi" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Stochastic</span><span id="stat-stoch" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">vs 200D MA</span><span id="stat-sma" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">vs 52W High</span><span id="stat-52w" class="text-sm font-black text-gray-900">--</span></div>
-              </div>
-          </div>
-
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Risk & Capital</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Beta</span><span id="stat-beta" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Ann. Volatility</span><span id="stat-vol" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Daily VaR (95%)</span><span id="stat-var" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-red-500">Short Interest</span><span id="stat-short" class="text-sm font-black text-red-600">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span class="text-sm font-bold text-gray-500">Dividend Yield</span><span id="stat-div" class="text-sm font-black text-gray-900">--</span></div>
-                  <div class="flex justify-between items-center py-1"><span id="stat-balance-label" class="text-sm font-bold text-gray-500">Net Debt/EBITDA</span><span id="stat-balance" class="text-sm font-black text-gray-900">--</span></div>
-              </div>
-          </div>
-
-          <div>
-              <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 mb-2.5">Catalysts</h4>
-              <div class="grid grid-cols-2 gap-x-7 gap-y-2 px-1">
-                  <div class="py-1 min-w-0"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold text-purple-600">Next Earnings</span><span class="inline-flex items-center gap-1.5"><span id="stat-earn" class="text-sm font-black text-gray-900 text-right">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
-                  <div class="py-1 min-w-0"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold text-purple-600">Ex-Dividend</span><span class="inline-flex items-center gap-1.5"><span id="stat-exdiv" class="text-sm font-black text-gray-900 text-right">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
-              </div>
-          </div>
-      </div>
-            </div>
-            </div>
+            </aside>
         </div>
 
         <div id="key-metrics" class="scroll-mt-24 w-[calc(100vw-2rem)] max-w-[1800px] relative left-1/2 -translate-x-1/2">
@@ -233,6 +332,104 @@
                 </div>
             </div>
             <div id="financial-history-alert" class="hidden mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-relaxed text-amber-900"></div>
+            <section id="financial-fcf-translation" aria-labelledby="fcf-translation-heading" class="mb-6 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 min-w-0">
+                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-gray-100">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Cash Translation</span>
+                            <span id="fcf-translation-period-badge" class="px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 text-[9px] font-black text-gray-500 uppercase tracking-widest">Annual · MAX</span>
+                            <span id="fcf-translation-units-badge" class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[9px] font-bold text-slate-600 uppercase tracking-wider">USD ($) · Margin (%)</span>
+                        </div>
+                        <h4 id="fcf-translation-heading" class="text-base sm:text-lg font-black text-gray-900 mt-1">Does revenue growth translate into free cash flow?</h4>
+                        <p class="text-xs text-gray-500 mt-0.5">Aligned revenue and free cash flow across reporting periods, with FCF margin (<span class="font-semibold">100 × FCF / revenue</span>) shown separately.</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap shrink-0">
+                        <span id="fcf-translation-verdict" role="status" class="inline-flex items-center px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">Waiting for financial history…</span>
+                    </div>
+                </div>
+
+                <div id="fcf-translation-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 my-4">
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Latest Revenue</p>
+                        <p id="fcf-trans-stat-rev" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
+                        <p id="fcf-trans-stat-rev-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">--</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Latest Free Cash Flow</p>
+                        <p id="fcf-trans-stat-fcf" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
+                        <p id="fcf-trans-stat-fcf-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">--</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Latest FCF Margin</p>
+                        <p id="fcf-trans-stat-margin" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
+                        <p id="fcf-trans-stat-margin-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">100 × FCF / Revenue</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
+                        <p id="fcf-trans-stat-window-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Window Margin Avg</p>
+                        <p id="fcf-trans-stat-window" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
+                        <p id="fcf-trans-stat-window-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">--</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <article data-financial-card="fcf-trans-rev-fcf" class="bg-gray-50/50 border border-gray-200 rounded-xl p-3.5 sm:p-4 flex flex-col min-w-0">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-bold text-gray-700 uppercase tracking-wider leading-snug">Revenue vs Free Cash Flow</h4>
+                                <p class="text-[11px] text-gray-500">Unit: <span id="fcf-trans-rev-fcf-unit" class="font-semibold text-gray-700">USD ($)</span></p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="fin-period-fcf-trans-rev-fcf" class="px-2 py-0.5 rounded-md bg-white border border-gray-200 text-[9px] font-black text-gray-500 uppercase tracking-widest">Annual</span>
+                                <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="fcf-trans-rev-fcf" aria-label="Expand Revenue vs Free Cash Flow chart" title="Expand chart">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fcf-trans-rev-fcf" class="w-full h-56 min-w-0"></div>
+                    </article>
+
+                    <article data-financial-card="fcf-trans-margin" class="bg-gray-50/50 border border-gray-200 rounded-xl p-3.5 sm:p-4 flex flex-col min-w-0">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-bold text-gray-700 uppercase tracking-wider leading-snug">FCF Margin</h4>
+                                <p class="text-[11px] text-gray-500">Unit: <span class="font-semibold text-gray-700">% (100 × FCF / Revenue)</span></p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="fin-period-fcf-trans-margin" class="px-2 py-0.5 rounded-md bg-white border border-gray-200 text-[9px] font-black text-gray-500 uppercase tracking-widest">Annual</span>
+                                <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="fcf-trans-margin" aria-label="Expand FCF Margin chart" title="Expand chart">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fcf-trans-margin" class="w-full h-56 min-w-0"></div>
+                    </article>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-gray-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <p id="fcf-translation-selected-readout" aria-live="polite" class="text-xs font-semibold text-gray-700">
+                            Select or inspect a reporting period below for exact figures, fiscal dates and units.
+                        </p>
+                        <button id="fcf-translation-table-toggle" type="button" aria-expanded="false" aria-controls="fcf-translation-table-wrap" class="self-start sm:self-auto px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[10px] font-bold uppercase tracking-wider text-gray-600 hover:text-blue-600 hover:border-blue-300 transition whitespace-nowrap">
+                            Expand table
+                        </button>
+                    </div>
+                    <div id="fcf-translation-table-wrap" class="overflow-x-auto max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-white">
+                        <table id="fcf-translation-table" class="fcf-trans-table w-full text-left text-xs border-collapse">
+                            <caption class="sr-only">Aligned Revenue, Free Cash Flow and FCF Margin values by reporting period and fiscal date</caption>
+                            <thead class="sticky top-0 bg-gray-50 text-[10px] font-black uppercase tracking-wider text-gray-500 border-b border-gray-200">
+                                <tr>
+                                    <th scope="col" class="py-2 px-2.5 sm:px-3">Period &amp; Fiscal Date</th>
+                                    <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">Revenue (<span id="fcf-trans-col-rev-unit">USD</span>)</th>
+                                    <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">FCF (<span id="fcf-trans-col-fcf-unit">USD</span>)</th>
+                                    <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">FCF Margin (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fcf-translation-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5" id="individual-charts-container"></div>
         </div>
 
@@ -768,19 +965,25 @@
         window.addEventListener('sethiway:member-change', refreshStockWatchlist);
         document.addEventListener('DOMContentLoaded', refreshStockWatchlist);
         let chartRequestId = 0;
+        let peersRequestId = 0;
         let chartAbortController = null;
         let analysisAbortController = null;
+        let lastFailedTicker = '';
+        let forceFreshNextSubmit = false;
+        let lastSubmitFromRetry = false;
         const chartMemoryCache = new Map();
         const CHART_MEMORY_TTL_MS = 5 * 60 * 1000;
         const CHART_MEMORY_MAX = 48;
-        const FULL_ANALYSIS_TIMEOUT_MS = 30000;
-        const SERVER_WAKE_TIMEOUT_MS = 100000;
+        const FULL_ANALYSIS_TIMEOUT_MS = 12000;
+        const SERVER_WAKE_TIMEOUT_MS = 8000;
+        const QUOTE_TIMEOUT_MS = 8000;
 
         function formatSnapshotAge(rawTimestamp) {
             const ts = Date.parse(rawTimestamp || '');
             if (!Number.isFinite(ts)) return '';
-            const ageMs = Math.max(0, Date.now() - ts);
-            const minutes = Math.floor(ageMs / 60000);
+            const diffMs = Date.now() - ts;
+            if (diffMs < 0) return '';
+            const minutes = Math.floor(diffMs / 60000);
             if (minutes < 1) return 'just now';
             if (minutes < 60) return `${minutes}m ago`;
             const hours = Math.floor(minutes / 60);
@@ -789,14 +992,210 @@
             return `${days}d ago`;
         }
 
-        function setMarketDataStatus(mode, timestamp = null) {
-            const label = document.getElementById('market-data-label');
-            const chip = document.getElementById('market-data-status');
+        function formatMarketTimestamp(rawTimestamp) {
+            const ts = Date.parse(rawTimestamp || '');
+            if (!Number.isFinite(ts)) return '';
+            try {
+                return new Intl.DateTimeFormat('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                    timeZone: 'UTC'
+                }).format(new Date(ts)) + ' UTC';
+            } catch (_) {
+                return new Date(ts).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+            }
+        }
+
+        function parsePositivePrice(value) {
+            if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
+            if (typeof value === 'string' && value.trim() === '') return null;
+            const numeric = Number(value);
+            return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+        }
+
+        function isValidTimestampValue(value) {
+            if (typeof value !== 'string' || !value.trim()) return false;
+            return Number.isFinite(Date.parse(value));
+        }
+
+        function pickFirstValidTimestamp(candidates) {
+            for (const candidate of candidates) {
+                if (isValidTimestampValue(candidate)) {
+                    return candidate.trim();
+                }
+            }
+            return null;
+        }
+
+        function formatPriceChange(changeValue, currencySymbol = '$') {
+            const num = Number(changeValue) || 0;
+            const absVal = Math.abs(num).toFixed(2);
+            if (num > 0) return `+${currencySymbol}${absVal}`;
+            if (num < 0) return `-${currencySymbol}${absVal}`;
+            return `${currencySymbol}${absVal}`;
+        }
+
+        function isCachedOrStalePayload(payload) {
+            if (!payload || typeof payload !== 'object') return false;
+            const meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
+            const source = String(meta.source || payload.source || '').toLowerCase();
+            return Boolean(
+                payload.cached ||
+                payload.is_cached ||
+                payload.served_from_cache ||
+                payload.stale ||
+                payload.is_stale ||
+                meta.served_from_cache ||
+                meta.cached ||
+                meta.is_cached ||
+                meta.stale ||
+                meta.is_stale ||
+                source === 'cache' ||
+                source === 'cached' ||
+                source === 'snapshot'
+            );
+        }
+
+        function hasNonQuoteTimestamp(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+            return Boolean(
+                isValidTimestampValue(s?.chart_updated_at) ||
+                isValidTimestampValue(s?.analysis_updated_at) ||
+                isValidTimestampValue(p?.chart_updated_at) ||
+                isValidTimestampValue(p?.analysis_updated_at) ||
+                isValidTimestampValue(meta.chart_updated_at) ||
+                isValidTimestampValue(meta.analysis_updated_at)
+            );
+        }
+
+        function extractPayloadTimestamp(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+
+            const explicitQuoteTs = pickFirstValidTimestamp([
+                p?.quote_updated_at,
+                meta.quote_updated_at,
+                p?.quote_timestamp,
+                meta.quote_timestamp,
+                p?.price_updated_at,
+                meta.price_updated_at,
+                s?.quote_updated_at
+            ]);
+            if (explicitQuoteTs) return explicitQuoteTs;
+
+            const looksLikeSnapshotRow = Boolean(
+                p && (
+                    'quote_payload' in p ||
+                    'analysis_payload' in p ||
+                    'chart_payload' in p ||
+                    ('chart_updated_at' in p && parsePositivePrice(p.current_price) === null) ||
+                    ('analysis_updated_at' in p && parsePositivePrice(p.current_price) === null)
+                )
+            );
+            if (p && !looksLikeSnapshotRow) {
+                const payloadTs = pickFirstValidTimestamp([
+                    p.as_of,
+                    meta.as_of,
+                    p.updated_at,
+                    meta.updated_at,
+                    p.timestamp,
+                    meta.timestamp,
+                    p.fetched_at,
+                    meta.fetched_at,
+                    p.cached_at,
+                    meta.cached_at
+                ]);
+                if (payloadTs) return payloadTs;
+            }
+
+            const row = s || (looksLikeSnapshotRow ? p : null);
+            if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at)) {
+                const snapshotRowTs = pickFirstValidTimestamp([row.updated_at]);
+                if (snapshotRowTs) return snapshotRowTs;
+            }
+
+            return null;
+        }
+
+        function resolveAnalysisMarketState({ analysisPayload, priorQuoteState = null } = {}) {
+            const analysis = analysisPayload && typeof analysisPayload === 'object' ? analysisPayload : {};
+            const meta = analysis._meta && typeof analysis._meta === 'object' ? analysis._meta : {};
+            const isDegraded = Boolean(meta.analysis_degraded);
+            const analysisPrice = parsePositivePrice(analysis.current_price);
+            const analysisIsCached = isCachedOrStalePayload(analysis);
+            const analysisTimestamp = extractPayloadTimestamp(analysis);
+            const unknownQuoteTime = !analysisTimestamp && (analysisIsCached || hasNonQuoteTimestamp(analysis));
+
+            if (analysisPrice !== null) {
+                const mode = analysisIsCached
+                    ? (isDegraded ? 'cached-fallback' : 'cached-complete')
+                    : (isDegraded ? 'price-live-partial' : 'live');
+                return {
+                    ok: true,
+                    usedFallbackPrice: false,
+                    price: analysisPrice,
+                    change: Number(analysis.change) || 0,
+                    pctChange: Number(analysis.pct_change) || 0,
+                    isCached: analysisIsCached,
+                    timestamp: analysisTimestamp,
+                    unknownQuoteTime,
+                    mode,
+                    isDegraded
+                };
+            }
+
+            const priorPrice = parsePositivePrice(priorQuoteState?.price);
+            if (priorPrice !== null) {
+                const priorIsCached = Boolean(priorQuoteState?.isCached);
+                const priorTimestamp = isValidTimestampValue(priorQuoteState?.timestamp)
+                    ? priorQuoteState.timestamp.trim()
+                    : null;
+                const mode = priorIsCached
+                    ? 'cached-fallback'
+                    : (isDegraded ? 'price-live-partial' : 'live');
+                return {
+                    ok: true,
+                    usedFallbackPrice: true,
+                    price: priorPrice,
+                    change: Number(priorQuoteState?.change) || 0,
+                    pctChange: Number(priorQuoteState?.pctChange) || 0,
+                    isCached: priorIsCached,
+                    timestamp: priorTimestamp,
+                    unknownQuoteTime: !priorTimestamp && (priorIsCached || Boolean(priorQuoteState?.unknownQuoteTime)),
+                    mode,
+                    isDegraded
+                };
+            }
+
+            return {
+                ok: false,
+                usedFallbackPrice: false,
+                price: null,
+                change: 0,
+                pctChange: 0,
+                isCached: false,
+                timestamp: null,
+                unknownQuoteTime: true,
+                mode: 'unavailable',
+                isDegraded
+            };
+        }
+
+        function setMarketDataStatus(mode, timestamp = null, options = {}) {
+            const label = _originalGetElementById.call(document, 'market-data-label');
+            const chip = _originalGetElementById.call(document, 'market-data-status');
             if (!label || !chip) return;
 
             const spinner = '<span class="w-2.5 h-2.5 rounded-full border border-current border-t-transparent animate-spin" aria-hidden="true"></span>';
 
-            label.textContent = 'Live Market Data';
+            label.textContent = 'Market Data';
             chip.classList.remove(
                 'hidden',
                 'bg-amber-50', 'text-amber-700', 'border-amber-200',
@@ -804,19 +1203,40 @@
                 'bg-blue-50', 'text-blue-700', 'border-blue-200'
             );
 
+            const validTs = isValidTimestampValue(timestamp) ? timestamp.trim() : null;
+            const formatted = formatMarketTimestamp(validTs);
+            const age = formatSnapshotAge(validTs);
+            const stampText = formatted ? `${formatted}${age ? ` (${age})` : ''}` : age;
+            const unknownQuoteTime = Boolean(options?.unknownQuoteTime);
+            chip.dataset.statusMode = mode;
+            if (validTs && (formatted || age)) {
+                chip.dataset.timestamp = validTs;
+                chip.title = formatted || validTs;
+            } else {
+                delete chip.dataset.timestamp;
+                chip.removeAttribute('title');
+            }
+
             if (mode === 'cached') {
-                const age = formatSnapshotAge(timestamp);
-                chip.innerHTML = `${spinner}<span>Cached${age ? ' · ' + age : ''} · updating</span>`;
+                chip.innerHTML = `${spinner}<span>Cached · ${stampText || 'quote time unknown'} · updating</span>`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
-            } else if (mode === 'cached-fallback') {
-                label.textContent = 'Market Data';
-                chip.textContent = 'Cached data';
+            } else if (mode === 'cached-fallback' || mode === 'cached-complete') {
+                chip.textContent = stampText ? `Cached · ${stampText}` : 'Cached · quote time unknown';
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (mode === 'price-live') {
-                chip.innerHTML = `${spinner}<span>Live price · analytics updating</span>`;
+                label.textContent = 'Live Market Data';
+                const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
+                chip.innerHTML = `${spinner}<span>Live price${tsPart} · analytics updating</span>`;
                 chip.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+            } else if (mode === 'price-live-partial') {
+                label.textContent = 'Live Market Data';
+                const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
+                chip.textContent = `Live price${tsPart} · analytics unavailable`;
+                chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (mode === 'live') {
-                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Live</span>';
+                label.textContent = 'Live Market Data';
+                const liveText = formatted ? `Live · ${formatted}` : (unknownQuoteTime ? 'Live · quote time unknown' : 'Live');
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>${liveText}</span>`;
                 chip.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
             } else {
                 chip.innerHTML = '';
@@ -824,11 +1244,155 @@
             }
         }
 
-        async function fetchPublicSnapshot(rawTicker) {
+        function hideErrorBanner() {
+            const banner = _originalGetElementById.call(document, 'error-banner');
+            const titleEl = _originalGetElementById.call(document, 'error-title');
+            const msgEl = _originalGetElementById.call(document, 'error-message');
+            const retryBtn = _originalGetElementById.call(document, 'retry-analysis-btn');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.classList.remove('sw-banner-warning', 'border-amber-200', 'bg-amber-50');
+                banner.classList.add('border-red-200', 'bg-red-50');
+            }
+            if (titleEl) titleEl.textContent = 'Unable to load quote';
+            if (msgEl) {
+                msgEl.textContent = '';
+                msgEl.classList.add('hidden');
+            }
+            if (retryBtn) {
+                retryBtn.classList.remove('hidden');
+                retryBtn.textContent = 'Retry';
+                retryBtn.removeAttribute('data-retry-ticker');
+            }
+        }
+
+        function showRecoveryBanner({ title, message, tone = 'error', retryTicker = '' }) {
+            const banner = _originalGetElementById.call(document, 'error-banner');
+            const titleEl = _originalGetElementById.call(document, 'error-title');
+            const msgEl = _originalGetElementById.call(document, 'error-message');
+            const retryBtn = _originalGetElementById.call(document, 'retry-analysis-btn');
+            const warning = tone === 'warning';
+            if (banner) {
+                banner.classList.remove('hidden', 'sw-banner-warning', 'border-red-200', 'bg-red-50', 'border-amber-200', 'bg-amber-50');
+                if (warning) banner.classList.add('sw-banner-warning', 'border-amber-200', 'bg-amber-50');
+                else banner.classList.add('border-red-200', 'bg-red-50');
+            }
+            if (titleEl) {
+                titleEl.textContent = title || (warning ? 'Partial data loaded' : 'Unable to load quote');
+                titleEl.className = warning
+                    ? 'text-xs font-black uppercase tracking-wider text-amber-900'
+                    : 'text-xs font-black uppercase tracking-wider text-red-800';
+            }
+            if (msgEl) {
+                msgEl.textContent = message || '';
+                msgEl.className = warning
+                    ? 'text-sm font-semibold text-amber-800 mt-0.5 break-words'
+                    : 'text-sm font-semibold text-red-700 mt-0.5 break-words';
+                msgEl.classList.remove('hidden');
+            }
+            if (retryBtn) {
+                const symbol = String(retryTicker || '').trim().toUpperCase();
+                lastFailedTicker = symbol;
+                if (symbol) {
+                    retryBtn.dataset.retryTicker = symbol;
+                    retryBtn.textContent = `Retry ${symbol}`;
+                    retryBtn.setAttribute('aria-label', `Retry loading ${symbol} quote`);
+                    retryBtn.className = warning
+                        ? 'shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-black uppercase tracking-wider hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-600 transition'
+                        : 'shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-black uppercase tracking-wider hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 transition';
+                    retryBtn.classList.remove('hidden');
+                } else {
+                    retryBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function resetDisplayedDashboard(requestedTicker = '') {
+            const dash = _originalGetElementById.call(document, 'dashboard');
+            state.price = 0;
+            state.fcf = 0;
+            state.shares = 0;
+            state.ebitda = 0;
+            state.stats = null;
+            state.chartData = null;
+            if (dash) {
+                dash.classList.add('hidden', 'opacity-0');
+                dash.classList.remove('opacity-100', 'opacity-50');
+            }
+            setMarketDataStatus('reset');
+            const displayTickerEl = _originalGetElementById.call(document, 'display-ticker');
+            if (displayTickerEl) displayTickerEl.textContent = requestedTicker || '--';
+            const displayPriceEl = _originalGetElementById.call(document, 'display-price');
+            if (displayPriceEl) displayPriceEl.textContent = '--';
+            const changeEl = _originalGetElementById.call(document, 'display-change');
+            if (changeEl) {
+                changeEl.textContent = '--';
+                changeEl.className = 'text-xl font-semibold text-gray-500';
+            }
+            const pctEl = _originalGetElementById.call(document, 'display-pct');
+            if (pctEl) {
+                pctEl.textContent = '--';
+                pctEl.className = 'px-3 py-1 text-sm font-bold text-gray-500 rounded-full';
+            }
+            const pill = _originalGetElementById.call(document, 'period-pct-pill');
+            if (pill) pill.classList.add('hidden');
+            const summaryEl = _originalGetElementById.call(document, 'company-summary');
+            if (summaryEl) summaryEl.textContent = 'Loading profile...';
+            [
+                'sethi-score', 'sethi-score-mobile', 'stat-mkt', 'stat-ev', 'roe', 'stat-fcf',
+                'stat-pe-pair', 'stat-eps-pair', 'stat-rev-growth', 'stat-net-margin',
+                'stat-rsi', 'stat-stoch', 'stat-sma', 'stat-52w', 'stat-beta', 'stat-vol',
+                'stat-var', 'stat-short', 'stat-div', 'stat-balance', 'stat-earn', 'stat-exdiv',
+                'var-95', 'volatility', 'dupont-margin', 'dupont-turnover', 'dupont-leverage', 'dupont-roe'
+            ].forEach(id => {
+                const el = _originalGetElementById.call(document, id);
+                if (el) el.textContent = '--';
+            });
+            ['stat-earn-countdown', 'stat-exdiv-countdown'].forEach(id => {
+                const el = _originalGetElementById.call(document, id);
+                if (el) { el.textContent = ''; el.classList.add('hidden'); }
+            });
+            const priceChart = _originalGetElementById.call(document, 'price-chart');
+            if (priceChart) {
+                if (typeof Plotly !== 'undefined' && typeof Plotly.purge === 'function') {
+                    try { Plotly.purge(priceChart); } catch (_) {}
+                }
+                priceChart.innerHTML = '';
+            }
+            const footballField = _originalGetElementById.call(document, 'football-field');
+            if (footballField) {
+                if (typeof Plotly !== 'undefined' && typeof Plotly.purge === 'function') {
+                    try { Plotly.purge(footballField); } catch (_) {}
+                }
+                footballField.innerHTML = '';
+            }
+            const peerHead = _originalGetElementById.call(document, 'peer-table-head');
+            if (peerHead) peerHead.innerHTML = '';
+            const peerBody = _originalGetElementById.call(document, 'peer-table-body');
+            if (peerBody) peerBody.innerHTML = '';
+            const insiderBody = _originalGetElementById.call(document, 'insider-table-body');
+            if (insiderBody) insiderBody.innerHTML = '';
+            const insiderVisual = _originalGetElementById.call(document, 'insider-visual');
+            if (insiderVisual) insiderVisual.innerHTML = '';
+            const finContainer = _originalGetElementById.call(document, 'individual-charts-container');
+            if (finContainer) {
+                finContainer.innerHTML = '';
+                if (finContainer.dataset) delete finContainer.dataset.phase4DashboardReady;
+            }
+            const finStatus = _originalGetElementById.call(document, 'financial-history-status');
+            if (finStatus) finStatus.textContent = 'Search a stock to load filing history';
+        }
+
+        async function fetchPublicSnapshot(rawTicker, signal = null) {
             const ticker = String(rawTicker || '').trim().toUpperCase();
             if (!/^[A-Z0-9.\-^=]{1,20}$/.test(ticker)) return null;
 
             const controller = new AbortController();
+            const relayAbort = () => controller.abort();
+            if (signal) {
+                if (signal.aborted) return null;
+                signal.addEventListener('abort', relayAbort, { once: true });
+            }
             const timeout = setTimeout(() => controller.abort(), 1800);
             try {
                 const query = new URLSearchParams({
@@ -848,58 +1412,78 @@
                 return null;
             } finally {
                 clearTimeout(timeout);
+                signal?.removeEventListener?.('abort', relayAbort);
             }
         }
 
         function cachedFinancialSeries(financials) {
-            const empty = { years: [], revenue: [], net: [], ebitda: [], gross_margin: [], op_margin: [], net_margin: [], fcf: [], ocf: [], capex: [], cash: [], debt: [], shares: [] };
+            const empty = { years: [], dates: [], revenue: [], net: [], ebitda: [], gross_margin: [], op_margin: [], net_margin: [], fcf: [], ocf: [], capex: [], cash: [], debt: [], shares: [] };
             if (!financials || !Array.isArray(financials.years)) return empty;
             const clean = { ...empty };
+            const hasExplicitDates = Array.isArray(financials.dates);
+            const numericKeys = ['revenue', 'net', 'ebitda', 'fcf', 'ocf', 'capex', 'cash', 'debt', 'shares'];
+            const isFiniteNonZero = val => {
+                if (val === null || val === undefined || typeof val === 'boolean') return false;
+                if (typeof val === 'string' && !val.trim()) return false;
+                const num = Number(val);
+                return Number.isFinite(num) && num !== 0;
+            };
+            const isExplicitZero = val => {
+                if (val === null || val === undefined || typeof val === 'boolean') return false;
+                if (typeof val === 'string' && !val.trim()) return false;
+                return Number(val) === 0;
+            };
             for (let i = 0; i < financials.years.length; i++) {
-                const revenue = Number(financials.revenue?.[i]);
-                if (!Number.isFinite(revenue) || revenue === 0) continue;
+                const anyNonZero = numericKeys.some(key => isFiniteNonZero(financials[key]?.[i]));
+                const allZeroPadding = !anyNonZero && numericKeys.every(key => financials[key]?.[i] == null || isExplicitZero(financials[key]?.[i]));
+                if (allZeroPadding && financials.years.length > 2) continue;
                 clean.years.push(financials.years[i]);
-                clean.revenue.push(financials.revenue?.[i]);
-                clean.net.push(financials.net?.[i]);
+                clean.dates.push(hasExplicitDates ? (financials.dates[i] ?? null) : null);
+                clean.revenue.push(financials.revenue?.[i] ?? null);
+                clean.net.push(financials.net?.[i] ?? null);
                 clean.ebitda.push(financials.ebitda?.[i] ?? null);
-                clean.gross_margin.push(financials.gross_margin?.[i]);
-                clean.op_margin.push(financials.op_margin?.[i]);
-                clean.net_margin.push(financials.net_margin?.[i]);
-                clean.fcf.push(financials.fcf?.[i]);
-                clean.ocf.push(financials.ocf?.[i]);
-                clean.capex.push(financials.capex?.[i]);
-                clean.cash.push(financials.cash?.[i]);
-                clean.debt.push(financials.debt?.[i]);
-                clean.shares.push(financials.shares?.[i]);
+                clean.gross_margin.push(financials.gross_margin?.[i] ?? null);
+                clean.op_margin.push(financials.op_margin?.[i] ?? null);
+                clean.net_margin.push(financials.net_margin?.[i] ?? null);
+                clean.fcf.push(financials.fcf?.[i] ?? null);
+                clean.ocf.push(financials.ocf?.[i] ?? null);
+                clean.capex.push(financials.capex?.[i] ?? null);
+                clean.cash.push(financials.cash?.[i] ?? null);
+                clean.debt.push(financials.debt?.[i] ?? null);
+                clean.shares.push(financials.shares?.[i] ?? null);
             }
             return clean;
         }
 
         function hydrateCachedSnapshot(snapshot, analysisSequence) {
-            if (!snapshot || analysisSequence !== window.__sethiStockAnalysisSequence) return false;
+            if (!snapshot || analysisSequence !== window.__sethiStockAnalysisSequence) return null;
             const analysis = snapshot.analysis_payload && typeof snapshot.analysis_payload === 'object' ? snapshot.analysis_payload : {};
             const quote = snapshot.quote_payload && typeof snapshot.quote_payload === 'object' ? snapshot.quote_payload : {};
             const chart = snapshot.chart_payload && typeof snapshot.chart_payload === 'object' ? snapshot.chart_payload : null;
             const ticker = String(snapshot.ticker || analysis.ticker || quote.ticker || state.ticker).toUpperCase();
-            const price = Number(quote.current_price ?? analysis.current_price ?? 0);
-            const change = Number(quote.change ?? analysis.change ?? 0);
-            const pct = Number(quote.pct_change ?? analysis.pct_change ?? 0);
+            const quotePrice = parsePositivePrice(quote.current_price);
+            const analysisPrice = parsePositivePrice(analysis.current_price);
+            const priceFromQuote = quotePrice !== null;
+            const price = priceFromQuote ? quotePrice : analysisPrice;
+            if (price === null) return null;
+            const change = Number((priceFromQuote ? quote.change : analysis.change) ?? 0);
+            const pct = Number((priceFromQuote ? quote.pct_change : analysis.pct_change) ?? 0);
             const stats = analysis.stats && typeof analysis.stats === 'object' ? analysis.stats : {};
 
             state.ticker = ticker;
-            if (Number.isFinite(price) && price > 0) state.price = price;
+            state.price = price;
             if (Number(analysis.fcf)) state.fcf = Number(analysis.fcf);
             if (Number(analysis.shares)) state.shares = Number(analysis.shares);
             if (Object.keys(stats).length) state.stats = stats;
 
             document.getElementById('ticker-input').value = ticker;
             document.getElementById('display-ticker').innerText = ticker;
-            if (state.price > 0) document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
+            document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
 
             const changeEl = document.getElementById('display-change');
             const pctEl = document.getElementById('display-pct');
             if (changeEl && pctEl) {
-                changeEl.innerText = change > 0 ? `+${change.toFixed(2)}` : change.toFixed(2);
+                changeEl.innerText = formatPriceChange(change, '$');
                 pctEl.innerText = change > 0 ? `+${pct.toFixed(2)}%` : `${pct.toFixed(2)}%`;
                 changeEl.className = change >= 0 ? 'text-xl font-semibold text-green-600' : 'text-xl font-semibold text-red-600';
                 pctEl.className = change >= 0 ? 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500' : 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
@@ -949,12 +1533,14 @@
             }
 
             const cleanFin = cachedFinancialSeries(analysis.financials);
-            const dashboard = document.getElementById('dashboard');
-            dashboard?.classList.remove('hidden', 'opacity-50');
+            const dashboard = _originalGetElementById.call(document, 'dashboard');
+            dashboard?.classList.remove('hidden', 'opacity-50', 'opacity-0');
             dashboard?.classList.add('opacity-100');
             if (cleanFin.years.length) {
                 injectFinancialHTML(cleanFin);
-                requestAnimationFrame(() => drawFinancials(cleanFin));
+                requestAnimationFrame(() => {
+                    if (analysisSequence === window.__sethiStockAnalysisSequence) drawFinancials(cleanFin);
+                });
             }
 
             if (chart) {
@@ -980,34 +1566,53 @@
 
             if (Array.isArray(analysis.insiders)) loadInsiders(analysis.insiders);
             if (state.fcf > 0 && state.shares > 0 && state.price > 0) {
-                calibrateMacroBridge();
+                calibrateMacroBridge(analysisSequence);
                 calculateDCF();
             }
             updateWatchlistBtn();
 
-            const newestTimestamp = [snapshot.quote_updated_at, snapshot.chart_updated_at, snapshot.analysis_updated_at]
-                .filter(Boolean)
-                .map(value => ({ value, ts: Date.parse(value) }))
-                .filter(item => Number.isFinite(item.ts))
-                .sort((a, b) => b.ts - a.ts)[0]?.value || snapshot.updated_at;
-            setMarketDataStatus('cached', newestTimestamp);
+            const quoteTimestamp = priceFromQuote
+                ? extractPayloadTimestamp(quote, snapshot)
+                : extractPayloadTimestamp(analysis, snapshot);
+            setMarketDataStatus('cached', quoteTimestamp, { unknownQuoteTime: !quoteTimestamp });
             window.dispatchEvent(new CustomEvent('sethistock:snapshot-ready', {
-                detail: { ticker, sequence: analysisSequence, updatedAt: newestTimestamp }
+                detail: { ticker, sequence: analysisSequence, updatedAt: quoteTimestamp }
             }));
-            return true;
+            return {
+                price,
+                change,
+                pctChange: pct,
+                isCached: true,
+                timestamp: quoteTimestamp,
+                unknownQuoteTime: !quoteTimestamp,
+                marketCap: (priceFromQuote ? (quote.market_cap || stats.mkt_cap) : (stats.mkt_cap || quote.market_cap)) || null
+            };
         }
 
         // Wake Render immediately and retain timing so load telemetry can separate
         // host cold starts from ticker-analysis cold starts.
-        async function probeRenderState() {
+        async function probeRenderState(signal = null) {
             const startedAt = performance.now();
             const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), SERVER_WAKE_TIMEOUT_MS);
+            let timedOut = false;
+            let upstreamAborted = false;
+            const relayAbort = () => {
+                upstreamAborted = true;
+                controller.abort();
+            };
+            if (signal) {
+                if (signal.aborted) relayAbort();
+                else signal.addEventListener('abort', relayAbort, { once: true });
+            }
+            const timeout = setTimeout(() => {
+                timedOut = true;
+                controller.abort();
+            }, SERVER_WAKE_TIMEOUT_MS);
             try {
                 const payload = await fetchJsonWithRetry(`${API_URL}/api/runtime/status`, {
                     cache: 'no-store',
                     signal: controller.signal
-                }, 2);
+                }, 1);
                 if (typeof payload?.process_uptime_seconds !== 'number') throw new Error('Data service is unavailable');
                 const wakeMs = Math.round(performance.now() - startedAt);
                 const uptime = Number(payload?.process_uptime_seconds);
@@ -1017,16 +1622,21 @@
                 return {
                     server_wake_ms: wakeMs,
                     server_uptime_s: uptimeSeconds,
-                    server_state: genuinelyCold ? 'cold' : 'warm'
+                    server_state: genuinelyCold ? 'cold' : 'warm',
+                    timed_out: false
                 };
-            } catch (_) {
+            } catch (err) {
                 return {
                     server_wake_ms: Math.round(performance.now() - startedAt),
                     server_uptime_s: null,
-                    server_state: 'unknown'
+                    server_state: 'unknown',
+                    timed_out: timedOut && !upstreamAborted,
+                    aborted: upstreamAborted,
+                    status: err?.status || null
                 };
             } finally {
                 clearTimeout(timeout);
+                signal?.removeEventListener?.('abort', relayAbort);
             }
         }
 
@@ -1236,7 +1846,7 @@
         function renderWatchlist() {
             const container = document.getElementById('watchlist-container');
             if(watchlist.length === 0) {
-                container.innerHTML = '<span class="text-sm text-gray-400 italic">Your watchlist is empty. Save a ticker to see it here.</span>';
+                container.innerHTML = '<span class="text-sm text-gray-400 italic">Save a ticker to pin it here.</span>';
                 return;
             }
             container.innerHTML = watchlist.map(t => `<button onclick="loadTicker('${t}')" class="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm">${t}</button>`).join('');
@@ -1244,8 +1854,38 @@
 
         function loadTicker(t) {
             document.getElementById('ticker-input').value = t;
-            document.getElementById('search-btn').click();
+            const form = document.getElementById('search-form');
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else document.getElementById('search-btn').click();
         }
+
+        _originalGetElementById.call(document, 'ticker-input')?.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            const btn = _originalGetElementById.call(document, 'search-btn');
+            if (btn?.disabled) {
+                e.preventDefault();
+                clearTimeout(searchTimeout);
+                _originalGetElementById.call(document, 'search-suggestions')?.classList.add('hidden');
+                const form = _originalGetElementById.call(document, 'search-form');
+                if (typeof form?.requestSubmit === 'function') form.requestSubmit();
+            }
+        });
+
+        _originalGetElementById.call(document, 'retry-analysis-btn')?.addEventListener('click', () => {
+            const retryBtn = _originalGetElementById.call(document, 'retry-analysis-btn');
+            const input = _originalGetElementById.call(document, 'ticker-input');
+            const form = _originalGetElementById.call(document, 'search-form');
+            const targetTicker = String(retryBtn?.dataset?.retryTicker || lastFailedTicker || input?.value || '').trim().toUpperCase();
+            if (!targetTicker || !form) return;
+            if (input) input.value = targetTicker;
+            forceFreshNextSubmit = true;
+            lastSubmitFromRetry = true;
+            window.__sethiStockWakeProbe = null;
+            window.__sethiStockWakeProbeStartedAt = 0;
+            window.SethiStockClearResponseCache?.(targetTicker);
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        });
 
         async function toggleWatchlist() {
             const button = document.getElementById('watchlist-btn');
@@ -1271,6 +1911,7 @@
 
         function updateWatchlistBtn() {
             const btn = document.getElementById('watchlist-btn');
+            btn.setAttribute('aria-pressed', String(watchlist.includes(state.ticker)));
             if(watchlist.includes(state.ticker)) {
                 btn.innerHTML = '★ Saved';
                 btn.classList.add('text-yellow-500', 'border-yellow-500');
@@ -1284,6 +1925,21 @@
 
         document.getElementById('search-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const isRetrySubmit = lastSubmitFromRetry;
+            lastSubmitFromRetry = false;
+            const forceFresh = forceFreshNextSubmit;
+            forceFreshNextSubmit = false;
+
+            const requestedTicker = String(document.getElementById('ticker-input').value || '').trim().toUpperCase();
+            hideErrorBanner();
+            if (!requestedTicker) {
+                showRecoveryBanner({
+                    title: 'Ticker required',
+                    message: 'Enter a ticker symbol or company name to analyse.'
+                });
+                return;
+            }
+
             const loadStartedAt = performance.now();
             let quoteLoadMs = null;
             let snapshotLoadMs = null;
@@ -1291,15 +1947,31 @@
             let loadTimingRecorded = false;
             let resolvedBackendMeta = null;
 
+            const analysisSequence = (Number(window.__sethiStockAnalysisSequence) || 0) + 1;
+            window.__sethiStockAnalysisSequence = analysisSequence;
+            if (analysisAbortController) analysisAbortController.abort();
+            const analysisController = new AbortController();
+            analysisAbortController = analysisController;
+            if (chartAbortController) {
+                chartAbortController.abort();
+                chartAbortController = null;
+            }
+            chartRequestId += 1;
+            peersRequestId += 1;
+            if (forceFresh) window.SethiStockClearResponseCache?.(requestedTicker);
+
+            state.ticker = requestedTicker;
+            resetDisplayedDashboard(requestedTicker);
+            window.__sethiStockLastAnalysisReady = null;
+            window.dispatchEvent(new CustomEvent('sethistock:analysis-start', { detail: { ticker: state.ticker, sequence: analysisSequence } }));
+
             const prewarmAgeMs = Date.now() - Number(window.__sethiStockWakeProbeStartedAt || 0);
-            const existingPrewarm = window.__sethiStockWakeProbe && prewarmAgeMs < SERVER_WAKE_TIMEOUT_MS
+            const existingPrewarm = !forceFresh && window.__sethiStockWakeProbe && prewarmAgeMs < SERVER_WAKE_TIMEOUT_MS
                 ? window.__sethiStockWakeProbe
                 : null;
-            const submitWakeProbe = existingPrewarm || probeRenderState();
+            const submitWakeProbe = existingPrewarm || probeRenderState(analysisController.signal);
             const lastServerReadyAt = Number(window.__sethiStockLastServerReadyAt || 0);
             const serverIdleMs = lastServerReadyAt ? (Date.now() - lastServerReadyAt) : Infinity;
-            // Render Free sleeps after prolonged inactivity. On a fresh page or after a long
-            // idle, wait for the runtime probe before spending the separate 30s analysis budget.
             const shouldGateForServer = Boolean(existingPrewarm) || serverIdleMs > (12 * 60 * 1000);
 
             // Consume the page-open probe once; later searches can measure server state afresh.
@@ -1313,7 +1985,7 @@
                     .catch(() => ({ server_wake_ms: null, server_uptime_s: null, server_state: 'unknown' }))
                     .then((wake) => {
                         logSethiStockLoadTiming({
-                            ticker: String(state.ticker || document.getElementById('ticker-input').value || '').trim().toUpperCase(),
+                            ticker: requestedTicker,
                             quote_ms: quoteLoadMs,
                             full_ms: Math.round(performance.now() - loadStartedAt),
                             backend_ms: resolvedBackendMeta?.request_ms ?? resolvedBackendMeta?.analysis_ms ?? null,
@@ -1329,41 +2001,17 @@
                     });
             };
 
-            const analysisSequence = (Number(window.__sethiStockAnalysisSequence) || 0) + 1;
-            window.__sethiStockAnalysisSequence = analysisSequence;
-            state.ticker = document.getElementById('ticker-input').value.trim().toUpperCase();
-            setMarketDataStatus('reset');
-            if (analysisAbortController) analysisAbortController.abort();
-            const analysisController = new AbortController();
-            analysisAbortController = analysisController;
-            window.__sethiStockLastAnalysisReady = null;
-            window.dispatchEvent(new CustomEvent('sethistock:analysis-start', { detail: { ticker: state.ticker, sequence: analysisSequence } }));
-            
             const btn = document.getElementById('search-btn');
             const dash = document.getElementById('dashboard');
-            btn.innerHTML = 'Analysing...'; btn.disabled = true;
-            document.getElementById('error-message').classList.add('hidden');
-            
-            // Ensure dashboard is visible but maybe slightly faded out to show loading state
-            dash.classList.remove('hidden');
-            dash.classList.remove('opacity-100');
-            dash.classList.add('opacity-50'); // Dim the dashboard while loading
+            btn.innerHTML = 'Analysing...'; btn.disabled = false; btn.setAttribute('aria-busy', 'true');
 
-            // --- NEW: SKELETON LOADER INJECTION ---
-            const loaderHTML = `<div class="animate-pulse h-6 bg-gray-700 rounded w-3/4 mx-auto"></div>`;
-            const statBoxes = ["current-price", "pe-ratio", "market-cap", "fcf-yield", "sethi-score", "dcf-target", "gordon-growth", "graham-number", "beta", "dividend-yield", "ev-ebitda", "profit-margin", "roe", "stat-pe-pair", "stat-eps-pair", "stat-rev-growth", "stat-net-margin", "stat-vol", "stat-var", "stat-balance"];
-            statBoxes.forEach(id => {
-                const element = _originalGetElementById.call(document, id); 
-                if (element) element.innerHTML = loaderHTML;
-            });
+            // --- PROGRESS BAR & BUBBLE ENGINE ---
+            const progContainer = _originalGetElementById.call(document, "progress-container");
+            const progBar = _originalGetElementById.call(document, "progress-bar");
+            const loadingBubble = _originalGetElementById.call(document, "loading-bubble");
+            const loadingBubbleText = _originalGetElementById.call(document, "loading-bubble-text");
 
-            // --- NEW: PROGRESS BAR & BUBBLE ENGINE ---
-            const progContainer = document.getElementById("progress-container");
-            const progBar = document.getElementById("progress-bar");
-            const loadingBubble = document.getElementById("loading-bubble");
-            const loadingBubbleText = document.getElementById("loading-bubble-text");
-            
-            if (progContainer) { progContainer.classList.remove("opacity-0"); progBar.style.width = "0%"; }
+            if (progContainer && progBar) { progContainer.classList.remove("opacity-0"); progBar.style.width = "0%"; }
             if (loadingBubble) { loadingBubble.classList.remove("hidden"); }
 
             const loadingPhrases = ["Connecting to market data...", "Loading financial statements...", "Calculating valuation inputs...", "Computing risk metrics...", "Preparing comparisons..."];
@@ -1371,12 +2019,23 @@
             let progress = 0;
             let fullAnalysisReady = false;
             let quoteHydrated = false;
+            let quoteIsCached = false;
+            let quoteTimestamp = null;
             let snapshotHydrated = false;
+            let snapshotTimestampValue = null;
+            let displayedQuote = null;
             let uiWatchdogFired = false;
             let waitingForServer = shouldGateForServer;
-            const cachedSnapshotPromise = fetchPublicSnapshot(state.ticker);
-            
+            const cachedSnapshotPromise = fetchPublicSnapshot(requestedTicker, analysisController.signal);
+
+            if (loadingBubbleText) {
+                loadingBubbleText.innerText = waitingForServer
+                    ? 'Starting data service — first load may take longer...'
+                    : loadingPhrases[0];
+            }
+
             const loadingInterval = setInterval(() => {
+                if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 phraseIndex = (phraseIndex + 1) % loadingPhrases.length;
                 if (loadingBubbleText) {
                     loadingBubbleText.innerText = snapshotHydrated
@@ -1389,66 +2048,125 @@
                                 ? 'Live data ready — detailed analytics are still building...'
                                 : loadingPhrases[phraseIndex]));
                 }
-                
+
                 if (progress < 90) {
                     progress += Math.random() * 15;
-                    if(progBar) progBar.style.width = `${progress}%`;
+                    if (progBar) progBar.style.width = `${progress}%`;
                 }
             }, 1500);
 
-            // The analysis budget is separate from a Render cold start. Arm this only
-            // once the runtime probe says the service is actually accepting requests.
+            const settleFailureOrPartialUI = (err) => {
+                clearInterval(loadingInterval);
+                if (progBar) progBar.style.width = '100%';
+                if (progContainer) progContainer.classList.add('opacity-0');
+                if (loadingBubble) loadingBubble.classList.add('hidden');
+                analysisController.abort();
+
+                const fallbackPrice = parsePositivePrice(displayedQuote?.price);
+                const hasLiveQuote = Boolean(fallbackPrice !== null && !displayedQuote?.isCached);
+                const hasCachedFallback = Boolean(fallbackPrice !== null && displayedQuote?.isCached);
+
+                if (hasLiveQuote) {
+                    dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
+                    dash.classList.add('opacity-100');
+                    setMarketDataStatus('price-live-partial', displayedQuote.timestamp, {
+                        unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime)
+                    });
+                    showRecoveryBanner({
+                        title: `Partial data loaded for ${requestedTicker}`,
+                        message: err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT'
+                            ? `Live price loaded for ${requestedTicker}, but detailed analytics timed out. Retry to refresh the remaining sections.`
+                            : `Live price loaded for ${requestedTicker}, but detailed analytics are temporarily unavailable. Retry to refresh.`,
+                        tone: 'warning',
+                        retryTicker: requestedTicker
+                    });
+                    window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                        detail: { ticker: requestedTicker, sequence: analysisSequence, reason: err?.code === 'ANALYSIS_TIMEOUT' ? 'timeout' : 'error' }
+                    }));
+                    recordLoadTiming('partial', { error_code: String(err?.code || err?.status || 'PARTIAL_ERROR').slice(0, 80) });
+                } else if (hasCachedFallback) {
+                    dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
+                    dash.classList.add('opacity-100');
+                    setMarketDataStatus('cached-fallback', displayedQuote.timestamp, {
+                        unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime)
+                    });
+                    const timedOut = err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'SERVER_WAKE_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT';
+                    showRecoveryBanner({
+                        title: `Showing cached data for ${requestedTicker}`,
+                        message: timedOut
+                            ? `Live market data timed out for ${requestedTicker}. Displayed figures are cached; retry to check for live updates.`
+                            : `Live market data is unavailable for ${requestedTicker}. Displayed figures are cached; retry to check for live updates.`,
+                        tone: 'warning',
+                        retryTicker: requestedTicker
+                    });
+                    window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                        detail: { ticker: requestedTicker, sequence: analysisSequence, reason: timedOut ? 'timeout' : 'cached_fallback' }
+                    }));
+                    recordLoadTiming('partial', { error_code: String(err?.code || err?.status || 'CACHED_FALLBACK').slice(0, 80) });
+                } else {
+                    resetDisplayedDashboard(requestedTicker);
+                    setMarketDataStatus('unavailable');
+                    let title = `Unable to load ${requestedTicker}`;
+                    let message = err?.message === 'Failed to fetch'
+                        ? `Could not reach the market data server for ${requestedTicker}. Please retry.`
+                        : (err?.message || `Market data for ${requestedTicker} is temporarily unavailable. Please retry.`);
+                    if (err?.code === 'SERVER_WAKE_TIMEOUT' || err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT') {
+                        title = `Request timed out for ${requestedTicker}`;
+                        message = `Loading ${requestedTicker} took longer than expected. Please retry.`;
+                    } else if (err?.status >= 500) {
+                        title = `Service unavailable for ${requestedTicker}`;
+                        message = `Market data service returned an error (${err.status}) for ${requestedTicker}. Please retry.`;
+                    }
+                    showRecoveryBanner({
+                        title,
+                        message,
+                        tone: 'error',
+                        retryTicker: requestedTicker
+                    });
+                    recordLoadTiming('error', { error_code: String(err?.code || err?.status || err?.name || 'LOAD_ERROR').slice(0, 80) });
+                }
+
+                if (isRetrySubmit) {
+                    const retryBtn = _originalGetElementById.call(document, 'retry-analysis-btn');
+                    if (retryBtn && !retryBtn.classList.contains('hidden')) retryBtn.focus();
+                }
+            };
+
             let hardUiWatchdog = null;
             const armAnalysisWatchdog = () => {
                 if (hardUiWatchdog) clearTimeout(hardUiWatchdog);
                 hardUiWatchdog = setTimeout(() => {
-                if (analysisSequence !== window.__sethiStockAnalysisSequence || fullAnalysisReady) return;
-                uiWatchdogFired = true;
-                clearInterval(loadingInterval);
-                clearTimeout(hardUiWatchdog);
-                if (progBar) progBar.style.width = '100%';
-                if (progContainer) progContainer.classList.add('opacity-0');
-                if (loadingBubble) loadingBubble.classList.add('hidden');
-                dash.classList.remove('opacity-50');
-                dash.classList.add('opacity-100');
-                btn.innerHTML = 'Analyse';
-                btn.disabled = false;
-
-                statBoxes.forEach(id => {
-                    const element = _originalGetElementById.call(document, id);
-                    if (element?.querySelector?.('.animate-pulse')) element.textContent = '--';
-                });
-
-                const errorEl = _originalGetElementById.call(document, 'error-message');
-                const basicsReady = snapshotHydrated || quoteHydrated || Number(state.price) > 0 || Boolean(state.chartData?.closes?.length);
-                if (errorEl) {
-                    errorEl.innerText = basicsReady
-                        ? 'Live market data is available, but some detailed financial analytics are taking too long. Retry to refresh the remaining sections.'
-                        : 'The data service is taking longer than expected to start. Please retry in a moment.';
-                    errorEl.className = 'mt-4 font-semibold text-amber-600';
-                    errorEl.classList.remove('hidden');
-                }
-                window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
-                    detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'ui_watchdog' }
-                }));
-                recordLoadTiming('partial', { error_code: 'UI_WATCHDOG_TIMEOUT' });
-                analysisController.abort();
-            }, FULL_ANALYSIS_TIMEOUT_MS + 1500);
+                    if (analysisSequence !== window.__sethiStockAnalysisSequence || fullAnalysisReady) return;
+                    uiWatchdogFired = true;
+                    btn.innerHTML = 'Analyse';
+                    btn.disabled = false;
+                    const timeoutErr = new Error('Loading took longer than expected.');
+                    timeoutErr.code = 'UI_WATCHDOG_TIMEOUT';
+                    settleFailureOrPartialUI(timeoutErr);
+                }, FULL_ANALYSIS_TIMEOUT_MS + 1500);
             };
 
             try {
-                const requestedTicker = state.ticker;
-
                 const cachedSnapshot = await cachedSnapshotPromise;
                 if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 if (cachedSnapshot) {
-                    snapshotHydrated = hydrateCachedSnapshot(cachedSnapshot, analysisSequence);
-                    if (snapshotHydrated) {
+                    const hydratedResult = hydrateCachedSnapshot(cachedSnapshot, analysisSequence);
+                    if (hydratedResult) {
+                        snapshotHydrated = true;
+                        snapshotTimestampValue = hydratedResult.timestamp || null;
+                        displayedQuote = {
+                            price: hydratedResult.price,
+                            change: hydratedResult.change,
+                            pctChange: hydratedResult.pctChange,
+                            source: 'snapshot',
+                            isCached: true,
+                            timestamp: hydratedResult.timestamp || null,
+                            unknownQuoteTime: Boolean(hydratedResult.unknownQuoteTime),
+                            marketCap: hydratedResult.marketCap || null
+                        };
                         snapshotHit = true;
                         snapshotLoadMs = Math.round(performance.now() - loadStartedAt);
 
-                        // Cached content is already useful, so retire the full-page loading
-                        // treatment and leave only the small status pill beside Live Market Data.
                         clearInterval(loadingInterval);
                         if (progBar) progBar.style.width = '100%';
                         if (progContainer) progContainer.classList.add('opacity-0');
@@ -1461,14 +2179,34 @@
                 if (shouldGateForServer) {
                     btn.innerHTML = 'Starting service…';
                     if (loadingBubbleText && !snapshotHydrated) loadingBubbleText.innerText = 'Starting data service — first load may take longer...';
-                    const wakeState = await submitWakeProbe;
-                    if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
+                    const wakeState = await new Promise((resolve) => {
+                        if (analysisController.signal.aborted) {
+                            resolve({ server_state: 'unknown', aborted: true });
+                            return;
+                        }
+                        const onAbort = () => resolve({ server_state: 'unknown', aborted: true });
+                        analysisController.signal.addEventListener('abort', onAbort, { once: true });
+                        Promise.resolve(submitWakeProbe).then(
+                            (res) => {
+                                analysisController.signal.removeEventListener('abort', onAbort);
+                                resolve(res);
+                            },
+                            () => {
+                                analysisController.signal.removeEventListener('abort', onAbort);
+                                resolve({ server_state: 'unknown' });
+                            }
+                        );
+                    });
+                    if (analysisSequence !== window.__sethiStockAnalysisSequence || wakeState?.aborted) return;
 
                     if (wakeState?.server_state === 'unknown') {
-                        const wakeError = new Error('The data service could not be reached. Please retry in a moment.');
-                        wakeError.code = wakeState.server_wake_ms >= SERVER_WAKE_TIMEOUT_MS - 1000
-                            ? 'SERVER_WAKE_TIMEOUT'
-                            : 'SERVER_UNAVAILABLE';
+                        const wakeError = new Error(
+                            wakeState.timed_out
+                                ? `The data service timed out while starting for ${requestedTicker}. Please retry.`
+                                : `The data service could not be reached for ${requestedTicker}. Please retry in a moment.`
+                        );
+                        wakeError.code = wakeState.timed_out ? 'SERVER_WAKE_TIMEOUT' : 'SERVER_UNAVAILABLE';
+                        if (wakeState.status) wakeError.status = wakeState.status;
                         throw wakeError;
                     }
                     waitingForServer = false;
@@ -1482,32 +2220,50 @@
 
                 armAnalysisWatchdog();
 
-                // Stage 1 starts once the backend is confirmed ready: chart + lightweight quote.
-                // The full analysis continues in parallel and hydrates the heavier sections when ready.
-                const chartPromise = fetchChart().catch(() => null);
-                // Heavy analysis gets one bounded attempt. Retrying a timed-out first load
-                // doubles backend work and is exactly the behaviour that made cold loads feel endless.
+                const chartPromise = fetchChart({ signal: analysisController.signal, sequence: analysisSequence }).catch(() => null);
                 const fullDataPromise = fetchJsonWithDeadline(
                     `${API_URL}/api/stock/${encodeURIComponent(requestedTicker)}`,
                     { signal: analysisController.signal },
                     FULL_ANALYSIS_TIMEOUT_MS
                 );
-                const quoteHydrationPromise = fetchJsonWithRetry(`${API_URL}/api/quote/${encodeURIComponent(requestedTicker)}`, { signal: analysisController.signal }, 1)
+                const quoteHydrationPromise = fetchJsonWithDeadline(
+                    `${API_URL}/api/quote/${encodeURIComponent(requestedTicker)}`,
+                    { signal: analysisController.signal },
+                    QUOTE_TIMEOUT_MS
+                )
                     .then((quoteData) => {
                         if (!quoteData || analysisSequence !== window.__sethiStockAnalysisSequence) return;
-                        if (fullAnalysisReady && !resolvedBackendMeta?.analysis_degraded) return;
+                        if (fullAnalysisReady) return;
+                        const qPrice = parsePositivePrice(quoteData.current_price);
+                        if (qPrice === null) return;
 
                         state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
-                        state.price = Number(quoteData.current_price || 0);
-                        document.getElementById('ticker-input').value = state.ticker;
+                        state.price = qPrice;
+                        quoteIsCached = isCachedOrStalePayload(quoteData);
+                        quoteTimestamp = extractPayloadTimestamp(quoteData);
+                        const quoteUnknownTime = !quoteTimestamp && (quoteIsCached || hasNonQuoteTimestamp(quoteData));
+                        const quoteChange = Number(quoteData.change || 0);
+                        const quotePct = Number(quoteData.pct_change || 0);
+                        displayedQuote = {
+                            price: qPrice,
+                            change: quoteChange,
+                            pctChange: quotePct,
+                            source: 'quote',
+                            isCached: quoteIsCached,
+                            timestamp: quoteTimestamp,
+                            unknownQuoteTime: quoteUnknownTime,
+                            marketCap: quoteData.market_cap || null
+                        };
+                        const quoteInputEl = _originalGetElementById.call(document, 'ticker-input');
+                        if (quoteInputEl && document.activeElement !== quoteInputEl && String(quoteInputEl.value || '').trim().toUpperCase() === requestedTicker) {
+                            quoteInputEl.value = state.ticker;
+                        }
                         document.getElementById('display-ticker').innerText = state.ticker;
                         document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
 
-                        const quoteChange = Number(quoteData.change || 0);
-                        const quotePct = Number(quoteData.pct_change || 0);
                         const changeEl = document.getElementById('display-change');
                         const pctEl = document.getElementById('display-pct');
-                        changeEl.innerText = quoteChange > 0 ? `+${quoteChange.toFixed(2)}` : quoteChange.toFixed(2);
+                        changeEl.innerText = formatPriceChange(quoteChange, '$');
                         pctEl.innerText = quoteChange > 0 ? `+${quotePct.toFixed(2)}%` : `${quotePct.toFixed(2)}%`;
                         changeEl.className = quoteChange >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
                         pctEl.className = quoteChange >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
@@ -1515,20 +2271,24 @@
 
                         progress = Math.max(progress, 35);
                         if (progBar) progBar.style.width = `${progress}%`;
-                        if (loadingBubbleText && !snapshotHydrated) loadingBubbleText.innerText = 'Price loaded — building detailed analytics...';
+                        if (loadingBubbleText && !snapshotHydrated) loadingBubbleText.innerText = quoteIsCached
+                            ? 'Cached price loaded — checking live analytics...'
+                            : 'Price loaded — building detailed analytics...';
                         quoteHydrated = true;
-                        setMarketDataStatus('price-live');
-                        window.__sethiStockLastServerReadyAt = Date.now();
+                        setMarketDataStatus(quoteIsCached ? 'cached' : 'price-live', quoteTimestamp, {
+                            unknownQuoteTime: quoteUnknownTime
+                        });
+                        if (!quoteIsCached) window.__sethiStockLastServerReadyAt = Date.now();
                         if (quoteLoadMs === null) quoteLoadMs = Math.round(performance.now() - loadStartedAt);
 
-                        // First useful paint: once the lightweight quote arrives, make the
-                        // dashboard fully readable even while heavy analytics continue.
-                        dash.classList.remove('opacity-50');
+                        dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
                         dash.classList.add('opacity-100');
                         btn.innerHTML = 'Loading details…';
                         const summary = _originalGetElementById.call(document, 'company-summary');
                         if (summary && (!summary.textContent || summary.textContent === 'Loading profile...')) {
-                            summary.textContent = 'Live market data loaded. Detailed financial analytics are still building…';
+                            summary.textContent = quoteIsCached
+                                ? 'Cached market price loaded. Detailed financial analytics are still building…'
+                                : 'Live market data loaded. Detailed financial analytics are still building…';
                         }
                         updateWatchlistBtn();
                         window.dispatchEvent(new CustomEvent('sethistock:quote-ready', {
@@ -1539,172 +2299,206 @@
 
                 const data = await fullDataPromise;
                 if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
+                if (!data || typeof data !== 'object') {
+                    throw new Error(`Invalid market data response for ${requestedTicker}.`);
+                }
+
+                if (parsePositivePrice(data.current_price) === null && parsePositivePrice(displayedQuote?.price) === null) {
+                    await quoteHydrationPromise.catch(() => null);
+                    if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
+                }
+
+                const resolvedMarketState = resolveAnalysisMarketState({
+                    analysisPayload: data,
+                    priorQuoteState: displayedQuote
+                });
+                if (!resolvedMarketState.ok) {
+                    throw new Error(`Quote price is unavailable for ${requestedTicker}. Please retry.`);
+                }
+
+                data.current_price = resolvedMarketState.price;
                 fullAnalysisReady = true;
-                window.__sethiStockLastServerReadyAt = Date.now();
                 clearTimeout(hardUiWatchdog);
                 resolvedBackendMeta = data?._meta || null;
-                setMarketDataStatus(resolvedBackendMeta?.analysis_degraded ? 'price-live' : 'live');
+                if (!resolvedMarketState.isCached) window.__sethiStockLastServerReadyAt = Date.now();
 
-                if (resolvedBackendMeta?.analysis_degraded && quoteHydrated) {
-                    const fullPrice = Number(data?.current_price);
-                    if (!Number.isFinite(fullPrice) || fullPrice <= 0) data.current_price = state.price;
+                displayedQuote = {
+                    price: resolvedMarketState.price,
+                    change: resolvedMarketState.change,
+                    pctChange: resolvedMarketState.pctChange,
+                    source: resolvedMarketState.usedFallbackPrice ? (displayedQuote?.source || 'quote') : 'analysis',
+                    isCached: resolvedMarketState.isCached,
+                    timestamp: resolvedMarketState.timestamp,
+                    unknownQuoteTime: resolvedMarketState.unknownQuoteTime,
+                    marketCap: displayedQuote?.marketCap || null
+                };
+
+                if ((resolvedBackendMeta?.analysis_degraded || resolvedMarketState.usedFallbackPrice) && displayedQuote?.marketCap) {
                     if (data?.stats && (!data.stats.mkt_cap || data.stats.mkt_cap === 'N/A')) {
-                        const currentMkt = _originalGetElementById.call(document, 'stat-mkt')?.textContent;
-                        if (currentMkt && currentMkt !== '--' && currentMkt !== 'N/A') data.stats.mkt_cap = currentMkt;
+                        data.stats.mkt_cap = displayedQuote.marketCap;
                     }
                 }
 
-                // Smart Search: Update input to show the actual verified ticker found
+                setMarketDataStatus(resolvedMarketState.mode, resolvedMarketState.timestamp, {
+                    unknownQuoteTime: resolvedMarketState.unknownQuoteTime
+                });
+
+                // Smart Search: Update input only if user has not edited it for another ticker
                 state.ticker = String(data.ticker || state.ticker).toUpperCase();
-                document.getElementById('ticker-input').value = state.ticker;
-                
-                document.getElementById('display-ticker').innerText = data.ticker;
-                document.getElementById('display-price').innerText = `$${data.current_price.toFixed(2)}`;
-                
+                const tickerInputEl = _originalGetElementById.call(document, 'ticker-input');
+                if (tickerInputEl && document.activeElement !== tickerInputEl && String(tickerInputEl.value || '').trim().toUpperCase() === requestedTicker) {
+                    tickerInputEl.value = state.ticker;
+                }
+
+                document.getElementById('display-ticker').innerText = state.ticker;
+                document.getElementById('display-price').innerText = `$${Number(resolvedMarketState.price).toFixed(2)}`;
+
                 const changeEl = document.getElementById('display-change');
                 const pctEl = document.getElementById('display-pct');
                 const displayedPriceText = document.getElementById('display-price').innerText;
-      const quoteCurrencySymbol = (displayedPriceText.match(/^[^\d+\-.,\s]+/) || ['$'])[0];
-      const absDailyChange = Math.abs(Number(data.change) || 0).toFixed(2);
-      changeEl.innerText = data.change > 0 ? `+${quoteCurrencySymbol}${absDailyChange}` : (data.change < 0 ? `-${quoteCurrencySymbol}${absDailyChange}` : `${quoteCurrencySymbol}${absDailyChange}`);
-                pctEl.innerText = data.change > 0 ? `+${data.pct_change.toFixed(2)}%` : `${data.pct_change.toFixed(2)}%`;
-                changeEl.className = data.change >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
-                pctEl.className = data.change >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
+                const quoteCurrencySymbol = (displayedPriceText.match(/^[^\d+\-.,\s]+/) || ['$'])[0];
+                const changeNum = Number(resolvedMarketState.change) || 0;
+                const pctNum = Number(resolvedMarketState.pctChange) || 0;
+                changeEl.innerText = formatPriceChange(changeNum, quoteCurrencySymbol);
+                pctEl.innerText = changeNum > 0 ? `+${pctNum.toFixed(2)}%` : `${pctNum.toFixed(2)}%`;
+                changeEl.className = changeNum >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
+                pctEl.className = changeNum >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
 
                 // --- BULLETPROOF INSIGHTS & STATS MAPPING ---
-      if (data.stats) {
-          injectText('stat-mkt', data.stats.mkt_cap || 'N/A');
-          injectText('stat-ev', data.stats.ev_ebitda || 'N/A');
-          injectText('roe', data.stats.roe || 'N/A');
-          injectText('stat-fcf', data.stats.fcf_yield || 'N/A');
+                const stats = data.stats && typeof data.stats === 'object' ? data.stats : {};
+                if (data.stats) {
+                    injectText('stat-mkt', stats.mkt_cap || 'N/A');
+                    injectText('stat-ev', stats.ev_ebitda || 'N/A');
+                    injectText('roe', stats.roe || 'N/A');
+                    injectText('stat-fcf', stats.fcf_yield || 'N/A');
 
-          const asFiniteNumber = value => {
-              if (value === null || value === undefined || value === '' || value === 'N/A') return NaN;
-              const number = Number(String(value).replace(/[%,$x]/g, '').trim());
-              return Number.isFinite(number) ? number : NaN;
-          };
-          const ttmPe = asFiniteNumber(data.stats.pe);
-          const ttmEps = asFiniteNumber(data.stats.eps);
-          const ntmEps = asFiniteNumber(data.stats.forward_eps);
-          const currentPriceForStats = asFiniteNumber(data.current_price);
-          const ntmPe = Number.isFinite(ntmEps) && ntmEps > 0 && Number.isFinite(currentPriceForStats) ? currentPriceForStats / ntmEps : NaN;
-          injectText('stat-pe-pair', `${Number.isFinite(ttmPe) ? ttmPe.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmPe) ? ntmPe.toFixed(2) : 'N/A'}`);
-          injectText('stat-eps-pair', `${Number.isFinite(ttmEps) ? '$' + ttmEps.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmEps) ? '$' + ntmEps.toFixed(2) : 'N/A'}`);
+                    const asFiniteNumber = value => {
+                        if (value === null || value === undefined || value === '' || value === 'N/A') return NaN;
+                        const number = Number(String(value).replace(/[%,$x]/g, '').trim());
+                        return Number.isFinite(number) ? number : NaN;
+                    };
+                    const ttmPe = asFiniteNumber(stats.pe);
+                    const ttmEps = asFiniteNumber(stats.eps);
+                    const ntmEps = asFiniteNumber(stats.forward_eps);
+                    const currentPriceForStats = asFiniteNumber(data.current_price);
+                    const ntmPe = Number.isFinite(ntmEps) && ntmEps > 0 && Number.isFinite(currentPriceForStats) ? currentPriceForStats / ntmEps : NaN;
+                    injectText('stat-pe-pair', `${Number.isFinite(ttmPe) ? ttmPe.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmPe) ? ntmPe.toFixed(2) : 'N/A'}`);
+                    injectText('stat-eps-pair', `${Number.isFinite(ttmEps) ? '$' + ttmEps.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmEps) ? '$' + ntmEps.toFixed(2) : 'N/A'}`);
 
-          const revenues = Array.isArray(data.financials?.revenue)
-              ? data.financials.revenue.map(Number).filter(value => Number.isFinite(value) && value > 0)
-              : [];
-          const revenueGrowth = revenues.length >= 2
-              ? ((revenues[revenues.length - 1] / revenues[revenues.length - 2]) - 1) * 100
-              : NaN;
-          const revGrowthEl = document.getElementById('stat-rev-growth');
-          if (revGrowthEl) {
-              revGrowthEl.innerText = Number.isFinite(revenueGrowth) ? `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth.toFixed(1)}%` : 'N/A';
-              revGrowthEl.className = `text-sm font-black ${Number.isFinite(revenueGrowth) ? (revenueGrowth >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
-          }
-
-          const netMargin = asFiniteNumber(data.dupont_analysis?.net_profit_margin);
-          const netMarginEl = document.getElementById('stat-net-margin');
-          if (netMarginEl) {
-              netMarginEl.innerText = Number.isFinite(netMargin) ? `${netMargin.toFixed(1)}%` : 'N/A';
-              netMarginEl.className = `text-sm font-black ${Number.isFinite(netMargin) ? (netMargin >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
-          }
-
-          const latestNumeric = values => {
-              if (!Array.isArray(values)) return NaN;
-              for (let i = values.length - 1; i >= 0; i--) {
-                  const value = Number(values[i]);
-                  if (Number.isFinite(value)) return value;
-              }
-              return NaN;
-          };
-          const debt = latestNumeric(data.financials?.debt);
-          const cash = latestNumeric(data.financials?.cash);
-          const sharesForCapital = asFiniteNumber(data.shares);
-          const evEbitda = asFiniteNumber(data.stats.ev_ebitda);
-          const balanceLabel = document.getElementById('stat-balance-label');
-          const balanceValue = document.getElementById('stat-balance');
-          if (balanceLabel && balanceValue && Number.isFinite(debt) && Number.isFinite(cash)) {
-              const netDebt = debt - cash;
-              if (netDebt <= 0) {
-                  const netCash = Math.abs(netDebt);
-                  const formatBalanceCash = value => value >= 1e12 ? `$${(value / 1e12).toFixed(2)}T` : value >= 1e9 ? `$${(value / 1e9).toFixed(1)}B` : value >= 1e6 ? `$${(value / 1e6).toFixed(0)}M` : `$${Math.round(value).toLocaleString('en-GB')}`;
-                  balanceLabel.innerText = 'Net Cash';
-                  balanceValue.innerText = formatBalanceCash(netCash);
-                  balanceValue.className = 'text-sm font-black text-emerald-600';
-              } else {
-                  const marketCapRaw = Number.isFinite(sharesForCapital) && Number.isFinite(currentPriceForStats) ? sharesForCapital * currentPriceForStats : NaN;
-                  const enterpriseValue = Number.isFinite(marketCapRaw) ? marketCapRaw + netDebt : NaN;
-                  const impliedEbitda = Number.isFinite(enterpriseValue) && Number.isFinite(evEbitda) && evEbitda > 0 ? enterpriseValue / evEbitda : NaN;
-                  balanceLabel.innerText = 'Net Debt/EBITDA';
-                  balanceValue.innerText = Number.isFinite(impliedEbitda) && impliedEbitda > 0 ? `${(netDebt / impliedEbitda).toFixed(1)}x` : 'N/A';
-                  balanceValue.className = 'text-sm font-black text-gray-900';
-              }
-          } else if (balanceLabel && balanceValue) {
-              balanceLabel.innerText = 'Net Debt/EBITDA';
-              balanceValue.innerText = 'N/A';
-              balanceValue.className = 'text-sm font-black text-gray-400';
-          }
-
-          injectText('stat-rsi', data.stats.rsi_14 || 'N/A');
-          injectText('stat-stoch', data.stats.stoch_k || 'N/A');
-          const smaEl = document.getElementById('stat-sma');
-          if (smaEl) {
-              smaEl.innerText = data.stats.sma_200_pct || 'N/A';
-              smaEl.className = parseFloat(data.stats.sma_200_pct) > 0 ? 'text-xs font-black text-green-600' : 'text-xs font-black text-red-600';
-          }
-          injectText('stat-52w', data.stats.dist_52w_high || 'N/A');
-
-          injectText('stat-beta', data.stats.beta || 'N/A');
-          const annualisedVolatility = asFiniteNumber(data.risk_profile?.annualized_volatility);
-          injectText('stat-vol', Number.isFinite(annualisedVolatility) ? `${annualisedVolatility.toFixed(1)}%` : 'N/A');
-          const dailyVar95 = asFiniteNumber(data.risk_profile?.daily_var_95);
-          injectText('stat-var', Number.isFinite(dailyVar95) ? `${dailyVar95.toFixed(2)}%` : 'N/A');
-          injectText('stat-short', data.stats.short_interest || 'N/A');
-          injectText('stat-div', data.stats.div_yield || 'N/A');
-
-          injectText('stat-earn', data.stats.next_earnings || 'N/A');
-          injectText('stat-exdiv', data.stats.next_dividend || 'N/A');
-          const setCatalystCountdown = (id, rawValue) => {
-              const el = document.getElementById(id);
-              if (!el) return;
-              const textValue = String(rawValue || '').trim();
-              const cleanedValue = textValue.replace(/\b(BMO|AMC)\b/gi, '').trim();
-    const hasExplicitYear = /\b(?:19|20)\d{2}\b/.test(cleanedValue);
-    const valueForParsing = hasExplicitYear ? cleanedValue : `${cleanedValue}, ${(new Date()).getFullYear()}`;
-    const parsed = Date.parse(valueForParsing);
-              if (!Number.isFinite(parsed)) { el.innerText = ''; el.classList.add('hidden'); return; }
-              const today = new Date();
-              today.setHours(0, 0, 0, 0);
-              const target = new Date(parsed);
-              target.setHours(0, 0, 0, 0);
-              const days = Math.round((target - today) / 86400000);
-    if (Math.abs(days) > 400) { el.innerText = ''; el.classList.add('hidden'); return; }
-              if (days > 0) el.innerText = `in ${days}d`;
-              else if (days === 0) el.innerText = 'today';
-              else el.innerText = `${Math.abs(days)}d ago`;
-              el.classList.remove('hidden');
-          };
-          setCatalystCountdown('stat-earn-countdown', data.stats.next_earnings);
-          setCatalystCountdown('stat-exdiv-countdown', data.stats.next_dividend);
-      }
-
-
-                const score = data.stats.sethi_score;
-                const scoreEls = [document.getElementById('sethi-score'), document.getElementById('sethi-score-mobile')];
-
-                scoreEls.forEach(el => {
-                    if (el) {
-                        el.innerText = `${score}/100`;
-                        el.className = score >= 70 ? "text-3xl font-black mt-1 text-green-600" : (score >= 40 ? "text-3xl font-black mt-1 text-yellow-500" : "text-3xl font-black mt-1 text-red-500");
-                        if(el.id === 'sethi-score-mobile') el.className = el.className.replace('text-3xl', 'text-xl');
+                    const revenues = Array.isArray(data.financials?.revenue)
+                        ? data.financials.revenue.map(Number).filter(value => Number.isFinite(value) && value > 0)
+                        : [];
+                    const revenueGrowth = revenues.length >= 2
+                        ? ((revenues[revenues.length - 1] / revenues[revenues.length - 2]) - 1) * 100
+                        : NaN;
+                    const revGrowthEl = document.getElementById('stat-rev-growth');
+                    if (revGrowthEl) {
+                        revGrowthEl.innerText = Number.isFinite(revenueGrowth) ? `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth.toFixed(1)}%` : 'N/A';
+                        revGrowthEl.className = `text-sm font-black ${Number.isFinite(revenueGrowth) ? (revenueGrowth >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
                     }
-                });
+
+                    const netMargin = asFiniteNumber(data.dupont_analysis?.net_profit_margin);
+                    const netMarginEl = document.getElementById('stat-net-margin');
+                    if (netMarginEl) {
+                        netMarginEl.innerText = Number.isFinite(netMargin) ? `${netMargin.toFixed(1)}%` : 'N/A';
+                        netMarginEl.className = `text-sm font-black ${Number.isFinite(netMargin) ? (netMargin >= 0 ? 'text-emerald-600' : 'text-red-600') : 'text-gray-400'}`;
+                    }
+
+                    const latestNumeric = values => {
+                        if (!Array.isArray(values)) return NaN;
+                        for (let i = values.length - 1; i >= 0; i--) {
+                            const value = Number(values[i]);
+                            if (Number.isFinite(value)) return value;
+                        }
+                        return NaN;
+                    };
+                    const debt = latestNumeric(data.financials?.debt);
+                    const cash = latestNumeric(data.financials?.cash);
+                    const sharesForCapital = asFiniteNumber(data.shares);
+                    const evEbitda = asFiniteNumber(stats.ev_ebitda);
+                    const balanceLabel = document.getElementById('stat-balance-label');
+                    const balanceValue = document.getElementById('stat-balance');
+                    if (balanceLabel && balanceValue && Number.isFinite(debt) && Number.isFinite(cash)) {
+                        const netDebt = debt - cash;
+                        if (netDebt <= 0) {
+                            const netCash = Math.abs(netDebt);
+                            const formatBalanceCash = value => value >= 1e12 ? `$${(value / 1e12).toFixed(2)}T` : value >= 1e9 ? `$${(value / 1e9).toFixed(1)}B` : value >= 1e6 ? `$${(value / 1e6).toFixed(0)}M` : `$${Math.round(value).toLocaleString('en-GB')}`;
+                            balanceLabel.innerText = 'Net Cash';
+                            balanceValue.innerText = formatBalanceCash(netCash);
+                            balanceValue.className = 'text-sm font-black text-emerald-600';
+                        } else {
+                            const marketCapRaw = Number.isFinite(sharesForCapital) && Number.isFinite(currentPriceForStats) ? sharesForCapital * currentPriceForStats : NaN;
+                            const enterpriseValue = Number.isFinite(marketCapRaw) ? marketCapRaw + netDebt : NaN;
+                            const impliedEbitda = Number.isFinite(enterpriseValue) && Number.isFinite(evEbitda) && evEbitda > 0 ? enterpriseValue / evEbitda : NaN;
+                            balanceLabel.innerText = 'Net Debt/EBITDA';
+                            balanceValue.innerText = Number.isFinite(impliedEbitda) && impliedEbitda > 0 ? `${(netDebt / impliedEbitda).toFixed(1)}x` : 'N/A';
+                            balanceValue.className = 'text-sm font-black text-gray-900';
+                        }
+                    } else if (balanceLabel && balanceValue) {
+                        balanceLabel.innerText = 'Net Debt/EBITDA';
+                        balanceValue.innerText = 'N/A';
+                        balanceValue.className = 'text-sm font-black text-gray-400';
+                    }
+
+                    injectText('stat-rsi', stats.rsi_14 || 'N/A');
+                    injectText('stat-stoch', stats.stoch_k || 'N/A');
+                    const smaEl = document.getElementById('stat-sma');
+                    if (smaEl) {
+                        smaEl.innerText = stats.sma_200_pct || 'N/A';
+                        smaEl.className = parseFloat(stats.sma_200_pct) > 0 ? 'text-xs font-black text-green-600' : 'text-xs font-black text-red-600';
+                    }
+                    injectText('stat-52w', stats.dist_52w_high || 'N/A');
+
+                    injectText('stat-beta', stats.beta || 'N/A');
+                    const annualisedVolatility = asFiniteNumber(data.risk_profile?.annualized_volatility);
+                    injectText('stat-vol', Number.isFinite(annualisedVolatility) ? `${annualisedVolatility.toFixed(1)}%` : 'N/A');
+                    const dailyVar95 = asFiniteNumber(data.risk_profile?.daily_var_95);
+                    injectText('stat-var', Number.isFinite(dailyVar95) ? `${dailyVar95.toFixed(2)}%` : 'N/A');
+                    injectText('stat-short', stats.short_interest || 'N/A');
+                    injectText('stat-div', stats.div_yield || 'N/A');
+
+                    injectText('stat-earn', stats.next_earnings || 'N/A');
+                    injectText('stat-exdiv', stats.next_dividend || 'N/A');
+                    const setCatalystCountdown = (id, rawValue) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        const textValue = String(rawValue || '').trim();
+                        const cleanedValue = textValue.replace(/\b(BMO|AMC)\b/gi, '').trim();
+                        const hasExplicitYear = /\b(?:19|20)\d{2}\b/.test(cleanedValue);
+                        const valueForParsing = hasExplicitYear ? cleanedValue : `${cleanedValue}, ${(new Date()).getFullYear()}`;
+                        const parsed = Date.parse(valueForParsing);
+                        if (!Number.isFinite(parsed)) { el.innerText = ''; el.classList.add('hidden'); return; }
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const target = new Date(parsed);
+                        target.setHours(0, 0, 0, 0);
+                        const days = Math.round((target - today) / 86400000);
+                        if (Math.abs(days) > 400) { el.innerText = ''; el.classList.add('hidden'); return; }
+                        if (days > 0) el.innerText = `in ${days}d`;
+                        else if (days === 0) el.innerText = 'today';
+                        else el.innerText = `${Math.abs(days)}d ago`;
+                        el.classList.remove('hidden');
+                    };
+                    setCatalystCountdown('stat-earn-countdown', stats.next_earnings);
+                    setCatalystCountdown('stat-exdiv-countdown', stats.next_dividend);
+                }
+
+                const score = Number(stats.sethi_score);
+                const scoreEls = [document.getElementById('sethi-score'), document.getElementById('sethi-score-mobile')];
+                if (Number.isFinite(score)) {
+                    scoreEls.forEach(el => {
+                        if (el && !el.is_null_shield) {
+                            el.innerText = `${score}/100`;
+                            el.className = score >= 70 ? "text-3xl font-black mt-1 text-green-600" : (score >= 40 ? "text-3xl font-black mt-1 text-yellow-500" : "text-3xl font-black mt-1 text-red-500");
+                            if (el.id === 'sethi-score-mobile') el.className = el.className.replace('text-3xl', 'text-xl');
+                        }
+                    });
+                }
 
                 // ==========================================
                 // 2. BUILD & INJECT THE MODAL CHECKLIST
                 // ==========================================
-                const breakdownData = data.stats.sethi_score_breakdown;
+                const breakdownData = stats.sethi_score_breakdown;
                 if (breakdownData) {
                     const metricDescriptions = {
                         "Positive Net Income": "Company is currently profitable.",
@@ -1723,8 +2517,7 @@
                     for (const [metric, passed] of Object.entries(breakdownData)) {
                         const icon = passed ? '✅' : '❌';
                         const desc = metricDescriptions[metric] || "";
-                        
-                        // This formats it to match your original UI perfectly
+
                         checklistHTML += `
                         <li style="margin-bottom: 8px;">
                             <strong style="color: #111827; font-weight: 800;">${icon} ${metric}:</strong> 
@@ -1734,7 +2527,7 @@
 
                     const listTarget = document.getElementById('sethiscore-criteria-list');
                     if (listTarget) {
-                        listTarget.style.listStyleType = "none"; // Removes standard bullet points
+                        listTarget.style.listStyleType = "none";
                         listTarget.style.paddingLeft = "0";
                         listTarget.innerHTML = checklistHTML;
                     }
@@ -1743,25 +2536,23 @@
                 clearInterval(loadingInterval);
                 if (progBar) progBar.style.width = '100%';
                 setTimeout(() => {
+                    if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                     if (progContainer) progContainer.classList.add('opacity-0');
                     if (loadingBubble) loadingBubble.classList.add('hidden');
                 }, 500);
 
                 document.getElementById('company-summary').innerText = data.summary || "Summary not available.";
-                
-            
-                state.fcf = data.fcf; state.shares = data.shares; state.price = data.current_price; 
-                state.stats = data.stats;
+
+                state.fcf = Number(data.fcf) || 0;
+                state.shares = Number(data.shares) || 0;
+                state.price = Number(resolvedMarketState.price) || 0;
+                state.stats = stats;
                 window.__sethiStockLastAnalysisReady = { ticker: state.ticker, sequence: analysisSequence };
                 window.dispatchEvent(new CustomEvent('sethistock:analysis-ready', { detail: { ticker: state.ticker, sequence: analysisSequence } }));
-                
-                calibrateMacroBridge();
+
+                calibrateMacroBridge(analysisSequence, analysisController.signal);
                 calculateDCF();
                 updateWatchlistBtn();
-
-                // ==========================================
-                // --- ADVANCED QUANT ENGINE LOGIC ----------
-                // ==========================================                
 
                 // 1. Risk Profile Mapping
                 if (data.risk_profile && !data.risk_profile.error) {
@@ -1789,31 +2580,12 @@
                     window.SethiStockFinancialHistory.primeInitialData(state.ticker, { research: data.research });
                 }
 
-                let cleanFin = { years: [], revenue: [], net: [], ebitda: [], gross_margin: [], op_margin: [], net_margin: [], fcf: [], ocf: [], capex: [], cash: [], debt: [], shares: [] };
-                for(let i=0; i<data.financials.years.length; i++) {
-                    if (data.financials.revenue[i] !== 0) {
-                        cleanFin.years.push(data.financials.years[i]);
-                        cleanFin.revenue.push(data.financials.revenue[i]);
-                        cleanFin.net.push(data.financials.net[i]);
-                        cleanFin.ebitda.push(Array.isArray(data.financials.ebitda) ? data.financials.ebitda[i] : null);
-                        cleanFin.gross_margin.push(data.financials.gross_margin[i]);
-                        cleanFin.op_margin.push(data.financials.op_margin[i]);
-                        cleanFin.net_margin.push(data.financials.net_margin[i]);
-                        cleanFin.fcf.push(data.financials.fcf[i]);
-                        cleanFin.ocf.push(data.financials.ocf[i]);
-                        cleanFin.capex.push(data.financials.capex[i]);
-                        cleanFin.cash.push(data.financials.cash[i]);
-                        cleanFin.debt.push(data.financials.debt[i]);
-                        cleanFin.shares.push(data.financials.shares[i]);
-                    }
-                }
+                let cleanFin = cachedFinancialSeries(data.financials);
 
-                dash.classList.remove('hidden');
+                dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
+                dash.classList.add('opacity-100');
                 injectFinancialHTML(cleanFin);
 
-                // The main analysis already fetched five years of daily prices. Use its
-                // one-year preview immediately if the dedicated price-chart request is
-                // still in flight, rather than leaving Price Action blank.
                 if (!state.chartData && state.period === '1y' && state.interval === '1d' && data.chart_preview) {
                     const preview = normaliseChartData(data.chart_preview);
                     if (preview.closes.length) {
@@ -1823,127 +2595,124 @@
                         renderPeriodReturn();
                         drawPriceChart();
                     }
+                } else if (pendingPriceChart && state.chartData?.dates?.length) {
+                    requestAnimationFrame(() => completePendingPriceChartNavigation());
                 }
 
-                // Financials no longer wait for Price Action. They render as soon as the
-                // main analysis arrives; the independent chart request can finish later.
                 setTimeout(() => {
+                    if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                     drawFinancials(cleanFin);
-                    loadPeers(data.peers);
+                    loadPeers(Array.isArray(data.peers) ? data.peers : [], analysisSequence, analysisController.signal);
                     loadInsiders(data.insiders);
                     dash.classList.add('opacity-100');
 
                     if (resolvedBackendMeta?.analysis_degraded) {
-                        const errorEl = _originalGetElementById.call(document, 'error-message');
-                        if (errorEl) {
-                            errorEl.innerText = 'Core market data loaded. Some detailed financial fields are temporarily unavailable; retry to refresh them.';
-                            errorEl.className = 'mt-4 font-semibold text-amber-600';
-                            errorEl.classList.remove('hidden');
-                        }
+                        showRecoveryBanner({
+                            title: `Partial data loaded for ${state.ticker}`,
+                            message: `Core market data loaded for ${state.ticker}. Some detailed financial fields are temporarily unavailable; retry to refresh them.`,
+                            tone: 'warning',
+                            retryTicker: state.ticker
+                        });
                         window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
                             detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'upstream_source_timeout' }
                         }));
                         recordLoadTiming('partial', { error_code: 'UPSTREAM_SOURCE_TIMEOUT' });
+                    } else if (resolvedMarketState.usedFallbackPrice && resolvedMarketState.isCached) {
+                        showRecoveryBanner({
+                            title: `Showing cached price for ${state.ticker}`,
+                            message: `Live quote price was unavailable for ${state.ticker}. Displayed price is cached; retry to check for live updates.`,
+                            tone: 'warning',
+                            retryTicker: state.ticker
+                        });
+                        window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_price_fallback' }
+                        }));
+                        recordLoadTiming('partial', { error_code: 'CACHED_PRICE_FALLBACK' });
                     } else {
                         recordLoadTiming('full');
                     }
 
                     chartPromise.then(() => {
-                        if (!state.chartData) fetchChart().catch(() => null);
+                        if (analysisSequence === window.__sethiStockAnalysisSequence && !state.chartData) {
+                            fetchChart({ signal: analysisController.signal, sequence: analysisSequence }).catch(() => null);
+                        }
                     }).catch(() => null);
                 }, 0);
 
             } catch (err) {
                 clearInterval(loadingInterval);
                 clearTimeout(hardUiWatchdog);
+                if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 if (err?.name === 'AbortError') {
                     if (uiWatchdogFired) return;
                     return;
                 }
-                dash.classList.remove('opacity-50');
-                dash.classList.add('opacity-100');
-
-                const errorEl = _originalGetElementById.call(document, 'error-message');
-                const partialReady = snapshotHydrated || quoteHydrated || Number(state.price) > 0 || Boolean(state.chartData?.closes?.length);
-                if (snapshotHydrated && !quoteHydrated) setMarketDataStatus('cached-fallback');
-
-                if (err?.code === 'ANALYSIS_TIMEOUT' && partialReady) {
-                    // Never leave the public UI spinning forever. Keep the useful quote/chart
-                    // visible and fail only the heavy layer after a strict budget.
-                    if (loadingBubbleText) loadingBubbleText.innerText = 'Live data ready — detailed analytics timed out.';
-                    if (errorEl) {
-                        errorEl.innerText = 'Live price data is available. Detailed analytics took too long on this first load; retry to refresh the remaining sections.';
-                        errorEl.className = 'mt-4 font-semibold text-amber-600';
-                        errorEl.classList.remove('hidden');
-                    }
-                    window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
-                        detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'timeout' }
-                    }));
-                    recordLoadTiming('partial', { error_code: 'ANALYSIS_TIMEOUT' });
-                } else {
-                    if (loadingBubbleText) loadingBubbleText.innerText = "Data Sync Failed.";
-                    const message = err?.code === 'SERVER_WAKE_TIMEOUT'
-                        ? 'The data service is still starting. Please retry in a moment.'
-                        : (err?.message === 'Failed to fetch'
-                            ? 'Detailed analysis could not reach the data server. Please retry.'
-                            : (err?.message || 'Detailed analysis temporarily unavailable.'));
-                    if (errorEl) {
-                        errorEl.innerText = message;
-                        errorEl.className = 'text-red-500 mt-4 font-semibold';
-                        errorEl.classList.remove('hidden');
-                    }
-                    recordLoadTiming('error', { error_code: String(err?.code || err?.status || err?.name || 'LOAD_ERROR').slice(0, 80) });
-                }
-
-                setTimeout(() => {
-                    if (progContainer) progContainer.classList.add('opacity-0');
-                    if (loadingBubble) loadingBubble.classList.add('hidden');
-                }, 1500);
+                settleFailureOrPartialUI(err);
             } finally {
+                clearInterval(loadingInterval);
                 clearTimeout(hardUiWatchdog);
                 if (analysisAbortController === analysisController) analysisAbortController = null;
                 if (analysisSequence === window.__sethiStockAnalysisSequence) {
-                    btn.innerHTML = 'Analyse'; btn.disabled = false;
+                    btn.innerHTML = 'Analyse'; btn.disabled = false; btn.removeAttribute('aria-busy');
                 }
             }
         });
 
-        async function loadPeers(peers) {
-            const tableBody = document.getElementById('peer-table-body');
-            const tableHead = document.getElementById('peer-table-head');
-            
+        async function loadPeers(peers, analysisSequence = window.__sethiStockAnalysisSequence, signal = null) {
+            const tableBody = _originalGetElementById.call(document, 'peer-table-body');
+            const tableHead = _originalGetElementById.call(document, 'peer-table-head');
+            if (!tableBody || !tableHead) return;
+            const currentPeersRequest = ++peersRequestId;
+            const ownerTicker = state.ticker;
+            const ownerPrice = state.price;
+            const ownerStats = state.stats;
+
+            if (!Array.isArray(peers) || peers.length === 0) {
+                tableHead.innerHTML = `<tr><th class="py-3 px-4 border-b">Metric</th><th class="py-3 px-4 border-b text-gray-400 font-normal">No peer comparison symbols supplied.</th></tr>`;
+                tableBody.innerHTML = '';
+                return;
+            }
+
             tableHead.innerHTML = `<tr><th class="py-3 px-4 border-b">Metric</th><th colspan="3" class="py-3 px-4 border-b text-gray-400 font-normal">Loading competitors...</th></tr>`;
             tableBody.innerHTML = '';
-            
+
             try {
                 const peerQuery = encodeURIComponent(peers.join(','));
-                const peerPayload = await fetchJsonWithRetry(`${API_URL}/api/peers?tickers=${peerQuery}`, {}, 1);
-                let results = Array.isArray(peerPayload.results) ? peerPayload.results : [];
+                const peerPayload = await fetchJsonWithRetry(
+                    `${API_URL}/api/peers?tickers=${peerQuery}`,
+                    signal ? { signal } : {},
+                    1
+                );
+                if (currentPeersRequest !== peersRequestId || analysisSequence !== window.__sethiStockAnalysisSequence) return;
+
+                let results = Array.isArray(peerPayload?.results) ? peerPayload.results : [];
                 results = results.filter(r => r && r.ticker && r.stats);
-                
-                results.unshift({ ticker: state.ticker, current_price: state.price, stats: state.stats });
+                results.unshift({ ticker: ownerTicker, current_price: ownerPrice, stats: ownerStats || {} });
 
                 let th = `<tr><th class="py-3 px-4 border-b text-gray-500 font-bold uppercase tracking-widest text-xs">Metric</th>`;
-                results.forEach(r => th += `<th class="py-3 px-4 border-b font-black text-lg ${r.ticker === state.ticker ? 'text-blue-600' : 'text-gray-900'}">${r.ticker}</th>`);
+                results.forEach(r => th += `<th class="py-3 px-4 border-b font-black text-lg ${r.ticker === ownerTicker ? 'text-blue-600' : 'text-gray-900'}">${r.ticker}</th>`);
                 th += `</tr>`;
                 tableHead.innerHTML = th;
 
                 let html = '';
                 const metrics = ['Current Price', 'Market Cap', 'P/E Ratio', 'P/B Ratio', 'EPS', 'Div Yield', 'FCF Yield'];
                 const keys = ['price', 'mkt_cap', 'pe', 'pb', 'eps', 'div_yield', 'fcf_yield'];
-                
+
                 metrics.forEach((metric, idx) => {
                     let tr = `<tr class="hover:bg-gray-50 border-b border-gray-100"><td class="py-3 px-4 font-bold text-gray-700 text-sm">${metric}</td>`;
                     results.forEach(r => {
-                        let val = idx === 0 ? `$${r.current_price.toFixed(2)}` : r.stats[keys[idx]];
+                        let val = idx === 0
+                            ? (Number.isFinite(Number(r.current_price)) ? `$${Number(r.current_price).toFixed(2)}` : 'N/A')
+                            : (r.stats?.[keys[idx]] ?? 'N/A');
                         tr += `<td class="py-3 px-4 text-gray-600 text-sm font-mono">${val}</td>`;
                     });
                     tr += `</tr>`;
                     html += tr;
                 });
-                
+
                 tableBody.innerHTML = html;
-            } catch(err) {
+            } catch (err) {
+                if (err?.name === 'AbortError' || currentPeersRequest !== peersRequestId || analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 tableHead.innerHTML = `<tr><th class="py-3 px-4 border-b">Metric</th><th colspan="3" class="py-3 px-4 border-b text-red-500 text-sm">Failed to fetch competitors.</th></tr>`;
             }
         }
@@ -2059,12 +2828,19 @@
             if (!fin.years || !fin.years.length) return;
             const layoutBase = { margin: {t: 10, b: 20, l: 30, r: 10}, plot_bgcolor: 'transparent', paper_bgcolor: 'transparent', showlegend: false, autosize: true };
             const cfg = {displayModeBar: false, responsive: true};
+            const hasPlotly = typeof Plotly !== 'undefined' && typeof Plotly.newPlot === 'function';
 
             const safePlot = (id, data, color, type='bar') => {
+                const el = _originalGetElementById.call(document, id);
+                if (!el) return;
+                if (!hasPlotly) {
+                    el.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Chart Unavailable</div>`;
+                    return;
+                }
                 if (data && data.length > 0 && !data.every(v => v === 0)) {
                     Plotly.newPlot(id, [{ x: fin.years, y: data, type: type, marker: {color: color, borderRadius: 4} }], layoutBase, cfg);
                 } else {
-                    document.getElementById(id).innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
+                    el.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
                 }
             };
 
@@ -2077,26 +2853,37 @@
             safePlot('ind-debt', fin.debt, '#f97316');
             safePlot('ind-shares', fin.shares, '#64748b', 'bar'); 
 
-            if (fin.gross_margin.length > 0 && !fin.gross_margin.every(v => v === 0)) {
-                Plotly.newPlot('ind-margins', [
-                    { x: fin.years, y: fin.gross_margin, name: 'Gross (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#8b5cf6', width: 2} },
-                    { x: fin.years, y: fin.op_margin, name: 'Op (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#22c55e', width: 2} },
-                    { x: fin.years, y: fin.net_margin, name: 'Net (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#3b82f6', width: 2} }
-                ], {...layoutBase, margin: {t: 20, b: 30, l: 30, r: 10}, showlegend: true, legend: {orientation: 'h', xanchor: 'center', x: 0.5, y: -0.15}}, cfg);
-            } else {
-                document.getElementById('ind-margins').innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
+            const marginsEl = _originalGetElementById.call(document, 'ind-margins');
+            if (marginsEl) {
+                if (!hasPlotly) {
+                    marginsEl.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Chart Unavailable</div>`;
+                } else if (fin.gross_margin.length > 0 && !fin.gross_margin.every(v => v === 0)) {
+                    Plotly.newPlot('ind-margins', [
+                        { x: fin.years, y: fin.gross_margin, name: 'Gross (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#8b5cf6', width: 2} },
+                        { x: fin.years, y: fin.op_margin, name: 'Op (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#22c55e', width: 2} },
+                        { x: fin.years, y: fin.net_margin, name: 'Net (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#3b82f6', width: 2} }
+                    ], {...layoutBase, margin: {t: 20, b: 30, l: 30, r: 10}, showlegend: true, legend: {orientation: 'h', xanchor: 'center', x: 0.5, y: -0.15}}, cfg);
+                } else {
+                    marginsEl.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
+                }
             }
 
             const safeCompPlot = (id, data1, name1, color1, data2, name2, color2) => {
+                 const el = _originalGetElementById.call(document, id);
+                 if (!el) return;
+                 if (!hasPlotly) {
+                     el.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Chart Unavailable</div>`;
+                     return;
+                 }
                  if (data1.length > 0 && !data1.every(v => v === 0) && data2.length > 0) {
                      Plotly.newPlot(id, [
                         { x: fin.years, y: data1, name: name1, type: 'bar', marker: {color: color1} },
                         { x: fin.years, y: data2, name: name2, type: 'bar', marker: {color: color2} }
                     ], {...layoutBase, barmode: 'group'}, cfg);
                  } else {
-                     document.getElementById(id).innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
+                     el.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
                  }
-            }
+            };
             safeCompPlot('comp-rev-net', fin.revenue, 'Rev', '#94a3b8', fin.net, 'Net', '#3b82f6');
             safeCompPlot('comp-cash-debt', fin.cash, 'Cash', '#0ea5e9', fin.debt, 'Debt', '#f97316');
             safeCompPlot('comp-fcf-ocf', fin.ocf, 'OCF', '#10b981', fin.fcf, 'FCF', '#059669');
@@ -2109,7 +2896,9 @@
                 e.target.classList.add('active');
                 state.period = e.target.dataset.period;
                 state.interval = e.target.dataset.interval;
-                fetchChart().catch(() => null);
+                const key = `${String(state.ticker || '').trim().toUpperCase()}|${state.period}|${state.interval}`;
+                if (!chartMemoryCache.has(key)) state.chartData = null;
+                fetchChart({ fromUserAction: true }).catch(() => null);
             });
         });
         document.querySelectorAll('.type-btn').forEach(btn => {
@@ -2121,16 +2910,56 @@
             });
         });
 
-        async function fetchChart() {
+        function renderPriceChartFallback(message, canRetry = false) {
+            const chartEl = _originalGetElementById.call(document, 'price-chart');
+            if (!chartEl) return;
+            if (typeof Plotly !== 'undefined' && typeof Plotly.purge === 'function') {
+                try { Plotly.purge(chartEl); } catch (_) {}
+            }
+            chartEl.innerHTML = '';
+            const box = document.createElement('div');
+            box.dataset.chartFallback = '1';
+            box.className = 'flex h-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gray-200 bg-gray-50 px-6 text-center';
+            const text = document.createElement('p');
+            text.className = 'text-sm font-semibold text-gray-500';
+            text.textContent = message;
+            box.appendChild(text);
+            if (canRetry) {
+                const retryBtn = document.createElement('button');
+                retryBtn.type = 'button';
+                retryBtn.id = 'retry-chart-btn';
+                retryBtn.className = 'px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-black uppercase tracking-wider hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 transition';
+                retryBtn.textContent = 'Retry Chart';
+                retryBtn.addEventListener('click', () => {
+                    fetchChart({ fromUserAction: true }).catch(() => null);
+                });
+                box.appendChild(retryBtn);
+            }
+            chartEl.appendChild(box);
+        }
+
+        async function fetchChart(options = {}) {
             const ticker = String(state.ticker || '').trim().toUpperCase();
             const period = state.period;
             const interval = state.interval;
             if (!ticker) return null;
 
+            const expectedSequence = options.sequence ?? window.__sethiStockAnalysisSequence;
+            const upstreamSignal = options.signal || null;
             const key = `${ticker}|${period}|${interval}`;
             const requestId = ++chartRequestId;
             if (chartAbortController) chartAbortController.abort();
-            chartAbortController = new AbortController();
+            const controller = new AbortController();
+            chartAbortController = controller;
+
+            const relayAbort = () => controller.abort();
+            if (upstreamSignal) {
+                if (upstreamSignal.aborted) {
+                    if (requestId === chartRequestId) chartAbortController = null;
+                    return null;
+                }
+                upstreamSignal.addEventListener('abort', relayAbort, { once: true });
+            }
 
             const cached = chartMemoryCache.get(key);
             if (cached) {
@@ -2138,22 +2967,25 @@
                 renderPeriodReturn();
                 drawPriceChart();
                 if (Date.now() - cached.savedAt < CHART_MEMORY_TTL_MS) {
-                    chartAbortController = null;
+                    if (requestId === chartRequestId) chartAbortController = null;
+                    upstreamSignal?.removeEventListener?.('abort', relayAbort);
                     return cached.data;
                 }
             }
 
             try {
-                const raw = await fetchJsonWithRetry(
+                const raw = await fetchJsonWithDeadline(
                     `${API_URL}/api/chart/${encodeURIComponent(ticker)}?period=${encodeURIComponent(period)}&interval=${encodeURIComponent(interval)}`,
-                    { signal: chartAbortController.signal },
-                    1
+                    { signal: controller.signal },
+                    FULL_ANALYSIS_TIMEOUT_MS
                 );
-                if (requestId !== chartRequestId) return null;
+                if (requestId !== chartRequestId || expectedSequence !== window.__sethiStockAnalysisSequence || ticker !== String(state.ticker || '').trim().toUpperCase()) {
+                    return null;
+                }
 
                 const clean = normaliseChartData(raw);
                 if (!clean.closes.length) {
-                    if (!cached) document.getElementById('period-pct-pill').classList.add('hidden');
+                    if (!cached) _originalGetElementById.call(document, 'period-pct-pill')?.classList.add('hidden');
                     return cached?.data || clean;
                 }
 
@@ -2163,15 +2995,47 @@
                 drawPriceChart();
                 return clean;
             } catch (err) {
-                if (err?.name !== 'AbortError') console.warn('Chart request failed:', err);
+                if (err?.name === 'AbortError' || requestId !== chartRequestId || expectedSequence !== window.__sethiStockAnalysisSequence || ticker !== String(state.ticker || '').trim().toUpperCase()) {
+                    return null;
+                }
+                console.warn('Chart request failed:', err);
+                if (!cached && (options.fromUserAction || !state.chartData?.closes?.length)) {
+                    _originalGetElementById.call(document, 'period-pct-pill')?.classList.add('hidden');
+                    renderPriceChartFallback(`Unable to load ${period.toUpperCase()} price chart for ${ticker}.`, true);
+                }
                 return cached?.data || null;
             } finally {
-                if (requestId === chartRequestId) chartAbortController = null;
+                upstreamSignal?.removeEventListener?.('abort', relayAbort);
+                if (requestId === chartRequestId && chartAbortController === controller) chartAbortController = null;
             }
+        }
+
+        // The browser cannot reach the fragment while the dashboard is hidden.
+        let pendingPriceChart = window.location.hash === '#price-chart';
+
+        function completePendingPriceChartNavigation() {
+            if (!pendingPriceChart) return;
+            if (window.location.hash !== '#price-chart') {
+                pendingPriceChart = false;
+                return;
+            }
+            const dash = _originalGetElementById.call(document, 'dashboard');
+            if (!dash || dash.classList.contains('hidden')) return;
+            const controls = _originalGetElementById.call(document, 'timeframe-controls');
+            if (!controls) return;
+            pendingPriceChart = false;
+            controls.scrollIntoView({ block: 'start' });
+            controls.querySelector('.tf-btn.active')?.focus({ preventScroll: true });
         }
 
         function drawPriceChart() {
             if (!state.chartData || state.chartData.dates.length === 0) return;
+
+            if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') {
+                renderPriceChartFallback('Interactive price chart is unavailable because the charting library could not be loaded.', false);
+                completePendingPriceChartNavigation();
+                return;
+            }
 
             const isWeeklyIntraday = state.period === '5d' && state.interval === '15m';
             let trace = {};
@@ -2199,7 +3063,7 @@
                     });
                 }
 
-                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#2563eb', width: 2.5} };
+                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#2563eb', width: 2.25} };
             }
 
             const xaxis = { showgrid: false, rangeslider: {visible: false} };
@@ -2211,14 +3075,32 @@
                 xaxis.hoverformat = '%a %d %b, %H:%M';
             }
 
-            const layout = { margin: {t: 10, b: 30, l: 40, r: 10}, xaxis: xaxis, yaxis: {showgrid: true, gridcolor: '#f1f5f9'}, plot_bgcolor: 'transparent', paper_bgcolor: 'transparent', autosize: true };
-            Plotly.react('price-chart', [trace], layout, {displayModeBar: false, responsive: true});
+            const layout = {
+                margin: {t: 12, b: 30, l: 12, r: 20},
+                font: {family: 'Inter, Arial, sans-serif', size: 11, color: '#64758a'},
+                xaxis: {...xaxis, automargin: true, nticks: window.innerWidth < 560 ? 4 : 8},
+                yaxis: {side: 'right', automargin: true, showgrid: true, gridcolor: '#e3ebef'},
+                plot_bgcolor: 'transparent', paper_bgcolor: 'transparent', autosize: true
+            };
+            const rendered = Plotly.react('price-chart', [trace], layout, {displayModeBar: false, responsive: true});
+            if (pendingPriceChart && rendered && typeof rendered.then === 'function') {
+                rendered.then(() => completePendingPriceChartNavigation());
+            } else if (pendingPriceChart) {
+                completePendingPriceChartNavigation();
+            }
         }
 
         // UPDATED: Removed Graham parameter and styling updated to Light Mode
         function drawFootballField(em_target, gg_target) {
-            const low52 = state.stats.fiftyTwoWeekLow;
-            const high52 = state.stats.fiftyTwoWeekHigh;
+            const el = _originalGetElementById.call(document, 'football-field');
+            if (!el) return;
+            if (typeof Plotly === 'undefined' || typeof Plotly.newPlot !== 'function') {
+                el.innerHTML = '<div data-chart-unavailable="1" class="flex h-full min-h-[200px] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 text-center text-sm font-semibold text-gray-500">Fair value range chart unavailable (charting library not loaded).</div>';
+                return;
+            }
+            const low52 = Number(state.stats?.fiftyTwoWeekLow);
+            const high52 = Number(state.stats?.fiftyTwoWeekHigh);
+            if (!Number.isFinite(low52) || !Number.isFinite(high52)) return;
             
             let yLabels = ['52W Range'];
             let xMins = [low52];
@@ -2241,31 +3123,26 @@
             Plotly.newPlot('football-field', [trace], layout, {displayModeBar: false, responsive: true});
         }
 
-        async function calibrateMacroBridge() {
+        async function calibrateMacroBridge(expectedSequence = window.__sethiStockAnalysisSequence, signal = null) {
             try {
-                // 1. Ping the live SethiMacro backend (Pillar 2: Rates)
-                // Ensure this URL matches your actual live SethiMacro API domain!
-                const res = await fetch('https://sethimacro.onrender.com/api/pillar-rates'); // Change URL if needed
+                const res = await fetch('https://sethimacro.onrender.com/api/pillar-rates', signal ? { signal } : {});
+                if (expectedSequence !== window.__sethiStockAnalysisSequence) return;
                 
                 if (res.ok) {
                     const macroData = await res.json();
+                    if (expectedSequence !== window.__sethiStockAnalysisSequence) return;
                     
-                    // 2. Extract the live 10-Year Real Yield (Index 0 is the most recent)
                     if (macroData.Real_Yield && macroData.Real_Yield.length > 0) {
                         const latestRealYield = macroData.Real_Yield[0].value;
-                        const equityRiskPremium = 5.0; // Standard Wall St ERP
-                        
-                        // 3. Calculate dynamic WACC (Discount Rate)
+                        const equityRiskPremium = 5.0;
                         const dynamicDiscountRate = (latestRealYield + equityRiskPremium).toFixed(1);
                         
-                        // 4. INJECT INTO SETHISTOCK UI using your exact IDs
                         const discNum = document.getElementById('disc-num');
                         const discSld = document.getElementById('disc-sld');
                         
                         if (discNum) discNum.value = dynamicDiscountRate;
                         if (discSld) discSld.value = dynamicDiscountRate;
                         
-                        // 5. Force the DCF engine to recalculate immediately
                         if (typeof calculateDCF === "function") {
                             calculateDCF();
                         }
@@ -2274,7 +3151,9 @@
                     }
                 }
             } catch (error) {
-                console.warn("Macro Bridge disconnected. Defaulting to manual DCF rate.", error);
+                if (error?.name !== 'AbortError') {
+                    console.warn("Macro Bridge disconnected. Defaulting to manual DCF rate.", error);
+                }
             }
         }
 
@@ -2454,20 +3333,34 @@
         // --- LIVE SEARCH AUTOCOMPLETE ENGINE ------
         // ==========================================
         let searchTimeout;
+        let suggestionRequestId = 0;
+        let suggestionAbortController = null;
         async function fetchSuggestions(query) {
-            const dropdown = document.getElementById('search-suggestions');
-            if (!query || query.length < 1) {
+            const dropdown = _originalGetElementById.call(document, 'search-suggestions');
+            if (!dropdown) return;
+            const trimmed = String(query || '').trim();
+            clearTimeout(searchTimeout);
+            if (suggestionAbortController) {
+                suggestionAbortController.abort();
+                suggestionAbortController = null;
+            }
+            const reqId = ++suggestionRequestId;
+            if (!trimmed) {
                 dropdown.classList.add('hidden');
                 return;
             }
 
-            clearTimeout(searchTimeout);
             searchTimeout = setTimeout(async () => {
+                const controller = new AbortController();
+                suggestionAbortController = controller;
                 try {
-                    const response = await fetch(`${API_URL}/autocomplete?q=${encodeURIComponent(query)}`);
-                    if (!response.ok) return;
+                    const response = await fetch(`${API_URL}/autocomplete?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+                    if (!response.ok || reqId !== suggestionRequestId) return;
                     const data = await response.json();
-                    
+                    if (reqId !== suggestionRequestId) return;
+                    const currentVal = String(_originalGetElementById.call(document, 'ticker-input')?.value || '').trim().toLowerCase();
+                    if (currentVal !== trimmed.toLowerCase()) return;
+
                     if (data.results && data.results.length > 0) {
                         dropdown.innerHTML = data.results.map(item => `
                             <li onclick="selectSuggestion('${item.symbol}')" class="px-6 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 flex justify-between items-center transition-colors">
@@ -2480,17 +3373,39 @@
                         dropdown.classList.add('hidden');
                     }
                 } catch (error) {
-                    console.error("Autocomplete error:", error);
+                    if (error?.name !== 'AbortError') console.error("Autocomplete error:", error);
+                } finally {
+                    if (suggestionAbortController === controller) suggestionAbortController = null;
                 }
             }, 300); // 300ms delay protects the server
         }
 
         function selectSuggestion(symbol) {
+            clearTimeout(searchTimeout);
+            suggestionRequestId += 1;
+            if (suggestionAbortController) {
+                suggestionAbortController.abort();
+                suggestionAbortController = null;
+            }
             document.getElementById('ticker-input').value = symbol;
             document.getElementById('search-suggestions').classList.add('hidden');
-            // Call your main search function here (e.g., fetchStockData())
-            fetchStockData(); 
+            const form = document.getElementById('search-form');
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                document.getElementById('search-btn').click();
+            }
         }
+
+        document.getElementById('search-form').addEventListener('submit', function() {
+            clearTimeout(searchTimeout);
+            suggestionRequestId += 1;
+            if (suggestionAbortController) {
+                suggestionAbortController.abort();
+                suggestionAbortController = null;
+            }
+            document.getElementById('search-suggestions').classList.add('hidden');
+        });
 
         // Auto-hide the dropdown if the user clicks anywhere else on the screen
         document.addEventListener('click', function(e) {
@@ -2597,21 +3512,23 @@
         const markerColors = y.map(v => Number(v) >= 0 ? "#16a34a" : "#dc2626");
         const hover = chronological.map(e => `EPS surprise: ${e.surprise_pct === null ? "N/A" : pct(e.surprise_pct)}<br>5D move: ${e.move_5d_pct === null ? "N/A" : pct(e.move_5d_pct)}`);
 
-        Plotly.newPlot(chart, [{
-            x: chronological.map(e => e.earnings_date),
-            y,
-            type: "bar",
-            marker: { color: markerColors },
-            customdata: hover,
-            hovertemplate: "%{x}<br>1D reaction: %{y:.2f}%<br>%{customdata}<extra></extra>"
-        }], {
-            paper_bgcolor: "rgba(0,0,0,0)",
-            plot_bgcolor: "rgba(0,0,0,0)",
-            margin: { t: 12, r: 12, b: 45, l: 45 },
-            font: { color: "#6b7280", size: 11 },
-            xaxis: { gridcolor: "#f3f4f6", tickformat: "%b %y", fixedrange: true },
-            yaxis: { title: "1D move (%)", gridcolor: "#e5e7eb", zerolinecolor: "#9ca3af", fixedrange: true }
-        }, { displayModeBar: false, responsive: true });
+        if (typeof Plotly !== "undefined" && typeof Plotly.newPlot === "function") {
+            Plotly.newPlot(chart, [{
+                x: chronological.map(e => e.earnings_date),
+                y,
+                type: "bar",
+                marker: { color: markerColors },
+                customdata: hover,
+                hovertemplate: "%{x}<br>1D reaction: %{y:.2f}%<br>%{customdata}<extra></extra>"
+            }], {
+                paper_bgcolor: "rgba(0,0,0,0)",
+                plot_bgcolor: "rgba(0,0,0,0)",
+                margin: { t: 12, r: 12, b: 45, l: 45 },
+                font: { color: "#6b7280", size: 11 },
+                xaxis: { gridcolor: "#f3f4f6", tickformat: "%b %y", fixedrange: true },
+                yaxis: { title: "1D move (%)", gridcolor: "#e5e7eb", zerolinecolor: "#9ca3af", fixedrange: true }
+            }, { displayModeBar: false, responsive: true });
+        }
 
         table.innerHTML = study.events.slice(0, 8).map(e => {
             const one = Number(e.move_1d_pct);
@@ -2663,24 +3580,26 @@
             });
         }
 
-        Plotly.newPlot(chart, [{
-            x: obs.map(o => o.date),
-            y: obs.map(o => o.pe),
-            type: "scatter",
-            mode: "lines+markers",
-            line: { color: "#2563eb", width: 2 },
-            marker: { size: 7, color: "#ffffff", line: { color: "#2563eb", width: 2 } },
-            customdata: obs.map(o => [o.price, o.ttm_eps]),
-            hovertemplate: "%{x}<br>P/E: %{y:.1f}x<br>Price: $%{customdata[0]:.2f}<br>TTM EPS: %{customdata[1]:.3f}<extra></extra>"
-        }], {
-            paper_bgcolor: "rgba(0,0,0,0)",
-            plot_bgcolor: "rgba(0,0,0,0)",
-            margin: { t: 12, r: 12, b: 45, l: 45 },
-            font: { color: "#6b7280", size: 11 },
-            shapes,
-            xaxis: { gridcolor: "#f3f4f6", tickformat: "%b %y", fixedrange: true },
-            yaxis: { title: "Trailing P/E (x)", gridcolor: "#e5e7eb", fixedrange: true }
-        }, { displayModeBar: false, responsive: true });
+        if (typeof Plotly !== "undefined" && typeof Plotly.newPlot === "function") {
+            Plotly.newPlot(chart, [{
+                x: obs.map(o => o.date),
+                y: obs.map(o => o.pe),
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "#2563eb", width: 2 },
+                marker: { size: 7, color: "#ffffff", line: { color: "#2563eb", width: 2 } },
+                customdata: obs.map(o => [o.price, o.ttm_eps]),
+                hovertemplate: "%{x}<br>P/E: %{y:.1f}x<br>Price: $%{customdata[0]:.2f}<br>TTM EPS: %{customdata[1]:.3f}<extra></extra>"
+            }], {
+                paper_bgcolor: "rgba(0,0,0,0)",
+                plot_bgcolor: "rgba(0,0,0,0)",
+                margin: { t: 12, r: 12, b: 45, l: 45 },
+                font: { color: "#6b7280", size: 11 },
+                shapes,
+                xaxis: { gridcolor: "#f3f4f6", tickformat: "%b %y", fixedrange: true },
+                yaxis: { title: "Trailing P/E (x)", gridcolor: "#e5e7eb", fixedrange: true }
+            }, { displayModeBar: false, responsive: true });
+        }
     }
 
     async function loadStockResearch(ticker) {
@@ -2743,7 +3662,7 @@
 })();
 
     </script>
-    <script src="sethistock-financial-history.js"></script>
-    <script src="sethiway-history.js?v=stock4h4"></script>
+    <script src="sethistock-financial-history.js?v=sw21"></script>
+    <script src="sethiway-history.js?v=stock4h5"></script>
 </body>
 </html>

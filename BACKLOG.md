@@ -16,6 +16,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
+| ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | Reserved together for Home and shared navigation, then appearance in a separate commit. Exclude from scheduled builds. |
 | ChatGPT implementation | SW-46 only · 02:00 UK daily until submitted or blocked | Starter at a3079e0 is not evidence. Games-specific files, isolated tests and PROGRESS.md only. No shared edits. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
@@ -122,19 +123,21 @@ On the empty SethiStock page, Financials, Comparisons, Valuation and More should
 
 ### Personal Home
 
-SW-42 | output gemini/sw-42-home-dashboard | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+ChatGPT interactive only, skip both SW-42 and SW-43 in Antigravity and overnight builds.
+
+SW-42 | output chatgpt/sw-42-home-dashboard | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
 Build on My Workspace. Rename the destination Home, alongside Tools and Games in shared navigation. Use existing saved stocks, recent activity and portfolio shortcuts with sensible guest and empty states. Keep the public landing page reachable through the logo. Preserve account boundaries, sign-in and deep links. Test keyboard access and narrow headers.
 
-[Submission 42](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-42-home-dashboard/PROGRESS.md)
+[Submission 42](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-42-home-dashboard/PROGRESS.md)
 
 ### Light, Dark and Match
 
-SW-43 | output gemini/sw-43-appearance | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+SW-43 | output chatgpt/sw-42-home-dashboard | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
 Add a shared appearance button with Light, Dark and Match. Match follows system changes. Remember the selection before first paint and handle blocked storage. Cover the hub, Home, all tools, menus, tables, chart axes, grids and tooltips. Preserve title accents and readable contrast. Verify switching without reload or lost input.
 
-[Submission 43](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-43-appearance/PROGRESS.md)
+[Submission 43](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-42-home-dashboard/PROGRESS.md)
 
 ### Privacy and terms review
 

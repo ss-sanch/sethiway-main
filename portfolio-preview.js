@@ -64,6 +64,12 @@
         }
     }
 
+    window.homeCloses = readHistory;
+    window.stopHomePortfolio = () => {
+        activeRequest?.abort();
+        resizeChart?.disconnect();
+    };
+
     function comparisonSources(benchmark, holdings) {
         const symbols = holdings.map(({ ticker }) => ticker);
         if (benchmark.currency === 'USD' || symbols.some(ticker => quotes.get(ticker).currency === 'USD')) symbols.push(fxTicker);
@@ -122,8 +128,10 @@
         const y = value => 8 + (high - value) / (high - low) * chartHeight;
         const x = index => 33 + index / (portfolioPath.length - 1) * chartWidth;
         ctx.font = '11px system-ui';
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.fillStyle = '#475569';
+        const theme = getComputedStyle(canvas);
+        const themeColour = key => theme.getPropertyValue('--' + key).trim();
+        ctx.strokeStyle = themeColour('edge');
+        ctx.fillStyle = themeColour('muted');
         for (let i = 0; i <= 4; i++) {
             const value = low + (high - low) / 4 * i;
             ctx.beginPath();
@@ -135,13 +143,27 @@
         ctx.fillText(dateLabel.format(new Date(dates[0])), x(0), height - 2);
         ctx.textAlign = 'right';
         ctx.fillText(dateLabel.format(new Date(dates.at(-1))), x(dates.length - 1), height - 2);
-        for (const [path, colour, dash] of [[benchmarkPath, '#64748b', [5, 4]], [portfolioPath, '#1d4ed8', []]]) {
+        for (const [path, colour, dash] of [[benchmarkPath, themeColour('muted'), [5, 4]], [portfolioPath, themeColour('blue'), []]]) {
             ctx.beginPath();
             ctx.strokeStyle = colour;
             ctx.lineWidth = 2.5;
             ctx.setLineDash(dash);
             path.forEach((value, index) => index ? ctx.lineTo(x(index), y(value)) : ctx.moveTo(x(index), y(value)));
+            ctx.lineJoin = 'round';
             ctx.stroke();
+            if (path === portfolioPath) {
+                const wash = ctx.createLinearGradient(0,0,0,height);
+                wash.addColorStop(0,'rgba(37,99,235,.24)');
+                wash.addColorStop(1,'rgba(37,99,235,0)');
+                ctx.lineTo(x(path.length-1),height-20);
+                ctx.lineTo(x(0),height-20);
+                ctx.fillStyle = wash;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x(path.length-1),y(path.at(-1)),4,0,Math.PI*2);
+                ctx.fillStyle = themeColour('blue');
+                ctx.fill();
+            }
         }
     }
 
@@ -160,6 +182,28 @@
         const positionInputs = new Map();
         let creating = false;
         let paths;
+        let cursor = 0;
+        const point = $('point');
+        const showPoint = index => {
+            if (!paths) return;
+            const [values, reference, dates] = paths;
+            cursor = Math.min(Math.max(index,0), dates.length-1);
+            point.textContent = dateLabel.format(new Date(dates[cursor])) + ' · Portfolio ' + values[cursor].toFixed(2)
+                + ' · Benchmark ' + reference[cursor].toFixed(2);
+            point.hidden = false;
+        };
+        canvas.tabIndex = 0;
+        canvas.onpointermove = event => showPoint(Math.round((event.offsetX-33)/(canvas.clientWidth-46)*(paths?.[0].length-1)));
+        canvas.onfocus = () => showPoint(paths?.[0].length-1);
+        canvas.onpointerleave = canvas.onblur = () => point.hidden = true;
+        canvas.onkeydown = event => {
+            if (event.key === 'Escape') point.hidden = true;
+            if (['ArrowLeft','ArrowRight'].includes(event.key)) {
+                event.preventDefault();
+                showPoint(cursor + (event.key === 'ArrowLeft' ? -1 : 1));
+            }
+        };
+        window.redrawHome = () => { if (paths) drawChart(canvas, ...paths); };
         const save = () => {
             if (storage) reportSave(storage.save('paper_portfolios', state), 'paper_portfolios');
             else sessionStorage.setItem(storageKey, JSON.stringify(state));
@@ -199,6 +243,9 @@
             const holdings = Object.entries(portfolio.positions).map(([ticker, shares]) => ({ ticker, shares }));
             canvas.hidden = true;
             paths = null;
+            point.hidden = true;
+            $('chart-wrap').removeAttribute('aria-busy');
+            for (const id of ['paper-return','paper-excess']) $(id).className = '';
             $('paper-retry').hidden = true;
             $('paper-value').textContent = holdings.length ? '—' : gbp.format(portfolio.cash);
             $('paper-cash').textContent = gbp.format(portfolio.cash);
@@ -211,10 +258,12 @@
                 return;
             }
             summary.textContent = 'Loading historical performance…';
+            $('chart-wrap').setAttribute('aria-busy', 'true');
             const sources = comparisonSources(benchmark, holdings);
             const tickers = [benchmark.ticker, ...sources];
             const histories = new Map(await Promise.all(tickers.map(async ticker => [ticker, await readHistory(ticker, request.signal)])));
             if (request.signal.aborted) return;
+            $('chart-wrap').removeAttribute('aria-busy');
             const missing = tickers.filter(ticker => !histories.get(ticker));
             const points = missing.length ? null : comparePortfolio(portfolio.cash, holdings, histories, benchmark, sources);
             if (!points) {
@@ -231,6 +280,8 @@
             $('paper-value').textContent = gbp.format(last.value);
             $('paper-return').textContent = signed(gain, '%');
             $('paper-excess').textContent = signed(gain - benchmarkGain, ' pp');
+            $('paper-return').className = gain < 0 ? 'fall' : 'rise';
+            $('paper-excess').className = gain < benchmarkGain ? 'fall' : 'rise';
             summary.textContent = 'My Portfolio ' + signed(gain, '%') + ' · ' + benchmark.label + ' ' + signed(benchmarkGain, '%') + ' · As of ' + dateLabel.format(new Date(last.date));
             canvas.setAttribute('aria-label', 'Paper portfolio and ' + benchmark.label + ' performance in GBP');
             renderHoldings(holdings, last);

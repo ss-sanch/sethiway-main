@@ -240,7 +240,7 @@
 
     function updateAccountLinks() {
         document.querySelectorAll('[data-member-link]').forEach(link => {
-            link.textContent = session ? 'My Workspace' : 'Sign In';
+            link.textContent = session ? 'My account' : 'Sign In';
         });
     }
     window.addEventListener('sethiway:member-change', updateAccountLinks);

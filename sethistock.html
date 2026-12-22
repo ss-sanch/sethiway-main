@@ -115,13 +115,15 @@
     <script src="stock-workspace.js" defer></script>
     <script src="sethiway-members.js" defer></script>
     <script defer src="tool-navigation.js"></script>
+    <link rel="stylesheet" href="home-nav.css">
+    <script defer src="home-nav.js"></script>
 </head>
 <body class="stock-page bg-gray-50 text-gray-900 font-sans antialiased pb-20">
 
     <!-- SETHIWAY UNIFIED NAVIGATION -->
     <nav class="site-header" aria-label="SethiStock navigation">
         <div class="site-header__row">
-            <a href="index.html" class="site-header__brand" aria-label="SethiWay home">
+            <a href="index.html" class="site-header__brand" aria-label="SethiWay public homepage">
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
@@ -136,7 +138,7 @@
                 <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
                     <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
-                <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
+                <a href="account.html" class="site-header__button site-header__primary">Home</a>
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiStock navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">

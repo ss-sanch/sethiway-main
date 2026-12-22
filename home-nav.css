@@ -1,0 +1,10 @@
+.site-header__row.condensed .site-header__sections {display:none!important}
+.site-header__row.condensed :is(.site-header__menu,.site-header__menu-label,.site-header__mobile-link){display:inline-flex!important}
+.site-header__row.condensed .site-header__tools-label{display:none!important}
+.site-header :focus-visible{outline:3px solid #679efc;outline-offset:2px}
+@media(max-width:540px){
+.site-header .site-header__row{padding-inline:10px;gap:6px}
+.site-header .site-header__actions{gap:5px}
+.site-header .site-header__brand img{height:auto;width:clamp(74px,23vw,112px)}
+.site-header .site-header__button{font-size:12px;padding-inline:8px}
+}

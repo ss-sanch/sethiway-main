@@ -259,3 +259,53 @@ Submission status: SUBMITTED
    - Confirm `60/40`, reversed `40/60`, `MSFT 60 + 40 cash`, `99.5%`, and `100.5%` import cleanly while `99.49%` and `100.51%` are rejected with exact percentages.
    - Confirm keyboard `Enter` on **Retry import** recovers to `60/40` and **Use starter portfolio** explicitly unlocks starter positions.
 
+
+## SW-26 • SUBMITTED • 22 December 2026
+- **Submission status**: `SUBMITTED`
+- **Task ID**: `SW-26`
+- **Output branch**: `gemini/sw-26-risk-roundtrip`
+- **Tested base branch / SHA**: `gemini/sw-16-import` at `46689f30cbf2aac4eb4b9dfde17435bba70a3548`
+- **Management ref inspected**: `origin/overnight/sethiway-pilot` at `9545a54eaf3dc77744e731f8ab8c5f5f767475d3` (`SW-23`, `SW-24`, and `SW-25` already `SUBMITTED` on remote with no revision requested, so `SW-26` was the first eligible `Ready for Gemini` item)
+- **Changed files** (verification only — no application or management files modified):
+  - `tests/sw26/fixtures/sw26-roundtrip-fixtures.json`
+  - `tests/sw26/test_sw26_roundtrip_logic.cjs`
+  - `tests/sw26/test_sw26_roundtrip.py`
+  - `SW-26.md`
+  - `PROGRESS.md`
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Interception Only)
+- `node tests/sw26/test_sw26_roundtrip_logic.cjs` — **PASS** (`6` invariant checks passed, `5` documented cross-page discrepancies reproduced from actual extracted `sethiportfolio.html` and `sethiquant.html` code).
+- `python3 -m py_compile tests/sw26/test_sw26_roundtrip.py` — **PASS**.
+- `python3 tests/sw26/test_sw26_roundtrip.py --screenshot-dir <scratch>/sw26_shots` — **14 / 14 PASS** across `390×844` (mobile) and `1440×900` (desktop), `0` unexpected external requests, `0` portfolio write requests, `0` page errors, `0` horizontal overflow (substitute CSS stubs):
+  - `roundtrip_60_40` (mobile & desktop): keyboard `Enter` from **02 Risk & Exposure** → **Open full Market Risk Lab →** → `MSFT 60%` / `AAPL 40%`, `£100,000` matches end-to-end including `POST /api/quant/risk/portfolio`.
+  - `roundtrip_reversed_40_60` (mobile & desktop): Risk Lab preserves `[AAPL 40%, MSFT 60%]` and `£100,000`; reproduced **D1** (`#largest-position` on `sethiportfolio.html` showed `AAPL · 40.00%`).
+  - `roundtrip_60_20_plus_20_cash` (mobile & desktop): `sethiportfolio.html` shows `£100,000` total NAV and `Cash 20%` slice; Risk Lab normalises to `MSFT 75%` / `AAPL 25%`, `£80,000` (`MSFT £60,000`, `AAPL £20,000`); reproduced **D2** (revisit without `?portfolio=` restored `75/25` against default `£100,000`).
+  - `failed_reimport_preserves_last_good_book_and_retry` (mobile & desktop): `4` sequential failed re-imports (HTTP `500`, `MSFT 60% + AAPL 20%` zero cash, `AAPL: null`, network abort) kept `MSFT 75% / AAPL 25%`, `£80,000`, `#risk-diagnostics`, and `sessionStorage` intact; immediate submit sent last good book (`0` starter submission); retry loaded `AAPL 40% / MSFT 60%`, `£100,000`.
+  - `initial_http_500_blocks_starter_then_retry` (mobile & desktop): initial HTTP `500` disabled starter inputs/submit (`0` risk POSTs on forced `submit` event, `sessionStorage` empty); keyboard `Enter` on **Retry import** loaded `60/20 + 20% cash` (`£80,000`).
+  - `under_100_cross_page_and_retry` (mobile & desktop): reproduced **D3** (`sethiportfolio.html` rendered `80%` zero-cash book with no warning; `sethiquant.html` rejected it and blocked starter submission); keyboard `Enter` retry loaded `60/40` (`£100,000`).
+  - `telemetry_isolation` (mobile & desktop): `1` intercepted `POST /api/telemetry/log` after `>1 s`; `0` portfolio writes.
+- Regression baseline checks on `46689f30`:
+  - `node tests/sw16/test_sw16_import_logic.cjs` — **39 / 39 PASS**
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS**
+- **Private screenshot inspection**: Inspected `sw26_mobile_390_cash20_risk.png`, `sw26_desktop_1440_cash20_risk.png`, `sw26_mobile_390_initial_500_blocked.png`, and `sw26_desktop_1440_60_40_portfolio.png` outside the repository (substitute Tailwind/Plotly styling only; no PNGs committed).
+
+### Discrepancies Reported (see `SW-26.md` for exact inputs)
+- **D1**: `sethiportfolio.html:1430` displays `AAPL · 40.00%` for reversed `AAPL 40% / MSFT 60%` (`holdings[0]`; `SW-17` lives on a separate branch).
+- **D2**: `sethiquant.html` `saveRiskPositions` omits invested capital (`#portfolio-value`), so revisiting without `?portfolio=` restores `MSFT 75% / AAPL 25%` against default `£100,000` instead of `£80,000` (`+£20,000` / `+25%` overstatement).
+- **D3**: `sethiportfolio.html` `hasPortfolioData` accepts `MSFT 60% + AAPL 20%` with `0%` cash (`80%` total) with no warning, whereas `sethiquant.html` `validatePortfolioImportSnapshot` rejects it.
+- **D4**: `sethiquant.html` never reads `?source=sethiportfolio-risk` or `?source=sethiportfolio-analytics`.
+- **D5**: `sethiportfolio.html` hero/holdings cards show total NAV (`£100,000`) with no invested-capital readout, while `sethiquant.html` displays `£80,000` under generic label `Value (£)` (cash exclusion noted only in `#portfolio-import-banner`).
+
+### Unresolved Limitations & Untested Behaviour
+- Offline substitute stubs replaced `cdn.tailwindcss.com`, `cdn.plot.ly` (`2.35.2` / `2.32.0`), and Supabase; real styling, webfonts, native Plotly rendering, live API payloads, and authenticated sessions are **unverified**.
+- `SW-17`, `SW-18`, `SW-20`, `SW-21`, `SW-23`, `SW-24`, and `SW-25` sit on separate branches and are not combined on this base.
+- Rebalance simulator writes (`POST /api/portfolio/fundamental/rebalance-simulator`), Optimiser round-trip, options/custom stress, non-GBP currencies, and `>50`-holding portfolios were not exercised.
+
+### Independent Review & Preview Steps (Local Only — Do Not Merge/Deploy)
+1. Compare against base: `git diff 46689f30cbf2aac4eb4b9dfde17435bba70a3548..HEAD --stat` and confirm only `tests/sw26/*`, `SW-26.md`, and `PROGRESS.md` changed.
+2. Run offline checks:
+   - `node tests/sw26/test_sw26_roundtrip_logic.cjs` (expect `6 PASS invariants, 5 documented discrepancies reproduced`)
+   - `python3 tests/sw26/test_sw26_roundtrip.py` (expect `14 / 14 PASS`)
+   - `node tests/sw16/test_sw16_import_logic.cjs` (expect `39 / 39 PASS`)
+   - `node tests/test_sw05_risk_logic.cjs` (expect `PASS`)
+3. Read `SW-26.md` for full discrepancy inputs and manual preview notes at `390 px` and `1440 px`.

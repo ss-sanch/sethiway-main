@@ -1,0 +1,239 @@
+{
+  "metadata": {
+    "description": "Synthetic portfolio fixtures for SW-26 SethiPortfolio-to-Market-Risk-Lab round-trip verification. Contains no production or personal account data.",
+    "portfolioSlug": "fundamental",
+    "baseCurrency": "GBP",
+    "pricingTimestamp": "2026-12-21T10:30:00Z"
+  },
+  "portfolios": {
+    "sixty_forty": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Round-Trip Portfolio (60/40)",
+        "description": "Synthetic two-holding MSFT 60% / AAPL 40% zero-cash fixture",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-21T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 360,
+            "current_price": 400,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 6000
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "weight_pct": 40,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          }
+        ]
+      }
+    },
+    "reversed_forty_sixty": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Round-Trip Portfolio (Reversed 40/60)",
+        "description": "Synthetic reversed-order AAPL 40% / MSFT 60% zero-cash fixture",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-21T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 200,
+            "weight_pct": 40,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 4000
+          },
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 360,
+            "current_price": 400,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 6000
+          }
+        ]
+      }
+    },
+    "sixty_twenty_plus_twenty_cash": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Round-Trip Portfolio (60/20 + 20 Cash)",
+        "description": "Synthetic two-holding MSFT 60% / AAPL 20% with 20% cash (£80,000 invested capital)",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 20,
+        "pricing_timestamp": "2026-12-21T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 360,
+            "current_price": 400,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 6000
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 100,
+            "weight_pct": 20,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 2000
+          }
+        ]
+      }
+    },
+    "invalid_under_100_zero_cash": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Invalid Under-100 Portfolio (60/20, 0 Cash)",
+        "description": "Synthetic incomplete MSFT 60% / AAPL 20% fixture with 0% cash",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-21T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 360,
+            "current_price": 400,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 6000
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 100,
+            "weight_pct": 20,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 2000
+          }
+        ]
+      }
+    },
+    "invalid_null_weight": {
+      "portfolio": {
+        "slug": "fundamental",
+        "name": "Synthetic Invalid Null-Weight Portfolio",
+        "description": "Synthetic fixture with AAPL weight_pct set to null",
+        "inception_date": "2025-01-02",
+        "initial_capital": 100000
+      },
+      "snapshot": {
+        "base_currency": "GBP",
+        "portfolio_value": 100000,
+        "cash_weight_pct": 0,
+        "pricing_timestamp": "2026-12-21T10:30:00Z",
+        "holdings": [
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp (Synthetic)",
+            "quantity": 150,
+            "weight_pct": 60,
+            "average_cost": 360,
+            "current_price": 400,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 6000
+          },
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc (Synthetic)",
+            "quantity": 100,
+            "weight_pct": null,
+            "average_cost": 180,
+            "current_price": 200,
+            "currency": "GBP",
+            "unrealised_return_pct": 11.11,
+            "unrealised_pnl": 2000
+          }
+        ]
+      }
+    }
+  },
+  "performance": {
+    "base_currency": "GBP",
+    "dates": ["2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"],
+    "portfolio": [100.0, 100.4, 100.2, 100.9, 101.5],
+    "benchmarks": {
+      "^SP500TR": { "values": [100.0, 100.2, 100.1, 100.6, 101.0] },
+      "QQQ": { "values": [100.0, 100.5, 100.3, 100.8, 101.3] },
+      "VWRL.L": { "values": [100.0, 100.1, 100.0, 100.4, 100.7] }
+    }
+  },
+  "exposuresTemplate": {
+    "portfolio": { "holding_count": 2 },
+    "coverage": {
+      "sector_lookthrough_pct": 100,
+      "geography_lookthrough_pct": 100,
+      "metadata_failures": []
+    },
+    "largest": {
+      "sector": { "label": "Technology", "weight_pct": 100 },
+      "currency": { "label": "GBP", "weight_pct": 100 }
+    },
+    "exposures": {
+      "sector": [{ "label": "Technology", "weight_pct": 100 }],
+      "currency": [{ "label": "GBP", "weight_pct": 100 }],
+      "geography": [{ "label": "United States", "weight_pct": 100 }],
+      "security_type": [{ "label": "Equity", "weight_pct": 100 }]
+    }
+  },
+  "starterPositions": [
+    ["AAPL", 30],
+    ["NVDA", 25],
+    ["JPM", 25],
+    ["GLD", 20]
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "portfolio": {
+    "name": "Synthetic Fundamental Portfolio",
+    "description": "Local offline test fixture for SW-28 portfolio total weight validation and Risk Lab handoff gating.",
+    "initial_capital": 100000,
+    "inception_date": "2025-01-02"
+  },
+  "performance": {
+    "base_currency": "GBP",
+    "dates": ["2026-12-01", "2026-12-15"],
+    "portfolio": [100, 105],
+    "benchmarks": {
+      "^SP500TR": { "values": [100, 103] },
+      "QQQ": { "values": [100, 104] },
+      "VWRL.L": { "values": [100, 102] }
+    }
+  },
+  "base_snapshot": {
+    "portfolio_value": 100000,
+    "base_currency": "GBP",
+    "pricing_timestamp": "2026-12-15T10:30:00Z",
+    "cash_weight_pct": 0
+  },
+  "holdings_catalog": {
+    "AAPL": {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "quantity": 100,
+      "average_cost": 180,
+      "current_price": 200,
+      "currency": "USD",
+      "unrealised_return_pct": 11.11,
+      "unrealised_pnl": 2000
+    },
+    "MSFT": {
+      "symbol": "MSFT",
+      "name": "Microsoft Corp.",
+      "quantity": 150,
+      "average_cost": 350,
+      "current_price": 400,
+      "currency": "USD",
+      "unrealised_return_pct": 14.29,
+      "unrealised_pnl": 7500
+    },
+    "NVDA": {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corp.",
+      "quantity": 200,
+      "average_cost": 110,
+      "current_price": 135,
+      "currency": "USD",
+      "unrealised_return_pct": 22.73,
+      "unrealised_pnl": 5000
+    }
+  },
+  "cases": [
+    {
+      "id": "msft60_aapl20_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 20 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (80.0%; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "msft60_aapl20_cash20",
+      "cash_weight_pct": 20,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 20 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "reversed_aapl40_msft60",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 40 },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["AAPL", "MSFT"]
+    },
+    {
+      "id": "missing_weight_null",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": null }
+      ],
+      "expect_core_valid": false,
+      "expect_risk_valid": false,
+      "expected_reason": "Holdings were returned with missing or invalid weights (AAPL).",
+      "expected_largest": "Unavailable",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "missing_weight_omitted",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "omit_weight": true }
+      ],
+      "expect_core_valid": false,
+      "expect_risk_valid": false,
+      "expected_reason": "Holdings were returned with missing or invalid weights (AAPL).",
+      "expected_largest": "Unavailable",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "boundary_99_5_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 59.5 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 59.50%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "boundary_99_49_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 59.49 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (99.49%; must total 100%).",
+      "expected_largest": "MSFT · 59.49%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "boundary_100_5_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60.5 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 60.50%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "boundary_100_51_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60.51 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights exceed 100% (100.51%; must total 100%).",
+      "expected_largest": "MSFT · 60.51%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "boundary_99_5_with_cash",
+      "cash_weight_pct": 39.5,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT"]
+    },
+    {
+      "id": "boundary_99_49_with_cash",
+      "cash_weight_pct": 39.49,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (99.49% including cash; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT"]
+    },
+    {
+      "id": "boundary_100_5_with_cash",
+      "cash_weight_pct": 40.5,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT"]
+    },
+    {
+      "id": "boundary_100_51_with_cash",
+      "cash_weight_pct": 40.51,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights exceed 100% (100.51% including cash; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT"]
+    },
+    {
+      "id": "msft60_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (60.0%; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT"]
+    },
+    {
+      "id": "msft60_cash40",
+      "cash_weight_pct": 40,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT"]
+    },
+    {
+      "id": "omitted_cash_under_100",
+      "omit_cash": true,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 20 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (80.0%; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "null_cash_under_100",
+      "cash_weight_pct": null,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 20 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (80.0%; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "under_100_with_cash",
+      "cash_weight_pct": 20,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 50 },
+        { "ref": "AAPL", "weight_pct": 20 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights are below 100% (90.0% including cash; must total 100%).",
+      "expected_largest": "MSFT · 50.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "over_100_zero_cash",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 45 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights exceed 100% (105.0%; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "over_100_with_cash",
+      "cash_weight_pct": 20,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 30 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Portfolio weights exceed 100% (110.0% including cash; must total 100%).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "three_holdings_99_5",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 33.3 },
+        { "ref": "AAPL", "weight_pct": 33.3 },
+        { "ref": "NVDA", "weight_pct": 32.9 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "MSFT, AAPL · 33.30%",
+      "expected_order": ["MSFT", "AAPL", "NVDA"]
+    },
+    {
+      "id": "three_holdings_100_5",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 33.4 },
+        { "ref": "AAPL", "weight_pct": 33.4 },
+        { "ref": "NVDA", "weight_pct": 33.7 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": true,
+      "expected_reason": "",
+      "expected_largest": "NVDA · 33.70%",
+      "expected_order": ["MSFT", "AAPL", "NVDA"]
+    },
+    {
+      "id": "zero_alongside_positive_with_cash",
+      "cash_weight_pct": 40,
+      "holdings": [
+        { "ref": "AAPL", "weight_pct": 0 },
+        { "ref": "MSFT", "weight_pct": 60 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Holdings were returned with missing or invalid weights (AAPL).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["AAPL", "MSFT"]
+    },
+    {
+      "id": "empty_with_cash",
+      "cash_weight_pct": 100,
+      "holdings": [],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "No live holdings were returned.",
+      "expected_largest": "Cash",
+      "expected_order": []
+    },
+    {
+      "id": "duplicate_symbol_ci",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "MSFT", "symbol_override": "msft", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Duplicate ticker symbol(s) returned (MSFT).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "msft"]
+    },
+    {
+      "id": "invalid_symbol",
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "symbol_override": "BAD!!!", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Invalid ticker symbol(s) returned (BAD!!!).",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "BAD!!!"]
+    },
+    {
+      "id": "invalid_cash_negative",
+      "cash_weight_pct": -2,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Snapshot returned an invalid cash weight.",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "invalid_cash_100",
+      "cash_weight_pct": 100,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Snapshot returned an invalid cash weight.",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "invalid_portfolio_value_zero",
+      "portfolio_value_override": 0,
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": true,
+      "expect_risk_valid": false,
+      "expected_reason": "Snapshot returned an invalid portfolio value.",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    },
+    {
+      "id": "invalid_portfolio_value_null",
+      "portfolio_value_override": null,
+      "cash_weight_pct": 0,
+      "holdings": [
+        { "ref": "MSFT", "weight_pct": 60 },
+        { "ref": "AAPL", "weight_pct": 40 }
+      ],
+      "expect_core_valid": false,
+      "expect_risk_valid": false,
+      "expected_reason": "Snapshot returned an invalid portfolio value.",
+      "expected_largest": "MSFT · 60.00%",
+      "expected_order": ["MSFT", "AAPL"]
+    }
+  ]
+}

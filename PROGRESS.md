@@ -137,3 +137,53 @@ All four scenarios were run against a local HTTP server serving the repository r
    - `AAPL 40%` before `MSFT 60%` and the reverse both show **`MSFT · 60.00%`** in `#largest-position` while preserving table and chart order.
    - Tied leaders show all tied symbols with their shared percentage (e.g. **`AAPL, MSFT · 50.00%`**).
    - Empty holdings show **`Cash`** (with positive cash) or **`—`** (without cash); missing/invalid weights and HTTP `500` show **`Unavailable`** with no fabricated percentage.
+
+
+
+## SW-28 • SUBMITTED • 22 December 2026
+- **Task ID**: SW-28
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-28-portfolio-totals`
+- **Tested base revision**: `faf0d34cb06c33873d8dad21af3283df2f5c6daa` (`gemini/sw-17-largest`)
+- **SW-16 parity reference**: `46689f30cbf2aac4eb4b9dfde17435bba70a3548` (`gemini/sw-16-import`, `validatePortfolioImportSnapshot` in `sethiquant.html`)
+- **Changed files**:
+  - `sethiportfolio.html`
+  - `tests/sw28/fixtures/sw28-portfolio-totals-fixtures.json`
+  - `tests/sw28/test_sw28_portfolio_totals_logic.cjs`
+  - `tests/sw28/test_sw28_portfolio_totals.py`
+  - `PROGRESS.md`
+
+### Summary of Changes (`sethiportfolio.html` only; no backend or management edits)
+1. **SW-16-aligned allocation validation (`validateRiskLabSnapshot`)**: Checks snapshot shape, non-empty holdings, cash weight (`0 <= cash < 100`), optional `portfolio_value > 0`, `RISK_LAB_TICKER_RE` ticker syntax, case-insensitive duplicate symbols, positive finite numeric holding weights (`0 < weight_pct <= 100`), and total weight including cash (`Math.abs(totalWeight - 100) <= 0.5`). Boundary misses (`99.49%` / `100.51%`) report exact decimal labels rather than rounding to `99.5%` / `100.5%`, and non-zero cash adds `including cash`. Numeric strings and booleans are rejected strictly to stay aligned with `SW-17`'s `isFinitePercent` and `hasPortfolioData`.
+2. **Both Risk Lab handoffs gated (`updateRiskLabHandoffState`, `guardDisabledRiskHandoff`)**: Both `#risk-lab-handoff` (`Open full Market Risk Lab →`) and `#analytics-risk-lab-handoff` (`Open SethiQuant →`) start in a safe pending disabled state (`data-href` only, no `href`, `role="link"`, `aria-disabled="true"`, `tabindex="-1"`, `aria-describedby`, `.risk-handoff-disabled` muted styling with `#4b5563` text at `opacity: .85`, and click guard). Valid snapshots restore native `<a href="...">` navigation, keyboard focusability, and original `title`. Invalid snapshots and failed loads disable both handoffs and show `role="alert"` banners (`#risk-handoff-note`, `#analytics-risk-handoff-note`, and `#allocation-validation-note` inside `#holdings`).
+3. **Preserved `SW-17` and existing contracts**: `hasPortfolioData()` is unchanged so `60/20` zero-cash and boundary-invalid snapshots still display their holdings table, original row order, and `#largest-position` while explaining why Risk Lab handoffs are disabled. Missing/non-finite weights (rejected by `hasPortfolioData()`) attach `allocationCheck` in `loadPortfolio()` so the `catch` branch still displays the exact `SW-16` reason at both handoffs and in `#holdings`. Guarded invocation inside `renderHoldings()` keeps `SW-17`'s standalone VM extraction green.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- Inline `<script>` syntax check on `sethiportfolio.html` — **PASS** (`1` inline script block).
+- `node tests/sw28/test_sw28_portfolio_totals_logic.cjs` — **44 / 44 PASS, 0 FAIL** (re-run after final `.risk-handoff-disabled` contrast edit):
+  - All `30` JSON fixture cases matched `validatePortfolioImportSnapshot` from `46689f30cbf2aac4eb4b9dfde17435bba70a3548:sethiquant.html` on both `valid` and exact `reason`, including `60/20` zero cash (`80.0%` rejected), `60/20 + 20%` cash (accepted), reversed `AAPL 40 / MSFT 60` (accepted, `MSFT · 60.00%`, order `['AAPL', 'MSFT']`), missing weight `null`/omitted (rejected), `99.5%` / `100.5%` boundaries (accepted) vs `99.49%` / `100.51%` (rejected with exact labels, with and without cash), omitted/`null` cash, over-`100%`, three-holding boundaries, `zero_alongside_positive_with_cash` (Risk Lab rejected while `#largest-position` stays `MSFT · 60.00%` and order stays `['AAPL', 'MSFT']`), `empty_with_cash` (`Cash`, Risk Lab rejected), duplicate/invalid symbols, invalid cash, and invalid `portfolio_value`.
+  - `12` JS-only edge cases (`null`/array snapshot, missing holdings, `NaN`/`Infinity`/string/boolean weights, `null` row, `NaN` cash, negative/string `portfolio_value`, valid omitted `portfolio_value`), plus pending-state and invalid-to-valid recovery checks.
+  - Deep-frozen input snapshots remained unmutated.
+- `python3 tests/sw28/test_sw28_portfolio_totals.py --screenshot-dir /tmp/sw28_shots` — **32 / 32 PASS, 0 FAIL** across `390×844` (mobile) and `1440×900` (desktop), `0` unexpected external requests, `0` non-`GET` portfolio requests, `0` page errors, `0` unexpected console errors, `<= 1 px` horizontal overflow under stub CSS (re-run after final contrast edit):
+  - Verified `msft60_aapl20_zero_cash`, `msft60_aapl20_cash20`, `reversed_aapl40_msft60`, `missing_weight_null`, `missing_weight_omitted`, `boundary_99_5_zero_cash`, `boundary_99_49_zero_cash`, `boundary_100_5_zero_cash`, `boundary_100_51_zero_cash`, `boundary_99_49_with_cash`, `boundary_100_51_with_cash`, `zero_alongside_positive_with_cash`, `empty_with_cash`, `http_500_no_cache`, `stale_valid_cache_overridden_by_invalid_live`, and `invalid_cache_survives_http_500`.
+  - Verified Playwright `is_disabled()` / `click(force=True)` non-navigation on disabled handoffs, `is_enabled()` + focus on valid handoffs, and keyboard focus order on the first holding link (`a[title^="Analyse "]`).
+  - Visually inspected private screenshots in `/tmp/sw28_shots` (not committed) for mobile and desktop invalid/valid `#holdings`, `#risk`, and `#analytics` views (smooth-scroll in desktop analytics shot captured the disabled button mid-scroll while mobile/desktop risk and mobile holdings showed the amber banners cleanly).
+- Regressions (re-run after final contrast edit):
+  - `node tests/sw17/test_sw17_largest_logic.cjs` — **35 / 35 PASS**
+  - `python3 tests/sw17/test_sw17_largest.py` — **26 / 26 PASS**
+
+### Limitations & Untested Behaviour
+- **Offline substitutes**: `cdn.tailwindcss.com`, `cdn.plot.ly`, and `cdn.jsdelivr.net` (Supabase) were stubbed locally. Real Tailwind CDN styling, webfonts, native Plotly `2.35.2` rendering, live API responses, and authenticated sessions remain **unverified** (`SW-14` / `SW-06`).
+- **Saved-cache fallback on failed live refresh**: When a valid cached snapshot exists in `localStorage` and a background refresh returns a malformed payload rejected by `hasPortfolioData()` (such as `null` weight), `loadPortfolio()` retains the displayed saved valid snapshot as designed, leaving handoffs matching the displayed saved book. (`SW-16` on SethiQuant re-fetches and validates live data independently on arrival.) An invalid cached `60/20` snapshot disables handoffs immediately, and a live `60/20` snapshot overrides a stale valid cache immediately.
+- **Uncombined branches**: `SW-27` (invested-capital persistence on SethiQuant) and other separate review branches are not merged onto this base (`faf0d34cb06c33873d8dad21af3283df2f5c6daa`).
+- **Unchanged out-of-scope items**: What-If rebalance simulator target validation, backend API, and `sethiportfolio.html` D5 NAV/invested-capital labels were not modified.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-28-portfolio-totals` and run:
+   - `node tests/sw28/test_sw28_portfolio_totals_logic.cjs` (expect `44 / 44 PASS`)
+   - `python3 tests/sw28/test_sw28_portfolio_totals.py` (expect `32 / 32 PASS`)
+   - `node tests/sw17/test_sw17_largest_logic.cjs` (expect `35 / 35 PASS`)
+   - `python3 tests/sw17/test_sw17_largest.py` (expect `26 / 26 PASS`)
+2. Manual preview at `390 px` and `1440 px` with local fixtures on `sethiportfolio.html`:
+   - Serve `MSFT 60%`, `AAPL 20%`, `cash_weight_pct: 0` → confirm `#holdings`, `#risk`, and `#analytics` show `80.0%` warning banner and both Risk Lab handoffs are disabled and non-navigable.
+   - Serve `MSFT 60%`, `AAPL 20%`, `cash_weight_pct: 20` or reversed `AAPL 40%`, `MSFT 60%` → confirm banners hide, `#largest-position` displays `MSFT · 60.00%` with original row order intact, and both Risk Lab links are enabled and focusable.

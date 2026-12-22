@@ -29,6 +29,8 @@
         .expand-list { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; padding: 1rem; border-top: 1px solid #e5e7eb; margin-top: .75rem; color: #1d4ed8; font-size: .875rem; font-weight: 700; background: #fff; }
         .expand-list:hover { background: #f9fafb; }
         a:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+        .risk-handoff-disabled { opacity: .85; cursor: not-allowed; background: #f3f4f6 !important; color: #4b5563 !important; border-color: #d1d5db !important; }
+        .risk-handoff-disabled:hover { background: #f3f4f6 !important; border-color: #d1d5db !important; }
         .series-swatch { display: inline-block; width: 1.75rem; flex-shrink: 0; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
         .section-intro { display: grid; grid-template-columns: fit-content(360px) minmax(0, 1fr); align-items: center; gap: 1.25rem; margin: 2.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid #e5e7eb; }
@@ -330,6 +332,7 @@
                         <div class="rounded-xl bg-gray-50 border border-gray-100 p-3"><p class="text-[10px] uppercase tracking-widest font-black text-gray-400">Largest Position</p><p id="largest-position" class="font-black mt-1">Loading…</p></div>
                         <div class="rounded-xl bg-gray-50 border border-gray-100 p-3"><p class="text-[10px] uppercase tracking-widest font-black text-gray-400">Holdings</p><p id="holdings-count" class="font-black mt-1">Loading…</p></div>
                     </div>
+                    <p id="allocation-validation-note" role="alert" class="mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-bold leading-relaxed text-amber-900" hidden></p>
                 </div>
 
                 <div class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
@@ -477,8 +480,9 @@
                         <h3 class="text-xl md:text-2xl font-black text-gray-900">Is capital concentration the same as risk concentration?</h3>
                         <p id="risk-status" class="text-sm text-gray-500 mt-1">Calculating the live invested-book risk map…</p>
                     </div>
-                    <a href="sethiquant.html?portfolio=fundamental&source=sethiportfolio-risk#section-var" class="text-xs font-black text-cyan-800 bg-cyan-50 border border-cyan-100 rounded-lg px-4 py-2.5 hover:bg-cyan-100 hover:border-cyan-200 transition shrink-0" title="Open the live portfolio in SethiQuant's Market Risk Lab">Open full Market Risk Lab →</a>
+                    <a id="risk-lab-handoff" data-href="sethiquant.html?portfolio=fundamental&source=sethiportfolio-risk#section-var" role="link" aria-disabled="true" aria-describedby="risk-handoff-note" tabindex="-1" class="risk-handoff-disabled text-xs font-black text-cyan-800 bg-cyan-50 border border-cyan-100 rounded-lg px-4 py-2.5 hover:bg-cyan-100 hover:border-cyan-200 transition shrink-0" title="Verifying portfolio weights before opening SethiQuant's Market Risk Lab">Open full Market Risk Lab →</a>
                 </div>
+                <p id="risk-handoff-note" role="status" class="mb-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-bold leading-relaxed text-amber-900">Verifying portfolio weights before enabling Risk Lab.</p>
 
                 <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
                     <div class="rounded-xl bg-gray-900 text-white p-4 col-span-2 md:col-span-1"><p class="text-[10px] uppercase tracking-widest font-black text-gray-400">Top Risk Contributor</p><p id="risk-top-name" class="text-xl font-black mt-1">—</p><p id="risk-top-value" class="text-[10px] text-gray-400 mt-1">Euler VaR share vs invested weight</p></div>
@@ -594,9 +598,10 @@
                             <button data-range="YTD" onclick="setRange('YTD', this)" class="range-btn px-3 py-1.5 rounded-md text-gray-500">YTD</button>
                             <button data-range="SI" onclick="setRange('SI', this)" class="range-btn px-3 py-1.5 rounded-md bg-white text-blue-700 shadow-sm">Since Inception</button>
                         </div>
-                        <a href="sethiquant.html?portfolio=fundamental&source=sethiportfolio-analytics#section-var" class="text-xs font-black text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-2 hover:bg-indigo-100 hover:border-indigo-200 transition" title="Load the live portfolio into SethiQuant's Market Risk Lab">Open SethiQuant →</a>
+                        <a id="analytics-risk-lab-handoff" data-href="sethiquant.html?portfolio=fundamental&source=sethiportfolio-analytics#section-var" role="link" aria-disabled="true" aria-describedby="analytics-risk-handoff-note" tabindex="-1" class="risk-handoff-disabled text-xs font-black text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-2 hover:bg-indigo-100 hover:border-indigo-200 transition" title="Verifying portfolio weights before loading SethiQuant's Market Risk Lab">Open SethiQuant →</a>
                     </div>
                 </div>
+                <p id="analytics-risk-handoff-note" role="status" class="mb-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-bold leading-relaxed text-amber-900">Verifying portfolio weights before enabling Risk Lab.</p>
 
                 <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                     <div class="rounded-xl bg-gray-900 text-white p-4"><p class="text-[10px] uppercase tracking-widest font-black text-gray-400">Sharpe Ratio</p><p id="analytics-sharpe" class="text-2xl font-black mt-1">—</p><p class="text-[9px] text-gray-400 mt-1">Return per unit total volatility</p></div>
@@ -1472,6 +1477,170 @@
         };
     }
 
+    const RISK_LAB_TICKER_RE = /^(?=.*[A-Z0-9])[A-Z0-9.\-^=]{1,20}$/;
+
+    function parseRiskLabNumber(value) {
+        return typeof value === 'number' && Number.isFinite(value) ? value : NaN;
+    }
+
+    function parseRiskLabTicker(raw) {
+        if (typeof raw !== 'string') return '';
+        const trimmed = raw.trim().toUpperCase();
+        if (!trimmed) return '';
+        return RISK_LAB_TICKER_RE.test(trimmed) ? trimmed : '';
+    }
+
+    function validateRiskLabSnapshot(snapshot) {
+        if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+            return { valid: false, reason: 'No live portfolio snapshot was returned.', investedWeight: NaN, cashWeight: NaN, totalWeight: NaN };
+        }
+        if (!Array.isArray(snapshot.holdings) || snapshot.holdings.length === 0) {
+            return { valid: false, reason: 'No live holdings were returned.', investedWeight: 0, cashWeight: NaN, totalWeight: NaN };
+        }
+
+        const hasCashWeight = Object.hasOwn(snapshot, 'cash_weight_pct') && snapshot.cash_weight_pct !== undefined && snapshot.cash_weight_pct !== null;
+        const cashWeight = hasCashWeight ? parseRiskLabNumber(snapshot.cash_weight_pct) : 0;
+        if (!Number.isFinite(cashWeight) || cashWeight < 0 || cashWeight >= 100) {
+            return { valid: false, reason: 'Snapshot returned an invalid cash weight.', investedWeight: NaN, cashWeight, totalWeight: NaN };
+        }
+
+        const hasPortfolioValue = Object.hasOwn(snapshot, 'portfolio_value') && snapshot.portfolio_value !== undefined;
+        const portfolioValue = hasPortfolioValue ? parseRiskLabNumber(snapshot.portfolio_value) : NaN;
+        if (hasPortfolioValue && (!Number.isFinite(portfolioValue) || portfolioValue <= 0)) {
+            return { valid: false, reason: 'Snapshot returned an invalid portfolio value.', investedWeight: NaN, cashWeight, totalWeight: NaN };
+        }
+
+        const invalidSymbolLabels = [];
+        const duplicateSymbols = [];
+        const invalidWeightLabels = [];
+        const seenSymbols = new Set();
+        const validated = [];
+
+        snapshot.holdings.forEach((holding, index) => {
+            if (!holding || typeof holding !== 'object' || Array.isArray(holding)) {
+                invalidSymbolLabels.push(`holding ${index + 1}`);
+                return;
+            }
+            const symbol = parseRiskLabTicker(holding.symbol);
+            if (!symbol) {
+                const rawSymbol = String(holding.symbol ?? '').trim();
+                invalidSymbolLabels.push(rawSymbol || `holding ${index + 1}`);
+                return;
+            }
+            if (seenSymbols.has(symbol)) {
+                if (!duplicateSymbols.includes(symbol)) duplicateSymbols.push(symbol);
+                return;
+            }
+            seenSymbols.add(symbol);
+
+            const hasWeight = Object.hasOwn(holding, 'weight_pct') && holding.weight_pct !== undefined && holding.weight_pct !== null;
+            const weightPct = hasWeight ? parseRiskLabNumber(holding.weight_pct) : NaN;
+            if (!Number.isFinite(weightPct) || weightPct <= 0 || weightPct > 100) {
+                invalidWeightLabels.push(symbol);
+                return;
+            }
+            validated.push({ symbol, weightPct });
+        });
+
+        if (invalidSymbolLabels.length) {
+            return { valid: false, reason: `Invalid ticker symbol(s) returned (${invalidSymbolLabels.join(', ')}).`, investedWeight: NaN, cashWeight, totalWeight: NaN };
+        }
+        if (duplicateSymbols.length) {
+            return { valid: false, reason: `Duplicate ticker symbol(s) returned (${duplicateSymbols.join(', ')}).`, investedWeight: NaN, cashWeight, totalWeight: NaN };
+        }
+        if (invalidWeightLabels.length) {
+            return { valid: false, reason: `Holdings were returned with missing or invalid weights (${invalidWeightLabels.join(', ')}).`, investedWeight: NaN, cashWeight, totalWeight: NaN };
+        }
+
+        const investedWeight = validated.reduce((sum, h) => sum + h.weightPct, 0);
+        if (!Number.isFinite(investedWeight) || investedWeight <= 0) {
+            return { valid: false, reason: 'Holdings were returned with missing or invalid weights.', investedWeight, cashWeight, totalWeight: NaN };
+        }
+        const totalWeight = investedWeight + cashWeight;
+        if (!Number.isFinite(totalWeight) || Math.abs(totalWeight - 100) > 0.5) {
+            const scope = cashWeight > 0 ? ' including cash' : '';
+            const direction = totalWeight > 100 ? 'exceed 100%' : 'are below 100%';
+            const oneDp = totalWeight.toFixed(1);
+            const totalLabel = (oneDp === '99.5' || oneDp === '100.5')
+                ? totalWeight.toFixed(6).replace(/0+$/, '').replace(/\.$/, '')
+                : oneDp;
+            return {
+                valid: false,
+                reason: `Portfolio weights ${direction} (${totalLabel}%${scope}; must total 100%).`,
+                investedWeight,
+                cashWeight,
+                totalWeight
+            };
+        }
+
+        return { valid: true, reason: '', investedWeight, cashWeight, totalWeight };
+    }
+
+    function guardDisabledRiskHandoff(event) {
+        if (event.currentTarget?.getAttribute?.('aria-disabled') === 'true') {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }
+
+    function updateRiskLabHandoffState(validation, options = {}) {
+        const isValid = Boolean(validation?.valid);
+        const rawReason = String(validation?.reason || 'Portfolio weights could not be verified.').trim();
+        const reason = /[.!?]$/.test(rawReason) ? rawReason : `${rawReason}.`;
+        const isPending = Boolean(options.pending);
+        const message = isValid
+            ? ''
+            : isPending
+                ? reason
+                : `Risk Lab unavailable: ${reason} Both Risk Lab handoffs are disabled until valid weights totalling 100% load.`;
+
+        const handoffConfigs = [
+            { id: 'risk-lab-handoff', noteId: 'risk-handoff-note', activeTitle: "Open the live portfolio in SethiQuant's Market Risk Lab" },
+            { id: 'analytics-risk-lab-handoff', noteId: 'analytics-risk-handoff-note', activeTitle: "Load the live portfolio into SethiQuant's Market Risk Lab" }
+        ];
+
+        for (const cfg of handoffConfigs) {
+            const link = document.getElementById(cfg.id);
+            if (link) {
+                if (link.dataset && !link.dataset.riskGuardBound) {
+                    link.addEventListener?.('click', guardDisabledRiskHandoff);
+                    link.dataset.riskGuardBound = 'true';
+                }
+                if (isValid) {
+                    const targetHref = link.dataset?.href || link.getAttribute?.('data-href');
+                    if (targetHref) link.setAttribute?.('href', targetHref);
+                    link.removeAttribute?.('aria-disabled');
+                    link.removeAttribute?.('aria-describedby');
+                    link.removeAttribute?.('tabindex');
+                    link.removeAttribute?.('role');
+                    link.classList?.remove('risk-handoff-disabled');
+                    link.setAttribute?.('title', cfg.activeTitle);
+                } else {
+                    link.removeAttribute?.('href');
+                    link.setAttribute?.('aria-disabled', 'true');
+                    link.setAttribute?.('aria-describedby', cfg.noteId);
+                    link.setAttribute?.('tabindex', '-1');
+                    link.setAttribute?.('role', 'link');
+                    link.classList?.add('risk-handoff-disabled');
+                    link.setAttribute?.('title', message);
+                }
+            }
+            const note = document.getElementById(cfg.noteId);
+            if (note) {
+                note.hidden = isValid;
+                note.setAttribute?.('role', isPending ? 'status' : 'alert');
+                note.textContent = message;
+            }
+        }
+
+        const holdingsNote = document.getElementById('allocation-validation-note');
+        if (holdingsNote) {
+            holdingsNote.hidden = isValid || isPending;
+            holdingsNote.setAttribute?.('role', 'alert');
+            holdingsNote.textContent = isValid || isPending ? '' : message;
+        }
+    }
+
     function renderHoldings(snapshot) {
         const holdings = Array.isArray(snapshot?.holdings) ? snapshot.holdings : [];
         const chartPoints = holdings.filter(h => typeof h?.symbol === 'string' && h.symbol.trim() && isFinitePercent(h?.weight_pct, false));
@@ -1509,6 +1678,9 @@
             </tr>`;
         }).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
         updateExpandableList('holdings-table', holdings.length);
+        if (typeof validateRiskLabSnapshot === 'function' && typeof updateRiskLabHandoffState === 'function') {
+            updateRiskLabHandoffState(validateRiskLabSnapshot(snapshot));
+        }
     }
 
 
@@ -2592,7 +2764,10 @@
             if (!portfolioRes.ok || !performanceRes.ok) throw new Error('Core portfolio data request failed.');
             const [payload, performance] = await Promise.all([portfolioRes.json(), performanceRes.json()]);
             if (!hasPortfolioData(payload, performance) || (saved && !performance.dates.length)) {
-                throw new Error('Core portfolio data was incomplete.');
+                const allocationCheck = validateRiskLabSnapshot(payload?.snapshot);
+                const incompleteError = new Error('Core portfolio data was incomplete.');
+                if (!allocationCheck.valid) incompleteError.riskValidation = allocationCheck;
+                throw incompleteError;
             }
 
             showPortfolioData(payload, performance);
@@ -2615,6 +2790,10 @@
                 document.getElementById('performance-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Unable to load live portfolio data.</div>';
                 document.getElementById('largest-position').textContent = 'Unavailable';
                 document.getElementById('holdings-table').innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Unable to load holdings.</td></tr>';
+                updateRiskLabHandoffState(error?.riskValidation || {
+                    valid: false,
+                    reason: 'Live portfolio data could not be loaded.'
+                });
             }
         } finally {
             clearTimeout(timeout);
@@ -2625,6 +2804,7 @@
         }
     }
 
+    updateRiskLabHandoffState({ valid: false, reason: 'Verifying portfolio weights before enabling Risk Lab.' }, { pending: true });
     initialisePortfolioLab();
     setupDeferredDecisionLoading();
     loadPortfolio();

@@ -35,3 +35,13 @@ Offline verification passed 48/48 using stubs and 48/48 using local Plotly 2.30.
 - **Portfolio event calendar** could combine upcoming macro announcements and company results in one timeline weighted by portfolio exposure, with a link to run a hypothetical stress test.
 
 These are discussion items only. The assignment queue and release approvals are unchanged.
+
+## Public launch • 22 December 2026
+
+With the founder's approval, the blue [homepage](https://sethiway.com/) and [SethiStock](https://sethiway.com/sethistock.html?ticker=MSFT) redesign and [SethiGames](https://sethiway.com/sethigames.html) launched in [fc3a656d](https://github.com/ss-sanch/sethiway-main/commit/fc3a656d0e08d9c3289e8bf43021e1faae9db195). The green Microsoft example remains on the homepage. The four research tools share a menu with Games. Market Replay is the first game, with three fictional cases, three quarterly decisions and comparisons with fixed allocations and the index. It uses no account or real portfolio.
+
+Chromium passed 48/48 homepage and stock checks with synthetic data, substitute Tailwind utilities and local Plotly 2.30.0. All 192 game paths matched a separate calculation, including the four fixed strategies. The public homepage opened, a full three-round game worked, and Key stats, Technicals and Risk measured the same height on the public MSFT page.
+
+The first public MSFT test and its retry timed out on the live data request. The cached quote was labelled with its date. [1e6735a1](https://github.com/ss-sanch/sethiway-main/commit/1e6735a195e23ab9817c772e65333266114bce52) applies the same tab mapping to snapshots and completed analyses. A simulated outage confirmed cached figures at 320 and 1440 px, including zero, missing and unavailable values. The 48 checks passed again. This change does not alter the market data service. The MSFT page subsequently reached LIVE on a fresh public load. Volatility, daily VaR and net debt/EBITDA were displayed. Beta and dividend yield remained unavailable. The earnings feed supplied a date without a year. [1b10de70](https://github.com/ss-sanch/sethiway-main/commit/1b10de70781a5c8e8967e06fd1357efc26e92498) uses a neutral label and only counts down dates with an explicit year. All nine date cases and 48 browser checks passed.
+
+For future work, compare older preview branches against the deployed main before integration. The pre-launch revision is [45a07d99](https://github.com/ss-sanch/sethiway-main/commit/45a07d99e231a94442aa5ac362cbe7724e2d4e9d). This release leaves the assignment queue and ongoing deployment rules unchanged. Sign-in and real portfolio writes were outside the public checks.

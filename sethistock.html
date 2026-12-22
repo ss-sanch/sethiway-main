@@ -297,7 +297,7 @@
                 <div class="stats-events">
                     <h4>Catalysts</h4>
                     <div>
-                        <div><div><span>Next earnings</span><span><span id="stat-earn">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
+                        <div><div><span>Earnings date</span><span><span id="stat-earn">--</span><span id="stat-earn-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
                         <div><div><span>Ex-dividend</span><span><span id="stat-exdiv">--</span><span id="stat-exdiv-countdown" class="hidden px-1.5 py-0.5 rounded-full bg-purple-50 text-[9px] font-black text-purple-700 whitespace-nowrap"></span></span></div></div>
                     </div>
                 </div>
@@ -888,12 +888,12 @@
                 <section class="rounded-xl border border-gray-200 p-5">
                     <h4 class="font-black text-gray-900 uppercase tracking-widest border-b border-gray-100 pb-2 mb-3">Catalysts</h4>
                     <ul class="space-y-3">
-                        <li><strong class="text-purple-600">Next Earnings</strong>: Estimated next earnings-release date. BMO means before market open; AMC means after market close.</li>
+                        <li><strong class="text-purple-600">Earnings date</strong> shows the date supplied by the data provider. BMO means before market open and AMC means after market close.</li>
                         <li><strong class="text-purple-600">Ex-Dividend:</strong> Date from which new buyers are no longer entitled to the upcoming dividend.</li>
                         <li><strong class="text-purple-600">Timing Chip:</strong> Shows the number of days until the supplied catalyst date, or how many days ago it passed.</li>
                     </ul>
                     <div class="mt-5 rounded-lg bg-amber-50 border border-amber-100 px-4 py-3 text-xs text-amber-800">
-                        Catalyst dates can come from third-party market data and may occasionally be stale. A past-date chip makes that visible rather than hiding it.
+                        Dates from market data providers may be out of date. The countdown appears only when the provider includes a year.
                     </div>
                 </section>
             </div>
@@ -2457,8 +2457,9 @@
                         const textValue = String(rawValue || '').trim();
                         const cleanedValue = textValue.replace(/\b(BMO|AMC)\b/gi, '').trim();
                         const hasExplicitYear = /\b(?:19|20)\d{2}\b/.test(cleanedValue);
-                        const valueForParsing = hasExplicitYear ? cleanedValue : `${cleanedValue}, ${(new Date()).getFullYear()}`;
-                        const parsed = Date.parse(valueForParsing);
+                        // A month and day alone cannot establish whether the event has already passed.
+                        if (!hasExplicitYear) { el.innerText = ''; el.classList.add('hidden'); return; }
+                        const parsed = Date.parse(cleanedValue);
                         if (!Number.isFinite(parsed)) { el.innerText = ''; el.classList.add('hidden'); return; }
                         const today = new Date();
                         today.setHours(0, 0, 0, 0);

@@ -4,6 +4,21 @@ Updated 22 December 2026. [Loading and layout](#loading-and-layout) · [Home and
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
+## Assignment board
+
+[Design guide](DESIGN.md) · [Agent rules](AGENTS.md) · [Review decisions](REVIEW.md)
+
+| Owner | Work | Evidence and limits |
+| --- | --- | --- |
+| Gemini via Antigravity | Eligible gemini/ outputs only | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
+| Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Prepared, awaiting manual start. Tests and progress only. |
+| GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
+| Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
+| Local models | Off | No installation or data access authorised. |
+| ChatGPT | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
+
+Each run reads the current AGENTS.md and DESIGN.md from this management branch. Use the branch prefix to determine the sole owner. Skip any item marked HOLD, including its original pinned base, until the coordinator records a reviewed replacement base and removes the hold. A suggestion or a reserved branch does not indicate a running agent. Review results supersede dated snapshots above.
+
 ## Ready for Gemini
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
 Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 through SW-49 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent. Keep production data, credentials and management files untouched. For dependent features, use isolated fixtures and document interfaces until dependencies are reviewed. Record blockers once. For performance tests label simulated timings clearly.
@@ -102,7 +117,7 @@ Inventory actual data flows for accounts, holdings, local storage, analytics, ex
 
 SW-45 | output gemini/sw-45-visual-consistency | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
-Use the approved homepage typography, spacing, buttons and card styling on existing tool sections. Start with a small shared style change and before/after evidence for all five tools. Retain chart types, series, section order, calculations and controls. Avoid oversized introductions, tiny metadata, repeated badges and unnecessary copy. Respect the title palette and SethiMacro alignment.
+HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update. Use the approved homepage typography, spacing, buttons and card styling on existing tool sections. Start with a small shared style change and before/after evidence for all five tools. Retain chart types, series, section order, calculations and controls. Avoid oversized introductions, tiny metadata, repeated badges and unnecessary copy. Respect the title palette and SethiMacro alignment.
 
 [Submission 45](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-45-visual-consistency/PROGRESS.md)
 
@@ -120,7 +135,7 @@ Keep Market Replay and add a compact game selector. Prototype two original short
 
 SW-47 | output gemini/sw-47-games-streak | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
-Add a visible streak button in Games showing progress and the next qualifying activity. Count one completed game per calendar day across games. Document the day boundary and test repeat plays, missed days, midnight, daylight saving and unavailable storage. Keep guest progress local.
+HOLD pending SW-46 result contract and coordinator base update. Add a visible streak button in Games showing progress and the next qualifying activity. Count one completed game per calendar day across games. Document the day boundary and test repeat plays, missed days, midnight, daylight saving and unavailable storage. Keep guest progress local.
 
 [Submission 47](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-47-games-streak/PROGRESS.md)
 
@@ -128,7 +143,7 @@ Add a visible streak button in Games showing progress and the next qualifying ac
 
 SW-48 | output gemini/sw-48-games-points | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
-Define a simple, transparent scoring rule with a per-game breakdown and combined total. Award once per eligible completed round. Test retries, duplicate events, reloads and cross-game totals. Keep simulated investment balances separate from points. Prototype locally with fixtures.
+HOLD pending SW-46 result contract and coordinator base update. Define a simple, transparent scoring rule with a per-game breakdown and combined total. Award once per eligible completed round. Test retries, duplicate events, reloads and cross-game totals. Keep simulated investment balances separate from points. Prototype locally with fixtures.
 
 [Submission 48](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-48-games-points/PROGRESS.md)
 
@@ -136,7 +151,7 @@ Define a simple, transparent scoring rule with a per-game breakdown and combined
 
 SW-49 | output gemini/sw-49-games-ranking | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
-Preview a cross-game leaderboard with rankings, ties, personal position and an opt-out. Use synthetic aliases and totals only. Keep emails, holdings and real identities out. Document server-side score validation, duplicate prevention and deletion. Real player sharing requires privacy review and a separately approved implementation.
+HOLD pending SW-48 scoring and SW-44 privacy review and coordinator base update. Preview a cross-game leaderboard with rankings, ties, personal position and an opt-out. Use synthetic aliases and totals only. Keep emails, holdings and real identities out. Document server-side score validation, duplicate prevention and deletion. Real player sharing requires privacy review and a separately approved implementation.
 
 [Submission 49](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-49-games-ranking/PROGRESS.md)
 
@@ -165,6 +180,12 @@ Skip until real local assets are available. Do not repeat the SW-06 dependency c
 
 SW-15 | output gemini/sw-15-watchlist-return | base gemini/sw-04-visitor at 9d47353933946b7e26c6712001d9fc5c5fb44830
 Test returning guest watchlists in isolation using local synthetic quotes. Limit changes to tests/sw15/, SW-15.md and progress. Save MSFT twice through separate visits without creating duplicates, add AAPL, reload, remove only MSFT and check AAPL survives. Test storage denied and cancelled sign-in. Verify visible state against stored symbols and flag any false success. Intercept external calls. No real account or new tracking.
+
+## Assigned to Kiro only
+
+SW-50 | output kiro/sw-50-ui-checks | base kiro/sw-50-ui-checks starter at 2e9aaeb1efec6cb5b58cbe3d9a146d269e74f4b3
+
+Use the [starter instructions](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md). Work only under tests/sw50/ and in PROGRESS.md. Compare against the immutable starter SHA, which adds instructions to main a3079e0196cfd2ca05afdd69acc8982d3f4608f9. Keep the starter AGENTS.md out of any future integration. Gemini must skip this assignment.
 
 ## Blocked
 SW-06 | gemini/sw-06-visual at 5bfca79f25145d70bc9b179f02ebec651f825d1d | base 6d9b52ea2b6156798438d7affc75abfe089cb558. Resume only after real styling and chart assets become available.

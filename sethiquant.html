@@ -110,6 +110,12 @@
                         <button id="portfolio-import-retry" type="button" onclick="retryRiskPortfolioImport()" class="rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-800 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Retry import</button>
                         <button id="portfolio-import-use-starter" type="button" onclick="useStarterPortfolioAfterImportFailure()" class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Use starter portfolio</button>
                     </div>
+                    <div id="portfolio-capital-banner" role="alert" hidden class="mb-2 min-w-0 break-words rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-950"></div>
+                    <div id="portfolio-capital-actions" hidden class="mb-2 flex flex-wrap items-center gap-2">
+                        <button id="portfolio-capital-confirm" type="button" onclick="confirmRiskInvestedCapital()" class="rounded-md border border-blue-700 bg-blue-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Confirm invested capital</button>
+                        <button id="portfolio-capital-reimport" type="button" onclick="retryRiskPortfolioImport()" class="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-800 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Re-import SethiPortfolio</button>
+                        <button id="portfolio-capital-use-starter" type="button" hidden onclick="resetRiskStarterPortfolio()" class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">Use starter portfolio</button>
+                    </div>
                     <div id="risk-prefill-banner" role="status" hidden class="mb-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] leading-snug text-amber-950 min-w-0 break-words">
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
                             <span id="risk-prefill-badge" class="inline-flex items-center rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-900">Hypothetical example</span>
@@ -118,12 +124,13 @@
                         <p id="risk-prefill-message" class="mt-1"></p>
                     </div>
                     <form id="risk-form">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Value (£)</label><input id="portfolio-value" type="number" value="100000" min="1" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"></div>
-                            <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Confidence</label><select id="confidence" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="0.95">95%</option><option value="0.99" selected>99%</option></select></div>
-                            <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Horizon</label><select id="horizon" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="1">1 day</option><option value="10" selected>10 days</option><option value="30">30 days</option></select></div>
-                            <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Lookback</label><select id="lookback" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="1y">1 year</option><option value="2y" selected>2 years</option><option value="5y">5 years</option></select></div>
+                        <div class="grid grid-cols-2 gap-2 items-end">
+                            <div><label for="portfolio-value" class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Invested capital (£)</label><input id="portfolio-value" type="number" value="100000" min="1" aria-describedby="portfolio-capital-note" placeholder="£ amount" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"></div>
+                            <div><label for="confidence" class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Confidence</label><select id="confidence" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="0.95">95%</option><option value="0.99" selected>99%</option></select></div>
+                            <div><label for="horizon" class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Horizon</label><select id="horizon" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="1">1 day</option><option value="10" selected>10 days</option><option value="30">30 days</option></select></div>
+                            <div><label for="lookback" class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Lookback</label><select id="lookback" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="1y">1 year</option><option value="2y" selected>2 years</option><option value="5y">5 years</option></select></div>
                         </div>
+                        <p id="portfolio-capital-note" class="mt-1.5 min-w-0 break-words text-[11px] leading-snug text-slate-600">Invested equity capital in GBP used for risk calculations (excludes cash).</p>
                         <div>
                             <div class="flex flex-wrap items-end justify-between gap-2 mb-2 border-b border-gray-100 pb-2">
                                 <div><label class="text-[10px] font-black uppercase tracking-widest text-gray-500">Positions</label><span class="text-[10px] text-gray-400 block mt-0.5">Must total 100%</span></div>
@@ -1780,6 +1787,10 @@
         let importSubmissionBlocked = false;
         let failedImportSlug = '';
         let userChoseStarter = false;
+        let capitalConfirmationRequired = false;
+        let capitalConfirmationReason = '';
+        let activeCapitalMeta = null;
+        let sessionStorageUnavailable = false;
 
         const urlParams = new URLSearchParams(window.location.search);
         const portfolioSlug = urlParams.get('portfolio')?.trim() || '';
@@ -1811,48 +1822,282 @@
             return [[symbol, 25], ...peers.map(peer => [peer, 25])];
         }
 
-        function readSavedRiskPositions() {
+        function parsePositiveRiskCapital(raw) {
+            if (typeof raw === 'number') return Number.isFinite(raw) && raw > 0 ? raw : NaN;
+            if (typeof raw === 'string') {
+                const trimmed = raw.trim();
+                if (!trimmed) return NaN;
+                const parsed = Number(trimmed);
+                return Number.isFinite(parsed) && parsed > 0 ? parsed : NaN;
+            }
+            return NaN;
+        }
+
+        function parseNonNegativeRiskNumber(raw) {
+            if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw : NaN;
+            if (typeof raw === 'string') {
+                const trimmed = raw.trim();
+                if (!trimmed) return NaN;
+                const parsed = Number(trimmed);
+                return Number.isFinite(parsed) && parsed >= 0 ? parsed : NaN;
+            }
+            return NaN;
+        }
+
+        function formatRiskGbp(value) {
+            const num = Number(value);
+            if (!Number.isFinite(num)) return '£0';
+            const decimals = Math.abs(num - Math.round(num)) < 0.005 ? 0 : 2;
+            if (typeof Intl !== 'undefined' && typeof Intl.NumberFormat === 'function') {
+                return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: decimals }).format(num);
+            }
+            return `£${decimals ? num.toFixed(decimals) : Math.round(num)}`;
+        }
+
+        function readSavedRiskRecord() {
+            let raw;
             try {
-                const raw = sessionStorage.getItem(RISK_SESSION_KEY);
-                if (!raw) return null;
+                raw = sessionStorage.getItem(RISK_SESSION_KEY);
+            } catch (_) {
+                sessionStorageUnavailable = true;
+                return null;
+            }
+            if (!raw) return null;
+            try {
                 const parsed = JSON.parse(raw);
-                if (!parsed || !Array.isArray(parsed.positions) || !parsed.positions.length) return null;
-                if (!['imported', 'custom', 'optimised'].includes(parsed.source)) return null;
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.positions) || !parsed.positions.length) {
+                    return { source: null, positions: null, portfolioValue: null, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, capitalStatus: 'corrupt_record' };
+                }
+                if (!['imported', 'custom', 'optimised'].includes(parsed.source)) {
+                    return { source: null, positions: null, portfolioValue: null, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, capitalStatus: 'corrupt_record' };
+                }
                 const validRows = parsed.positions.filter(row =>
                     Array.isArray(row) && row.length === 2 &&
                     Boolean(parseValidatedRiskTicker(row[0])) &&
                     Number.isFinite(Number(row[1])) && Number(row[1]) >= 0
                 ).map(row => [parseValidatedRiskTicker(row[0]), Number(row[1])]);
-                if (!validRows.length) return null;
-                return { source: parsed.source, positions: validRows };
+                if (!validRows.length) {
+                    return { source: null, positions: null, portfolioValue: null, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, capitalStatus: 'corrupt_record' };
+                }
+                const hasCapitalField = Object.hasOwn(parsed, 'portfolioValue');
+                const portfolioValue = hasCapitalField ? parsePositiveRiskCapital(parsed.portfolioValue) : NaN;
+                if (!hasCapitalField) {
+                    return { source: parsed.source, positions: validRows, portfolioValue: null, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, capitalStatus: 'missing' };
+                }
+                if (!Number.isFinite(portfolioValue)) {
+                    return { source: parsed.source, positions: validRows, portfolioValue: null, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, capitalStatus: 'invalid' };
+                }
+                const totalRaw = Object.hasOwn(parsed, 'totalPortfolioValue') ? parsePositiveRiskCapital(parsed.totalPortfolioValue) : NaN;
+                const cashPctRaw = Object.hasOwn(parsed, 'cashWeightPct') ? parseNonNegativeRiskNumber(parsed.cashWeightPct) : NaN;
+                const cashValRaw = Object.hasOwn(parsed, 'cashExcludedValue') ? parseNonNegativeRiskNumber(parsed.cashExcludedValue) : NaN;
+                const hasCashMeta = Number.isFinite(totalRaw) && Number.isFinite(cashPctRaw) && cashPctRaw < 100 && Number.isFinite(cashValRaw);
+                return {
+                    source: parsed.source,
+                    positions: validRows,
+                    portfolioValue,
+                    totalPortfolioValue: hasCashMeta ? totalRaw : null,
+                    cashWeightPct: hasCashMeta ? cashPctRaw : null,
+                    cashExcludedValue: hasCashMeta ? cashValRaw : null,
+                    capitalStatus: 'valid'
+                };
             } catch (_) {
-                return null;
+                return { source: null, positions: null, portfolioValue: null, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, capitalStatus: 'corrupt_record' };
             }
         }
 
-        function saveRiskPositions(source, posArray) {
+        function readSavedRiskPositions() {
+            const record = readSavedRiskRecord();
+            if (!record || record.capitalStatus === 'corrupt_record') return null;
+            return record;
+        }
+
+        function saveRiskPositions(source, posArray, capitalMeta) {
             try {
-                if (!['imported', 'custom', 'optimised'].includes(source)) return;
+                if (!['imported', 'custom', 'optimised'].includes(source)) return false;
                 const clean = (Array.isArray(posArray) ? posArray : [])
                     .map(row => [parseValidatedRiskTicker(row?.[0]), Number(row?.[1])])
                     .filter(([ticker, weight]) => Boolean(ticker) && Number.isFinite(weight) && weight >= 0);
-                if (!clean.length) return;
-                sessionStorage.setItem(RISK_SESSION_KEY, JSON.stringify({
+                if (!clean.length) return false;
+                const record = {
                     source,
                     positions: clean,
                     updatedAt: Date.now()
-                }));
-            } catch (_) {}
+                };
+                if (capitalMeta !== null) {
+                    if (capitalMeta && typeof capitalMeta === 'object') {
+                        const invested = parsePositiveRiskCapital(capitalMeta.investedCapital);
+                        if (Number.isFinite(invested)) {
+                            record.portfolioValue = invested;
+                            const total = parsePositiveRiskCapital(capitalMeta.totalPortfolioValue);
+                            const cashPct = parseNonNegativeRiskNumber(capitalMeta.cashWeightPct);
+                            const cashVal = parseNonNegativeRiskNumber(capitalMeta.cashExcludedValue);
+                            if (Number.isFinite(total) && Number.isFinite(cashPct) && cashPct < 100 && Number.isFinite(cashVal)) {
+                                record.totalPortfolioValue = total;
+                                record.cashWeightPct = cashPct;
+                                record.cashExcludedValue = cashVal;
+                            }
+                        }
+                    } else if (!capitalConfirmationRequired) {
+                        const fallbackEl = document.getElementById('portfolio-value');
+                        const domCapital = fallbackEl ? parsePositiveRiskCapital(fallbackEl.value) : NaN;
+                        const activeCap = activeCapitalMeta ? parsePositiveRiskCapital(activeCapitalMeta.investedCapital) : NaN;
+                        const resolvedCapital = Number.isFinite(domCapital) ? domCapital : activeCap;
+                        if (Number.isFinite(resolvedCapital)) {
+                            record.portfolioValue = resolvedCapital;
+                            if (
+                                source === 'imported' &&
+                                activeCapitalMeta &&
+                                activeCapitalMeta.origin === 'imported' &&
+                                Number.isFinite(activeCap) &&
+                                Math.abs(activeCap - resolvedCapital) < 0.01 &&
+                                Number.isFinite(activeCapitalMeta.totalPortfolioValue) &&
+                                Number.isFinite(activeCapitalMeta.cashWeightPct) &&
+                                activeCapitalMeta.cashWeightPct < 100 &&
+                                Number.isFinite(activeCapitalMeta.cashExcludedValue)
+                            ) {
+                                record.totalPortfolioValue = activeCapitalMeta.totalPortfolioValue;
+                                record.cashWeightPct = activeCapitalMeta.cashWeightPct;
+                                record.cashExcludedValue = activeCapitalMeta.cashExcludedValue;
+                            }
+                        }
+                    }
+                }
+                sessionStorage.setItem(RISK_SESSION_KEY, JSON.stringify(record));
+                return true;
+            } catch (_) {
+                sessionStorageUnavailable = true;
+                return false;
+            }
         }
 
         function clearSavedRiskPositions() {
-            try { sessionStorage.removeItem(RISK_SESSION_KEY); } catch (_) {}
+            try { sessionStorage.removeItem(RISK_SESSION_KEY); } catch (_) { sessionStorageUnavailable = true; }
+        }
+
+        function updatePortfolioCapitalNote() {
+            const noteEl = document.getElementById('portfolio-capital-note');
+            if (!noteEl) return;
+            let text;
+            let isWarning = false;
+            if (capitalConfirmationRequired) {
+                isWarning = true;
+                if (capitalConfirmationReason === 'corrupt_record') {
+                    text = 'Saved session capital and positions could not be read (not defaulted to £100,000).';
+                } else if (capitalConfirmationReason === 'invalid') {
+                    text = 'Saved invested capital was invalid — enter a positive GBP amount and confirm, or re-import SethiPortfolio.';
+                } else {
+                    text = 'Saved invested capital is missing — enter the GBP amount and confirm, or re-import SethiPortfolio.';
+                }
+            } else {
+                const valueEl = document.getElementById('portfolio-value');
+                const displayedCapital = valueEl ? parsePositiveRiskCapital(valueEl.value) : NaN;
+                if (!Number.isFinite(displayedCapital)) {
+                    isWarning = true;
+                    text = 'Enter a positive invested capital in GBP (excludes cash).';
+                } else if (
+                    activeCapitalMeta &&
+                    activeCapitalMeta.origin === 'imported' &&
+                    Number.isFinite(activeCapitalMeta.totalPortfolioValue) &&
+                    Number.isFinite(activeCapitalMeta.cashWeightPct) &&
+                    Number.isFinite(activeCapitalMeta.cashExcludedValue)
+                ) {
+                    const prefix = activeCapitalMeta.restored ? 'Restored invested capital' : 'Invested capital';
+                    if (activeCapitalMeta.cashWeightPct >= 0.05) {
+                        text = `${prefix}: ${formatRiskGbp(displayedCapital)} · Excludes ${formatRiskGbp(activeCapitalMeta.cashExcludedValue)} cash (${activeCapitalMeta.cashWeightPct.toFixed(1)}% of ${formatRiskGbp(activeCapitalMeta.totalPortfolioValue)} total value). Position weights total 100% of invested capital.`;
+                    } else {
+                        text = `${prefix}: ${formatRiskGbp(displayedCapital)} · Total portfolio value: ${formatRiskGbp(activeCapitalMeta.totalPortfolioValue)} (no cash excluded).`;
+                    }
+                } else if (activeCapitalMeta && activeCapitalMeta.origin === 'confirmed') {
+                    text = `Invested capital: ${formatRiskGbp(displayedCapital)} (confirmed for this session · excludes cash).`;
+                } else if (positionsSource === 'starter' || positionsSource === 'hypothetical') {
+                    text = `Invested capital: ${formatRiskGbp(displayedCapital)} (default example · excludes cash).`;
+                } else {
+                    text = `Invested capital: ${formatRiskGbp(displayedCapital)} (excludes cash).`;
+                }
+            }
+            if (sessionStorageUnavailable) {
+                text += ' · Session storage unavailable — changes apply to this tab only until reload.';
+            }
+            noteEl.textContent = text;
+            noteEl.className = `mt-1.5 min-w-0 break-words text-[11px] leading-snug ${isWarning ? 'font-semibold text-amber-800' : 'text-slate-600'}`;
+        }
+
+        function syncCapitalConfirmationUI() {
+            const banner = document.getElementById('portfolio-capital-banner');
+            const actions = document.getElementById('portfolio-capital-actions');
+            const confirmBtn = document.getElementById('portfolio-capital-confirm');
+            const reimportBtn = document.getElementById('portfolio-capital-reimport');
+            const useStarterBtn = document.getElementById('portfolio-capital-use-starter');
+            const valueEl = document.getElementById('portfolio-value');
+            const isCorruptRecord = capitalConfirmationReason === 'corrupt_record';
+            if (banner) {
+                banner.hidden = !capitalConfirmationRequired;
+                if (capitalConfirmationRequired) {
+                    if (isCorruptRecord) {
+                        banner.textContent = 'Saved session portfolio record could not be read (not defaulted to £100,000). Re-import SethiPortfolio or explicitly use the starter portfolio before running risk analysis.';
+                    } else if (capitalConfirmationReason === 'invalid') {
+                        banner.textContent = `Saved invested capital is invalid for these ${positionsSource} positions (not defaulted to £100,000). Enter a positive invested capital in GBP and confirm, or re-import SethiPortfolio before running risk analysis.`;
+                    } else {
+                        banner.textContent = `Saved invested capital is missing for these ${positionsSource} positions (not defaulted to £100,000). Enter invested capital in GBP and confirm, or re-import SethiPortfolio before running risk analysis.`;
+                    }
+                }
+            }
+            if (actions) actions.hidden = !capitalConfirmationRequired || importSubmissionBlocked;
+            if (confirmBtn) {
+                confirmBtn.hidden = isCorruptRecord;
+                confirmBtn.disabled = false;
+            }
+            if (reimportBtn) reimportBtn.disabled = false;
+            if (useStarterBtn) {
+                useStarterBtn.hidden = !isCorruptRecord;
+                useStarterBtn.disabled = false;
+            }
+            if (valueEl) {
+                valueEl.disabled = importSubmissionBlocked || isCorruptRecord;
+                if (capitalConfirmationRequired) {
+                    valueEl.setAttribute?.('aria-invalid', 'true');
+                } else {
+                    valueEl.removeAttribute?.('aria-invalid');
+                }
+            }
+            updatePortfolioCapitalNote();
+        }
+
+        function confirmRiskInvestedCapital() {
+            const valueEl = document.getElementById('portfolio-value');
+            const errorEl = document.getElementById('risk-error');
+            const entered = valueEl ? parsePositiveRiskCapital(valueEl.value) : NaN;
+            if (!Number.isFinite(entered)) {
+                if (errorEl) {
+                    errorEl.textContent = 'Enter a positive invested capital in GBP before confirming.';
+                    errorEl.classList?.remove?.('hidden');
+                }
+                valueEl?.focus?.();
+                return false;
+            }
+            if (capitalConfirmationReason === 'corrupt_record') {
+                return false;
+            }
+            capitalConfirmationRequired = false;
+            capitalConfirmationReason = '';
+            activeCapitalMeta = {
+                investedCapital: entered,
+                totalPortfolioValue: null,
+                cashWeightPct: null,
+                cashExcludedValue: null,
+                origin: 'confirmed',
+                restored: false
+            };
+            saveRiskPositions(positionsSource, activePositions, activeCapitalMeta);
+            errorEl?.classList?.add?.('hidden');
+            if (typeof syncImportBlockedUI === 'function') syncImportBlockedUI();
+            return true;
         }
 
         function hasExistingRiskPositions() {
             if (portfolioSlug) return true;
             if (['imported', 'custom', 'optimised'].includes(positionsSource)) return true;
-            return Boolean(readSavedRiskPositions());
+            return Boolean(readSavedRiskRecord());
         }
 
         function showRiskPrefillBanner({ tone = 'info', badge = '', message = '', showReset = false, resetLabel = 'Restore starter' }) {
@@ -1895,9 +2140,15 @@
             userChoseStarter = true;
             importSubmissionBlocked = false;
             failedImportSlug = '';
+            capitalConfirmationRequired = false;
+            capitalConfirmationReason = '';
+            activeCapitalMeta = null;
+            const valueEl = document.getElementById('portfolio-value');
+            if (valueEl) valueEl.value = '100000';
             activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
             renderPositions(activePositions);
             if (typeof syncImportBlockedUI === 'function') syncImportBlockedUI();
+            if (typeof updatePortfolioCapitalNote === 'function') updatePortfolioCapitalNote();
             hideRiskPrefillBanner();
             document.getElementById('risk-error')?.classList.add('hidden');
         }
@@ -1931,6 +2182,7 @@
             positionsSource = 'hypothetical';
             activeHypotheticalTicker = symbol;
             renderPositions(activePositions);
+            if (typeof updatePortfolioCapitalNote === 'function') updatePortfolioCapitalNote();
             showRiskPrefillBanner({
                 tone: 'hypothetical',
                 badge: 'Hypothetical example · Not real holdings',
@@ -1960,6 +2212,13 @@
             if (importSubmissionBlocked) {
                 summaryEl.textContent = 'Analysis blocked · import failed (starter preview inactive)';
                 summaryEl.className = 'mt-1.5 text-[11px] font-bold tabular-nums text-red-600';
+                return;
+            }
+            if (capitalConfirmationRequired) {
+                summaryEl.textContent = capitalConfirmationReason === 'corrupt_record'
+                    ? 'Analysis blocked · saved session record unreadable'
+                    : 'Analysis blocked · confirm invested capital or re-import SethiPortfolio';
+                summaryEl.className = 'mt-1.5 text-[11px] font-bold tabular-nums text-amber-800';
                 return;
             }
             const rows = readRawRiskPositionRows();
@@ -1998,20 +2257,54 @@
                     </div>
                 </div>
             `).join('');
-            setRiskPositionInputsDisabled(importSubmissionBlocked);
+            setRiskPositionInputsDisabled(importSubmissionBlocked || capitalConfirmationRequired);
             updatePositionsWeightSummary();
         }
 
         document.getElementById('positions').addEventListener('input', () => {
-            if (importSubmissionBlocked) return;
+            if (importSubmissionBlocked || capitalConfirmationRequired) return;
             updatePositionsWeightSummary();
             const rows = readRawRiskPositionRows()
                 .filter(row => Boolean(parseValidatedRiskTicker(row.ticker)) && Number.isFinite(row.weightPct) && row.weightPct >= 0)
                 .map(row => [parseValidatedRiskTicker(row.ticker), row.weightPct]);
             if (rows.length) {
-                if (positionsSource !== 'hypothetical') positionsSource = 'custom';
-                saveRiskPositions('custom', rows);
+                if (positionsSource !== 'hypothetical') {
+                    positionsSource = 'custom';
+                    const valueEl = document.getElementById('portfolio-value');
+                    const domCap = valueEl ? parsePositiveRiskCapital(valueEl.value) : NaN;
+                    const keptCap = Number.isFinite(domCap) ? domCap : (activeCapitalMeta ? parsePositiveRiskCapital(activeCapitalMeta.investedCapital) : NaN);
+                    activeCapitalMeta = Number.isFinite(keptCap)
+                        ? { investedCapital: keptCap, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, origin: 'custom', restored: false }
+                        : null;
+                    saveRiskPositions('custom', rows, activeCapitalMeta);
+                    if (typeof updatePortfolioCapitalNote === 'function') updatePortfolioCapitalNote();
+                } else {
+                    saveRiskPositions('custom', rows);
+                }
             }
+        });
+
+        document.getElementById('portfolio-value')?.addEventListener?.('input', () => {
+            if (importSubmissionBlocked) return;
+            if (!capitalConfirmationRequired) {
+                const valueEl = document.getElementById('portfolio-value');
+                const editedCapital = valueEl ? parsePositiveRiskCapital(valueEl.value) : NaN;
+                if (Number.isFinite(editedCapital) && ['imported', 'custom', 'optimised'].includes(positionsSource)) {
+                    activeCapitalMeta = {
+                        investedCapital: editedCapital,
+                        totalPortfolioValue: null,
+                        cashWeightPct: null,
+                        cashExcludedValue: null,
+                        origin: 'custom',
+                        restored: false
+                    };
+                    const currentRows = readRawRiskPositionRows()
+                        .filter(row => Boolean(parseValidatedRiskTicker(row.ticker)) && Number.isFinite(row.weightPct) && row.weightPct >= 0)
+                        .map(row => [parseValidatedRiskTicker(row.ticker), row.weightPct]);
+                    saveRiskPositions(positionsSource, currentRows.length ? currentRows : activePositions, activeCapitalMeta);
+                }
+            }
+            if (typeof updatePortfolioCapitalNote === 'function') updatePortfolioCapitalNote();
         });
 
         function importMarkowitzWeights() {
@@ -2025,9 +2318,16 @@
             activePositions = Object.entries(currentAllocation).map(([ticker, weight]) => [ticker, weight]);
             positionsSource = 'optimised';
             activeHypotheticalTicker = '';
-            saveRiskPositions('optimised', activePositions);
+            const valueEl = document.getElementById('portfolio-value');
+            const domCap = valueEl ? parsePositiveRiskCapital(valueEl.value) : NaN;
+            const keptCap = Number.isFinite(domCap) ? domCap : (activeCapitalMeta ? parsePositiveRiskCapital(activeCapitalMeta.investedCapital) : NaN);
+            activeCapitalMeta = Number.isFinite(keptCap)
+                ? { investedCapital: keptCap, totalPortfolioValue: null, cashWeightPct: null, cashExcludedValue: null, origin: 'custom', restored: false }
+                : null;
+            saveRiskPositions('optimised', activePositions, activeCapitalMeta);
             hideRiskPrefillBanner();
             renderPositions(activePositions);
+            if (typeof updatePortfolioCapitalNote === 'function') updatePortfolioCapitalNote();
         }
 
         function readRiskPositions() {
@@ -2037,10 +2337,12 @@
         }
 
         function preparePortfolioOptimiser() {
-            if (importSubmissionBlocked) {
+            if (importSubmissionBlocked || capitalConfirmationRequired) {
                 const error = document.getElementById('risk-error');
                 if (error) {
-                    error.textContent = 'Retry portfolio import or choose the starter portfolio before opening the Optimiser.';
+                    error.textContent = capitalConfirmationRequired && !importSubmissionBlocked
+                        ? 'Confirm invested capital in GBP or re-import SethiPortfolio before opening the Optimiser.'
+                        : 'Retry portfolio import or choose the starter portfolio before opening the Optimiser.';
                     error.classList.remove('hidden');
                 }
                 return;
@@ -2259,8 +2561,10 @@
                 h.symbol,
                 Number(((h.weightPct / investedWeight) * 100).toFixed(4))
             ]);
+            const totalPortfolioValue = hasPortfolioValue ? portfolioValue : NaN;
+            const cashExcludedValue = hasPortfolioValue ? (portfolioValue * cashWeight) / 100 : NaN;
             const riskyCapital = hasPortfolioValue ? (portfolioValue * investedWeight) / 100 : NaN;
-            return { positions, investedWeight, cashWeight, riskyCapital };
+            return { positions, investedWeight, cashWeight, riskyCapital, totalPortfolioValue, cashExcludedValue };
         }
 
         function hasPriorValidRiskBook() {
@@ -2268,19 +2572,21 @@
         }
 
         function syncImportBlockedUI() {
+            const blocked = importSubmissionBlocked || capitalConfirmationRequired;
             const actions = document.getElementById('portfolio-import-actions');
             const retryBtn = document.getElementById('portfolio-import-retry');
             const useStarterBtn = document.getElementById('portfolio-import-use-starter');
             if (actions) actions.hidden = !importSubmissionBlocked;
             if (retryBtn) retryBtn.disabled = false;
             if (useStarterBtn) useStarterBtn.disabled = false;
-            setRiskPositionInputsDisabled(importSubmissionBlocked);
+            setRiskPositionInputsDisabled(blocked);
             ['run-btn', 'run-baseline-btn', 'run-comparison-btn', 'remove-risk-comparison', 'open-portfolio-optimiser', 'workflow-open-optimiser']
                 .forEach(id => {
                     const control = document.getElementById(id);
-                    if (control) control.disabled = importSubmissionBlocked;
+                    if (control) control.disabled = blocked;
                 });
             updatePositionsWeightSummary();
+            if (typeof syncCapitalConfirmationUI === 'function') syncCapitalConfirmationUI();
         }
 
         function retryRiskPortfolioImport() {
@@ -2290,9 +2596,14 @@
         function useStarterPortfolioAfterImportFailure() {
             importSubmissionBlocked = false;
             failedImportSlug = '';
+            capitalConfirmationRequired = false;
+            capitalConfirmationReason = '';
+            activeCapitalMeta = null;
             userChoseStarter = true;
             positionsSource = 'starter';
             activeHypotheticalTicker = '';
+            const valueEl = document.getElementById('portfolio-value');
+            if (valueEl) valueEl.value = '100000';
             activePositions = DEFAULT_STARTER_POSITIONS.map(p => [...p]);
             renderPositions(activePositions);
             const banner = document.getElementById('portfolio-import-banner');
@@ -2316,6 +2627,9 @@
             const banner = document.getElementById('portfolio-import-banner');
             const retryBtn = document.getElementById('portfolio-import-retry');
             const useStarterBtn = document.getElementById('portfolio-import-use-starter');
+            const capitalConfirmBtn = document.getElementById('portfolio-capital-confirm');
+            const capitalReimportBtn = document.getElementById('portfolio-capital-reimport');
+            const capitalUseStarterBtn = document.getElementById('portfolio-capital-use-starter');
             banner.hidden = false;
             banner.setAttribute?.('role', 'status');
             banner.classList.remove('text-red-700');
@@ -2325,24 +2639,48 @@
             controls.forEach(control => { if (control) control.disabled = true; });
             if (retryBtn) retryBtn.disabled = true;
             if (useStarterBtn) useStarterBtn.disabled = true;
+            if (capitalConfirmBtn) capitalConfirmBtn.disabled = true;
+            if (capitalReimportBtn) capitalReimportBtn.disabled = true;
+            if (capitalUseStarterBtn) capitalUseStarterBtn.disabled = true;
 
             try {
                 const res = await fetch(`https://sethistock-api.onrender.com/api/portfolio/${encodeURIComponent(requestedSlug)}`, {signal:AbortSignal.timeout(30000)});
                 if (!res.ok) throw new Error(`Portfolio request failed (${res.status})`);
                 const payload = await res.json();
                 const validated = validatePortfolioImportSnapshot(payload);
+                const roundedCapital = Number.isFinite(validated.riskyCapital) ? Math.round(validated.riskyCapital) : NaN;
+                const hasValidCapital = Number.isFinite(roundedCapital) && roundedCapital > 0;
+                const roundedTotalValue = Number.isFinite(validated.totalPortfolioValue) ? Math.round(validated.totalPortfolioValue) : NaN;
+                const roundedCashValue = Number.isFinite(validated.cashExcludedValue) ? Math.round(validated.cashExcludedValue) : NaN;
 
                 importSubmissionBlocked = false;
                 failedImportSlug = '';
                 activePositions = validated.positions.map(p => [...p]);
                 positionsSource = 'imported';
                 activeHypotheticalTicker = '';
-                saveRiskPositions('imported', activePositions);
+                const valueEl = document.getElementById('portfolio-value');
+                if (hasValidCapital) {
+                    capitalConfirmationRequired = false;
+                    capitalConfirmationReason = '';
+                    activeCapitalMeta = {
+                        investedCapital: roundedCapital,
+                        totalPortfolioValue: Number.isFinite(roundedTotalValue) && roundedTotalValue > 0 ? roundedTotalValue : null,
+                        cashWeightPct: Number.isFinite(validated.cashWeight) ? validated.cashWeight : null,
+                        cashExcludedValue: Number.isFinite(roundedCashValue) && roundedCashValue >= 0 ? roundedCashValue : null,
+                        origin: 'imported',
+                        restored: false
+                    };
+                    if (valueEl) valueEl.value = roundedCapital;
+                    saveRiskPositions('imported', activePositions, activeCapitalMeta);
+                } else {
+                    capitalConfirmationRequired = true;
+                    capitalConfirmationReason = 'missing';
+                    activeCapitalMeta = null;
+                    if (valueEl) valueEl.value = '';
+                    saveRiskPositions('imported', activePositions, null);
+                }
                 renderPositions(activePositions);
                 document.getElementById('positions').scrollTop = 0;
-                if (Number.isFinite(validated.riskyCapital) && validated.riskyCapital > 0) {
-                    document.getElementById('portfolio-value').value = Math.round(validated.riskyCapital);
-                }
 
                 latestRiskData = null;
                 document.getElementById('risk-diagnostics').hidden = true;
@@ -2362,7 +2700,8 @@
                 const holdingLabel = validated.positions.length === 1 ? 'holding' : 'holdings';
                 const cashNote = validated.cashWeight >= 0.05 ? ` · ${validated.cashWeight.toFixed(1)}% cash excluded` : '';
                 const scrollNote = validated.positions.length > 4 ? ' · Scroll to see all' : '';
-                banner.textContent = `${validated.positions.length} ${holdingLabel} imported${cashNote}${scrollNote}`;
+                const missingCapitalNote = hasValidCapital ? '' : ' · Invested capital missing — confirm before running';
+                banner.textContent = `${validated.positions.length} ${holdingLabel} imported${cashNote}${scrollNote}${missingCapitalNote}`;
             } catch (error) {
                 console.error('SethiPortfolio import failed:', error);
                 const rawReason = String(error?.message || 'Unexpected import error.').trim();
@@ -2372,7 +2711,9 @@
                 if (hasPriorValidRiskBook()) {
                     importSubmissionBlocked = false;
                     failedImportSlug = '';
-                    banner.textContent = `Import failed. ${reason} Previous ${positionsSource} positions kept unchanged.`;
+                    banner.textContent = capitalConfirmationRequired
+                        ? `Import failed. ${reason} Previous ${positionsSource} positions kept unchanged — confirm invested capital or retry import before running risk analysis.`
+                        : `Import failed. ${reason} Previous ${positionsSource} positions kept unchanged.`;
                 } else {
                     importSubmissionBlocked = true;
                     failedImportSlug = requestedSlug;
@@ -2380,7 +2721,7 @@
                 }
             } finally {
                 if (importButton) importButton.disabled = false;
-                if (importSubmissionBlocked) {
+                if (importSubmissionBlocked || capitalConfirmationRequired) {
                     syncImportBlockedUI();
                 } else {
                     controls.forEach(control => { if (control) control.disabled = false; });
@@ -2388,17 +2729,47 @@
                     if (actions) actions.hidden = true;
                     setRiskPositionInputsDisabled(false);
                     updatePositionsWeightSummary();
+                    if (typeof syncCapitalConfirmationUI === 'function') syncCapitalConfirmationUI();
                 }
             }
         }
 
         // Initial render and explicit ticker/portfolio initialisation on page load
-        const savedRiskState = readSavedRiskPositions();
+        const savedRiskState = readSavedRiskRecord();
         if (savedRiskState && !portfolioSlug) {
-            activePositions = savedRiskState.positions.map(p => [...p]);
-            positionsSource = savedRiskState.source;
+            if (savedRiskState.capitalStatus === 'corrupt_record') {
+                capitalConfirmationRequired = true;
+                capitalConfirmationReason = 'corrupt_record';
+                activeCapitalMeta = null;
+                const valueEl = document.getElementById('portfolio-value');
+                if (valueEl) valueEl.value = '';
+            } else {
+                activePositions = savedRiskState.positions.map(p => [...p]);
+                positionsSource = savedRiskState.source;
+                if (savedRiskState.capitalStatus === 'valid') {
+                    capitalConfirmationRequired = false;
+                    capitalConfirmationReason = '';
+                    activeCapitalMeta = {
+                        investedCapital: savedRiskState.portfolioValue,
+                        totalPortfolioValue: savedRiskState.totalPortfolioValue,
+                        cashWeightPct: savedRiskState.cashWeightPct,
+                        cashExcludedValue: savedRiskState.cashExcludedValue,
+                        origin: savedRiskState.source === 'imported' ? 'imported' : 'custom',
+                        restored: true
+                    };
+                    const valueEl = document.getElementById('portfolio-value');
+                    if (valueEl) valueEl.value = savedRiskState.portfolioValue;
+                } else {
+                    capitalConfirmationRequired = true;
+                    capitalConfirmationReason = savedRiskState.capitalStatus;
+                    activeCapitalMeta = null;
+                    const valueEl = document.getElementById('portfolio-value');
+                    if (valueEl) valueEl.value = '';
+                }
+            }
         }
         renderPositions(activePositions);
+        if (typeof syncImportBlockedUI === 'function') syncImportBlockedUI();
 
         if (portfolioSlug) {
             if (hasTickerQuery) {
@@ -2459,6 +2830,12 @@
             };
             if (importSubmissionBlocked) {
                 showError('Risk analysis is blocked until portfolio import succeeds or you choose the starter portfolio.');
+                return;
+            }
+            if (capitalConfirmationRequired) {
+                showError(capitalConfirmationReason === 'corrupt_record'
+                    ? 'Saved session portfolio record could not be read. Re-import SethiPortfolio or choose the starter portfolio before running risk analysis.'
+                    : 'Confirm invested capital in GBP or re-import SethiPortfolio before running risk analysis.');
                 return;
             }
             if (btn.disabled) return;

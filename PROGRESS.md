@@ -259,3 +259,56 @@ Submission status: SUBMITTED
    - Confirm `60/40`, reversed `40/60`, `MSFT 60 + 40 cash`, `99.5%`, and `100.5%` import cleanly while `99.49%` and `100.51%` are rejected with exact percentages.
    - Confirm keyboard `Enter` on **Retry import** recovers to `60/40` and **Use starter portfolio** explicitly unlocks starter positions.
 
+
+## SW-27 • SUBMITTED • 22 December 2026
+- **Task ID**: SW-27
+- **Status**: **SUBMITTED**
+- **Branch**: `gemini/sw-27-risk-capital`
+- **Tested base revision**: `46689f30cbf2aac4eb4b9dfde17435bba70a3548` (`gemini/sw-16-import`)
+- **SW-26 fixture source**: `6d5f0c4fe1e4990db29ce3c6e952babab5049938` (`tests/sw26/fixtures/sw26-roundtrip-fixtures.json`, copied verbatim to `tests/sw27/fixtures/sw26-roundtrip-fixtures.json`)
+- **Changed files**:
+  - `sethiquant.html`
+  - `tests/sw27/fixtures/sw26-roundtrip-fixtures.json`
+  - `tests/sw27/test_sw27_capital_logic.cjs`
+  - `tests/sw27/test_sw27_capital.py`
+  - `PROGRESS.md`
+
+### Summary of Changes (`sethiquant.html` only; `sethiportfolio.html` untouched)
+1. **D2 — Invested capital persistence (`sethiway_risk_lab_positions_v1`)**: `saveRiskPositions` and `readSavedRiskRecord` / `readSavedRiskPositions` now persist and restore `portfolioValue` (rounded GBP invested capital on import, exact positive value on manual edit/confirmation) alongside optional `totalPortfolioValue`, `cashWeightPct`, and `cashExcludedValue` metadata. Reopening `sethiquant.html#section-var` without `?portfolio=` restores `£80,000` and `MSFT 75% / AAPL 25%` on screen and in `POST /api/quant/risk/portfolio`.
+2. **D5 — Clear labelling & excluded-cash distinction**: Linked the form labels via `for`, renamed `Value (£)` to `Invested capital (£)` with `placeholder="£ amount"` and `items-end` grid alignment, and added `#portfolio-capital-note` (`aria-describedby`) showing total value, excluded cash GBP and percentage, and invested capital separately (clearing stale cash metadata after zero-cash re-import, custom weight edits, manual value edits, or Markowitz replacement while preserving invested capital). Preserved exact `#portfolio-import-banner` copy expected by SW-16.
+3. **Legacy / corrupt record guard**: Records missing `portfolioValue`, holding invalid `portfolioValue` (`null`, `0`, negative, empty, non-numeric, boolean, array, object), or unreadable/corrupt JSON blank `#portfolio-value` (never defaulting to `£100,000`), set `role="alert"` in `#portfolio-capital-banner`, block form submission (`0` risk POSTs) and Optimiser launch, and require explicit **Confirm invested capital** (valid positions only) or **Re-import SethiPortfolio** (plus **Use starter portfolio** for unreadable records). Duplicate recovery button rows are suppressed when `#portfolio-import-actions` is already visible. Imports omitting `portfolio_value` follow the same confirmation gate.
+4. **Blocked storage & failed re-import**: Storage exceptions set `sessionStorageUnavailable = true` and append a tab-only warning to `#portfolio-capital-note` while keeping in-tab import and submission functional. Failed re-imports preserve prior valid `£80,000` books, cash notes, and `sessionStorage`; failed re-imports over legacy records stay blocked.
+5. **Unchanged**: Risk maths, API payload fields (`confidence`, `horizon_days`, `lookback`, `simulations: 10000`, `seed: 42`), 2–50 asset submit rule, and `sethiportfolio.html` remain unchanged.
+
+### Verification Evidence (Local Synthetic Fixtures & Offline Sandbox)
+- Inline `<script>` syntax check on `sethiquant.html` — **PASS** (`1` inline script checked before final HTML-only `placeholder` tweak).
+- `node tests/sw27/test_sw27_capital_logic.cjs` — **27 / 27 PASS, 0 FAIL** (re-run after final `placeholder` edit):
+  - `60/20 + 20% cash` import and reopen without query params restores `£80,000` and `75/25` on screen and in intercepted request payload; `60/40` zero cash restores `£100,000`; reversed `40/60` preserves order and `£100,000`; `100.5%` boundary restores `£100,500` vs `£100,000` total.
+  - Legacy missing capital and `10` corrupt `portfolioValue` variants blank `#portfolio-value`, block submit and Optimiser, resist `?ticker=NVDA` overwrite, reject invalid/unconfirmed submits, and unlock cleanly after explicit confirmation or valid re-import.
+  - `4` corrupt JSON/structure records hide Confirm, recover cleanly via re-import, avoid duplicate recovery button rows after failed re-import, and unlock via explicit starter choice.
+  - Failed re-imports (`500`, `under-100`, `null`, network abort) keep valid `£80,000` book unchanged and keep legacy records blocked.
+  - Snapshot omitting `portfolio_value` requires confirmation.
+  - Blocked `sessionStorage` (`SecurityError`) runs cleanly in-tab with warning and falls back safely to starter on reopen.
+  - Custom weight edits, manual capital edits, Markowitz replacement, and zero-cash re-import preserve capital and drop stale cash breakdowns.
+- `python3 tests/sw27/test_sw27_capital.py --screenshot-dir /tmp/sw27_shots` — **16 / 16 PASS, 0 FAIL** across `390×844` (mobile) and `1440×900` (desktop), `0` unexpected external requests (including mocked `/api/quant/risk-free-rate`), `0` portfolio mutations, `0` page errors, `0` horizontal overflow under stub CSS (re-run after final `placeholder` and stub specificity edits). Keyboard `Enter` verified on **Confirm invested capital**, **Re-import SethiPortfolio**, and **Use starter portfolio**. Visually inspected private card screenshots in `/tmp/sw27_shots` (not committed).
+- Regressions:
+  - `node tests/sw16/test_sw16_import_logic.cjs` — **39 / 39 PASS, 0 FAIL** (re-run after final `placeholder` edit)
+  - `node tests/test_sw05_risk_logic.cjs` — **PASS** (re-run after final `placeholder` edit)
+  - `python3 tests/sw16/test_sw16_import.py` — **exit code 0** (piped to `tail -n 15`, full header count not printed; executed prior to HTML-only `placeholder="£ amount"` edit)
+  - `python3 tests/test_sw05_risk_handoff.py` — **exit code 0** (piped to `tail -n 10`, full header count not printed; executed prior to HTML-only `placeholder="£ amount"` edit)
+  - `python3 tests/test_sw12_preview_integration.py` — **6 / 6 PASS** (executed prior to HTML-only `placeholder="£ amount"` edit)
+
+### Limitations & Untested Behaviour
+- **Offline substitutes**: `cdn.tailwindcss.com`, `cdn.plot.ly`, `cdn.jsdelivr.net` (Supabase), Google Fonts, and backend endpoints were stubbed locally with synthetic fixtures. Genuine Tailwind CDN styling, webfonts, native Plotly rendering, live API responses, and authenticated sessions remain **unverified** (`SW-14` / `SW-06`).
+- **SethiPortfolio side**: `D5` notes on `sethiportfolio.html` hero/holdings cards are outside `SW-27`'s SethiQuant-only scope and untouched.
+- **Separate-branch fixes not on this base (`46689f30`)**: `SW-17`, `SW-18`, `SW-20`/`SW-21`/`SW-24`, `SW-23`, and `SW-25` are on separate branches and not combined here.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+1. Checkout `gemini/sw-27-risk-capital` and run:
+   - `node tests/sw27/test_sw27_capital_logic.cjs` (expect `27 / 27 PASS`)
+   - `python3 tests/sw27/test_sw27_capital.py` (expect `16 / 16 PASS`)
+   - `node tests/sw16/test_sw16_import_logic.cjs` (expect `39 / 39 PASS`)
+   - `node tests/test_sw05_risk_logic.cjs` (expect `PASS`)
+2. Manual check at `390 px` and `1440 px` with local fixtures on `sethiquant.html?portfolio=fundamental#section-var`:
+   - Import `£100,000` (`MSFT 60%`, `AAPL 20%`, `20%` cash), reopen `sethiquant.html#section-var` without query params, and confirm `Invested capital (£)` shows `80000`, cash exclusion note distinguishes `£20,000` / `20.0%` of `£100,000`, and submitting sends `80000` with `75/25`.
+   - Seed `sessionStorage['sethiway_risk_lab_positions_v1']` without `portfolioValue`, reload, verify `#portfolio-value` is blank and blocked, then confirm via keyboard `Enter` on **Confirm invested capital** or **Re-import SethiPortfolio**.

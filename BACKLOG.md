@@ -11,7 +11,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
 | Gemini via Antigravity | Eligible gemini/ outputs only | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
-| Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Reports in Muse chat only. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
+| Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Prepared, awaiting manual start. Tests and progress only. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |

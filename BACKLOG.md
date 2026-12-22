@@ -1,7 +1,12 @@
-# Development queue
+# SethiWay development queue
+
+Updated 22 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+
+Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
+
 ## Ready for Gemini
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
-Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 to SW-35 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent.
+Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 through SW-49 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent. Keep production data, credentials and management files untouched. For dependent features, use isolated fixtures and document interfaces until dependencies are reviewed. Record blockers once. For performance tests label simulated timings clearly.
 
 SW-27 | output gemini/sw-27-risk-capital | base gemini/sw-16-import at 46689f30cbf2aac4eb4b9dfde17435bba70a3548
 Fix SW-26 D2 and D5 in SethiQuant. Restore invested capital together with imported positions in the same session, label it clearly and distinguish excluded cash. With the SW-26 fixtures at 6d5f0c4fe1e4990db29ce3c6e952babab5049938, import £100,000 with 60% MSFT, 20% AAPL and 20% cash. Reopen without query parameters. Verify £80,000 and 75/25 on screen and in the intercepted request. For legacy or corrupt records lacking valid capital require explicit confirmation or re-import before submission. Test 60/40 with no cash, blocked storage and failed re-import. Preserve custom holdings and risk maths.
@@ -9,11 +14,136 @@ Fix SW-26 D2 and D5 in SethiQuant. Restore invested capital together with import
 SW-28 | output gemini/sw-28-portfolio-totals | base gemini/sw-17-largest at faf0d34cb06c33873d8dad21af3283df2f5c6daa
 In SethiPortfolio prevent incomplete allocations being presented as ready for Risk Lab. Match SW-16 at 46689f30cbf2aac4eb4b9dfde17435bba70a3548 for total weight including cash. Show a clear explanation and disable both risk handoffs on invalid snapshots. Test 60/20 with zero cash, 60/20 with 20 cash, reversed 60/40, missing weight and both rounding boundaries. Preserve the largest-position fix and original holdings. No backend edits.
 
-SW-31 | output gemini/sw-31-valuation | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
-Improve the lower SethiStock valuation section. Place assumptions beside the DCF results on wide screens, stack on mobile and put explanations behind one accessible disclosure. Preserve every input, unit, warning, calculation and chart. Test changing and resetting assumptions against the pinned base with identical synthetic inputs and outputs.
+## Loading and layout
+
+### SethiStock live quotes
+
+SW-36 | output gemini/sw-36-stock-refresh | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Reproduce repeated MSFT timeouts and stale cache on first load and Retry. Measure time to first usable view and fresh quote separately, cold and warm. Trace duplicate requests, deadlines and races. Fix the evidenced client bottleneck. Test slow success, outage, recovery and ticker changes. Preserve timestamps and cached warnings. Never disguise cached data as live or simply extend the timeout. Record any server dependency.
+
+[Submission 36](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-36-stock-refresh/PROGRESS.md)
+
+### SethiPortfolio loading
+
+SW-37 | output gemini/sw-37-portfolio-speed | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Measure when performance and holdings first become usable, with and without cache. Remove avoidable serial work and defer secondary analytics. Test slow, failed and recovered requests. No stale account data, double fetching or fabricated zeroes. Report comparable before and after timings.
+
+[Submission 37](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-37-portfolio-speed/PROGRESS.md)
+
+### SethiMacro alignment and charts
 
 SW-32 | output gemini/sw-32-macro-charts | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
-Make the SethiMacro labour and inflation chart controls easier to use at phone and laptop widths. Keep titles and periods legible, group related controls and remove duplicated captions. Verify changing a period, keyboard access, missing data and the cached warning without live requests.
+
+Review every subsection, starting with Job Market & Employment. Vertically centre each heading beside its paragraph panel, including after Read more. Stack cleanly on phones. Remove the small grey boxes around figures such as US ALIGNED and WAGES. Keep meaningful values, dates and any alignment caveats in simple text or chart details. Centre plots within cards, align adjacent plot areas and legends, eliminate excess gaps and clipping. Compare Global Unemployment with US Wage Growth, then JOLTS and Nonfarm Payrolls. Preserve series, controls and calculations. Make the SethiMacro labour and inflation chart controls easier to use at phone and laptop widths. Keep titles and periods legible, group related controls and remove duplicated captions. Verify changing a period, keyboard access, missing data and the cached warning without live requests.
+
+[Submission 32](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-32-macro-charts/PROGRESS.md)
+
+### Distinct title colours
+
+SW-38 | output gemini/sw-38-tool-colours | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Restore the original title accents across the hub, tool pages and menus. SethiMacro red, SethiStock green, SethiPortfolio gold, SethiQuant blue. Give SethiGames violet (#7C3AED). Keep blue primary actions, compact titles and clear contrast. Preserve financial gain and loss colours.
+
+[Submission 38](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-38-tool-colours/PROGRESS.md)
+
+### SethiStock before a search
+
+SW-39 | output gemini/sw-39-stock-start | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Replace the oversized “Which company are you researching?” panel with compact recent companies and useful shortcuts to saved tickers, using existing local data. Offer a few examples for first visits. Keep the small title, search and watchlist prominent. No duplicate lists or extra quote requests. Test empty, returning and signed-out states.
+
+[Submission 39](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-39-stock-start/PROGRESS.md)
+
+### Long watchlists
+
+SW-40 | output gemini/sw-40-watchlist-overflow | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Replace the long grey scrollbar and clipped chips with a single tidy row and an accessible Show all control for excess tickers. Keep every ticker reachable by keyboard and touch. Test 0, 1, 12 and 30 items, zoom, saving and removal without page overflow or layout jumps.
+
+[Submission 40](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-40-watchlist-overflow/PROGRESS.md)
+
+### Section links before selection
+
+SW-41 | output gemini/sw-41-stock-navigation | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+On the empty SethiStock page, Financials, Comparisons, Valuation and More should show “Choose a stock first” beside the search field, announce it and focus search. Avoid repeated messages and dead fragment jumps. Restore normal section navigation once analysis is available. Test desktop and mobile menus, failed search and New Search.
+
+[Submission 41](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-41-stock-navigation/PROGRESS.md)
+
+## Home and appearance
+
+### Personal Home
+
+SW-42 | output gemini/sw-42-home-dashboard | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Build on My Workspace. Rename the destination Home, alongside Tools and Games in shared navigation. Use existing saved stocks, recent activity and portfolio shortcuts with sensible guest and empty states. Keep the public landing page reachable through the logo. Preserve account boundaries, sign-in and deep links. Test keyboard access and narrow headers.
+
+[Submission 42](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-42-home-dashboard/PROGRESS.md)
+
+### Light, Dark and Match
+
+SW-43 | output gemini/sw-43-appearance | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Add a shared appearance button with Light, Dark and Match. Match follows system changes. Remember the selection before first paint and handle blocked storage. Cover the hub, Home, all tools, menus, tables, chart axes, grids and tooltips. Preserve title accents and readable contrast. Verify switching without reload or lost input.
+
+[Submission 43](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-43-appearance/PROGRESS.md)
+
+### Privacy and terms review
+
+SW-44 | output gemini/sw-44-privacy-terms | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Inventory actual data flows for accounts, holdings, local storage, analytics, external services and deletion. Check current privacy and terms pages and links. Draft plain UK English updates covering market data limitations, simulations, game scores and optional rankings. Verify applicable guidance using authoritative sources before asserting legal requirements. Flag unknown facts, distinguish planned features, and hold publication for owner review.
+
+[Submission 44](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-44-privacy-terms/PROGRESS.md)
+
+### Modern styling across SethiWay
+
+SW-45 | output gemini/sw-45-visual-consistency | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Use the approved homepage typography, spacing, buttons and card styling on existing tool sections. Start with a small shared style change and before/after evidence for all five tools. Retain chart types, series, section order, calculations and controls. Avoid oversized introductions, tiny metadata, repeated badges and unnecessary copy. Respect the title palette and SethiMacro alignment.
+
+[Submission 45](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-45-visual-consistency/PROGRESS.md)
+
+## SethiGames
+
+### More SethiGames
+
+SW-46 | output gemini/sw-46-games-library | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Keep Market Replay and add a compact game selector. Prototype two original short games, a chart direction challenge and a company fundamentals quiz. Use labelled fictional data, keyboard controls, clear outcomes and replay. Keep answers hidden until submission. Define a shared round result for later scoring.
+
+[Submission 46](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-46-games-library/PROGRESS.md)
+
+### Daily streak
+
+SW-47 | output gemini/sw-47-games-streak | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Add a visible streak button in Games showing progress and the next qualifying activity. Count one completed game per calendar day across games. Document the day boundary and test repeat plays, missed days, midnight, daylight saving and unavailable storage. Keep guest progress local.
+
+[Submission 47](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-47-games-streak/PROGRESS.md)
+
+### Points across games
+
+SW-48 | output gemini/sw-48-games-points | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Define a simple, transparent scoring rule with a per-game breakdown and combined total. Award once per eligible completed round. Test retries, duplicate events, reloads and cross-game totals. Keep simulated investment balances separate from points. Prototype locally with fixtures.
+
+[Submission 48](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-48-games-points/PROGRESS.md)
+
+### Opt-in leaderboard
+
+SW-49 | output gemini/sw-49-games-ranking | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Preview a cross-game leaderboard with rankings, ties, personal position and an opt-out. Use synthetic aliases and totals only. Keep emails, holdings and real identities out. Document server-side score validation, duplicate prevention and deletion. Real player sharing requires privacy review and a separately approved implementation.
+
+[Submission 49](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-49-games-ranking/PROGRESS.md)
+
+## Earlier assignments
+
+SW-31 | output gemini/sw-31-valuation | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+Improve the lower SethiStock valuation section. Place assumptions beside the DCF results on wide screens, stack on mobile and put explanations behind one accessible disclosure. Preserve every input, unit, warning, calculation and chart. Test changing and resetting assumptions against the pinned base with identical synthetic inputs and outputs.
 
 SW-33 | output gemini/sw-33-holdings | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 Make SethiPortfolio open positions sortable by weight and return with accessible headings. Preserve default order, search, expansion, unavailable values and links. Test ties, negatives, clearing search and refresh. No reordering of source holdings or changes to calculations.

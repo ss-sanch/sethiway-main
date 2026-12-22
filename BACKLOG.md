@@ -1,17 +1,17 @@
 # Development queue
 ## Ready for Gemini
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
-SW-23 | output gemini/sw-23-confirmed-resume | base gemini/sw-10-resume at bf3c3a7c17017bcc59d4380ed845d63c5ad57152
-Fix the premature history write in sethiway-history.js. With AAPL saved, load a failing FAILCO direct URL, change fragment and refresh. Preserve the exact prior destination and visit time until a successful analysis. On first failed visit create no stock shortcut. A subsequent successful MSFT result should store the correct fragment and time. Test late results, blocked storage and other tools. Use SW-19 evidence at 4e78bc39f1e328ffe6e94e748c90c95779e3233e and update only dedicated regression tests plus history code and progress.
+SW-27 | output gemini/sw-27-risk-capital | base gemini/sw-16-import at 46689f30cbf2aac4eb4b9dfde17435bba70a3548
+Fix SW-26 D2 and D5 in SethiQuant. Restore invested capital together with imported positions in the same session, label it clearly and distinguish excluded cash. With the SW-26 fixtures at 6d5f0c4fe1e4990db29ce3c6e952babab5049938, import £100,000 with 60% MSFT, 20% AAPL and 20% cash. Reopen without query parameters. Verify £80,000 and 75/25 on screen and in the intercepted request. For legacy or corrupt records lacking valid capital require explicit confirmation or re-import before submission. Test 60/40 with no cash, blocked storage and failed re-import. Preserve custom holdings and risk maths.
 
-SW-24 | output gemini/sw-24-stock-overview | base gemini/sw-21-stock-preview at 06c033b57b97f93a9b896d3843f5d95613d06cee
-Make the first SethiStock screen easier to scan. Use scoped styling and layout only in the stock overview. Group ticker, price, change and quote time above the chart, make the selected period obvious and give loading, cached and failed states distinct text and visual hierarchy. Preserve controls, IDs, financial logic and request counts. Use original styling. With synthetic MSFT test keyboard focus, retry, negative change, long ticker and chart navigation at 320, 390, 1440 and 1920 px. Record before and after privately and label substitute styles.
+SW-28 | output gemini/sw-28-portfolio-totals | base gemini/sw-17-largest at faf0d34cb06c33873d8dad21af3283df2f5c6daa
+In SethiPortfolio prevent incomplete allocations being presented as ready for Risk Lab. Match SW-16 at 46689f30cbf2aac4eb4b9dfde17435bba70a3548 for total weight including cash. Show a clear explanation and disable both risk handoffs on invalid snapshots. Test 60/20 with zero cash, 60/20 with 20 cash, reversed 60/40, missing weight and both rounding boundaries. Preserve the largest-position fix and original holdings. No backend edits.
 
-SW-25 | output gemini/sw-25-quote-clock | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
-Prevent implausible future quote times from displaying as current in SethiStock. Limit to timestamp helpers and status text. Freeze time, test a quote one day ahead, invalid or missing date, older cached quote with newer chart time, and a valid UTC quote. Show unknown quote time when invalid, preserve price and cache status, and rerun SW-02. No new requests.
+SW-29 | output gemini/sw-29-stable-stats | base gemini/sw-24-stock-overview at 1846bfa5e2663963e36db8f7a8740337552dc5be
+Keep the SethiStock stats panel and adjacent price chart stable when switching Key Stats, Technicals and Risk. Use scoped layout and existing blue accents. Preserve data, focus and controls. With sparse and long synthetic values measure panel height and chart position before and after each switch at 390 and 1440 px. No clipped values, inaccessible rows or page overflow. Distinguish fixture styling from genuine rendering.
 
-SW-26 | output gemini/sw-26-risk-roundtrip | base gemini/sw-16-import at 46689f30cbf2aac4eb4b9dfde17435bba70a3548
-Verify the SethiPortfolio to Risk Lab journey with synthetic snapshots and intercepted requests. Tests under tests/sw26/ and SW-26.md plus progress only. Compare holdings, invested capital and risk request for 60/40, reversed order and 60/20 plus 20 cash. Check failed re-import preserves the last good book, no portfolio writes, no starter submission, and retry at 390 and 1440 px. Report discrepancies with exact inputs.
+SW-30 | output gemini/sw-30-return-preview | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
+Prepare an isolated return-journey preview. Port only reviewed history changes from e7a928ce164f6fdcc2163a15007a853af1b1fc5a and quote-time changes from 529e85f388bff6da3e7be42e557e5b95b67144ab with their relevant tests. No merges or source branch edits. Use the existing dated Continue reader. Verify a successful AAPL visit survives a failing direct URL and refresh, correct fragment, Clear, delayed ticker switch, older cached quote and invalid future quote. Show visit date separately from quote time. Test with intercepted fixtures at 390 and 1440 px.
 
 SW-14 | output gemini/sw-14-preview-render | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
 Skip until real local assets are available. Do not repeat the SW-06 dependency check unchanged. Verify the accepted preview with real Tailwind styling and Plotly 2.27.0 using locally available assets and intercepted fixture data. Tests and SW-14.md only plus progress. Verify computed responsive styles and a real Plotly trace before judging either width. At 390 and 1440 px test card and keyboard search to MSFT Price Chart, focus below header, no horizontal overflow, then AAPL Save and Test risk. Keep screenshots private. If real assets are unavailable, record the missing dependency once and move on. No substitute renderer or live requests.
@@ -48,3 +48,8 @@ SW-16 accepted in isolation on 21 December 2026 at 46689f30cbf2aac4eb4b9dfde1743
 SW-18 accepted in isolation on 21 December 2026 at c5522efcaa0ac7c93d23dbc9cd733107c2486d7d.
 SW-19 accepted as diagnostic evidence on 21 December 2026 at 4e78bc39f1e328ffe6e94e748c90c95779e3233e.
 SW-22 accepted as diagnostic evidence on 21 December 2026 at e7a1512e5d5964a6450c044dc2c2a1d08cc1225c.
+
+SW-23 accepted in isolation on 22 December 2026 at e7a928ce164f6fdcc2163a15007a853af1b1fc5a.
+SW-24 accepted for fixture preview on 22 December 2026 at 1846bfa5e2663963e36db8f7a8740337552dc5be.
+SW-25 accepted in isolation on 22 December 2026 at 529e85f388bff6da3e7be42e557e5b95b67144ab.
+SW-26 accepted as audit evidence on 22 December 2026 at 6d5f0c4fe1e4990db29ce3c6e952babab5049938.

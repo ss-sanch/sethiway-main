@@ -1,14 +1,31 @@
 # Development queue
 ## Ready for Gemini
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
+Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 to SW-35 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent.
+
 SW-27 | output gemini/sw-27-risk-capital | base gemini/sw-16-import at 46689f30cbf2aac4eb4b9dfde17435bba70a3548
 Fix SW-26 D2 and D5 in SethiQuant. Restore invested capital together with imported positions in the same session, label it clearly and distinguish excluded cash. With the SW-26 fixtures at 6d5f0c4fe1e4990db29ce3c6e952babab5049938, import £100,000 with 60% MSFT, 20% AAPL and 20% cash. Reopen without query parameters. Verify £80,000 and 75/25 on screen and in the intercepted request. For legacy or corrupt records lacking valid capital require explicit confirmation or re-import before submission. Test 60/40 with no cash, blocked storage and failed re-import. Preserve custom holdings and risk maths.
 
 SW-28 | output gemini/sw-28-portfolio-totals | base gemini/sw-17-largest at faf0d34cb06c33873d8dad21af3283df2f5c6daa
 In SethiPortfolio prevent incomplete allocations being presented as ready for Risk Lab. Match SW-16 at 46689f30cbf2aac4eb4b9dfde17435bba70a3548 for total weight including cash. Show a clear explanation and disable both risk handoffs on invalid snapshots. Test 60/20 with zero cash, 60/20 with 20 cash, reversed 60/40, missing weight and both rounding boundaries. Preserve the largest-position fix and original holdings. No backend edits.
 
+SW-31 | output gemini/sw-31-valuation | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+Improve the lower SethiStock valuation section. Place assumptions beside the DCF results on wide screens, stack on mobile and put explanations behind one accessible disclosure. Preserve every input, unit, warning, calculation and chart. Test changing and resetting assumptions against the pinned base with identical synthetic inputs and outputs.
+
+SW-32 | output gemini/sw-32-macro-charts | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+Make the SethiMacro labour and inflation chart controls easier to use at phone and laptop widths. Keep titles and periods legible, group related controls and remove duplicated captions. Verify changing a period, keyboard access, missing data and the cached warning without live requests.
+
+SW-33 | output gemini/sw-33-holdings | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+Make SethiPortfolio open positions sortable by weight and return with accessible headings. Preserve default order, search, expansion, unavailable values and links. Test ties, negatives, clearing search and refresh. No reordering of source holdings or changes to calculations.
+
+SW-34 | output gemini/sw-34-risk-layout | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+Tighten SethiQuant Market Risk Lab before analysis. Reduce empty space and put the action near the portfolio inputs. Preserve the hypothetical holdings warning and guide. Check invalid weights, baseline and comparison with intercepted synthetic data, with no changes to risk maths or import logic.
+
+SW-35 | output gemini/sw-35-replay-review | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+Add an optional quarter-by-quarter review of which decision changed the result most against the previous SethiGames replay. Separate each quarter's portfolio return difference from compounded wealth. Test changed weights, ties, switching cases and reset. Preserve the existing game, hypothetical labels and privacy.
+
 SW-29 | output gemini/sw-29-stable-stats | base gemini/sw-24-stock-overview at 1846bfa5e2663963e36db8f7a8740337552dc5be
-Keep the SethiStock stats panel and adjacent price chart stable when switching Key Stats, Technicals and Risk. Use scoped layout and existing blue accents. Preserve data, focus and controls. With sparse and long synthetic values measure panel height and chart position before and after each switch at 390 and 1440 px. No clipped values, inaccessible rows or page overflow. Distinguish fixture styling from genuine rendering.
+Skip this older task. The stable panel shipped on main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9. Original brief follows for reference only. Keep the SethiStock stats panel and adjacent price chart stable when switching Key Stats, Technicals and Risk. Use scoped layout and existing blue accents. Preserve data, focus and controls. With sparse and long synthetic values measure panel height and chart position before and after each switch at 390 and 1440 px. No clipped values, inaccessible rows or page overflow. Distinguish fixture styling from genuine rendering.
 
 SW-30 | output gemini/sw-30-return-preview | base gemini/sw-12-preview at fabc48d1ad89de1feb22cab1d800215602eea7ea
 Prepare an isolated return-journey preview. Port only reviewed history changes from e7a928ce164f6fdcc2163a15007a853af1b1fc5a and quote-time changes from 529e85f388bff6da3e7be42e557e5b95b67144ab with their relevant tests. No merges or source branch edits. Use the existing dated Continue reader. Verify a successful AAPL visit survives a failing direct URL and refresh, correct fragment, Clear, delayed ticker switch, older cached quote and invalid future quote. Show visit date separately from quote time. Test with intercepted fixtures at 390 and 1440 px.

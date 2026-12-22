@@ -98,8 +98,8 @@
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <link rel="stylesheet" href="style.css">
     <style>
-        html { scroll-behavior: smooth; scroll-padding-top: 8rem; }
-        #dashboard, #key-metrics, #comparisons, #valuation, #extra { scroll-margin-top: 8rem; }
+        html { scroll-behavior: smooth; }
+        #dashboard, #key-metrics, #comparisons, #valuation, #extra { scroll-margin-top: 80px; }
         [hidden] { display: none !important; }
         .tf-btn.active, .type-btn.active, .financial-period-btn.active, .financial-window-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; }
         .modal-active { overflow: hidden; }
@@ -109,11 +109,12 @@
         #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=2">
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
     <link rel="stylesheet" href="research.css">
-    <link rel="stylesheet" href="stock-workspace.css">
+    <link rel="stylesheet" href="stock-workspace.css?v=compact1">
     <script src="stock-workspace.js" defer></script>
     <script src="sethiway-members.js" defer></script>
+    <script defer src="tool-navigation.js"></script>
 </head>
 <body class="stock-page bg-gray-50 text-gray-900 font-sans antialiased pb-20">
 
@@ -159,8 +160,8 @@
     </div>
 
     <header class="stock-launch">
-        <h1>SETHI<span>STOCK</span></h1>
         <div class="stock-toolbar">
+            <h1>Sethi<span>Stock</span></h1>
             <form id="search-form" role="search" aria-label="Search stocks">
                 <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
                 <input type="text" id="ticker-input" autocomplete="off" oninput="fetchSuggestions(this.value)" required placeholder="Search a company or ticker" aria-label="Company or ticker">
@@ -253,17 +254,17 @@
                     <strong id="sethi-score">--</strong>
                     <small>Breakdown →</small>
                 </button>
+                    <div role="tablist" aria-label="Stock statistics" class="stats-tabs">
+                        <button type="button" role="tab" id="metrics-tab-0" aria-selected="true" aria-controls="metrics-0">Key stats</button>
+                        <button type="button" role="tab" id="metrics-tab-1" aria-selected="false" aria-controls="metrics-1" tabindex="-1">Technicals</button>
+                        <button type="button" role="tab" id="metrics-tab-2" aria-selected="false" aria-controls="metrics-2" tabindex="-1">Risk</button>
+                    </div>
                 <div class="stat-rows">
                     <div><span>Market cap</span><span id="stat-mkt">--</span></div>
                     <div><span>P/E <span>TTM | NTM</span></span><span id="stat-pe-pair">--</span></div>
                     <div><span>EPS <span>TTM | NTM</span></span><span id="stat-eps-pair">--</span></div>
                 </div>
                 <div class="stats-detail">
-                    <div role="tablist" aria-label="Stock statistics" class="stats-tabs">
-                        <button type="button" role="tab" id="metrics-tab-0" aria-selected="true" aria-controls="metrics-0">Key stats</button>
-                        <button type="button" role="tab" id="metrics-tab-1" aria-selected="false" aria-controls="metrics-1" tabindex="-1">Technicals</button>
-                        <button type="button" role="tab" id="metrics-tab-2" aria-selected="false" aria-controls="metrics-2" tabindex="-1">Risk</button>
-                    </div>
                     <div class="stats-pages">
                         <div class="stats-panel" id="metrics-0" aria-labelledby="metrics-tab-0" role="tabpanel" tabindex="0">
                             <div class="stat-rows">
@@ -304,17 +305,13 @@
             </aside>
         </div>
 
-        <div id="key-metrics" class="scroll-mt-24 w-[calc(100vw-2rem)] max-w-[1800px] relative left-1/2 -translate-x-1/2">
-            <div class="mt-10 mb-5 border-b border-gray-200 pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div id="key-metrics">
+            <div class="metrics-heading">
                 <div>
-                    <div class="flex items-center gap-3 flex-wrap">
-                        <h3 class="text-2xl font-black">Key Financial Metrics</h3>
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-[10px] font-black text-emerald-700 uppercase tracking-widest">SEC History</span>
-                    </div>
-                    <p class="text-sm text-gray-500 mt-1">Long-run fundamentals from company filings, with consistent Annual, Quarterly and trailing-twelve-month views.</p>
+                    <h3>Key financial metrics</h3>
+                    <p id="financial-history-status" role="status">Search a stock to load its financial history</p>
                 </div>
-                <div class="flex flex-col items-start lg:items-end">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                <div class="metrics-controls">
                         <div id="financial-period-controls" class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200" aria-label="Financial history period">
                             <button type="button" class="financial-period-btn active px-4 py-1.5 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition" data-financial-period="annual">Annual</button>
                             <button type="button" class="financial-period-btn px-4 py-1.5 text-xs sm:text-sm font-bold rounded-md text-gray-600 transition" data-financial-period="quarterly">Quarterly</button>
@@ -327,129 +324,75 @@
                             <button type="button" class="financial-window-btn px-3 py-1.5 text-xs font-bold rounded-md text-gray-600 transition" data-financial-window="10">10Y</button>
                             <button type="button" class="financial-window-btn active px-3 py-1.5 text-xs font-bold rounded-md text-gray-600 transition" data-financial-window="max">MAX</button>
                         </div>
-                    </div>
-                    <p id="financial-history-status" class="text-[11px] font-bold uppercase tracking-widest mt-2 text-right text-gray-400">Search a stock to load filing history</p>
                 </div>
             </div>
             <div id="financial-history-alert" class="hidden mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-relaxed text-amber-900"></div>
-            <section id="financial-fcf-translation" aria-labelledby="fcf-translation-heading" class="mb-6 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 min-w-0">
-                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-gray-100">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Cash Translation</span>
-                            <span id="fcf-translation-period-badge" class="px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 text-[9px] font-black text-gray-500 uppercase tracking-widest">Annual · MAX</span>
-                            <span id="fcf-translation-units-badge" class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[9px] font-bold text-slate-600 uppercase tracking-wider">USD ($) · Margin (%)</span>
-                        </div>
-                        <h4 id="fcf-translation-heading" class="text-base sm:text-lg font-black text-gray-900 mt-1">Does revenue growth translate into free cash flow?</h4>
-                        <p class="text-xs text-gray-500 mt-0.5">Aligned revenue and free cash flow across reporting periods, with FCF margin (<span class="font-semibold">100 × FCF / revenue</span>) shown separately.</p>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap shrink-0">
-                        <span id="fcf-translation-verdict" role="status" class="inline-flex items-center px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">Waiting for financial history…</span>
-                    </div>
+            <div id="individual-charts-container"></div>
+            <section id="financial-fcf-translation" aria-labelledby="fcf-translation-heading">
+                <div class="cash-heading">
+                    <h3 id="fcf-translation-heading">Cash flow</h3>
+                    <button id="fcf-translation-table-toggle" type="button" aria-expanded="false" aria-controls="fcf-translation-table-wrap">Show table</button>
                 </div>
-
-                <div id="fcf-translation-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 my-4">
-                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
-                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Latest Revenue</p>
-                        <p id="fcf-trans-stat-rev" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
-                        <p id="fcf-trans-stat-rev-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">--</p>
-                    </div>
-                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
-                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Latest Free Cash Flow</p>
-                        <p id="fcf-trans-stat-fcf" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
-                        <p id="fcf-trans-stat-fcf-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">--</p>
-                    </div>
-                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
-                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Latest FCF Margin</p>
-                        <p id="fcf-trans-stat-margin" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
-                        <p id="fcf-trans-stat-margin-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">100 × FCF / Revenue</p>
-                    </div>
-                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 min-w-0">
-                        <p id="fcf-trans-stat-window-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Window Margin Avg</p>
-                        <p id="fcf-trans-stat-window" class="text-lg font-black text-gray-900 mt-0.5 tabular-nums break-words">--</p>
-                        <p id="fcf-trans-stat-window-meta" class="text-[11px] font-medium text-gray-500 leading-snug break-words">--</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <article data-financial-card="fcf-trans-rev-fcf" class="bg-gray-50/50 border border-gray-200 rounded-xl p-3.5 sm:p-4 flex flex-col min-w-0">
-                        <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <div class="min-w-0">
-                                <h4 class="text-xs sm:text-sm font-bold text-gray-700 uppercase tracking-wider leading-snug">Revenue vs Free Cash Flow</h4>
-                                <p class="text-[11px] text-gray-500">Unit: <span id="fcf-trans-rev-fcf-unit" class="font-semibold text-gray-700">USD ($)</span></p>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <span id="fin-period-fcf-trans-rev-fcf" class="px-2 py-0.5 rounded-md bg-white border border-gray-200 text-[9px] font-black text-gray-500 uppercase tracking-widest">Annual</span>
-                                <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="fcf-trans-rev-fcf" aria-label="Expand Revenue vs Free Cash Flow chart" title="Expand chart">
+                <div class="cash-charts">
+                    <article data-financial-card="fcf-trans-rev-fcf">
+                        <div class="cash-chart-title">
+                            <h4>Revenue and free cash flow</h4>
+                            <span hidden id="fin-period-fcf-trans-rev-fcf"></span>
+                            <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="fcf-trans-rev-fcf" aria-label="Expand Revenue vs Free Cash Flow chart" title="Expand chart">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                                 </button>
-                            </div>
                         </div>
-                        <div id="fcf-trans-rev-fcf" class="w-full h-56 min-w-0"></div>
+                        <div id="fcf-trans-rev-fcf" class="cash-plot"></div>
                     </article>
-
-                    <article data-financial-card="fcf-trans-margin" class="bg-gray-50/50 border border-gray-200 rounded-xl p-3.5 sm:p-4 flex flex-col min-w-0">
-                        <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <div class="min-w-0">
-                                <h4 class="text-xs sm:text-sm font-bold text-gray-700 uppercase tracking-wider leading-snug">FCF Margin</h4>
-                                <p class="text-[11px] text-gray-500">Unit: <span class="font-semibold text-gray-700">% (100 × FCF / Revenue)</span></p>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <span id="fin-period-fcf-trans-margin" class="px-2 py-0.5 rounded-md bg-white border border-gray-200 text-[9px] font-black text-gray-500 uppercase tracking-widest">Annual</span>
-                                <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="fcf-trans-margin" aria-label="Expand FCF Margin chart" title="Expand chart">
+                    <article data-financial-card="fcf-trans-margin">
+                        <div class="cash-chart-title">
+                            <h4>Free cash flow margin</h4>
+                            <span hidden id="fin-period-fcf-trans-margin"></span>
+                            <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="fcf-trans-margin" aria-label="Expand FCF Margin chart" title="Expand chart">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                                 </button>
-                            </div>
                         </div>
-                        <div id="fcf-trans-margin" class="w-full h-56 min-w-0"></div>
+                        <div id="fcf-trans-margin" class="cash-plot"></div>
                     </article>
                 </div>
-
-                <div class="mt-4 pt-3 border-t border-gray-100">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                        <p id="fcf-translation-selected-readout" aria-live="polite" class="text-xs font-semibold text-gray-700">
-                            Select or inspect a reporting period below for exact figures, fiscal dates and units.
-                        </p>
-                        <button id="fcf-translation-table-toggle" type="button" aria-expanded="false" aria-controls="fcf-translation-table-wrap" class="self-start sm:self-auto px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[10px] font-bold uppercase tracking-wider text-gray-600 hover:text-blue-600 hover:border-blue-300 transition whitespace-nowrap">
-                            Expand table
-                        </button>
-                    </div>
-                    <div id="fcf-translation-table-wrap" class="overflow-x-auto max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-white">
-                        <table id="fcf-translation-table" class="fcf-trans-table w-full text-left text-xs border-collapse">
+                <div id="fcf-translation-selected-readout" aria-live="polite" aria-atomic="true">
+                    <strong id="cash-period"></strong>
+                    <span>Revenue <b id="fcf-trans-stat-rev">—</b></span>
+                    <span>Free cash flow <b id="fcf-trans-stat-fcf">—</b></span>
+                    <span>Margin <b id="fcf-trans-stat-margin">—</b></span>
+                </div>
+                <div id="fcf-translation-table-wrap" hidden role="region" aria-label="Cash flow history" tabindex="0">
+                    <table id="fcf-translation-table" class="fcf-trans-table w-full text-left text-xs border-collapse">
                             <caption class="sr-only">Aligned Revenue, Free Cash Flow and FCF Margin values by reporting period and fiscal date</caption>
-                            <thead class="sticky top-0 bg-gray-50 text-[10px] font-black uppercase tracking-wider text-gray-500 border-b border-gray-200">
+                            <thead class="sticky top-0 bg-gray-50 text-xs font-semibold text-gray-500 border-b border-gray-200">
                                 <tr>
-                                    <th scope="col" class="py-2 px-2.5 sm:px-3">Period &amp; Fiscal Date</th>
+                                    <th scope="col" class="py-2 px-2.5 sm:px-3">Period</th>
                                     <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">Revenue (<span id="fcf-trans-col-rev-unit">USD</span>)</th>
                                     <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">FCF (<span id="fcf-trans-col-fcf-unit">USD</span>)</th>
-                                    <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">FCF Margin (%)</th>
+                                    <th scope="col" class="py-2 px-2.5 sm:px-3 text-right">Margin</th>
                                 </tr>
                             </thead>
                             <tbody id="fcf-translation-table-body"></tbody>
                         </table>
-                    </div>
                 </div>
             </section>
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5" id="individual-charts-container"></div>
         </div>
 
         <div id="comparisons" class="scroll-mt-24">
             <div class="mt-10 mb-3 border-b border-gray-200 pb-4 flex items-end justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h3 class="text-2xl font-black">Financial Comparisons</h3>
+                        <h3 class="text-2xl font-black">Annual comparisons</h3>
                         <button type="button" onclick="toggleModal('comparisons-info-modal')" aria-label="Explain Financial Comparisons" title="Explain Financial Comparisons" class="inline-flex h-7 w-7 items-center justify-center rounded-full text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <p class="text-sm text-gray-500 mt-1">Compare profitability, cash conversion and balance-sheet strength across the full annual history already loaded above.</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-md bg-gray-100 border border-gray-200 text-[10px] font-black text-gray-500 uppercase tracking-widest">Annual</span>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <article data-financial-card="comp-rev-net" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
                     <div class="flex items-center justify-between gap-3 mb-2">
-                        <h4 class="text-sm font-bold text-gray-500 uppercase tracking-widest">Revenue vs Net Income</h4>
+                        <h4 class="text-sm font-bold text-gray-500 uppercase tracking-widest">Revenue and net income</h4>
                         <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="comp-rev-net" aria-label="Expand Revenue vs Net Income chart" title="Expand chart"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
                     </div>
                     <div id="comp-rev-net" class="h-56 w-full"></div>
@@ -482,7 +425,7 @@
             </div>
         </div>
 <div id="valuation" class="mt-12 scroll-mt-24">
-            <h3 class="text-2xl font-black mb-6 border-b border-gray-200 pb-4">Advanced Valuation Engine</h3>
+            <h3 class="text-2xl font-black mb-6 border-b border-gray-200 pb-4">Valuation</h3>
             
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-4">
                 
@@ -546,7 +489,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </button>
                 <div class="mb-4 pr-8">
-                    <h3 class="text-lg font-bold text-gray-800">Live DCF Sensitivity Matrix</h3>
+                    <h3 class="text-lg font-bold text-gray-800">DCF sensitivity</h3>
                     <p class="text-xs font-semibold text-gray-500 mt-1">Implied Share Price based on Live DCF Inputs</p>
                 </div>
                 <div id="sensitivity-matrix-container" class="w-full overflow-x-auto">
@@ -605,13 +548,13 @@
         </div>
 
         <div class="mt-10 border-t border-gray-200 pt-8 mb-6">
-            <h2 class="text-2xl font-black text-gray-900">Extra Info</h2>
+            <h2 class="text-2xl font-black text-gray-900">Company research</h2>
         </div>
 
         <div id="extra" class="grid grid-cols-1 xl:grid-cols-2 gap-8 mt-12 mb-12 scroll-mt-24">
             <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
                 <div class="flex justify-between items-center mb-6 border-b pb-4">
-                    <h3 class="text-2xl font-black">Peer Benchmarking</h3>
+                    <h3 class="text-2xl font-black">Peer comparison</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -623,7 +566,7 @@
 
             <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
                 <div class="flex justify-between items-center mb-6 border-b pb-4">
-                    <h3 class="text-2xl font-black">Insider Trading Activity</h3>
+                    <h3 class="text-2xl font-black">Insider trades</h3>
                 </div>
                 <div id="insider-visual"></div>
                 <div class="overflow-x-auto max-h-[350px] overflow-y-auto mt-4">
@@ -738,7 +681,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700 leading-relaxed">
                 <section class="rounded-xl border border-gray-200 p-4">
-                    <h4 class="font-black text-gray-900 mb-1">Revenue vs Net Income</h4>
+                    <h4 class="font-black text-gray-900 mb-1">Revenue and net income</h4>
                     <p>Shows whether earnings are scaling with sales. The footer highlights current net margin and whether margin has expanded or contracted over five years.</p>
                 </section>
                 <section class="rounded-xl border border-gray-200 p-4">
@@ -3655,7 +3598,7 @@
 })();
 
     </script>
-    <script src="sethistock-financial-history.js?v=sw21"></script>
+    <script src="sethistock-financial-history.js?v=compact1"></script>
     <script src="sethiway-history.js?v=stock4h5"></script>
 </body>
 </html>

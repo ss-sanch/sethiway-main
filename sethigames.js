@@ -53,6 +53,7 @@
     let metric = 'revenue';
     let phase = 'choice';
     let pendingCase;
+    let previousRun;
 
     const pounds = value => '£' + Math.round(Math.abs(value)).toLocaleString('en-GB');
     const signed = value => (Math.round(Math.abs(value)) === 0 ? '' : value < 0 ? '−' : '+') + pounds(value);
@@ -102,7 +103,12 @@
         showChart();
         el('choice').hidden = phase !== 'choice';
         el('result').hidden = phase === 'choice';
-        if (phase === 'choice') choose(null);
+        if (phase === 'choice') {
+            el('last-choice').hidden = !previousRun;
+            el('last-choice').textContent = previousRun
+                ? 'Last time you chose ' + previousRun.weights[n] + '% for this quarter.' : '';
+            choose(null);
+        }
     }
 
     function choose(weight) {
@@ -189,8 +195,17 @@
             return [w === 0 ? 'Index only' : w + '% every quarter', pounds(value)];
         });
         list([['Your decisions', pounds(total), 'selected'], ...fixed]);
-        el('summary').textContent = 'Your weights were ' + rounds.map(r => r.weight + '%').join(' → ') +
-            '. Try changing just one decision to isolate its effect.';
+        const path = choices => choices.map(w => w + '%').join(' → ');
+        const current = 'Your weights were ' + path(rounds.map(r => r.weight)) + '.';
+        if (previousRun) {
+            const difference = total - previousRun.total;
+            const comparison = Math.abs(difference) < .5 ? 'You matched your previous result' :
+                'You finished ' + pounds(difference) + (difference > 0 ? ' ahead of' : ' behind') + ' your previous result';
+            el('summary').textContent = current + ' ' + comparison + ' of ' + pounds(previousRun.total) +
+                ' (' + path(previousRun.weights) + ').';
+        } else {
+            el('summary').textContent = current + ' Replay to see what changes when you adjust one decision.';
+        }
         el('next').textContent = 'Replay this case';
         const keys = Object.keys(cases);
         const next = keys[(keys.indexOf(el('scenario').value) + 1) % keys.length];
@@ -200,7 +215,8 @@
         moveTo('resultTitle');
     }
 
-    function reset(key) {
+    function reset(key, replay = false) {
+        previousRun = replay ? {total, weights: rounds.map(r => r.weight)} : null;
         el('scenario').value = key;
         active = cases[key];
         phase = 'choice';
@@ -253,7 +269,7 @@
     };
     el('next').onclick = () => {
         if (phase === 'finished') {
-            reset(el('scenario').value);
+            reset(el('scenario').value, true);
             el('headline').focus({ preventScroll: true });
         } else if (rounds.length === 3) finish();
         else {

@@ -27,8 +27,9 @@
             .macro-mini-chart { height: 165px; }
         }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=2">
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
+    <script defer src="tool-navigation.js"></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
 
@@ -76,16 +77,14 @@
 
     <div class="flex-grow px-4 md:px-6 pt-5 pb-0">
         <!-- DASHBOARD HEADER -->
-        <div class="text-center mb-5">
-            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-gray-900 mb-1">SETHI<span class="text-blue-600">MACRO</span></h1>
-            <p class="text-xs sm:text-sm font-semibold text-gray-400 uppercase tracking-widest mb-2">Global Macroeconomic &amp; Risk Terminal</p>
-            <div class="flex items-center justify-center mb-2">
-                <span id="macro-data-status" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider"></span>
+        <div class="mb-4">
+            <div class="tool-title">
+                <h1>Sethi<span>Macro</span></h1>
+                <span id="macro-data-status" role="status" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border"></span>
             </div>
-
             <div id="global-loader" class="mx-auto flex justify-center items-center py-1.5 px-4 bg-blue-50 border border-blue-100 rounded-full max-w-md transition-all duration-500 mb-3 shadow-sm overflow-hidden">
                 <svg class="animate-spin h-4 w-4 text-blue-600 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                <span id="loading-text" class="text-xs font-bold text-blue-800 tracking-wider uppercase">Initializing Global Terminal...</span>
+                <span id="loading-text" class="text-sm font-semibold text-blue-800">Loading market data…</span>
             </div>
 
             <!-- Sticky navigation provides all five section links on every screen size. -->
@@ -1044,10 +1043,10 @@
                 chip.innerHTML = `${spinner}<span>${detail || "Refreshing live macro data"}</span>`;
                 chip.classList.add("bg-blue-50", "text-blue-700", "border-blue-200");
             } else if (mode === "live") {
-                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Live macro snapshot</span>';
+                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Live data</span>';
                 chip.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
             } else if (mode === "partial") {
-                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400" aria-hidden="true"></span><span>Partial data · cached fallback in use</span>';
+                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400" aria-hidden="true"></span><span>Partial data. Some figures are cached.</span>';
                 chip.classList.add("bg-gray-50", "text-gray-600", "border-gray-200");
             } else {
                 chip.classList.add("hidden");

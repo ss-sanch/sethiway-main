@@ -190,3 +190,60 @@
     .site-header__actions { gap: 6px }
     .site-header__button { padding-inline: 8px; font-size: 12px }
 }
+
+.site-header :is(.site-header__link,.site-header__mobile-link)[aria-current="location"] {
+    color: #1d4ed8;
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
+}
+.site-header :focus-visible, .tool-guide summary:focus-visible, #holding-search:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+.tool-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0 auto 16px;
+}
+.tool-title h1 {
+    margin: 0;
+    font-size: clamp(26px, 2.5vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.05em;
+    line-height: 1.2;
+    color: #101928;
+}
+.tool-title h1 span { color: #2563eb }
+.tool-title h1 .portfolio-name-accent { color: #ac6500 }
+.tool-title #macro-data-status { font-size: 13px; font-weight: 600; line-height: 1.4 }
+.tool-guide { margin: 0 auto 14px; max-width: 900px }
+.tool-guide summary {
+    width: fit-content;
+    margin: 0 auto;
+    font-size: 14px;
+    color: #1d4ed8;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.tool-guide nav { margin-top: 10px }
+.tool-guide nav :is(a,span) { font-size: 13px; line-height: 1.45 }
+.tool-guide nav strong { font-size: 15px }
+#holding-search {
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #101928;
+    background: white;
+}
+#holdings-table tr[hidden], #holding-search[hidden], #holding-count[hidden] { display: none }
+@media(max-width: 600px) {
+    #holding-search { width: 100%; font-size: 16px }
+}
+.tool-title.game-title { margin: 20px auto 6px }

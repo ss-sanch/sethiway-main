@@ -14,7 +14,7 @@
         .loading-card::after { content: ''; position: absolute; z-index: 41; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 3px solid #bfdbfe; border-top-color: #2563eb; border-radius: 9999px; animation: portfolio-spin .8s linear infinite; }
         @keyframes portfolio-spin { to { transform: rotate(360deg); } }
         html { scroll-behavior: smooth; }
-        #performance, #holdings, #portfolio-lab, #decisions, #attribution, #benchmark, #drawdown, #exposure, #fx, #risk, #rebalance, #analytics, #journal, #changes { scroll-margin-top: 8rem; }
+        #performance, #holdings, #portfolio-lab, #decisions, #attribution, #benchmark, #drawdown, #exposure, #fx, #risk, #rebalance, #analytics, #journal, #changes { scroll-margin-top: 80px; }
         .portfolio-lab-panel .section-intro { display: none; }
         .portfolio-lab-panel > section + section { margin-top: 1rem; }
         .portfolio-lab-tab[aria-selected="true"] { background: #111827; color: #fff; border-color: #111827; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
@@ -42,8 +42,9 @@
         .portfolio-identity select { text-align: center; text-align-last: center; }
         .portfolio-identity .identity-label { font-size: .6875rem; letter-spacing: .08em; color: #64748b; }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=2">
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
+    <script defer src="tool-navigation.js"></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
 
@@ -83,11 +84,10 @@
         <div id="loading-progress" aria-label="Loading portfolio data"><div id="loading-progress-bar"></div></div>
 
     <div class="flex-grow">
-        <div class="max-w-[1500px] mx-auto px-5 md:px-8 pt-8 pb-3 text-center">
-            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-gray-900">SETHI<span class="text-yellow-600">PORTFOLIO</span></h1>
-        </div>
-
-        <main class="max-w-[1500px] mx-auto px-5 md:px-8 py-5 space-y-4">
+        <header class="tool-title pt-5">
+            <h1>Sethi<span class="portfolio-name-accent">Portfolio</span></h1>
+        </header>
+        <main class="max-w-[1500px] mx-auto px-5 md:px-8 pb-5 space-y-4">
             <!-- ABOVE-THE-FOLD PORTFOLIO HERO -->
             <div id="performance" class="section-intro">
                 <h2>Performance</h2>
@@ -95,13 +95,7 @@
             <section class="grid grid-cols-1 xl:grid-cols-[360px_minmax(0,1fr)] gap-4 items-stretch">
                 <!-- PORTFOLIO IDENTITY -->
                 <div class="portfolio-identity portfolio-data-card border border-gray-200 rounded-2xl shadow-sm p-4 md:p-5 flex flex-col">
-                    <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
-                        <select aria-label="Select portfolio" class="bg-gray-900 text-white text-sm font-black rounded-lg px-4 py-2 outline-none w-full">
-                            <option>Fundamental Portfolio</option>
-                        </select>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-white border border-gray-200 rounded-full px-2.5 py-1">Public Portfolio</span>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-100 rounded-full px-2.5 py-1">GBP Base Currency</span>
-                    </div>
+                    <p class="text-sm text-gray-600 mb-1">Public portfolio in GBP</p>
                     <h2 id="portfolio-name" class="text-2xl font-black tracking-tight text-gray-900">Fundamental Portfolio</h2>
                     <div class="mt-3">
                         <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Investment objective</p>
@@ -338,8 +332,12 @@
 
                 <div class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                     <div class="p-5 md:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div><p class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-1">Holdings</p><h3 class="text-xl font-black">Position Detail</h3></div>
-                        <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                        <div>
+                            <h3 class="text-xl font-black">Open positions</h3>
+                            <p id="holding-count" class="text-sm text-gray-600" role="status" hidden></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+                            <input id="holding-search" type="search" placeholder="Company or ticker" aria-label="Filter holdings by company or ticker" aria-controls="holdings-table" autocomplete="off" hidden>
                             <span id="holdings-status" class="text-xs text-gray-400">Live market snapshot</span>
                             <a href="sethistock.html?source=portfolio" class="text-xs font-black text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 hover:bg-blue-100 hover:border-blue-200 transition">Research a Stock →</a>
                         </div>
@@ -1421,6 +1419,27 @@
     window.addEventListener('sethiway:member-change', renderPortfolioWatchlist);
     document.addEventListener('DOMContentLoaded', renderPortfolioWatchlist);
 
+    // Search the entire table without changing the portfolio used by the charts or risk tools.
+    const holdingSearch = document.getElementById('holding-search');
+    function filterHoldings() {
+        const rows = document.getElementById('holdings-table').rows;
+        const count = document.getElementById('holding-count');
+        const query = holdingSearch.value.trim().toLowerCase();
+        count.hidden = !query;
+        if (!query) {
+            updateExpandableList('holdings-table', holdingSearch.hidden ? 0 : rows.length);
+            return;
+        }
+        let matches = 0;
+        for (const row of rows) {
+            row.hidden = !row.dataset.holding.includes(query);
+            if (!row.hidden) matches++;
+        }
+        document.getElementById('holdings-table-toggle').hidden = true;
+        count.textContent = matches ? matches + ' of ' + rows.length + ' positions' : 'No matching holdings';
+    }
+    holdingSearch.addEventListener('input', filterHoldings);
+
     function renderHoldings(snapshot) {
         const holdings = snapshot.holdings || [];
         const chartLabels = holdings.map(h => h.symbol);
@@ -1436,14 +1455,20 @@
         document.getElementById('holdings-count').textContent = `${holdings.length} position${holdings.length === 1 ? '' : 's'}`;
         document.getElementById('holdings-table').innerHTML = holdings.length ? holdings.map(h => `
             <tr class="border-t border-gray-100 hover:bg-gray-50/60 transition">
-                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(h.symbol)}&source=portfolio" class="group inline-block" title="Analyse ${h.symbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${h.name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-blue-600 transition">${h.symbol} · ${h.quantity.toLocaleString('en-GB')} units · Analyse in SethiStock</div></a></td>
+                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(h.symbol)}&source=portfolio" class="group inline-block" title="Analyse ${h.symbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${h.name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-xs font-medium text-gray-500 group-hover:text-blue-600 transition">${h.symbol} · ${h.quantity.toLocaleString('en-GB')} units</div></a></td>
                 <td class="px-4 py-4 text-right font-black">${h.weight_pct.toFixed(2)}%</td>
                 <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.average_cost, h.currency)}</td>
                 <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.current_price, h.currency)}</td>
                 <td class="px-4 py-4 text-right font-black ${h.unrealised_return_pct>=0?'text-emerald-600':'text-red-600'}">${fmtPct(h.unrealised_return_pct)}</td>
                 <td class="px-5 py-4 text-right font-black ${h.unrealised_pnl>=0?'text-emerald-600':'text-red-600'}">${fmtMoney(h.unrealised_pnl, snapshot.base_currency)}</td>
             </tr>`).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
-        updateExpandableList('holdings-table', holdings.length);
+        holdingSearch.hidden = !holdings.length;
+        const rows = document.getElementById('holdings-table').rows;
+        holdings.forEach((holding, i) => {
+            rows[i].dataset.holding = ((holding.symbol || '') + ' ' + (holding.name || '')).toLowerCase();
+        });
+        if (!holdings.length) holdingSearch.value = '';
+        filterHoldings();
     }
 
 
@@ -2548,6 +2573,9 @@
                 document.getElementById('portfolio-brief-benchmark').textContent = 'Performance temporarily unavailable.';
                 status.textContent = 'Live data temporarily unavailable · please retry shortly';
                 document.getElementById('performance-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Unable to load live portfolio data.</div>';
+                holdingSearch.hidden = true;
+                document.getElementById('holding-count').hidden = true;
+                document.getElementById('holdings-table-toggle').hidden = true;
                 document.getElementById('holdings-table').innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Unable to load holdings.</td></tr>';
             }
         } finally {

@@ -17,17 +17,13 @@
 .stock-page :is(.stock-grid,.stock-launch) :is(button,summary,a):focus-visible { outline:3px solid #299df5; outline-offset:3px }
 .stock-page #progress-container { height:3px }
 .stock-page #progress-bar { background:var(--blue) }
-/* Use the same centred wordmark, page gutters and header as the other tools. */
-.stock-launch { padding-block:18px 20px }
-.stock-launch h1 {
-    font-size:clamp(32px,4vw,54px); line-height:1.05; font-weight:900;
-    letter-spacing:-.045em; text-align:center; margin-bottom:15px;
-}
-.stock-launch h1 span { color:var(--blue) }
+.stock-launch { padding-block:15px }
 .stock-toolbar {
-    display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);
-    gap:24px; align-items:center; max-width:920px; margin:auto;
+    display:grid; grid-template-columns:auto minmax(355px, min(46%,560px)) minmax(0,1fr);
+    align-items:center; gap:clamp(16px,2vw,30px)
 }
+.stock-toolbar h1 { font-size:28px; line-height:1.1; font-weight:760; letter-spacing:-.052em }
+.stock-toolbar h1 span { color:var(--blue) }
 #search-form {
     width:100%; display:flex; align-items:center; position:relative; gap:10px;
     border-radius:12px; padding:5px 5px 5px 14px; background:white; border:1px solid var(--line);
@@ -40,7 +36,7 @@
 #search-suggestions { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:35; background:white; padding:4px; border-radius:12px; list-style:none; box-shadow:0 10px 26px #06152524; border:1px solid var(--line) }
 #search-suggestions li { display:flex; padding:12px; gap:12px; align-items:center; cursor:pointer; font-size:13px; overflow-wrap:anywhere }
 #search-suggestions li:hover { background:#eff6ff }
-#watchlist-ribbon { min-height:40px; display:flex; align-items:center; gap:14px; min-width:0; justify-content:flex-start; white-space:nowrap }
+#watchlist-ribbon { min-height:40px; display:flex; align-items:center; gap:12px; min-width:0; justify-content:flex-end; white-space:nowrap }
 #watchlist-ribbon>span { font-size:13px; font-weight:650 }
 #watchlist-container { display:flex; height:40px; align-items:center; gap:6px; overflow-x:auto; min-width:0; padding:4px; scrollbar-width:thin }
 #watchlist-container>span { color:var(--quiet); font-size:13px; font-style:normal; white-space:normal }
@@ -61,8 +57,8 @@
 .stock-start a small { color:var(--blue-light); font-size:13px; margin-top:4px }
 .stock-page:has(#dashboard:not(.hidden)) .stock-start,.stock-launch:has(#error-banner:not(.hidden),#loading-bubble:not(.hidden),#search-btn[aria-busy=true]) .stock-start { display:none }
 
-.stock-grid { display:grid; grid-template-columns:minmax(0,1fr) clamp(350px,29vw,430px); gap:20px; align-items:start }
-.quote-panel,.stock-insights { min-width:0; border:1px solid var(--line); border-radius:18px; background:white; box-shadow:0 4px 12px #10274704; padding:24px }
+.stock-grid { display:grid; grid-template-columns:minmax(0,1fr) clamp(350px,29vw,430px); gap:16px; align-items:start }
+.quote-panel,.stock-insights { min-width:0; border:1px solid var(--line); border-radius:15px; background:white; box-shadow:0 2px 5px #10274704; padding:16px 19px }
 .quote-head,.quote-identity,.quote-actions,.quote-readout,.chart-toolbar,.stats-head { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
 .quote-head,.stats-head { justify-content:space-between }
 .quote-identity { min-width:0 }
@@ -78,8 +74,8 @@
 #watchlist-btn { min-width:85px }
 #watchlist-btn[aria-pressed=true] { color:#93500e; background:#fff6db; border-color:#f8e0a1 }
 #stock-watchlist-status { color:#ad3030; font-size:13px }
-.quote-readout { margin:13px 0 18px; line-height:1.2; font-size:16px; font-weight:570 }
-#display-price { font-size:clamp(32px,2.95vw,46px); font-weight:640; letter-spacing:-.05em; overflow-wrap:anywhere; margin-right:4px }
+.quote-readout { margin:5px 0 10px; line-height:1.2; font-size:16px; font-weight:570 }
+#display-price { font-size:clamp(30px,2.5vw,38px); font-weight:640; letter-spacing:-.05em; overflow-wrap:anywhere; margin-right:4px }
 #display-change { font-size:15px; font-weight:580 }
 #display-pct,#period-pct-pill { font-size:13px; font-weight:640; padding:4px 8px; border-radius:6px; box-shadow:none; text-align:center }
 :is(#display-pct,#period-pct-pill).bg-green-500 { color:#007651; background:#ddf8ed }
@@ -87,31 +83,31 @@
 .stock-grid .text-green-600 { color:#007651 }
 .stock-grid .text-red-600 { color:#b02d42 }
 .stock-grid .text-yellow-600 { color:#94590d }
-.chart-toolbar { padding-top:16px; border-top:1px solid #edf0f4; gap:12px }
+.chart-toolbar { padding-top:9px; border-top:1px solid #edf0f4; gap:12px }
 #timeframe-controls,#type-controls,.stats-tabs { display:flex; flex-wrap:wrap; gap:3px; align-items:center; scroll-margin-top:14px }
 #type-controls,.stats-tabs { margin-left:auto; border-radius:9px; background:#f0f4f7; padding:3px }
 .chart-toolbar button,.stats-tabs button { color:var(--quiet); font-size:12px; font-weight:610; line-height:1.3; border-radius:7px; min-height:32px; padding:6px 11px }
 .chart-toolbar button:hover,.stats-tabs button:hover { background:#e9eff4; color:var(--ink) }
 #timeframe-controls button.active { background:var(--blue); color:white }
 #type-controls button.active,.stats-tabs button[aria-selected=true] { background:white; box-shadow:0 1px 4px #1227461a; color:var(--blue-deep) }
-#price-chart { width:100%; height:clamp(280px,24vw,375px); margin-block:14px; min-width:0 }
+#price-chart { width:100%; height:clamp(238px,18.5vw,305px); margin-block:7px; min-width:0 }
 .company-note { border-top:1px solid var(--line); font-size:14px; line-height:1.6 }
-.company-note summary { padding-top:14px; cursor:pointer; font-size:14px; font-weight:600 }
+.company-note summary { padding-top:9px; cursor:pointer; font-size:14px; font-weight:600 }
 #company-summary { padding-top:8px; color:var(--quiet); overflow-wrap:anywhere }
-.stock-insights { padding:21px }
+.stock-insights { padding:15px 18px }
 .stats-head h3 { font-weight:660; line-height:1.35; font-size:20px; letter-spacing:-.035em }
 .stats-head button { border:1px solid #96a8b6; border-radius:50%; color:var(--quiet); font-size:13px; font-weight:600; width:20px; height:20px }
 .stock-insights .stock-score {
-    display:flex; align-items:center; width:100%; gap:10px; padding:12px 14px; margin:14px 0 6px;
-    background:#edf4ff; color:#163978; border:1px solid #dbe8ff; border-radius:12px;
-    font-size:13px; font-weight:650; line-height:1.35; flex-wrap:wrap;
+    display:flex; width:100%; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0;
+    padding:9px 12px; border-radius:9px; color:white; background:var(--night);
+    font-size:13px; font-weight:570; line-height:1.25
 }
-.stock-insights .stock-score:hover { background:#e1ecff }
-.stock-score #sethi-score { color:var(--blue-deep); font-size:21px; margin:0; font-weight:700; letter-spacing:-.035em }
-.stock-score #sethi-score.text-red-500 { color:#b02d42 }
-.stock-score #sethi-score.text-yellow-500 { color:#94590d }
-.stock-score small { margin-left:auto; color:var(--blue-deep); font-size:12px }
-.stats-tabs { flex-wrap:nowrap; margin:9px 0 5px }
+.stock-insights .stock-score:hover { background:#173461 }
+.stock-score #sethi-score { color:#94c4ff; font-size:19px; font-weight:700; margin:0; letter-spacing:-.03em }
+.stock-score #sethi-score.text-red-500 { color:#ffb4b4 }
+.stock-score #sethi-score.text-yellow-500 { color:#fbd594 }
+.stock-score small { margin-left:auto; color:#deebff; font-size:12px }
+.stats-tabs { flex-wrap:nowrap; margin:0 0 5px }
 .stats-tabs button { flex:1; white-space:nowrap; padding-inline:6px }
 /* All three panels contribute to intrinsic height, including when figures wrap.
    Only the active panel is visible, focusable or exposed to assistive technology. */
@@ -119,21 +115,14 @@
 .stats-panel { grid-area:1 / 1; min-width:0; display:grid }
 .stats-panel[inert] { visibility:hidden }
 .stat-rows { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr }
-.stat-rows>div,.stats-events>div>div>div { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; font-size:13px; line-height:1.48; color:var(--quiet) }
+.stat-rows>div,.stats-events>div>div>div { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; font-size:13px; line-height:1.35; color:var(--quiet) }
 .stat-rows>div+div { border-top:1px solid #edf1f5 }
 .stat-rows>div>span:first-child span { color:#637285; font-size:10px }
 .stat-rows>div>span:last-child,.stats-events>div>div>div>span:last-child { text-align:right; font-weight:610; overflow-wrap:anywhere; color:var(--ink); font-size:13px; min-width:0 }
-.stats-events h4 { margin-top:9px; padding:13px 0 4px; border-top:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:650 }
-.stats-events>div>div>div { padding-block:5px }
+.stats-events h4 { margin-top:5px; padding:8px 0 2px; border-top:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:650 }
+.stats-events>div>div>div { padding-block:4px }
 #stat-earn-countdown,#stat-exdiv-countdown { margin-left:6px }
-.stock-page #key-metrics { width:100%; max-width:100%; left:auto; transform:none; margin-top:26px }
-#key-metrics>div:first-child { margin-top:0 }
-#key-metrics>div:first-child h3 { letter-spacing:-.04em; font-weight:680 }
-#key-metrics :is(.financial-period-btn,.financial-window-btn).active { background:var(--blue); border-color:var(--blue) }
-#financial-fcf-translation { box-shadow:none; border:1px solid var(--line) }
-#fcf-translation-heading { font-size:20px; letter-spacing:-.025em; font-weight:650 }
-#fcf-translation-summary>div { background:var(--wash); border-color:var(--line) }
-
+.stock-page #key-metrics { width:100%; max-width:100%; left:auto; transform:none; margin-top:22px }
 /* Keep the overview cards flush without a fixed height or an internal scroll area. */
 @media(min-width:1021px) {
     .stock-grid { align-items:stretch }
@@ -142,25 +131,32 @@
     .stats-detail,.stats-pages { flex:1 0 auto }
 }
 @media(max-width:1250px) {
-    .quote-panel,.stock-insights { padding:18px }
+    .quote-panel,.stock-insights { padding:15px }
     .chart-toolbar button { padding-inline:8px }
     #watchlist-container>span { white-space:normal; font-size:12px }
 }
 @media(max-width:1020px) {
     .stock-grid { grid-template-columns:minmax(0,1fr) }
-    .stock-insights { display:grid; grid-template-columns:1fr 1fr; column-gap:26px; align-content:start }
+    .stock-insights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto auto auto auto 1fr; column-gap:26px; align-content:start }
     .stock-insights .stock-score,.stats-head { grid-column:1/-1 }
-    .stock-insights>.stat-rows { grid-column:1; grid-row:3 }
-    .stats-events { grid-column:1; grid-row:4 }
-    .stats-detail { grid-column:2; grid-row:3/5 }
-    .stock-toolbar { gap:14px }
+    .stats-tabs { grid-column:2; grid-row:3; align-self:start }
+    .stock-insights>.stat-rows { grid-column:1; grid-row:3 / 5 }
+    .stats-events { grid-column:1; grid-row:5 }
+    .stats-detail { grid-column:2; grid-row:4 / 6 }
+    .stock-toolbar { gap:14px; grid-template-columns:auto minmax(275px,1fr) minmax(170px,.75fr) }
     .stock-start>div { grid-template-columns:1fr 1fr }
 }
 @media(max-width:767px) {
     .stock-page { --edge:16px }
     .stock-launch { padding-block:14px 8px }
-    .stock-launch h1 { margin-bottom:12px }
-    .stock-toolbar { grid-template-columns:minmax(0,1fr); gap:5px }
+    .stock-launch h1 { font-size:23px }
+    .stock-toolbar { grid-template-columns:auto minmax(0,1fr); gap:8px 14px }
+    .stock-toolbar #search-form { grid-column:1/-1; grid-row:2 }
+    .stock-toolbar #watchlist-ribbon { min-height:35px; justify-content:flex-end }
+    #watchlist-container { height:35px }
+    #watchlist-container:has(>span:only-child) { display:none }
+    #watchlist-ribbon:has(#watchlist-container>span:only-child) { visibility:hidden }
+    #watchlist-ribbon>span { display:none }
     #search-form { padding-left:10px; gap:7px }
     #ticker-input { font-size:16px }
     #ticker-input::placeholder { font-size:13px }
@@ -171,8 +167,8 @@
     .quote-panel,.stock-insights { padding:15px; border-radius:14px }
     .stock-insights { display:block }
     .stock-start a { font-size:15px; padding:12px }
-    .quote-actions { width:100% }
-    .quote-readout { margin-block:14px }
+    .quote-actions { gap:7px }
+    .quote-readout { margin-block:9px }
     .chart-toolbar { gap:10px }
     #timeframe-controls { display:grid; grid-template-columns:repeat(8,1fr); width:100%; gap:1px }
     #timeframe-controls button { padding:5px 0; font-size:11px }
@@ -186,7 +182,7 @@
     #display-change,#display-pct { font-size:12px }
     .stock-page .site-header__button { padding-inline:8px; font-size:12px }
     .stock-score small { font-size:11px }
-    .stock-insights .stock-score { padding:12px 8px; gap:5px }
+    .stock-insights .stock-score { padding:9px 8px; gap:5px }
     .stock-score #sethi-score { font-size:18px }
     .quote-actions button { font-size:12px }
     .stats-tabs button { font-size:11px }
@@ -200,8 +196,89 @@
 #market-data-status[data-status-mode="price-live-partial"] { color:#894903; background:#fff3d7 }
 #market-data-status[data-status-mode="price-live"] { color:#20589a; background:#eaf3fe }
 
-/* Keep the period badge and expand control together beneath long financial titles. */
-#individual-charts-container .financial-card { min-width:0 }
-#individual-charts-container .financial-card>div:first-child { flex-wrap:wrap; row-gap:4px }
-#individual-charts-container .financial-card>div:first-child>div { flex-wrap:wrap; margin-left:auto }
-#individual-charts-container .financial-card h4 { min-width:0; overflow-wrap:anywhere }
+/* Keyboard and compact chart controls adapted from SW-24. */
+#search-form #search-btn {flex-shrink: 0; cursor: pointer;}
+#search-form #search-btn:focus-visible {outline: 3px solid #1d4ed8; outline-offset: 2px;}
+#error-banner #retry-analysis-btn:focus-visible {outline: 3px solid #991b1b; outline-offset: 2px;}
+#stock-watchlist-status:empty {display: none;}
+#price-chart {scroll-margin-top: 10rem;}
+
+#stock-watchlist-status { margin:0 }
+#timeframe-controls { scroll-margin-top:86px }
+#timeframe-controls button:focus-visible,.quote-actions button:focus-visible { outline:3px solid #2563eb; outline-offset:2px }
+@media(max-width:560px) {
+    .chart-toolbar { gap:7px }
+    #timeframe-controls { grid-template-columns:repeat(8,minmax(0,1fr)); padding:2px; gap:0; background:#f3f5f8; border-radius:9px }
+    #timeframe-controls button { min-height:36px }
+    .chart-toolbar #timeframe-controls button { padding-inline:0 }
+    .quote-actions button { min-height:36px }
+    .stock-grid #price-chart { height:225px }
+    .quote-head { gap:6px }
+}
+@media(max-width:355px) {
+    #timeframe-controls {scroll-margin-top: 5.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; width: 100%; box-sizing: border-box; background-color: #f3f4f6; padding: 0.25rem; border-radius: 0.625rem; border: 1px solid #d1d5db;}
+}
+
+/* Financial history */
+.metrics-heading,.metrics-controls,.cash-heading,.cash-chart-title {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px
+}
+.metrics-heading,.cash-heading { margin:0 0 12px }
+.metrics-heading h3,.cash-heading h3,#comparisons h3,.stock-page #valuation>h3 {
+    color:var(--ink); font-size:22px; letter-spacing:-.032em; font-weight:690; margin:0; line-height:1.35
+}
+#financial-history-status { font-size:13px; line-height:1.45; margin:2px 0 0; color:var(--quiet); text-align:left }
+#financial-history-status.text-red-600 { color:#b02d42 }
+.metrics-controls { max-width:100%; gap:7px }
+.metrics-controls>div { display:flex; align-items:stretch; padding:3px; border-radius:9px; background:#eaf0f6; border:0; gap:1px }
+.metrics-controls :is(.financial-period-btn,.financial-window-btn) {
+    color:var(--quiet); border:0; font:600 13px/1.3 var(--type); margin:0; background:transparent;
+    border-radius:7px; padding:7px 11px; cursor:pointer
+}
+.metrics-controls :is(.financial-period-btn,.financial-window-btn):hover { background:#dde8f7 }
+.metrics-controls :is(.financial-period-btn,.financial-window-btn).active { background:var(--blue); color:white }
+#individual-charts-container,.cash-charts { display:grid; gap:14px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+#individual-charts-container .financial-card,.cash-charts>article,#comparisons [data-financial-card] {
+    border-radius:14px; background:white; border:1px solid var(--line); padding:14px;
+    min-width:0; box-sizing:border-box; box-shadow:0 2px 4px #10274704
+}
+#individual-charts-container .financial-card { display:flex; flex-direction:column; min-height:300px; height:auto }
+#individual-charts-container .financial-card>div:first-child,.cash-chart-title { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; flex-wrap:wrap }
+#individual-charts-container .financial-card>div:first-child>div { display:flex; align-items:center; gap:5px; margin-left:auto; flex-wrap:wrap }
+#individual-charts-container .financial-card>[id^="ind-"] { width:100%; height:184px; flex:auto; min-height:156px }
+#individual-charts-container .financial-card [id^="fin-label-"] { font-weight:500; color:var(--quiet); text-transform:none; font-size:12px; letter-spacing:0; white-space:normal; line-height:1.3; margin:0 0 4px }
+#individual-charts-container .financial-card [id^="fin-stat-"] { margin:0; white-space:normal; font-size:13px; line-height:1.35; overflow-wrap:anywhere }
+#individual-charts-container .financial-card>div:last-child { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:6px; padding-top:10px; border-top:1px solid #edf1f5; text-align:center }
+#individual-charts-container :is(h4,[id^="fin-period-"]),.cash-chart-title h4,#comparisons article h4 {
+    margin:0; text-transform:none; font-size:15px; font-weight:650; letter-spacing:-.015em; color:var(--ink); line-height:1.4; overflow-wrap:anywhere
+}
+#individual-charts-container [id^="fin-period-"] { font-size:12px; font-weight:500 }
+#key-metrics [hidden] { display:none !important }
+#key-metrics .financial-expand-btn { width:29px; height:29px; border:1px solid var(--line); background:white; color:#486180; border-radius:7px; cursor:pointer; display:inline-grid; place-items:center }
+#key-metrics .financial-expand-btn svg { width:15px; height:15px }
+#key-metrics button:focus-visible { outline:3px solid #7aabff; outline-offset:2px }
+#key-metrics .financial-expand-btn:hover,#fcf-translation-table-toggle:hover { background:#edf4ff; color:var(--blue-deep) }
+#financial-fcf-translation { margin-top:26px; scroll-margin-top:80px; min-width:0 }
+.cash-charts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.cash-plot { width:100%; height:230px; min-width:0 }
+#fcf-translation-selected-readout { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px 24px; padding:14px 2px; color:var(--quiet); font-size:14px }
+#fcf-translation-selected-readout :is(b,strong) { color:var(--ink); font-weight:650 }
+#fcf-translation-selected-readout b { margin-left:5px }
+#fcf-translation-selected-readout b.negative { color:#ac2c3f }
+#fcf-translation-table-toggle { font:600 13px var(--type); padding:8px 13px; background:white; color:var(--blue-deep); border:1px solid var(--line); border-radius:9px; cursor:pointer }
+#fcf-translation-table-wrap { overflow:auto; max-height:410px; background:white; border:1px solid var(--line); border-radius:12px }
+#fcf-translation-table { min-width:535px; width:100%; font-size:13px; text-align:left }
+#fcf-translation-table th { letter-spacing:0 }
+#fcf-translation-table :is(th,td) { padding:10px 13px }
+@media(max-width:1260px) { #individual-charts-container { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:985px) { #individual-charts-container { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:880px) { .metrics-controls { justify-content:start } }
+@media(max-width:730px) {
+    .cash-charts,#individual-charts-container { grid-template-columns:minmax(0,1fr) }
+    .metrics-controls { width:100% }
+    .metrics-controls>div { flex:auto }
+    .metrics-controls button:is(.financial-period-btn,.financial-window-btn) { flex:1; padding:8px 5px }
+    #fcf-translation-selected-readout { display:grid; gap:5px }
+    #fcf-translation-selected-readout span { display:flex; justify-content:space-between }
+    .cash-plot { height:210px }
+}

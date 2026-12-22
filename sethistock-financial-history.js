@@ -421,7 +421,7 @@
                 : tone === 'loading'
                     ? 'text-blue-600'
                     : 'text-gray-400';
-        element.className = `text-[11px] font-bold uppercase tracking-widest mt-2 text-right ${toneClass}`;
+        element.className = toneClass;
     }
 
     function setQualityAlert(view) {
@@ -442,25 +442,23 @@
             button.classList.toggle('active', active);
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        const comparisonLabel = document.getElementById('comparison-period-label');
-        if (comparisonLabel) comparisonLabel.textContent = humanPeriod(period);
     }
 
     function historyDescriptor(view) {
         if (!view) return 'Historical fundamentals unavailable';
-        if (view.sourceType !== 'sec') return 'Legacy annual fallback';
+        if (view.sourceType !== 'sec') return 'Annual figures';
         const points = view.metricPoints?.revenue?.length
             ? view.metricPoints.revenue
             : (view.metricPoints?.fcf || []);
         if (!points.length) {
-            if (!view.dates?.length) return `SEC EDGAR · ${humanPeriod(view.period)}`;
+            if (!view.dates?.length) return 'SEC filings';
             const firstDate = view.labels?.[0] || view.dates[0];
             const lastDate = view.labels?.[view.labels.length - 1] || view.dates[view.dates.length - 1];
-            return `SEC EDGAR · ${firstDate}–${lastDate} · ${view.dates.length} ${humanPeriod(view.period).toLowerCase()} periods`;
+            return `SEC filings, ${firstDate}–${lastDate}`;
         }
         const first = points[0]?.label || points[0]?.end;
         const last = points[points.length - 1]?.label || points[points.length - 1]?.end;
-        return `SEC EDGAR · ${first}–${last} · ${points.length} ${humanPeriod(view.period).toLowerCase()} periods`;
+        return `SEC filings, ${first}–${last}`;
     }
 
     function validMetricPoints(view, key) {
@@ -710,8 +708,8 @@
     }
 
     function closeExpandedChart() {
-        const modal = document.getElementById('financial-chart-modal');
-        const plot = document.getElementById('financial-expanded-plot');
+        const modal = document.querySelector('#financial-chart-modal');
+        const plot = document.querySelector('#financial-expanded-plot');
         if (plot && typeof Plotly !== 'undefined') {
             try { Plotly.purge(plot); } catch (_) {}
         }
@@ -725,8 +723,10 @@
     }
 
     function renderExpandedPlot(chartId) {
+        // A user may close or replace the dialog while the first layout is queued.
+        if (!chartId || chartId !== expandedChartId) return;
         const source = document.getElementById(chartId);
-        const target = document.getElementById('financial-expanded-plot');
+        const target = document.querySelector('#financial-expanded-plot');
         if (!source || !target) return;
 
         if (!Array.isArray(source.data) || source.data.length === 0) {
@@ -736,7 +736,7 @@
 
         const traces = source.data.map(trace => {
             const clone = { ...trace };
-            if (clone.type === 'bar' && Array.isArray(clone.text) && clone.text.length) {
+            if (clone.type === 'bar' && Array.isArray(clone.text) && clone.text.length && clone.text.length * source.data.length * 54 < target.clientWidth - 88) {
                 clone.textposition = 'outside';
                 clone.textfont = { ...(clone.textfont || {}), color: '#334155', size: 11 };
                 clone.cliponaxis = false;
@@ -771,7 +771,9 @@
             return;
         }
         Plotly.react(target, traces, layout, { displayModeBar: false, responsive: true });
-        requestAnimationFrame(() => Plotly.Plots?.resize(target));
+        requestAnimationFrame(() => {
+            if (target.isConnected) Plotly.Plots?.resize(target)?.catch(() => {});
+        });
     }
 
     function toggleExpandedChart(chartId, triggerEl = null) {
@@ -790,7 +792,7 @@
         document.body.classList.add('modal-active');
 
         const title = card.querySelector('h4')?.textContent?.trim() || 'Financial Metric';
-        const badge = document.getElementById(`fin-period-${chartId}`)?.textContent?.trim() || '';
+        const badge = card.querySelector('[id^="fin-period-"]')?.textContent?.trim() || '';
         const modal = document.createElement('div');
         modal.id = 'financial-chart-modal';
         modal.style.position = 'fixed';
@@ -799,20 +801,21 @@
         modal.style.display = 'flex';
         modal.style.alignItems = 'center';
         modal.style.justifyContent = 'center';
-        modal.style.padding = '36px';
+        modal.style.padding = 'clamp(8px, 3vw, 36px)';
+        modal.style.boxSizing = 'border-box';
 
         const earnings = chartId === 'ind-earnings';
         modal.innerHTML = `
             <button id="financial-modal-backdrop" type="button" aria-label="Close expanded chart" style="position:absolute;inset:0;border:0;background:rgba(15,23,42,.48);cursor:default;"></button>
-            <section role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" style="position:relative;z-index:1;width:min(1040px,calc(100vw - 72px));height:min(660px,calc(100vh - 96px));background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.22);display:flex;flex-direction:column;overflow:hidden;">
-                <header style="height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #eef2f7;background:#fff;">
+            <section role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" style="position:relative;z-index:1;width:min(1040px,100%);height:min(660px,100%);min-width:0;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.22);display:flex;flex-direction:column;overflow:hidden;">
+                <header style="height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px;border-bottom:1px solid #eef2f7;background:#fff;">
                     <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                        <h3 style="margin:0;color:#334155;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</h3>
-                        ${badge ? `<span style="padding:4px 8px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;">${escapeHtml(badge)}</span>` : ''}
+                        <h3 style="margin:0;color:#334155;font-size:16px;font-weight:650;line-height:1.25;">${escapeHtml(title)}</h3>
+                        ${badge ? `<span style="padding:4px 8px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;color:#94a3b8;font-size:12px;font-weight:600;">${escapeHtml(badge)}</span>` : ''}
                     </div>
-                    <button id="financial-modal-close" type="button" aria-label="Close expanded chart" style="width:34px;height:34px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#64748b;font-size:20px;line-height:1;cursor:pointer;">×</button>
+                    <button id="financial-modal-close" type="button" aria-label="Close expanded chart" style="flex-shrink:0;width:34px;height:34px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#64748b;font-size:20px;line-height:1;cursor:pointer;">×</button>
                 </header>
-                <div style="flex:1;min-height:0;padding:16px 18px ${earnings ? '8px' : '18px'};background:#fff;display:flex;flex-direction:column;">
+                <div style="flex:1;min-height:0;padding:16px clamp(4px,1.5vw,18px) ${earnings ? '8px' : '18px'};background:#fff;display:flex;flex-direction:column;">
                     <div id="financial-expanded-plot" style="width:100%;${earnings ? 'height:300px;flex:0 0 300px;' : 'height:100%;flex:1;min-height:0;'}"></div>
                     ${earnings ? '<div id="financial-expanded-detail" style="flex:1;min-height:0;overflow:auto;padding:6px 8px 0;"></div>' : ''}
                 </div>
@@ -832,7 +835,9 @@
         }
 
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => renderExpandedPlot(chartId));
+            if (modal.isConnected) requestAnimationFrame(() => {
+                if (modal.isConnected) renderExpandedPlot(chartId);
+            });
         });
     }
 
@@ -895,7 +900,7 @@
                         <div class="flex items-center justify-between gap-3 mb-1">
                             <h4 class="text-sm font-bold text-gray-500 uppercase tracking-widest">${card.title}</h4>
                             <div class="flex items-center gap-2">
-                                ${card.id === 'ind-rev' ? `<button id="financial-segment-button" type="button" class="financial-segment-btn hidden items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 text-[9px] font-black text-blue-700 uppercase tracking-wider hover:bg-blue-100 hover:border-blue-300 transition whitespace-nowrap" title="Open company revenue segments and operating drivers">By Segment <span aria-hidden="true">→</span></button>` : ''}
+                                ${card.id === 'ind-rev' ? `<button id="financial-segment-button" type="button" class="financial-segment-btn hidden items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition whitespace-nowrap" title="Open company revenue segments and operating drivers">By segment <span aria-hidden="true">→</span></button>` : ''}
                                 <span id="fin-period-${card.id}" class="px-2 py-1 rounded-md bg-gray-50 border border-gray-100 text-[9px] font-black text-gray-400 uppercase tracking-widest">${initialBadge}</span>
                                 <button type="button" class="financial-expand-btn inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition" data-chart-id="${card.id}" aria-label="Expand ${card.title} chart" title="Expand chart">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -919,6 +924,7 @@
         cards.forEach(card => {
             const badge = document.getElementById(`fin-period-${card.id}`);
             if (badge) {
+                badge.hidden = !(view?.period === 'ttm' && ['cash', 'debt', 'shares'].includes(card.key));
                 if (card.mode === 'valuation') badge.textContent = 'TTM';
                 else if (card.mode === 'earnings') badge.textContent = 'Events';
                 else badge.textContent = view?.period === 'ttm' && ['cash', 'debt', 'shares'].includes(card.key)
@@ -944,6 +950,7 @@
         if (typeof Plotly !== 'undefined' && (element.classList.contains('js-plotly-plot') || element._fullLayout)) {
             try { Plotly.purge(element); } catch (_) {}
         }
+        if (element.dataset) delete element.dataset.fcfClickBound;
         element.innerHTML = `<div data-financial-placeholder="1" class="flex h-full items-center justify-center text-gray-400 font-bold text-sm text-center px-5">${message}</div>`;
     }
 
@@ -995,7 +1002,8 @@
                 showgrid: true,
                 gridcolor: '#f1f5f9',
                 zerolinecolor: '#e2e8f0',
-                tickformat: '~s',
+                exponentformat: 'B',
+                showexponent: 'all',
                 tickfont: { color: '#64748b', size: 10 },
                 automargin: true
             },
@@ -1039,15 +1047,19 @@
         if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') return emptyChart(id, 'Chart unavailable');
         if (!preparePlotContainer(id)) return;
         const layout = chartLayout(view, false);
+        if (trace.type === 'bar') {
+            layout.xaxis.type = 'category';
+            layout.xaxis.nticks = 6;
+        }
         if (RATIO_KEYS.has(key)) layout.yaxis.tickformat = '.1f';
         Plotly.react(id, [trace], layout, { displayModeBar: false, responsive: true });
     }
 
     function drawMargins(view) {
         const specs = [
-            ['gross_margin', 'Gross (%)', '#8b5cf6'],
-            ['op_margin', 'Operating (%)', '#22c55e'],
-            ['net_margin', 'Net (%)', '#3b82f6']
+            ['gross_margin', 'Gross', '#8b5cf6'],
+            ['op_margin', 'Operating', '#22c55e'],
+            ['net_margin', 'Net', '#3b82f6']
         ];
         const traces = specs
             .map(([key, name, colour]) => traceForMetric(view, key, name, colour, { forceLine: true }))
@@ -1058,6 +1070,14 @@
         const layout = chartLayout(view, true);
         layout.yaxis.tickformat = '.1f';
         layout.yaxis.ticksuffix = '%';
+        if (view.period === 'annual') {
+            // Label a reporting year once even if Plotly chooses several ticks per year.
+            const dates = traces.flatMap(trace => trace.x).sort();
+            const byYear = new Map(dates.map(date => [String(date).slice(0, 4), date]));
+            const step = Math.max(1, Math.ceil(byYear.size / 5));
+            layout.xaxis.tickmode = 'array';
+            layout.xaxis.tickvals = [...byYear.values()].filter((_, i) => (byYear.size - i - 1) % step === 0);
+        }
         Plotly.react('ind-margins', traces, layout, { displayModeBar: false, responsive: true });
     }
 
@@ -1170,7 +1190,7 @@
     }
 
     function comparisonFooterItem(label, value, tone = 'text-gray-900') {
-        return `<div><p class="text-[9px] font-black uppercase tracking-wider text-gray-400">${label}</p><p class="mt-1 text-sm font-black ${tone}">${value}</p></div>`;
+        return `<div><p class="text-xs font-medium text-gray-500">${label}</p><p class="mt-1 text-sm font-black ${tone}">${value}</p></div>`;
     }
 
     function renderComparisonFooter(view, id) {
@@ -1768,19 +1788,23 @@
         };
     }
 
-    function formatSelectedRowReadout(row) {
-        if (!row) return 'Select or inspect a reporting period below for exact figures, fiscal dates and units.';
-        const revText = row.revenue === null
-            ? 'Missing'
-            : `${formatCurrencyAmount(row.revenue, row.revenueUnit)} (${row.revenueUnit})`;
-        const fcfText = row.fcf === null
-            ? 'Missing'
-            : `${formatCurrencyAmount(row.fcf, row.fcfUnit)} (${row.fcfUnit})`;
-        const marginText = row.margin.available
-            ? formatFcfMargin(row.margin.marginPct)
-            : row.margin.reasonLabel;
-        const dateNote = row.hasExactDate ? `fiscal date ${row.end}` : `period ${row.label}`;
-        return `${row.label} (${dateNote}): Revenue ${revText} · Free Cash Flow ${fcfText} · FCF Margin ${marginText}`;
+    function renderCashReadout(row) {
+        const period = document.getElementById('cash-period');
+        if (!period) return;
+        const title = row?.hasExactDate && row.label !== row.end
+            ? new Date(row.end + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
+            : row?.label;
+        period.textContent = title || 'No data';
+        const rev = document.getElementById('fcf-trans-stat-rev');
+        const cash = document.getElementById('fcf-trans-stat-fcf');
+        const margin = document.getElementById('fcf-trans-stat-margin');
+        rev.textContent = row && row.revenue !== null ? formatCurrencyAmount(row.revenue, row.revenueUnit) : '—';
+        cash.textContent = row && row.fcf !== null ? formatCurrencyAmount(row.fcf, row.fcfUnit) : '—';
+        margin.textContent = row?.margin.available ? formatFcfMargin(row.margin.marginPct) : 'Unavailable';
+        margin.title = row?.margin.available ? 'Free cash flow as a percentage of revenue' : row?.margin.reasonLabel || '';
+        for (const [element, value] of [[rev, row?.revenue], [cash, row?.fcf], [margin, row?.margin.marginPct]]) {
+            element.classList.toggle('negative', value < 0);
+        }
     }
 
     function selectFcfTranslationRow(rowKey) {
@@ -1789,8 +1813,7 @@
         const match = model.rows.find(row => row.key === rowKey) || model.rows[model.rows.length - 1];
         selectedTranslationKey = match?.key || null;
 
-        const readout = document.getElementById('fcf-translation-selected-readout');
-        if (readout) readout.textContent = formatSelectedRowReadout(match);
+        renderCashReadout(match);
 
         document.querySelectorAll('#fcf-translation-table-body .fcf-trans-row').forEach(tr => {
             const active = tr.dataset.fcfRowKey === selectedTranslationKey;
@@ -1809,9 +1832,8 @@
                 const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
                 const next = !expanded;
                 toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
-                toggleBtn.textContent = next ? 'Compact table' : 'Expand table';
-                tableWrap.classList.toggle('max-h-48', !next);
-                tableWrap.classList.toggle('overflow-y-auto', !next);
+                toggleBtn.textContent = next ? 'Hide table' : 'Show table';
+                tableWrap.hidden = !next;
             });
         }
 
@@ -1849,7 +1871,7 @@
                     x: rows.map(row => row.categoryLabel),
                     y: rows.map(row => row.revenue),
                     type: 'bar',
-                    name: `Revenue (${revUnitLabel})`,
+                    name: model.sharedUnit ? 'Revenue' : `Revenue (${revUnitLabel})`,
                     marker: { color: '#2563eb', line: { width: 0 } },
                     text: rows.map(row => row.revenue === null ? 'Missing' : formatCurrencyAmount(row.revenue, row.revenueUnit)),
                     textposition: 'none',
@@ -1861,7 +1883,7 @@
                     x: rows.map(row => row.categoryLabel),
                     y: rows.map(row => row.fcf),
                     type: 'bar',
-                    name: `Free Cash Flow (${fcfUnitLabel})`,
+                    name: model.sharedUnit ? 'Free cash flow' : `Free cash flow (${fcfUnitLabel})`,
                     marker: {
                         color: rows.map(row => row.fcf !== null && row.fcf < 0 ? '#dc2626' : '#059669'),
                         line: { width: 0 }
@@ -1889,12 +1911,13 @@
                 zeroline: true,
                 zerolinecolor: '#64748b',
                 zerolinewidth: 1.5,
-                tickformat: '~s',
-                title: { text: model.sharedUnit || `${revUnitLabel} / ${fcfUnitLabel}`, font: { size: 10, color: '#64748b' } },
+                exponentformat: 'B',
+                showexponent: 'all',
+                tickprefix: model.sharedUnit ? currencyPrefixForUnit(model.sharedUnit) : '',
                 tickfont: { color: '#64748b', size: 10 },
                 automargin: true
             };
-            layout.legend = { orientation: 'h', xanchor: 'center', x: 0.5, y: -0.24, font: { size: 10 } };
+            layout.legend = { orientation: 'h', xanchor: 'center', x: 0.5, y: -0.18, font: { size: 11 } };
             const revFcfPlot = document.getElementById(revFcfId);
             if (typeof Plotly !== 'undefined' && typeof Plotly.react === 'function') {
                 Plotly.react(revFcfId, traces, layout, { displayModeBar: false, responsive: true });
@@ -1974,7 +1997,6 @@
                 zerolinewidth: 1.5,
                 tickformat: '.1f',
                 ticksuffix: '%',
-                title: { text: 'FCF Margin (%)', font: { size: 10, color: '#64748b' } },
                 tickfont: { color: '#64748b', size: 10 },
                 automargin: true
             };
@@ -2004,18 +2026,6 @@
         latestTranslationModel = model;
 
         const periodText = humanPeriod(model.period);
-        const windowText = windowValue === 'max' ? 'MAX' : `${windowValue}Y`;
-        const periodBadge = document.getElementById('fcf-translation-period-badge');
-        if (periodBadge) periodBadge.textContent = `${periodText} · ${windowText}`;
-
-        const unitText = model.sharedUnit
-            ? `${model.sharedUnit} (${currencyPrefixForUnit(model.sharedUnit).trim()})`
-            : `${model.revenueUnit} / ${model.fcfUnit}`;
-        const unitsBadge = document.getElementById('fcf-translation-units-badge');
-        if (unitsBadge) unitsBadge.textContent = `${unitText} · Margin (%)`;
-
-        const revFcfUnitEl = document.getElementById('fcf-trans-rev-fcf-unit');
-        if (revFcfUnitEl) revFcfUnitEl.textContent = unitText;
         const colRevUnit = document.getElementById('fcf-trans-col-rev-unit');
         if (colRevUnit) colRevUnit.textContent = model.revenueUnit;
         const colFcfUnit = document.getElementById('fcf-trans-col-fcf-unit');
@@ -2025,97 +2035,6 @@
             const badge = document.getElementById(`fin-period-${chartId}`);
             if (badge) badge.textContent = periodText;
         });
-
-        const verdictEl = document.getElementById('fcf-translation-verdict');
-        if (verdictEl) {
-            verdictEl.textContent = model.summary.verdictText;
-            const toneStyles = {
-                positive: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-                warning: 'border-amber-200 bg-amber-50 text-amber-800',
-                negative: 'border-red-200 bg-red-50 text-red-700',
-                neutral: 'border-slate-200 bg-slate-50 text-slate-700'
-            };
-            verdictEl.className = `inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold ${toneStyles[model.summary.verdictTone] || toneStyles.neutral}`;
-        }
-
-        const latest = model.summary.latest;
-        const latestMeta = latest
-            ? (latest.hasExactDate && latest.label !== latest.end ? `${latest.label} · ${latest.end}` : latest.label)
-            : 'No period available';
-
-        const revEl = document.getElementById('fcf-trans-stat-rev');
-        const revMetaEl = document.getElementById('fcf-trans-stat-rev-meta');
-        if (revEl) {
-            revEl.textContent = latest ? formatCurrencyAmount(latest.revenue, latest.revenueUnit) : 'N/A';
-            revEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${latest?.revenue === null ? 'text-gray-400' : (latest?.revenue < 0 ? 'text-red-600' : 'text-gray-900')}`;
-        }
-        if (revMetaEl) {
-            if (!latest) {
-                revMetaEl.textContent = 'No period available';
-            } else if (latest.revenue === null && model.summary.latestReportedRev) {
-                const priorRev = model.summary.latestReportedRev;
-                revMetaEl.textContent = `${latestMeta} (${model.revenueUnit}) · latest reported ${formatCurrencyAmount(priorRev.revenue, model.revenueUnit)} (${priorRev.fiscalDateDisplay})`;
-            } else {
-                revMetaEl.textContent = `${latestMeta} (${model.revenueUnit})`;
-            }
-        }
-
-        const fcfEl = document.getElementById('fcf-trans-stat-fcf');
-        const fcfMetaEl = document.getElementById('fcf-trans-stat-fcf-meta');
-        if (fcfEl) {
-            fcfEl.textContent = latest ? formatCurrencyAmount(latest.fcf, latest.fcfUnit) : 'N/A';
-            fcfEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${
-                latest?.fcf === null
-                    ? 'text-gray-400'
-                    : latest?.fcf < 0
-                        ? 'text-red-600'
-                        : latest?.fcf > 0
-                            ? 'text-emerald-700'
-                            : 'text-gray-700'
-            }`;
-        }
-        if (fcfMetaEl) {
-            if (!latest) {
-                fcfMetaEl.textContent = 'No period available';
-            } else if (latest.fcf === null && model.summary.latestReportedFcf) {
-                const priorFcf = model.summary.latestReportedFcf;
-                fcfMetaEl.textContent = `${latestMeta} (${model.fcfUnit}) · latest reported ${formatCurrencyAmount(priorFcf.fcf, model.fcfUnit)} (${priorFcf.fiscalDateDisplay})`;
-            } else {
-                fcfMetaEl.textContent = `${latestMeta} (${model.fcfUnit})`;
-            }
-        }
-
-        const marginEl = document.getElementById('fcf-trans-stat-margin');
-        const marginMetaEl = document.getElementById('fcf-trans-stat-margin-meta');
-        if (marginEl) {
-            marginEl.textContent = latest
-                ? (latest.margin.available ? formatFcfMargin(latest.margin.marginPct) : 'Unavailable')
-                : 'N/A';
-            marginEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${
-                !latest
-                    ? 'text-gray-400'
-                    : !latest.margin.available
-                        ? 'text-amber-700'
-                        : latest.margin.marginPct < 0
-                            ? 'text-red-600'
-                            : 'text-emerald-700'
-            }`;
-        }
-        if (marginMetaEl) {
-            marginMetaEl.textContent = latest
-                ? (latest.margin.available ? `${latestMeta} · 100 × FCF / Revenue` : `${latestMeta} · ${latest.margin.reasonLabel}`)
-                : '100 × FCF / Revenue';
-        }
-
-        const winLabelEl = document.getElementById('fcf-trans-stat-window-label');
-        const winEl = document.getElementById('fcf-trans-stat-window');
-        const winMetaEl = document.getElementById('fcf-trans-stat-window-meta');
-        if (winLabelEl) winLabelEl.textContent = model.summary.windowStatLabel;
-        if (winEl) {
-            winEl.textContent = model.summary.windowStatValue;
-            winEl.className = `text-lg font-black mt-0.5 tabular-nums break-words ${model.summary.windowStatTone}`;
-        }
-        if (winMetaEl) winMetaEl.textContent = model.summary.windowStatMeta;
 
         drawFcfTranslationCharts(view, model);
 
@@ -2161,8 +2080,7 @@
             selectFcfTranslationRow(keptKey);
         } else {
             selectedTranslationKey = null;
-            const readout = document.getElementById('fcf-translation-selected-readout');
-            if (readout) readout.textContent = 'No aligned revenue or free cash flow periods in this window.';
+            renderCashReadout(null);
         }
 
         if (expandedChartId === 'fcf-trans-rev-fcf' || expandedChartId === 'fcf-trans-margin') {
@@ -2203,23 +2121,13 @@
         drawHistoricalPE();
         drawEarningsSurprise();
 
-        drawComparison(view, 'comp-rev-net',
-            { key: 'revenue', name: 'Revenue', colour: '#94a3b8' },
-            { key: 'net', name: 'Net Income', colour: '#3b82f6' });
-        drawComparison(view, 'comp-cash-debt',
-            { key: 'cash', name: 'Cash', colour: '#0ea5e9' },
-            { key: 'debt', name: 'Debt', colour: '#f97316' });
-        drawComparison(view, 'comp-fcf-ocf',
-            { key: 'ocf', name: 'Operating CF', colour: '#10b981' },
-            { key: 'fcf', name: 'Free Cash Flow', colour: '#059669' });
-        drawComparison(view, 'comp-ocf-capex',
-            { key: 'ocf', name: 'Operating CF', colour: '#10b981' },
-            { key: 'capex', name: 'CapEx', colour: '#ef4444' });
+        // Comparisons align annual reports. Keep them available when the cards switch period.
+        if (view.period === 'annual') comparisonView = view;
+        renderFinancialComparisons(comparisonView);
     }
 
     function renderView(view, statusTone = 'success', statusOverride = null) {
         displayedView = view;
-        if (view.period === 'annual') comparisonView = view;
         desiredPeriod = view.period || 'annual';
         state.financialPeriod = desiredPeriod;
         syncPeriodControls(desiredPeriod);
@@ -2334,6 +2242,14 @@
         selectedTranslationKey = null;
         latestTranslationModel = null;
         closeExpandedChart();
+        const table = document.querySelector('#fcf-translation-table-wrap');
+        const toggle = document.querySelector('#fcf-translation-table-toggle');
+        if (table && toggle) {
+            table.hidden = true;
+            table.scrollTop = 0;
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.textContent = 'Show table';
+        }
         financialTicker = ticker;
         const supplementaryTicker = canonicalSupplementaryTicker(ticker);
         researchData = fastResearchCache.get(supplementaryTicker) || null;

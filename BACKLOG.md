@@ -16,11 +16,13 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
-| ChatGPT | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
+| ChatGPT implementation | SW-46 only · 02:00 UK daily until submitted or blocked | Starter at a3079e0 is not evidence. Games-specific files, isolated tests and PROGRESS.md only. No shared edits. |
+| Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
+| ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
 
 Each run reads the current AGENTS.md and DESIGN.md from this management branch. Use the branch prefix to determine the sole owner. Skip any item marked HOLD, including its original pinned base, until the coordinator records a reviewed replacement base and removes the hold. A suggestion or a reserved branch does not indicate a running agent. Review results supersede dated snapshots above.
 
-## Ready for Gemini
+## Antigravity queue · gemini/ outputs only
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
 Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 through SW-49 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent. Keep production data, credentials and management files untouched. For dependent features, use isolated fixtures and document interfaces until dependencies are reviewed. Record blockers once. For performance tests label simulated timings clearly.
 
@@ -154,11 +156,13 @@ HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update
 
 ### More SethiGames
 
-SW-46 | output gemini/sw-46-games-library | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+ChatGPT only. Antigravity must skip this task.
+
+SW-46 | output chatgpt/sw-46-games-library | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
 Keep Market Replay and add a compact game selector. Prototype two original short games, a chart direction challenge and a company fundamentals quiz. Use labelled fictional data, keyboard controls, clear outcomes and replay. Keep answers hidden until submission. Define a shared round result for later scoring.
 
-[Submission 46](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-46-games-library/PROGRESS.md)
+[Submission 46](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-46-games-library/PROGRESS.md)
 
 ### Daily streak
 
@@ -220,6 +224,9 @@ Use the [starter instructions](https://github.com/ss-sanch/sethiway-main/blob/ki
 SW-06 | gemini/sw-06-visual at 5bfca79f25145d70bc9b179f02ebec651f825d1d | base 6d9b52ea2b6156798438d7affc75abfe089cb558. Resume only after real styling and chart assets become available.
 
 ## Handover
+
+Gemini Chat pilot (manual until verified). Draft five fictional company quiz questions as JSON with question, three options, correct index and explanation. No private inputs. Return via a private document for review. Verify receipt, arithmetic, ambiguity and schema before considering reuse. Do not block SW-46 on this pilot.
+
 Check each output branch's PROGRESS.md for its own ID. Skip SUBMITTED, BLOCKED and accepted work unless REVIEW.md explicitly requests a new revision for the current SHA. Skip active work under six hours old. Resume stale partial work only if safe. Never force push. No available work means stop immediately. For each submission append the ID and SUBMITTED or BLOCKED, tested base SHA, tests, unresolved limitations and preview steps to PROGRESS.md on its own output only. Verify pushed SHA. Do not repeat a blocked attempt without a changed condition.
 ## History
 SW-01B submitted. SW-03 audit received. See Git history for earlier briefs.

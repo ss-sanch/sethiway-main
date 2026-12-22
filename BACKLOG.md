@@ -11,6 +11,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
 | Gemini via Antigravity | Eligible gemini/ outputs only | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
+| Muse | SW-51 desktop audit received | Read-only, no repository writes. Recurrence unconfirmed. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Prepared, awaiting manual start. Tests and progress only. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
@@ -28,6 +29,34 @@ Fix SW-26 D2 and D5 in SethiQuant. Restore invested capital together with import
 
 SW-28 | output gemini/sw-28-portfolio-totals | base gemini/sw-17-largest at faf0d34cb06c33873d8dad21af3283df2f5c6daa
 In SethiPortfolio prevent incomplete allocations being presented as ready for Risk Lab. Match SW-16 at 46689f30cbf2aac4eb4b9dfde17435bba70a3548 for total weight including cash. Show a clear explanation and disable both risk handoffs on invalid snapshots. Test 60/20 with zero cash, 60/20 with 20 cash, reversed 60/40, missing weight and both rounding boundaries. Preserve the largest-position fix and original holdings. No backend edits.
+
+## SW-51 audit follow-up
+
+Muse reported desktop observations on 22 December at 1920 × 911 with existing browser state. Later print captures support zero sector and geographic coverage and a generic 404. They cannot establish refresh order, viewport layout or calculation errors. No mobile, signed-in or submitted journeys verified. Never reproduce personal holdings in GitHub. Use synthetic data at 320, 390 and 1440 px plus the reported width. Each task below is independent. Keep tests in a task-specific path and record actual results in PROGRESS.md. No deployment.
+
+SW-52 | output gemini/sw-52-portfolio-snapshot | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Tests and diagnosis only. Trace initial render → Risk → return with fixed prices, then a delayed refresh, stale response and partial quotes. Capture summary, legend, period endpoints, currency, cash, flows, timestamps and return definitions at each step. Check 1M baseline and selected state. Distinguish legitimate refresh or different return definitions from mixed snapshots. Supply reproducible assertions and smallest proposed fix. Compare SW-28 scope without merging it.
+
+SW-53 | output gemini/sw-53-macro-consistency | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Tests and diagnosis only. Compare Broad USD, 10Y–2Y, unemployment and CPI with narrative and chart values under fresh, mixed-cache and failed refresh fixtures. Record units, series, source, observation date, alignment window and narrative vintage. Separate different periods from contradictions. Recommend dated labels or stale-copy suppression where justified. Do not force unlike values to match.
+
+SW-54 | output gemini/sw-54-risk-coverage | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Tests and diagnosis only. Reconcile invested positions, filtered and expanded rows, cash and contributors by ID. Test pending, zero, partial and full classification coverage. Explain denominators, missing metadata and clipped labels. Report loading behaviour to SW-37. Do not infer a missing position from collapsed rows.
+
+SW-55 | output gemini/sw-55-calendar | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+
+Reproduce the Macro calendar with a fixed 22 December 2026 clock, sparse events, both edges, year rollover and local midnight. Verify date positioning independently of event spacing. Fix confirmed defects only in calendar code and tests. Keep the current date reachable with keyboard and touch, indicate overflow and preserve event dates. Coordinate with SW-32 before integration.
+
+### Follow-up only, pending review
+
+- SW-34 and SW-45. Check Quant duplicate actions, pre-run zeros, input names, heading levels and Macro info controls. Preserve chart content.
+- SW-39 to SW-41. Check the accessible watchlist message with saved tickers, internal shortcut icons and empty search navigation.
+- SW-37 and SW-45. Review Lab default tab, internal identifier, allocation spacing, percentage precision and footer naming. Keep current styling dependencies.
+- SW-32, SW-38 and SW-42 already cover plot alignment, tool accents and navigation. Homepage compaction is a suggestion.
+- HOLD SW-56. Branded 404 recovery and optional clean paths for all five tools. Existing homepage links worked. Check redirects, query strings and anchors before release.
 
 ## Loading and layout
 

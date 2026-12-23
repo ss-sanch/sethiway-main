@@ -16,7 +16,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
-| ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | SUBMITTED at 77efed6ab7fe88dafca97c41e381719c9d960f18. Review Home and appearance together. No release approved. Exclude from scheduled builds. |
+| ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
 | ChatGPT implementation | SW-46 only · 02:00 UK daily until submitted or blocked | Starter at a3079e0 is not evidence. Games-specific files, isolated tests and PROGRESS.md only. No shared edits. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |

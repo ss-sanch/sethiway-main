@@ -17,7 +17,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT implementation | SW-46 only · 02:00 UK daily until submitted or blocked | Starter at a3079e0 is not evidence. Games-specific files, isolated tests and PROGRESS.md only. No shared edits. |
+| ChatGPT implementation | SW-46 through SW-48 and header SW-53 reserved for interactive work | Scheduled builds skip these. Await independent review. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
 
@@ -159,9 +159,9 @@ HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update
 
 ### More SethiGames
 
-ChatGPT only. Antigravity must skip this task.
+ChatGPT interactive only. Antigravity and scheduled builds skip SW-46, SW-47, SW-48 and SW-53. One coordinated preview. SW-46 defines the round contract before SW-47/48. SW-53 covers landing page tools, member dropdown and Home shortcuts.
 
-SW-46 | output chatgpt/sw-46-games-library | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+SW-46 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
 
 Keep Market Replay and add a compact game selector. Prototype two original short games, a chart direction challenge and a company fundamentals quiz. Use labelled fictional data, keyboard controls, clear outcomes and replay. Keep answers hidden until submission. Define a shared round result for later scoring.
 
@@ -169,19 +169,19 @@ Keep Market Replay and add a compact game selector. Prototype two original short
 
 ### Daily streak
 
-SW-47 | output gemini/sw-47-games-streak | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+SW-47 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
 
-HOLD pending SW-46 result contract and coordinator base update. Add a visible streak button in Games showing progress and the next qualifying activity. Count one completed game per calendar day across games. Document the day boundary and test repeat plays, missed days, midnight, daylight saving and unavailable storage. Keep guest progress local.
+Integrate against the SW-46 result contract within this interactive preview. Add a visible streak button in Games showing progress and the next qualifying activity. Count one completed game per calendar day across games. Document the day boundary and test repeat plays, missed days, midnight, daylight saving and unavailable storage. Keep guest progress local.
 
-[Submission 47](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-47-games-streak/PROGRESS.md)
+[Submission 47](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-46-games-library/PROGRESS.md)
 
 ### Points across games
 
-SW-48 | output gemini/sw-48-games-points | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+SW-48 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
 
-HOLD pending SW-46 result contract and coordinator base update. Define a simple, transparent scoring rule with a per-game breakdown and combined total. Award once per eligible completed round. Test retries, duplicate events, reloads and cross-game totals. Keep simulated investment balances separate from points. Prototype locally with fixtures.
+Integrate against the SW-46 result contract within this interactive preview. Define a simple, transparent scoring rule with a per-game breakdown and combined total. Award once per eligible completed round. Test retries, duplicate events, reloads and cross-game totals. Keep simulated investment balances separate from points. Prototype locally with fixtures.
 
-[Submission 48](https://github.com/ss-sanch/sethiway-main/blob/gemini/sw-48-games-points/PROGRESS.md)
+[Submission 48](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-46-games-library/PROGRESS.md)
 
 ### Opt-in leaderboard
 

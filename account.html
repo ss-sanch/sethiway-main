@@ -20,21 +20,15 @@
             border-top-right-radius: 0;
             border-top: 0;
         }
-        @media (min-width: 1100px) {
-            #workspace-modules {
-                grid-template-columns: minmax(16rem, 0.95fr) minmax(0, 2fr) minmax(16rem, 0.95fr);
-            }
-            #workspace-modules .workspace-primary { grid-row: span 2; }
-        }
     </style>
     <script src="sethiway-members.js" defer></script>
-    <script src="portfolio-preview.js?v=market-history-1" defer></script>
-    <script src="workspace-preview.js" defer></script>
+    <script src="portfolio-preview.js?v=home-42" defer></script>
+    <script src="workspace-preview.js?v=home-42" defer></script>
     <link rel="stylesheet" href="home-nav.css">
     <script src="home-nav.js" defer></script>
     <link rel="stylesheet" href="home.css">
     <script src="home.js" defer></script>
-    <script src="sethiway-account.js" defer></script>
+    <script src="sethiway-account.js?v=home-42" defer></script>
     <link rel="stylesheet" href="appearance.css">
 </head>
 <body class="home-page bg-gray-50 text-gray-900 font-sans antialiased">
@@ -54,7 +48,12 @@
             </div>
             <div class="site-header__actions">
                 
-                <button id="sign-out" type="button" hidden class="site-header__button">Sign out</button>
+                <button id="profile-trigger" hidden type="button" popovertarget="profile-menu" aria-label="Your account"></button>
+                <div id="profile-menu" popover>
+                    <strong>Your account</strong>
+                    <p id="profile-email"></p>
+                    <button id="sign-out" type="button" hidden class="site-header__button">Sign out</button>
+                </div>
             </div>
         </div>
     </nav>
@@ -94,6 +93,13 @@
                 <div class="flex flex-wrap gap-2">
                     <a id="owner-link" href="admin.html" hidden class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Owner dashboard</a>
                     <a id="leave-preview" href="admin.html" hidden class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Back to Admin</a>
+                    <button id="quick" popovertarget="quick-panel" type="button">Quick actions <span aria-hidden="true">⌄</span></button>
+                    <div id="quick-panel" popover>
+                        <a href="sethistock.html">Research a stock</a>
+                        <a href="sethimacro.html#macro-calendar">View economic calendar</a>
+                        <a href="sethiquant.html#section-var">Open Market Risk Lab</a>
+                        <a href="sethiportfolio.html#portfolio-lab">Explore Portfolio Lab</a>
+                    </div>
                     <button id="customise-workspace" type="button" aria-pressed="false" aria-controls="workspace-modules" class="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-bold text-blue-800 hover:bg-blue-50 aria-pressed:bg-blue-700 aria-pressed:text-white">Customise</button>
                 </div>
             </div>
@@ -105,6 +111,13 @@
                 <button id="empty-preview" type="button" class="font-semibold underline">Show empty state</button>
             </div>
 
+            <aside id="welcome" hidden>
+                <strong>Set up your Home</strong>
+                <button type="button" id="first-ticker">Save a stock</button>
+                <button type="button" id="first-portfolio">Build a paper portfolio</button>
+                <button type="button" id="first-pins">Choose your tools</button>
+                <button type="button" id="dismiss-welcome" aria-label="Dismiss introduction">×</button>
+            </aside>
             <section aria-label="Markets" id="markets"></section>
             <div id="workspace-modules" class="mt-3 grid items-start gap-3">
                 <div data-module="portfolio" class="min-w-0 workspace-primary">
@@ -140,12 +153,12 @@
                             <div class="mt-5 flex flex-wrap items-end justify-between gap-3">
                                 <div><h3 class="font-extrabold">Performance</h3><p class="text-xs text-slate-600">Up to six months · GBP · starting value 100</p></div>
                                 <label class="grid gap-1 text-xs font-bold text-slate-700">Compare against
-                                    <select id="paper-benchmark" class="max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                    <select aria-label="Compare against" id="paper-benchmark" class="max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                                         <option value="sp500">S&amp;P 500 (SPY)</option><option value="founder">SethiPortfolio</option>
                                     </select>
                                 </label>
                             </div>
-                            <div id="chart-wrap"><canvas id="paper-chart" hidden class="mt-3 block h-40 w-full" role="img" aria-label="Paper portfolio and benchmark performance in GBP"></canvas><output id="point" hidden></output></div>
+                            <div id="chart-wrap"><canvas id="paper-chart" hidden class="mt-3 block h-40 w-full" role="img" aria-label="Paper portfolio and benchmark performance in GBP"></canvas><output id="point" aria-live="off" hidden></output></div>
                             <p id="paper-chart-summary" role="status" class="mt-2 text-xs text-slate-700"></p>
                             <button id="paper-retry" type="button" hidden class="mt-2 text-sm font-semibold text-blue-700">Retry market data</button>
                             <details id="positions"><summary>Holdings and methodology</summary><div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4"><h3 class="font-extrabold">Holdings</h3><a href="sethiportfolio.html#performance" class="text-sm font-semibold text-blue-700">View public SethiPortfolio</a></div>

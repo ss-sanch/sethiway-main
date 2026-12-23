@@ -64,7 +64,8 @@
         }
     }
 
-    window.homeCloses = readHistory;
+    window.homeCloses = (ticker, signal) =>
+        readHistory(ticker, AbortSignal.any([signal, AbortSignal.timeout(8000)]));
     window.stopHomePortfolio = () => {
         activeRequest?.abort();
         resizeChart?.disconnect();

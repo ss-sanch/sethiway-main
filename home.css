@@ -165,3 +165,17 @@
   #markets strong{font-size:14px}
   #markets span{font-size:10px}
 }
+.home-page #profile-trigger{border-radius:50%;width:36px;height:36px;padding:0;background:#235fe1;color:white;font-weight:700;border:none}
+#quick-panel,#profile-menu{position:fixed;inset:auto;margin:0;padding:12px;background:var(--paper);color:var(--ink);width:244px;max-height:78vh;overflow:auto;border:1px solid var(--edge);border-radius:14px;box-shadow:0 15px 48px #10223f29}
+#profile-email{overflow-wrap:anywhere;margin:4px 0 14px;font-size:13px;color:var(--muted)}
+#profile-menu #sign-out{width:100%}
+#quick-panel a{display:block;color:var(--ink);font-size:14px;padding:9px 10px;border-radius:8px}
+#quick-panel a:hover{background:var(--soft);text-decoration:none}
+#welcome{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);padding:14px 16px;border-radius:14px}
+#welcome strong{margin-right:auto}
+#dismiss-welcome{font-size:20px;line-height:1}
+#workspace>[class*=flex]:first-child>div:last-child{justify-content:flex-start}
+@media(max-width:590px){
+    .home-page #quick,.home-page #customise-workspace{font-size:12px;padding:7px 10px}
+    #markets{margin-top:14px}
+}

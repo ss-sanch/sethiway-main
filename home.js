@@ -25,20 +25,32 @@
         return svg;
     }
     spark.count = 0;
+    // Leave room for the portfolio requests. Share cached closes with the comparison chart.
+    let lanes = [];
+    let nextLane = 0;
     function historyFor(symbol) {
-        if (!trends.has(symbol)) trends.set(symbol, window.homeCloses(symbol, controller.signal));
-        return trends.get(symbol);
+        if (trends.has(symbol)) return trends.get(symbol);
+        const signal = controller.signal;
+        const lane = nextLane++ % lanes.length;
+        const result = lanes[lane].then(() => signal.aborted ? null : window.homeCloses(symbol,signal)).catch(() => null);
+        trends.set(symbol, result);
+        lanes[lane] = result;
+        return result;
     }
     window.homeSpark = async (symbol, row, preview) => {
         await Promise.resolve();
         if (preview || !row.isConnected || !controller || !/^[A-Z0-9.^-]{1,20}$/.test(symbol) ||
             [...row.parentNode.children].indexOf(row) >= 7) return;
         if (navigator.connection?.saveData) return;
+        // Quotes and portfolio history take priority over decorative trends.
+        const session = controller;
+        await new Promise(resolve => setTimeout(resolve, 350));
+        if (!row.isConnected || session.signal.aborted) return;
         const data = await historyFor(symbol);
         if (!data || !row.isConnected) return;
         const trend = spark(data);
         row.title = 'Trend · up to 22 sessions ending ' + short(data.at(-1)[0]);
-        trend.setAttribute('aria-label','Trend to ' + short(data.at(-1)[0]));
+        trend.style.color = row.querySelector('.text-red-700') ? 'var(--down)' : 'var(--up)';
         row.lastElementChild.before(trend);
     };
     function marketStrip() {
@@ -97,7 +109,54 @@
             if (!request.signal.aborted) list.replaceChildren(make('li','Calendar unavailable. Your topics are below.'));
         }
     };
+    function position(trigger, menu) {
+        const target = el(menu);
+        target.addEventListener('beforetoggle', () => {
+            const {bottom, right} = el(trigger).getBoundingClientRect();
+            target.style.top = Math.max(8,Math.min(innerHeight-220,bottom+7)) + 'px';
+            target.style.left = Math.max(8,Math.min(right-244,innerWidth-252)) + 'px';
+        });
+    }
+    position('profile-trigger','profile-menu');
+    position('quick','quick-panel');
+
+    function welcome(user) {
+        const bar = el('welcome');
+        bar.hidden = true;
+        if (!user || window.SethiWayMembers.readWatchlist().length ||
+            el('paper-value').textContent !== '£0') return;
+        const key = 'sw-welcome:' + user.id;
+        try { if (localStorage.getItem(key)) return; } catch {}
+        bar.hidden = false;
+        const dismiss = () => {
+            bar.hidden = true;
+            try { localStorage.setItem(key,'done'); } catch {}
+        };
+        el('dismiss-welcome').onclick = dismiss;
+        for (const [id, field] of [['first-ticker','workspace-ticker'],['first-portfolio','paper-edit'],['first-pins','customise-workspace']]) {
+            el(id).onclick = () => {
+                const target = el(field);
+                if (target.closest('[hidden]')) {
+                    if (!el('workspace-modules').hasAttribute('data-editing')) el('customise-workspace').click();
+                    target.closest('[data-module]').querySelector('[data-module-settings] input').focus();
+                    return;
+                }
+                if (id==='first-pins') {
+                    if (!el('workspace-modules').hasAttribute('data-editing')) target.click();
+                    const tools = el('tool-controls').closest('details');
+                    tools.open = true;
+                    tools.querySelector('summary').focus();
+                } else if (id==='first-portfolio') target.click();
+                else target.focus();
+                dismiss();
+            };
+        }
+    }
     window.stopHome = () => {
+        el('profile-menu').hidePopover?.();
+        el('profile-trigger').hidden = true;
+        el('profile-email').textContent = '';
+        el('welcome').hidden = true;
         controller?.abort();
         calendarRequest?.abort();
         trends.clear();
@@ -108,6 +167,7 @@
     };
     window.startHome = user => {
         controller = new AbortController();
+        lanes = [Promise.resolve(),Promise.resolve(),Promise.resolve()];
         const now = new Date();
         const name = String(user?.user_metadata?.first_name || user?.user_metadata?.full_name || user?.user_metadata?.name || '').trim().split(/\s+/)[0];
         const greeting = now.getHours()<12 ? 'Good morning' : now.getHours()<18 ? 'Good afternoon' : 'Good evening';
@@ -120,6 +180,10 @@
             el('hello').textContent = greeting + (chosen ? ', ' + chosen.slice(0,30) : '');
         }
         greet();
+        el('profile-trigger').hidden = !user;
+        el('profile-trigger').textContent = (name || user?.email || 'Me').slice(0,1).toUpperCase();
+        el('profile-email').textContent = user?.email || 'Signed in';
+        welcome(user);
         input.oninput = () => {
             greet();
             if (user) try { localStorage.setItem(nicknameKey, input.value.trim()); } catch {

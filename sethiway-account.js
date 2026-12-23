@@ -119,7 +119,7 @@
             const name = document.createElement('p');
             name.className = 'truncate text-xs text-slate-600';
             name.textContent = isPreview ? quote?.name || 'No sample quote' : quote?.updatedAt
-                ? new Date(quote.updatedAt).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' UTC'
+                ? new Date(quote.updatedAt).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' UTC'
                 : quoteStatus;
             identity.append(name);
             const right = document.createElement('div');
@@ -147,7 +147,7 @@
             badge.textContent = ticker.slice(0, 1);
             badge.setAttribute('aria-hidden', 'true');
             row.append(badge, identity, right);
-            window.homeSpark?.(ticker, row, isPreview);
+            if (quote) window.homeSpark?.(ticker, row, isPreview);
             return row;
         }));
         if (!isPreview && members.watchlistError) message(members.watchlistError);
@@ -180,6 +180,9 @@
         if (!needsOwner) {
             $('member-identity').textContent = user.email || 'Signed in';
             $('sign-out').hidden = false;
+            $('profile-trigger').hidden = false;
+            $('profile-trigger').textContent = (user.email || 'Me')[0].toUpperCase();
+            $('profile-email').textContent = user.email || 'Signed in';
             message('Loading your workspace…');
             let storage;
             try {

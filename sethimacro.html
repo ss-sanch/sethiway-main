@@ -26,6 +26,404 @@
             .macro-chart { height: 250px; }
             .macro-mini-chart { height: 165px; }
         }
+
+        /* SW-55: Scoped Global Macro Calendar styles (independent of Tailwind CDN). */
+        .macro-calendar {
+            width: 100%;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1.25rem 0 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 2px rgba(10, 24, 48, 0.04);
+            color: #101d31;
+            box-sizing: border-box;
+            scroll-margin-top: 84px;
+        }
+        .macro-calendar *, .macro-calendar *::before, .macro-calendar *::after {
+            box-sizing: border-box;
+        }
+        .macro-calendar-header {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+        }
+        .macro-calendar-heading-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.25rem 0.75rem;
+            min-width: 0;
+        }
+        .macro-calendar-title {
+            margin: 0;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #334155;
+        }
+        .macro-calendar-status {
+            margin: 0;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .macro-calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            max-width: 100%;
+        }
+        .macro-calendar-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            min-height: 36px;
+            min-width: 36px;
+            padding: 0 0.625rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #101d31;
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+        }
+        .macro-calendar-btn:hover:not(:disabled) {
+            background: #f5f8fb;
+            border-color: #94a3b8;
+        }
+        .macro-calendar-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .macro-calendar-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .macro-calendar-btn--today {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            padding: 0 0.75rem;
+        }
+        .macro-calendar-btn--today:hover:not(:disabled) {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+        .macro-calendar-btn-label {
+            display: none;
+        }
+        @media (min-width: 640px) {
+            .macro-calendar-btn-label {
+                display: inline;
+            }
+        }
+        .macro-calendar-frame {
+            position: relative;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .macro-calendar-fade {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 36px;
+            z-index: 30;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 160ms ease;
+        }
+        .macro-calendar-fade[data-active="true"] {
+            opacity: 1;
+        }
+        .macro-calendar-fade--left {
+            left: 0;
+            background: linear-gradient(to right, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
+        }
+        .macro-calendar-fade--right {
+            right: 0;
+            background: linear-gradient(to left, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
+        }
+        .macro-calendar-viewport {
+            position: relative;
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+        .macro-calendar-viewport:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: -2px;
+            border-radius: 0.25rem;
+        }
+        .macro-calendar-track {
+            position: relative;
+            min-width: 100%;
+            height: 220px;
+        }
+        .macro-calendar-axis {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 4px;
+            transform: translateY(-50%);
+            background: #bfdbfe;
+            z-index: 1;
+        }
+        .macro-calendar-gridline {
+            position: absolute;
+            top: 0;
+            bottom: 30px;
+            width: 1px;
+            background: #e2e8f0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .macro-calendar-gridline--year {
+            width: 0;
+            border-left: 1px dashed #60a5fa;
+        }
+        .macro-calendar-list {
+            position: absolute;
+            inset: 0 0 30px 0;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .macro-calendar-group {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            margin: 0;
+            padding: 0;
+        }
+        .macro-calendar-tick {
+            position: absolute;
+            left: 0;
+            width: 8px;
+            height: 18px;
+            border-radius: 3px;
+            transform: translate(-50%, -50%);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 1px 2px rgba(10, 24, 48, 0.2);
+            z-index: 12;
+        }
+        .macro-calendar-tick--past {
+            opacity: 0.72;
+        }
+        .macro-calendar-stem {
+            position: absolute;
+            left: 0;
+            width: 2px;
+            transform: translateX(-50%);
+            background: #cbd5e1;
+            z-index: 9;
+        }
+        .macro-calendar-stem--today {
+            background: #2563eb;
+        }
+        .macro-calendar-card {
+            position: absolute;
+            left: 0;
+            width: 136px;
+            transform: translateX(-50%);
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-top-width: 3px;
+            border-radius: 0.625rem;
+            padding: 0.45rem 0.5rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(10, 24, 48, 0.08);
+            pointer-events: auto;
+            z-index: 14;
+            transition: transform 140ms ease, box-shadow 140ms ease;
+        }
+        .macro-calendar-card:hover,
+        .macro-calendar-card:focus-visible {
+            z-index: 25;
+            box-shadow: 0 6px 14px rgba(10, 24, 48, 0.14);
+        }
+        .macro-calendar-card:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .macro-calendar-card--past {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .macro-calendar-card--today {
+            border-color: #2563eb;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.18);
+        }
+        .macro-calendar-date {
+            display: block;
+            font-size: 0.7rem;
+            line-height: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #475569;
+            margin-bottom: 0.15rem;
+        }
+        .macro-calendar-date--today {
+            color: #1d4ed8;
+        }
+        .macro-calendar-item {
+            display: block;
+            font-size: 0.8rem;
+            line-height: 1.15;
+            font-weight: 700;
+            color: #101d31;
+            overflow-wrap: anywhere;
+        }
+        .macro-calendar-item + .macro-calendar-item {
+            margin-top: 0.25rem;
+            padding-top: 0.25rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .macro-calendar-today {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            background: #2563eb;
+            color: #ffffff;
+            border: 4px solid #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 20;
+            line-height: 1.05;
+        }
+        .macro-calendar-today:focus-visible {
+            outline: 2px solid #0a1830;
+            outline-offset: 2px;
+        }
+        .macro-calendar-today-word {
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .macro-calendar-today-date {
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-top: 0.125rem;
+            opacity: 0.95;
+        }
+        .macro-calendar-ruler {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 30px;
+            border-top: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            background-image: repeating-linear-gradient(
+                to right,
+                rgba(100, 116, 139, 0.5) 0,
+                rgba(100, 116, 139, 0.5) 1px,
+                transparent 1px,
+                transparent 100%
+            );
+            background-repeat: repeat-x;
+            background-position-y: top;
+            z-index: 5;
+        }
+        .macro-calendar-axis-label {
+            position: absolute;
+            bottom: 4px;
+            transform: translateX(-50%);
+            font-size: 0.6875rem;
+            line-height: 1;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+            background: #f8fafc;
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+        .macro-calendar-axis-label--today {
+            color: #1d4ed8;
+            font-weight: 800;
+        }
+        .macro-calendar-axis-label--year {
+            color: #0a1830;
+            font-weight: 800;
+            border: 1px solid #93c5fd;
+            background: #eff6ff;
+        }
+        .macro-calendar-footer {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.5rem 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.25rem 1rem;
+            font-size: 0.75rem;
+            color: #475569;
+        }
+        .macro-calendar-help {
+            margin: 0;
+        }
+        .macro-calendar-note {
+            margin: 0;
+            font-weight: 600;
+            color: #334155;
+        }
+        .macro-calendar-outliers {
+            max-width: 1400px;
+            margin: 0.375rem auto 0;
+            padding: 0 1rem;
+            font-size: 0.75rem;
+            color: #334155;
+        }
+        .macro-calendar-outliers ul {
+            margin: 0.25rem 0 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem 0.75rem;
+        }
+        .macro-calendar-outliers li {
+            background: #f5f8fb;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            padding: 0.15rem 0.45rem;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .macro-calendar-btn,
+            .macro-calendar-fade,
+            .macro-calendar-card {
+                transition: none;
+            }
+        }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
@@ -213,28 +611,65 @@
     <!-- ========================================== -->
     <!-- THE ENDLESS MACRO CATALYST TIMELINE        -->
     <!-- ========================================== -->
-    <div class="w-full bg-white border-y border-gray-200 py-8 mb-8 shadow-sm relative overflow-hidden">
-        <h2 class="absolute top-3.5 w-full text-sm font-black text-gray-400 uppercase tracking-widest text-center">Global Macro Calendar</h2>
-        
-        <div class="max-w-[1400px] mx-auto relative h-52 mt-6 flex justify-center items-center">
-            <!-- Thicker, Blue Endless Line -->
-            <div class="absolute w-[200vw] h-1.5 bg-blue-200 z-0"></div>
-            
-            <!-- Etchings Background (Creates the empty generic ruler marks along the line) -->
-            <div class="absolute w-[200vw] h-3 z-0" style="background-image: repeating-linear-gradient(to right, transparent, transparent 99px, #93c5fd 99px, #93c5fd 100px); background-size: 100px 100%;"></div>
-            
-            <!-- Past Events Container -->
-            <div id="timeline-past" class="absolute right-[50%] pr-16 flex justify-end items-center space-x-2 w-[50vw] z-10"></div>
-            
-            <!-- Today Node -->
-            <div class="z-20 flex flex-col items-center justify-center bg-blue-600 text-white rounded-full h-16 w-16 shadow-xl border-4 border-white flex-shrink-0 relative">
-                <span class="text-[11px] font-black tracking-widest">TODAY</span>
+    <section id="macro-calendar-section" class="macro-calendar" aria-labelledby="macro-calendar-title">
+        <div class="macro-calendar-header">
+            <div class="macro-calendar-heading-wrap">
+                <h2 id="macro-calendar-title" class="macro-calendar-title">Global Macro Calendar</h2>
+                <p id="macro-calendar-status" class="macro-calendar-status" aria-live="polite"></p>
             </div>
-            
-            <!-- Future Events Container -->
-            <div id="timeline-future" class="absolute left-[50%] pl-16 flex justify-start items-center space-x-2 w-[50vw] z-10"></div>
+            <div class="macro-calendar-controls" role="group" aria-label="Calendar navigation">
+                <button type="button" id="macro-calendar-prev-btn" class="macro-calendar-btn" aria-label="Scroll to earlier events" disabled>
+                    <span aria-hidden="true">&larr;</span>
+                    <span class="macro-calendar-btn-label">Earlier</span>
+                    <span id="macro-calendar-prev-count"></span>
+                </button>
+                <button type="button" id="macro-calendar-today-btn" class="macro-calendar-btn macro-calendar-btn--today" aria-label="Jump to today">
+                    Today
+                </button>
+                <button type="button" id="macro-calendar-next-btn" class="macro-calendar-btn" aria-label="Scroll to later events" disabled>
+                    <span class="macro-calendar-btn-label">Later</span>
+                    <span id="macro-calendar-next-count"></span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            </div>
         </div>
-    </div>
+
+        <div class="macro-calendar-frame">
+            <div id="macro-calendar-fade-left" class="macro-calendar-fade macro-calendar-fade--left" data-active="false" aria-hidden="true"></div>
+            <div id="macro-calendar-fade-right" class="macro-calendar-fade macro-calendar-fade--right" data-active="false" aria-hidden="true"></div>
+
+            <div id="macro-calendar-viewport" class="macro-calendar-viewport" tabindex="0" role="region" aria-label="Global Macro Calendar timeline" aria-describedby="macro-calendar-help" data-rendered="false">
+                <div id="macro-calendar-track" class="macro-calendar-track">
+                    <div id="macro-calendar-gridlines" aria-hidden="true"></div>
+                    <div id="macro-calendar-axis" class="macro-calendar-axis" aria-hidden="true"></div>
+
+                    <!-- Past Events Container -->
+                    <ol id="timeline-past" class="macro-calendar-list" aria-label="Past events"></ol>
+
+                    <!-- Today Events Container -->
+                    <ol id="timeline-today-events" class="macro-calendar-list" aria-label="Events today"></ol>
+
+                    <!-- Today Node -->
+                    <div id="timeline-today-node" class="macro-calendar-today" tabindex="-1" aria-label="Today">
+                        <span class="macro-calendar-today-word">TODAY</span>
+                        <span id="timeline-today-date" class="macro-calendar-today-date"></span>
+                    </div>
+
+                    <!-- Future Events Container -->
+                    <ol id="timeline-future" class="macro-calendar-list" aria-label="Upcoming events"></ol>
+
+                    <!-- Date Axis Ruler -->
+                    <div id="macro-calendar-ruler" class="macro-calendar-ruler" aria-hidden="true"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="macro-calendar-footer">
+            <p id="macro-calendar-help" class="macro-calendar-help">Positioned by calendar date. Scroll or use Left/Right keys; press T for today.</p>
+            <p id="macro-calendar-note" class="macro-calendar-note" aria-live="polite"></p>
+        </div>
+        <div id="macro-calendar-outliers" class="macro-calendar-outliers hidden" aria-label="Events outside the main timeline window"></div>
+    </section>
 
     <!-- Re-open the main container for the rest of the page -->
     <div class="flex-grow px-4 lg:px-6 pb-6">
@@ -1552,13 +1987,760 @@
             upsertMetricStrip("chart-credit", [credit && { label: "HY OAS", value: levelText(credit.latest, 2, "", "%"), change: `${bp(credit)} · 1M` }]);
         }
 
+        // SW55_CALENDAR_START
+        const MACRO_CALENDAR_CONFIG = {
+            pxPerDay: 40,
+            cardWidth: 136,
+            cardGap: 10,
+            edgePad: 92,
+            minHalfDays: 7,
+            maxWindowDays: 120,
+            todayRadius: 36,
+            axisClearance: 16,
+            laneGap: 12,
+            rulerHeight: 30,
+            topPad: 16,
+            bottomPad: 14,
+            idMap: {
+                10: { name: "US CPI", color: "#dc2626" },
+                50: { name: "US Payrolls", color: "#2563eb" },
+                53: { name: "US GDP", color: "#047857" },
+                13: { name: "US Ind. Prod", color: "#7c3aed" },
+                9: { name: "US Retail", color: "#c2410c" },
+                46: { name: "US PPI", color: "#be185d" },
+                322: { name: "ECB Rate", color: "#4338ca" },
+                295: { name: "BOE Rate", color: "#be123c" },
+                254: { name: "EU HICP", color: "#0e7490" },
+                356: { name: "UK CPI", color: "#a21caf" },
+                172: { name: "China GDP", color: "#92400e" },
+                EARNINGS: { name: "Earnings", color: "#b45309" }
+            }
+        };
+
+        const macroCalendarState = {
+            bound: false,
+            userScrolled: false,
+            originX: 0,
+            pxPerDay: MACRO_CALENDAR_CONFIG.pxPerDay,
+            cardWidth: MACRO_CALENDAR_CONFIG.cardWidth,
+            placedGroups: [],
+            today: null,
+            lastModel: null
+        };
+
+        function escapeCalendarHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function calendarDayIndex(year, month, day) {
+            return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+        }
+
+        function makeIsoDate(year, month, day) {
+            return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        }
+
+        function parseCalendarDate(raw) {
+            if (typeof raw !== "string") return null;
+            const trimmed = raw.trim();
+            if (!trimmed) return null;
+
+            const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(trimmed);
+            if (isoMatch) {
+                const year = Number(isoMatch[1]);
+                const month = Number(isoMatch[2]);
+                const day = Number(isoMatch[3]);
+                if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+                const check = new Date(Date.UTC(year, month - 1, day));
+                if (
+                    check.getUTCFullYear() !== year ||
+                    check.getUTCMonth() !== month - 1 ||
+                    check.getUTCDate() !== day
+                ) {
+                    return null;
+                }
+                return {
+                    year,
+                    month,
+                    day,
+                    isoDate: makeIsoDate(year, month, day),
+                    dayIndex: calendarDayIndex(year, month, day)
+                };
+            }
+
+            // Fallback only for non-ISO date strings (e.g. RFC 2822); never fall back on invalid YYYY-MM-DD.
+            if (/^\d{4}-\d{1,2}-\d{1,2}/.test(trimmed)) return null;
+            const parsedMs = Date.parse(trimmed);
+            if (!Number.isFinite(parsedMs)) return null;
+            const d = new Date(parsedMs);
+            const year = d.getUTCFullYear();
+            const month = d.getUTCMonth() + 1;
+            const day = d.getUTCDate();
+            return {
+                year,
+                month,
+                day,
+                isoDate: makeIsoDate(year, month, day),
+                dayIndex: calendarDayIndex(year, month, day)
+            };
+        }
+
+        function getCalendarToday(now = new Date()) {
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            return {
+                year,
+                month,
+                day,
+                isoDate: makeIsoDate(year, month, day),
+                dayIndex: calendarDayIndex(year, month, day)
+            };
+        }
+
+        function formatCalendarDate(dateObj, includeYear = false) {
+            const utcDate = new Date(Date.UTC(dateObj.year, dateObj.month - 1, dateObj.day));
+            const options = includeYear
+                ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+                : { day: "numeric", month: "short", timeZone: "UTC" };
+            return utcDate.toLocaleDateString("en-GB", options);
+        }
+
+        function formatCalendarEventName(event) {
+            const id = event?.release_id;
+            if (id === "EARNINGS") {
+                const ticker = typeof event?.ticker === "string" ? event.ticker.trim() : "";
+                return ticker ? `${ticker} Earnings` : "Company Earnings";
+            }
+            const cfg = MACRO_CALENDAR_CONFIG.idMap[id];
+            return cfg ? cfg.name : "Macro Release";
+        }
+
+        function normaliseCalendarEvents(cal, today) {
+            const sources = [];
+            if (cal && typeof cal === "object") {
+                if (Array.isArray(cal.past)) sources.push(...cal.past);
+                if (Array.isArray(cal.future)) sources.push(...cal.future);
+                if (Array.isArray(cal.today)) sources.push(...cal.today);
+            }
+
+            const seenKeys = new Set();
+            const groupMap = new Map();
+            const outliers = [];
+            const yearsSeen = new Set([today.year]);
+            let skippedCount = 0;
+
+            for (const rawEvent of sources) {
+                if (!rawEvent || typeof rawEvent !== "object") {
+                    skippedCount += 1;
+                    continue;
+                }
+                const parsed = parseCalendarDate(rawEvent.date);
+                if (!parsed) {
+                    skippedCount += 1;
+                    continue;
+                }
+                const releaseId = rawEvent.release_id ?? "";
+                const ticker = typeof rawEvent.ticker === "string" ? rawEvent.ticker.trim() : "";
+                const dedupeKey = `${parsed.isoDate}|${String(releaseId)}|${ticker}`;
+                if (seenKeys.has(dedupeKey)) continue;
+                seenKeys.add(dedupeKey);
+
+                const cfg = MACRO_CALENDAR_CONFIG.idMap[releaseId] || { name: "Macro Release", color: "#334155" };
+                const dayOffset = parsed.dayIndex - today.dayIndex;
+                const bucket = dayOffset < 0 ? "past" : dayOffset > 0 ? "future" : "today";
+                const item = {
+                    releaseId,
+                    ticker,
+                    name: formatCalendarEventName(rawEvent),
+                    color: cfg.color,
+                    isoDate: parsed.isoDate,
+                    year: parsed.year,
+                    month: parsed.month,
+                    day: parsed.day,
+                    dayIndex: parsed.dayIndex,
+                    dayOffset,
+                    bucket
+                };
+
+                yearsSeen.add(parsed.year);
+
+                if (Math.abs(dayOffset) > MACRO_CALENDAR_CONFIG.maxWindowDays) {
+                    outliers.push(item);
+                    continue;
+                }
+
+                if (!groupMap.has(parsed.isoDate)) {
+                    groupMap.set(parsed.isoDate, {
+                        isoDate: parsed.isoDate,
+                        year: parsed.year,
+                        month: parsed.month,
+                        day: parsed.day,
+                        dayIndex: parsed.dayIndex,
+                        dayOffset,
+                        bucket,
+                        items: []
+                    });
+                }
+                groupMap.get(parsed.isoDate).items.push(item);
+            }
+
+            const groups = Array.from(groupMap.values()).sort((a, b) => a.dayOffset - b.dayOffset);
+            outliers.sort((a, b) => a.dayOffset - b.dayOffset);
+
+            return {
+                groups,
+                outliers,
+                skippedCount,
+                spansMultipleYears: yearsSeen.size > 1
+            };
+        }
+
+        function calendarDateFromDayIndex(dayIndex) {
+            const d = new Date(dayIndex * 86400000);
+            const year = d.getUTCFullYear();
+            const month = d.getUTCMonth() + 1;
+            const day = d.getUTCDate();
+            return { year, month, day, isoDate: makeIsoDate(year, month, day), dayIndex };
+        }
+
+        function computeCalendarLayout(groups, today) {
+            const cfg = MACRO_CALENDAR_CONFIG;
+            const pxPerDay = cfg.pxPerDay;
+            let minDay = -cfg.minHalfDays;
+            let maxDay = cfg.minHalfDays;
+
+            for (const g of groups) {
+                if (g.dayOffset - 1 < minDay) minDay = g.dayOffset - 1;
+                if (g.dayOffset + 1 > maxDay) maxDay = g.dayOffset + 1;
+            }
+
+            const originX = cfg.edgePad + (-minDay) * pxPerDay;
+            const totalWidth = cfg.edgePad * 2 + (maxDay - minDay) * pxPerDay;
+
+            const laneRightEdge = new Map();
+            const laneOrder = [];
+            for (let lane = 0; lane < 8; lane += 1) {
+                laneOrder.push({ side: "above", lane });
+                laneOrder.push({ side: "below", lane });
+            }
+
+            const placedGroups = groups.map((g) => {
+                const tickX = originX + g.dayOffset * pxPerDay;
+                const left = tickX - cfg.cardWidth / 2;
+                const right = tickX + cfg.cardWidth / 2;
+                let chosen = laneOrder[laneOrder.length - 1];
+                for (const candidate of laneOrder) {
+                    const key = `${candidate.side}:${candidate.lane}`;
+                    const lastRight = laneRightEdge.get(key);
+                    if (lastRight === undefined || left >= lastRight + cfg.cardGap) {
+                        chosen = candidate;
+                        laneRightEdge.set(key, right);
+                        break;
+                    }
+                }
+                return {
+                    ...g,
+                    tickX,
+                    side: chosen.side,
+                    lane: chosen.lane
+                };
+            });
+
+            // Collect ruler labels: today, every 7 days, and explicit 1 Jan year-rollover markers.
+            const rawLabels = [];
+            const rolloverOffsets = [];
+            for (let y = today.year - 1; y <= today.year + 2; y += 1) {
+                const jan1Offset = calendarDayIndex(y, 1, 1) - today.dayIndex;
+                if (jan1Offset >= minDay && jan1Offset <= maxDay) {
+                    rolloverOffsets.push({ dayOffset: jan1Offset, year: y });
+                }
+            }
+            const spansYears =
+                calendarDateFromDayIndex(today.dayIndex + minDay).year !==
+                calendarDateFromDayIndex(today.dayIndex + maxDay).year;
+
+            rawLabels.push({
+                dayOffset: 0,
+                x: originX,
+                text: spansYears ? formatCalendarDate(today, true) : formatCalendarDate(today, false),
+                kind: "today"
+            });
+
+            for (const r of rolloverOffsets) {
+                if (r.dayOffset === 0) continue;
+                rawLabels.push({
+                    dayOffset: r.dayOffset,
+                    x: originX + r.dayOffset * pxPerDay,
+                    text: `1 Jan ${r.year}`,
+                    kind: "year"
+                });
+            }
+
+            const startWeek = Math.ceil(minDay / 7) * 7;
+            for (let d = startWeek; d <= maxDay; d += 7) {
+                if (d === 0) continue;
+                if (rolloverOffsets.some((r) => Math.abs(r.dayOffset - d) <= 2)) continue;
+                const dateObj = calendarDateFromDayIndex(today.dayIndex + d);
+                rawLabels.push({
+                    dayOffset: d,
+                    x: originX + d * pxPerDay,
+                    text: formatCalendarDate(dateObj, false),
+                    kind: "week"
+                });
+            }
+
+            rawLabels.sort((a, b) => a.dayOffset - b.dayOffset);
+            const axisLabels = rawLabels.slice(0, 50);
+
+            return {
+                pxPerDay,
+                cardWidth: cfg.cardWidth,
+                minDay,
+                maxDay,
+                originX,
+                totalWidth,
+                placedGroups,
+                axisLabels
+            };
+        }
+
+        function prefersReducedMotion() {
+            return typeof window !== "undefined" &&
+                typeof window.matchMedia === "function" &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        }
+
+        function scrollCalendarToX(targetX, instant = false) {
+            const vp = document.getElementById("macro-calendar-viewport");
+            if (!vp) return;
+            const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+            const clamped = Math.max(0, Math.min(maxScroll, targetX));
+            if (instant || prefersReducedMotion() || typeof vp.scrollTo !== "function") {
+                vp.scrollLeft = clamped;
+            } else {
+                vp.scrollTo({ left: clamped, behavior: "smooth" });
+            }
+            updateCalendarOverflowUI();
+        }
+
+        function centreCalendarOnToday(instant = false) {
+            const vp = document.getElementById("macro-calendar-viewport");
+            if (!vp) return;
+            const target = macroCalendarState.originX - vp.clientWidth / 2;
+            scrollCalendarToX(target, instant);
+        }
+
+        function updateCalendarOverflowUI() {
+            const vp = document.getElementById("macro-calendar-viewport");
+            if (!vp) return;
+            const leftFade = document.getElementById("macro-calendar-fade-left");
+            const rightFade = document.getElementById("macro-calendar-fade-right");
+            const prevBtn = document.getElementById("macro-calendar-prev-btn");
+            const nextBtn = document.getElementById("macro-calendar-next-btn");
+            const prevCountEl = document.getElementById("macro-calendar-prev-count");
+            const nextCountEl = document.getElementById("macro-calendar-next-count");
+            const statusEl = document.getElementById("macro-calendar-status");
+
+            const scrollLeft = vp.scrollLeft;
+            const clientWidth = vp.clientWidth;
+            const maxScroll = Math.max(0, vp.scrollWidth - clientWidth);
+            const hasLeft = scrollLeft > 2;
+            const hasRight = scrollLeft < maxScroll - 2;
+
+            const halfW = macroCalendarState.cardWidth / 2;
+            let earlierOffscreen = 0;
+            let laterOffscreen = 0;
+            for (const g of macroCalendarState.placedGroups) {
+                if (g.tickX - halfW < scrollLeft - 2) earlierOffscreen += 1;
+                if (g.tickX + halfW > scrollLeft + clientWidth + 2) laterOffscreen += 1;
+            }
+
+            if (leftFade) leftFade.dataset.active = String(hasLeft);
+            if (rightFade) rightFade.dataset.active = String(hasRight);
+
+            if (prevBtn) {
+                prevBtn.disabled = !hasLeft;
+                prevBtn.setAttribute(
+                    "aria-label",
+                    earlierOffscreen > 0
+                        ? `Scroll to earlier events (${earlierOffscreen} off-screen to the left)`
+                        : "Scroll to earlier events"
+                );
+            }
+            if (nextBtn) {
+                nextBtn.disabled = !hasRight;
+                nextBtn.setAttribute(
+                    "aria-label",
+                    laterOffscreen > 0
+                        ? `Scroll to later events (${laterOffscreen} off-screen to the right)`
+                        : "Scroll to later events"
+                );
+            }
+            if (prevCountEl) prevCountEl.textContent = earlierOffscreen > 0 ? `(${earlierOffscreen})` : "";
+            if (nextCountEl) nextCountEl.textContent = laterOffscreen > 0 ? `(${laterOffscreen})` : "";
+
+            if (statusEl) {
+                const total = macroCalendarState.placedGroups.length;
+                if (total === 0) {
+                    statusEl.textContent = "";
+                } else if (earlierOffscreen > 0 && laterOffscreen > 0) {
+                    statusEl.textContent = `${earlierOffscreen} earlier · ${laterOffscreen} later off-screen`;
+                } else if (earlierOffscreen > 0) {
+                    statusEl.textContent = `${earlierOffscreen} earlier off-screen`;
+                } else if (laterOffscreen > 0) {
+                    statusEl.textContent = `${laterOffscreen} later off-screen`;
+                } else {
+                    statusEl.textContent = `All ${total} ${total === 1 ? "date" : "dates"} in view`;
+                }
+            }
+        }
+
+        function bindMacroCalendarControls() {
+            if (macroCalendarState.bound) return;
+            macroCalendarState.bound = true;
+
+            const vp = document.getElementById("macro-calendar-viewport");
+            const section = document.getElementById("macro-calendar-section");
+            const prevBtn = document.getElementById("macro-calendar-prev-btn");
+            const nextBtn = document.getElementById("macro-calendar-next-btn");
+            const todayBtn = document.getElementById("macro-calendar-today-btn");
+
+            prevBtn?.addEventListener("click", () => {
+                if (!vp) return;
+                macroCalendarState.userScrolled = true;
+                const step = Math.max(160, Math.round(vp.clientWidth * 0.65));
+                scrollCalendarToX(vp.scrollLeft - step);
+            });
+
+            nextBtn?.addEventListener("click", () => {
+                if (!vp) return;
+                macroCalendarState.userScrolled = true;
+                const step = Math.max(160, Math.round(vp.clientWidth * 0.65));
+                scrollCalendarToX(vp.scrollLeft + step);
+            });
+
+            todayBtn?.addEventListener("click", () => {
+                macroCalendarState.userScrolled = false;
+                centreCalendarOnToday(false);
+                const todayNode = document.getElementById("timeline-today-node");
+                todayNode?.focus({ preventScroll: true });
+            });
+
+            vp?.addEventListener("scroll", () => {
+                updateCalendarOverflowUI();
+            }, { passive: true });
+
+            vp?.addEventListener("wheel", () => {
+                macroCalendarState.userScrolled = true;
+            }, { passive: true });
+
+            vp?.addEventListener("touchstart", () => {
+                macroCalendarState.userScrolled = true;
+            }, { passive: true });
+
+            section?.addEventListener("keydown", (event) => {
+                if (!vp || event.altKey || event.ctrlKey || event.metaKey) return;
+                const tag = event.target?.tagName;
+                if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+                if (event.key === "t" || event.key === "T") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = false;
+                    centreCalendarOnToday(false);
+                    return;
+                }
+
+                if (event.target !== vp) return;
+                const step = Math.max(160, Math.round(vp.clientWidth * 0.5));
+                if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = true;
+                    scrollCalendarToX(vp.scrollLeft - step);
+                } else if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = true;
+                    scrollCalendarToX(vp.scrollLeft + step);
+                } else if (event.key === "PageUp") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = true;
+                    scrollCalendarToX(vp.scrollLeft - Math.max(240, Math.round(vp.clientWidth * 0.85)));
+                } else if (event.key === "PageDown") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = true;
+                    scrollCalendarToX(vp.scrollLeft + Math.max(240, Math.round(vp.clientWidth * 0.85)));
+                } else if (event.key === "Home") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = true;
+                    scrollCalendarToX(0);
+                } else if (event.key === "End") {
+                    event.preventDefault();
+                    macroCalendarState.userScrolled = true;
+                    scrollCalendarToX(vp.scrollWidth);
+                }
+            });
+
+            window.addEventListener("resize", () => {
+                if (!macroCalendarState.userScrolled) {
+                    centreCalendarOnToday(true);
+                } else {
+                    updateCalendarOverflowUI();
+                }
+            }, { passive: true });
+        }
+
+        function renderCalendarGroupMarkup(group, spansMultipleYears) {
+            const showYear = spansMultipleYears || group.year !== macroCalendarState.today.year;
+            const dateText = formatCalendarDate(group, showYear);
+            const firstColor = group.items[0]?.color || "#334155";
+            const relativeText =
+                group.dayOffset === 0
+                    ? "Today"
+                    : group.dayOffset < 0
+                        ? `${Math.abs(group.dayOffset)} ${Math.abs(group.dayOffset) === 1 ? "day" : "days"} ago`
+                        : `In ${group.dayOffset} ${group.dayOffset === 1 ? "day" : "days"}`;
+            const namesSummary = group.items.map((item) => item.name).join(", ");
+            const ariaLabel = `${formatCalendarDate(group, true)} (${relativeText}): ${namesSummary}`;
+
+            const cardModifiers = ["macro-calendar-card"];
+            if (group.bucket === "past") cardModifiers.push("macro-calendar-card--past");
+            if (group.bucket === "today") cardModifiers.push("macro-calendar-card--today");
+
+            const tickModifiers = ["macro-calendar-tick"];
+            if (group.bucket === "past") tickModifiers.push("macro-calendar-tick--past");
+
+            const stemModifiers = ["macro-calendar-stem"];
+            if (group.bucket === "today") stemModifiers.push("macro-calendar-stem--today");
+
+            const itemsHtml = group.items
+                .map(
+                    (item) =>
+                        `<span class="macro-calendar-item" style="color:${escapeCalendarHtml(item.color)}">${escapeCalendarHtml(item.name)}</span>`
+                )
+                .join("");
+
+            return `
+                <li class="macro-calendar-group" data-event-date="${escapeCalendarHtml(group.isoDate)}" data-day-offset="${group.dayOffset}" data-bucket="${group.bucket}" data-side="${group.side}" data-lane="${group.lane}" style="left:${group.tickX}px">
+                    <div class="${tickModifiers.join(" ")}" style="background:${escapeCalendarHtml(firstColor)}" aria-hidden="true"></div>
+                    <div class="${stemModifiers.join(" ")}" aria-hidden="true"></div>
+                    <div class="${cardModifiers.join(" ")}" tabindex="0" role="group" aria-label="${escapeCalendarHtml(ariaLabel)}" style="border-top-color:${escapeCalendarHtml(firstColor)}">
+                        <time class="macro-calendar-date${group.bucket === "today" ? " macro-calendar-date--today" : ""}" datetime="${escapeCalendarHtml(group.isoDate)}">${escapeCalendarHtml(dateText)}</time>
+                        ${itemsHtml}
+                    </div>
+                </li>`;
+        }
+
+        function applyCalendarVerticalLayout(layout) {
+            const cfg = MACRO_CALENDAR_CONFIG;
+            const track = document.getElementById("macro-calendar-track");
+            const axis = document.getElementById("macro-calendar-axis");
+            const todayNode = document.getElementById("timeline-today-node");
+            if (!track || !axis || !todayNode) return;
+
+            const nodes = Array.from(track.querySelectorAll(".macro-calendar-group"));
+            const aboveLaneHeights = new Map();
+            const belowLaneHeights = new Map();
+
+            for (const li of nodes) {
+                const card = li.querySelector(".macro-calendar-card");
+                if (!card) continue;
+                const h = Math.max(54, Math.ceil(card.getBoundingClientRect().height || card.offsetHeight || 58));
+                const side = li.dataset.side;
+                const lane = Number(li.dataset.lane || 0);
+                const map = side === "above" ? aboveLaneHeights : belowLaneHeights;
+                map.set(lane, Math.max(map.get(lane) || 0, h));
+            }
+
+            const maxAboveLane = aboveLaneHeights.size ? Math.max(...aboveLaneHeights.keys()) : -1;
+            const maxBelowLane = belowLaneHeights.size ? Math.max(...belowLaneHeights.keys()) : -1;
+
+            const baseGap = cfg.todayRadius + cfg.axisClearance;
+            const aboveOffsets = new Map();
+            let aboveReach = baseGap;
+            for (let lane = 0; lane <= maxAboveLane; lane += 1) {
+                const laneH = aboveLaneHeights.get(lane) || 58;
+                aboveOffsets.set(lane, aboveReach);
+                aboveReach += laneH + cfg.laneGap;
+            }
+
+            const belowOffsets = new Map();
+            let belowReach = baseGap;
+            for (let lane = 0; lane <= maxBelowLane; lane += 1) {
+                const laneH = belowLaneHeights.get(lane) || 58;
+                belowOffsets.set(lane, belowReach);
+                belowReach += laneH + cfg.laneGap;
+            }
+
+            const axisY = Math.max(cfg.todayRadius + cfg.topPad, (maxAboveLane >= 0 ? aboveReach : baseGap) + cfg.topPad);
+            const belowTotal = Math.max(cfg.todayRadius + cfg.bottomPad, (maxBelowLane >= 0 ? belowReach : baseGap) + cfg.bottomPad);
+            const trackHeight = Math.ceil(axisY + belowTotal + cfg.rulerHeight);
+
+            track.style.width = `${layout.totalWidth}px`;
+            track.style.height = `${trackHeight}px`;
+            axis.style.top = `${axisY}px`;
+            todayNode.style.left = `${layout.originX}px`;
+            todayNode.style.top = `${axisY}px`;
+
+            for (const li of nodes) {
+                const tick = li.querySelector(".macro-calendar-tick");
+                const stem = li.querySelector(".macro-calendar-stem");
+                const card = li.querySelector(".macro-calendar-card");
+                const side = li.dataset.side;
+                const lane = Number(li.dataset.lane || 0);
+                if (tick) tick.style.top = `${axisY}px`;
+
+                const cardH = Math.max(54, Math.ceil(card?.getBoundingClientRect().height || card?.offsetHeight || 58));
+                if (side === "above") {
+                    const dist = aboveOffsets.get(lane) || baseGap;
+                    const cardBottom = axisY - dist;
+                    const cardTop = cardBottom - cardH;
+                    if (card) card.style.top = `${cardTop}px`;
+                    if (stem) {
+                        stem.style.top = `${cardBottom}px`;
+                        stem.style.height = `${Math.max(4, dist)}px`;
+                    }
+                } else {
+                    const dist = belowOffsets.get(lane) || baseGap;
+                    const cardTop = axisY + dist;
+                    if (card) card.style.top = `${cardTop}px`;
+                    if (stem) {
+                        stem.style.top = `${axisY}px`;
+                        stem.style.height = `${Math.max(4, dist)}px`;
+                    }
+                }
+            }
+        }
+
+        function renderMacroCalendarUnavailable() {
+            const noteEl = document.getElementById("macro-calendar-note");
+            const vp = document.getElementById("macro-calendar-viewport");
+            if (noteEl && !macroCalendarState.lastModel) {
+                noteEl.textContent = "Calendar data is temporarily unavailable.";
+            }
+            if (vp && vp.dataset.rendered !== "true") {
+                renderMacroCalendar({ past: [], future: [] }, { preserveNote: true });
+            }
+        }
+
+        function renderMacroCalendar(cal, options = {}) {
+            bindMacroCalendarControls();
+
+            const vp = document.getElementById("macro-calendar-viewport");
+            const track = document.getElementById("macro-calendar-track");
+            const pastEl = document.getElementById("timeline-past");
+            const todayListEl = document.getElementById("timeline-today-events");
+            const futureEl = document.getElementById("timeline-future");
+            const todayNode = document.getElementById("timeline-today-node");
+            const todayDateEl = document.getElementById("timeline-today-date");
+            const rulerEl = document.getElementById("macro-calendar-ruler");
+            const gridlinesEl = document.getElementById("macro-calendar-gridlines");
+            const noteEl = document.getElementById("macro-calendar-note");
+            const outliersEl = document.getElementById("macro-calendar-outliers");
+            if (!vp || !track || !pastEl || !todayListEl || !futureEl || !todayNode || !rulerEl) return;
+
+            const wasRendered = vp.dataset.rendered === "true";
+            const today = getCalendarToday(options.now || new Date());
+            const model = normaliseCalendarEvents(cal, today);
+            const layout = computeCalendarLayout(model.groups, today);
+
+            macroCalendarState.today = today;
+            macroCalendarState.originX = layout.originX;
+            macroCalendarState.pxPerDay = layout.pxPerDay;
+            macroCalendarState.cardWidth = layout.cardWidth;
+            macroCalendarState.placedGroups = layout.placedGroups;
+            macroCalendarState.lastModel = model;
+
+            track.dataset.pxPerDay = String(layout.pxPerDay);
+            track.dataset.skippedCount = String(model.skippedCount);
+            track.dataset.outlierCount = String(model.outliers.length);
+
+            todayNode.dataset.todayIso = today.isoDate;
+            todayNode.setAttribute("aria-label", `Today, ${formatCalendarDate(today, true)}`);
+            if (todayDateEl) {
+                todayDateEl.textContent = formatCalendarDate(today, false);
+            }
+
+            const pastGroups = layout.placedGroups.filter((g) => g.bucket === "past");
+            const todayGroups = layout.placedGroups.filter((g) => g.bucket === "today");
+            const futureGroups = layout.placedGroups.filter((g) => g.bucket === "future");
+
+            pastEl.innerHTML = pastGroups.map((g) => renderCalendarGroupMarkup(g, model.spansMultipleYears)).join("");
+            todayListEl.innerHTML = todayGroups.map((g) => renderCalendarGroupMarkup(g, model.spansMultipleYears)).join("");
+            futureEl.innerHTML = futureGroups.map((g) => renderCalendarGroupMarkup(g, model.spansMultipleYears)).join("");
+
+            // Align daily background ruler ticks strictly to originX (today = exact tick).
+            const rulerOffsetPx = ((layout.originX % layout.pxPerDay) + layout.pxPerDay) % layout.pxPerDay;
+            rulerEl.style.backgroundSize = `${layout.pxPerDay}px 8px`;
+            rulerEl.style.backgroundPosition = `${rulerOffsetPx}px 0`;
+            rulerEl.innerHTML = layout.axisLabels
+                .map((l) => {
+                    const modClass = l.kind === "today"
+                        ? " macro-calendar-axis-label--today"
+                        : l.kind === "year"
+                            ? " macro-calendar-axis-label--year"
+                            : "";
+                    return `<span class="macro-calendar-axis-label${modClass}" style="left:${l.x}px">${escapeCalendarHtml(l.text)}</span>`;
+                })
+                .join("");
+
+            if (gridlinesEl) {
+                gridlinesEl.innerHTML = layout.axisLabels
+                    .filter((l) => l.kind !== "today")
+                    .map((l) => `<div class="macro-calendar-gridline${l.kind === "year" ? " macro-calendar-gridline--year" : ""}" style="left:${l.x}px"></div>`)
+                    .join("");
+            }
+
+            if (noteEl && !options.preserveNote) {
+                const notes = [];
+                if (model.groups.length === 0 && model.outliers.length === 0) {
+                    notes.push("No scheduled events in this window.");
+                }
+                if (model.skippedCount > 0) {
+                    notes.push(`${model.skippedCount} ${model.skippedCount === 1 ? "item" : "items"} omitted (invalid date).`);
+                }
+                noteEl.textContent = notes.join(" ");
+            }
+
+            if (outliersEl) {
+                if (model.outliers.length > 0) {
+                    outliersEl.classList.remove("hidden");
+                    const itemsHtml = model.outliers
+                        .map((item) => {
+                            const label = item.dayOffset < 0 ? "Earlier" : "Further out";
+                            return `<li>${label}: ${escapeCalendarHtml(formatCalendarDate(item, true))} · ${escapeCalendarHtml(item.name)}</li>`;
+                        })
+                        .join("");
+                    outliersEl.innerHTML = `<span>Outside ±${MACRO_CALENDAR_CONFIG.maxWindowDays}-day axis:</span><ul>${itemsHtml}</ul>`;
+                } else {
+                    outliersEl.classList.add("hidden");
+                    outliersEl.innerHTML = "";
+                }
+            }
+
+            applyCalendarVerticalLayout(layout);
+            vp.dataset.rendered = "true";
+
+            if (!wasRendered || !macroCalendarState.userScrolled) {
+                centreCalendarOnToday(true);
+            } else {
+                updateCalendarOverflowUI();
+            }
+        }
+        // SW55_CALENDAR_END
+
         function renderMacroData(data = {}, source = "live", timestamp = null) {
             const jobs = data.jobs || {};
             const rates = data.rates || {};
             const gdp = data.gdp || {};
             const fx = data.fx || {};
             const sig = data.sig || {};
-            const cal = data.cal || { past: [], future: [] };
+            const hasCalPayload = data && Object.prototype.hasOwnProperty.call(data, "cal") && data.cal !== undefined;
+            const cal = hasCalPayload ? data.cal : null;
             const yieldCurveData = data.yieldCurveData || {};
             const commData = data.commData || {};
 
@@ -1601,61 +2783,9 @@
             }
 
             // 2. POPULATE ENDLESS CATALYST TIMELINE (Hybrid Macro + Corporate)
-            const renderTimelineNode = (event, index, isPast) => {
-                
-                const idMap = {
-                    // US Macro
-                    10: {name: "US CPI", color: "text-red-600", border: "border-t-red-500", tick: "bg-red-500"},
-                    50: {name: "US Payrolls", color: "text-blue-600", border: "border-t-blue-500", tick: "bg-blue-500"},
-                    53: {name: "US GDP", color: "text-emerald-600", border: "border-t-emerald-500", tick: "bg-emerald-500"},
-                    13: {name: "US Ind. Prod", color: "text-purple-600", border: "border-t-purple-500", tick: "bg-purple-500"},
-                    9:  {name: "US Retail", color: "text-orange-600", border: "border-t-orange-500", tick: "bg-orange-500"},
-                    46: {name: "US PPI", color: "text-pink-600", border: "border-t-pink-500", tick: "bg-pink-500"},
-                    // Global Macro
-                    322: {name: "ECB Rate", color: "text-indigo-600", border: "border-t-indigo-500", tick: "bg-indigo-500"},
-                    295: {name: "BOE Rate", color: "text-rose-600", border: "border-t-rose-500", tick: "bg-rose-500"},
-                    254: {name: "EU HICP", color: "text-cyan-600", border: "border-t-cyan-500", tick: "bg-cyan-500"},
-                    356: {name: "UK CPI", color: "text-fuchsia-600", border: "border-t-fuchsia-500", tick: "bg-fuchsia-500"},
-                    172: {name: "China GDP", color: "text-amber-700", border: "border-t-amber-600", tick: "bg-amber-600"},
-                    // Corporate Earnings
-                    "EARNINGS": {name: "Earnings", color: "text-amber-500", border: "border-t-amber-400", tick: "bg-amber-400"}
-                };
-                
-                const config = idMap[event.release_id] || {name: "Macro Release", color: "text-gray-600", border: "border-t-gray-500", tick: "bg-gray-500"};
-                
-                const finalEventName = event.release_id === "EARNINGS" ? `${event.ticker} Earnings` : config.name;
-                
-                const isUp = index % 2 === 0;
-                const dateObj = new Date(event.date);
-                const dateStr = dateObj.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
-                
-                const opacityClass = isPast ? 'opacity-50 hover:opacity-100' : 'opacity-100';
-
-                if (isUp) {
-                    return `
-                    <div class="relative flex items-center justify-center ${opacityClass} group flex-shrink-0 transition-all duration-300" style="width: 150px;">
-                        <div class="w-1.5 h-6 rounded-sm ${config.tick} z-10 shadow-sm border border-white"></div>
-                        <div class="absolute bottom-3 w-0.5 h-10 bg-gray-300"></div>
-                        <div class="absolute bottom-12 bg-white border ${config.border} border-x-gray-200 border-b-gray-200 px-4 py-4 rounded-xl shadow-lg text-center w-full transform transition group-hover:-translate-y-2">
-                            <span class="block text-[13px] font-black text-gray-400 uppercase tracking-widest mb-1">${dateStr}</span>
-                            <span class="block text-base font-bold ${config.color} leading-tight">${finalEventName}</span>
-                        </div>
-                    </div>`;
-                } else {
-                    return `
-                    <div class="relative flex items-center justify-center ${opacityClass} group flex-shrink-0 transition-all duration-300" style="width: 150px;">
-                        <div class="w-1.5 h-6 rounded-sm ${config.tick} z-10 shadow-sm border border-white"></div>
-                        <div class="absolute top-3 w-0.5 h-10 bg-gray-300"></div>
-                        <div class="absolute top-12 bg-white border ${config.border} border-x-gray-200 border-b-gray-200 px-4 py-4 rounded-xl shadow-lg text-center w-full transform transition group-hover:translate-y-2">
-                            <span class="block text-[13px] font-black text-gray-400 uppercase tracking-widest mb-1">${dateStr}</span>
-                            <span class="block text-base font-bold ${config.color} leading-tight">${finalEventName}</span>
-                        </div>
-                    </div>`;
-                }
-            };
-            
-            document.getElementById('timeline-past').innerHTML = cal.past.map((e, i) => renderTimelineNode(e, i, true)).join('');
-            document.getElementById('timeline-future').innerHTML = cal.future.map((e, i) => renderTimelineNode(e, i, false)).join('');
+            if (hasCalPayload) {
+                renderMacroCalendar(cal);
+            }
 
             // 3. PILLAR 1: JOBS
             if(jobs.US_Unemp?.length && jobs.UK_Unemp?.length && (jobs.DE_Unemp?.length || jobs.EU_Unemp?.length)) {
@@ -2012,6 +3142,7 @@
                 }
             } catch (error) {
                 console.warn("Macro calendar refresh failed:", error);
+                if (!merged.cal) renderMacroCalendarUnavailable();
                 if (!liveSuccesses) setMacroDataStatus("partial");
             }
 

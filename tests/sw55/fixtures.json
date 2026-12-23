@@ -1,0 +1,105 @@
+{
+  "fixedClockLocal": "2026-12-22T00:05:00",
+  "fixedClockUtc": "2026-12-22T00:05:00Z",
+  "sparse": {
+    "past": [
+      { "date": "2026-12-08", "release_id": 10 },
+      { "date": "2026-12-20", "release_id": 9 }
+    ],
+    "future": [
+      { "date": "2026-12-24", "release_id": 356 },
+      { "date": "2027-01-12", "release_id": 50 }
+    ]
+  },
+  "bothEdges": {
+    "past": [
+      { "date": "2026-12-02", "release_id": 13 },
+      { "date": "2026-12-05", "release_id": 50 },
+      { "date": "2026-12-08", "release_id": 10 },
+      { "date": "2026-12-10", "release_id": 46 },
+      { "date": "2026-12-11", "release_id": 356 },
+      { "date": "2026-12-14", "release_id": 9 },
+      { "date": "2026-12-16", "release_id": 322 },
+      { "date": "2026-12-17", "release_id": 295 },
+      { "date": "2026-12-18", "release_id": "EARNINGS", "ticker": "SYNA" },
+      { "date": "2026-12-21", "release_id": 254 }
+    ],
+    "future": [
+      { "date": "2026-12-23", "release_id": 53 },
+      { "date": "2026-12-26", "release_id": "EARNINGS", "ticker": "SYNB" },
+      { "date": "2026-12-29", "release_id": 172 },
+      { "date": "2026-12-31", "release_id": 10 },
+      { "date": "2027-01-02", "release_id": 50 },
+      { "date": "2027-01-05", "release_id": 9 },
+      { "date": "2027-01-08", "release_id": 46 },
+      { "date": "2027-01-12", "release_id": 356 },
+      { "date": "2027-01-15", "release_id": 322 },
+      { "date": "2027-01-18", "release_id": "EARNINGS", "ticker": "SYNC" }
+    ]
+  },
+  "yearRolloverAndBuckets": {
+    "past": [
+      { "date": "2026-12-22", "release_id": 10 },
+      { "date": "2026-12-29", "release_id": 172 },
+      { "date": "2026-12-18", "release_id": "EARNINGS", "ticker": "<img src=x onerror=window.__xss=1>" },
+      { "date": "2026-02-30", "release_id": 9 },
+      { "date": "", "release_id": 46 }
+    ],
+    "future": [
+      { "date": "2026-12-21", "release_id": 295 },
+      { "date": "2026-12-22", "release_id": 10 },
+      { "date": "2026-12-31", "release_id": 53 },
+      { "date": "2027-01-01", "release_id": 322 },
+      { "date": "2027-01-06", "release_id": "EARNINGS", "ticker": "SYND" },
+      { "date": "2026-12-23T00:15:00Z", "release_id": 356 }
+    ]
+  },
+  "denseCluster": {
+    "past": [
+      { "date": "2026-12-20", "release_id": 13 },
+      { "date": "2026-12-21", "release_id": 46 },
+      { "date": "2026-12-22", "release_id": 10 },
+      { "date": "2026-12-22", "release_id": "EARNINGS", "ticker": "SYNE" }
+    ],
+    "future": [
+      { "date": "2026-12-23", "release_id": 50 },
+      { "date": "2026-12-24", "release_id": 9 },
+      { "date": "2026-12-25", "release_id": 53 }
+    ]
+  },
+  "outliers": {
+    "past": [
+      { "date": "2024-01-10", "release_id": 10 },
+      { "date": "2026-12-19", "release_id": 50 }
+    ],
+    "future": [
+      { "date": "2026-12-24", "release_id": 356 },
+      { "date": "2028-06-15", "release_id": 172 }
+    ]
+  },
+  "empty": {
+    "past": [],
+    "future": []
+  },
+  "malformedPartial": {
+    "past": null
+  },
+  "midnightSample": {
+    "past": [
+      { "date": "2026-12-21", "release_id": 295 }
+    ],
+    "future": [
+      { "date": "2026-12-22", "release_id": 10 },
+      { "date": "2026-12-23", "release_id": 50 }
+    ]
+  },
+  "minimalOtherEndpoints": {
+    "jobs": {},
+    "rates": {},
+    "gdp": {},
+    "fx": {},
+    "sig": {},
+    "yieldCurveData": {},
+    "commData": {}
+  }
+}

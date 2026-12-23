@@ -1,0 +1,123 @@
+{
+  "mode": "baseline",
+  "scenarios": {
+    "sparse": {
+      "past_dx": [
+        139,
+        297
+      ],
+      "future_dx": [
+        139,
+        297
+      ],
+      "past_ratio_actual": 2.14,
+      "past_ratio_expected": 7.0,
+      "future_ratio_actual": 2.14,
+      "future_ratio_expected": 10.5,
+      "shows_year_2027": false,
+      "errors": []
+    },
+    "bothEdges": {
+      "320x568": {
+        "total": 20,
+        "fullyVisible": 0,
+        "clipped": 20,
+        "overflowX": "hidden",
+        "hasTodayButton": false,
+        "hasOverflowIndicator": false,
+        "pageOverflowPx": 352
+      },
+      "390x844": {
+        "total": 20,
+        "fullyVisible": 0,
+        "clipped": 20,
+        "overflowX": "hidden",
+        "hasTodayButton": false,
+        "hasOverflowIndicator": false,
+        "pageOverflowPx": 317
+      },
+      "1440x900": {
+        "total": 20,
+        "fullyVisible": 8,
+        "clipped": 12,
+        "overflowX": "hidden",
+        "hasTodayButton": false,
+        "hasOverflowIndicator": false,
+        "pageOverflowPx": 1
+      },
+      "1920x911": {
+        "total": 20,
+        "fullyVisible": 10,
+        "clipped": 10,
+        "overflowX": "hidden",
+        "hasTodayButton": false,
+        "hasOverflowIndicator": false,
+        "pageOverflowPx": 1
+      }
+    },
+    "yearRolloverAndBuckets": {
+      "nodeCount": 11,
+      "xssExecuted": false,
+      "injectedImgTags": 1,
+      "invalidDateShown": true,
+      "dec21InFuture": true,
+      "dec29InPast": true,
+      "dec22Count": 2,
+      "showsYear2027": false,
+      "errors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    },
+    "localMidnight": {
+      "America/Los_Angeles": {
+        "rendered_texts": [
+          "20 Dec BOE Rate",
+          "21 Dec US CPI",
+          "22 Dec US Payrolls"
+        ],
+        "shows_22_dec": true,
+        "shifted_to_20_dec": true
+      },
+      "America/New_York": {
+        "rendered_texts": [
+          "20 Dec BOE Rate",
+          "21 Dec US CPI",
+          "22 Dec US Payrolls"
+        ],
+        "shows_22_dec": true,
+        "shifted_to_20_dec": true
+      },
+      "Europe/London": {
+        "rendered_texts": [
+          "21 Dec BOE Rate",
+          "22 Dec US CPI",
+          "23 Dec US Payrolls"
+        ],
+        "shows_22_dec": true,
+        "shifted_to_20_dec": false
+      },
+      "Asia/Tokyo": {
+        "rendered_texts": [
+          "21 Dec BOE Rate",
+          "22 Dec US CPI",
+          "23 Dec US Payrolls"
+        ],
+        "shows_22_dec": true,
+        "shifted_to_20_dec": false
+      },
+      "Pacific/Auckland": {
+        "rendered_texts": [
+          "21 Dec BOE Rate",
+          "22 Dec US CPI",
+          "23 Dec US Payrolls"
+        ],
+        "shows_22_dec": true,
+        "shifted_to_20_dec": false
+      }
+    },
+    "malformedPartial": {
+      "errors": [],
+      "threw": false
+    }
+  }
+}

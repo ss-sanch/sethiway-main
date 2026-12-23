@@ -1,0 +1,168 @@
+{
+  "mode": "verify",
+  "passed": 32,
+  "failed": 0,
+  "total": 32,
+  "checks": [
+    {
+      "name": "sparse_linear_date_positions",
+      "passed": true,
+      "detail": "pxPerDay=40, maxErrPx=0.00, pastRatio=7.0 (exp 7.0), futRatio=10.5 (exp 10.5)"
+    },
+    {
+      "name": "sparse_year_rollover_labels",
+      "passed": true,
+      "detail": "2026-12-08='8 Dec 2026 US CPI', 2027-01-12='12 Jan 2027 US Payrolls'"
+    },
+    {
+      "name": "sparse_no_console_errors",
+      "passed": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "both_edges_320x568_layout",
+      "passed": true,
+      "detail": "{\"scrollable\": true, \"scrollWidth\": 2144, \"clientWidth\": 288, \"scrollLeft\": 788, \"overflowX\": \"auto\", \"todayVisible\": true, \"todayOffsetFromCenter\": 0, \"leftFadeActive\": true, \"rightFadeActive\": true, \"prevDisabled\": false, \"nextDisabled\": false, \"todayBtnVisible\": true, \"statusText\": \"9 earlier \\u00b7 9 later off-screen\", \"cardCount\": 20, \"overlaps\": 0, \"headingOverlap\": false, \"ctrlOverflow\": 0, \"calSectionOverflowPx\": 0, \"pageOverflowPx\": 1, \"trackHeight\": 362, \"hasLeftmostDate\": true, \"hasRightmostDate\": true}"
+    },
+    {
+      "name": "both_edges_320x568_overflow_indicators",
+      "passed": true,
+      "detail": "leftFade=True, rightFade=True, status='9 earlier \u00b7 9 later off-screen'"
+    },
+    {
+      "name": "both_edges_320x568_keyboard_reachability",
+      "passed": true,
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 1856, 'maxScroll': 1856, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+    },
+    {
+      "name": "both_edges_390x844_layout",
+      "passed": true,
+      "detail": "{\"scrollable\": true, \"scrollWidth\": 2144, \"clientWidth\": 358, \"scrollLeft\": 753, \"overflowX\": \"auto\", \"todayVisible\": true, \"todayOffsetFromCenter\": 0, \"leftFadeActive\": true, \"rightFadeActive\": true, \"prevDisabled\": false, \"nextDisabled\": false, \"todayBtnVisible\": true, \"statusText\": \"9 earlier \\u00b7 9 later off-screen\", \"cardCount\": 20, \"overlaps\": 0, \"headingOverlap\": false, \"ctrlOverflow\": 0, \"calSectionOverflowPx\": 0, \"pageOverflowPx\": 1, \"trackHeight\": 362, \"hasLeftmostDate\": true, \"hasRightmostDate\": true}"
+    },
+    {
+      "name": "both_edges_390x844_overflow_indicators",
+      "passed": true,
+      "detail": "leftFade=True, rightFade=True, status='9 earlier \u00b7 9 later off-screen'"
+    },
+    {
+      "name": "both_edges_390x844_keyboard_reachability",
+      "passed": true,
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 1786, 'maxScroll': 1786, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+    },
+    {
+      "name": "both_edges_1440x900_layout",
+      "passed": true,
+      "detail": "{\"scrollable\": true, \"scrollWidth\": 2144, \"clientWidth\": 1400, \"scrollLeft\": 232, \"overflowX\": \"auto\", \"todayVisible\": true, \"todayOffsetFromCenter\": 0, \"leftFadeActive\": true, \"rightFadeActive\": true, \"prevDisabled\": false, \"nextDisabled\": false, \"todayBtnVisible\": true, \"statusText\": \"2 earlier \\u00b7 4 later off-screen\", \"cardCount\": 20, \"overlaps\": 0, \"headingOverlap\": false, \"ctrlOverflow\": 0, \"calSectionOverflowPx\": 0, \"pageOverflowPx\": 1, \"trackHeight\": 362, \"hasLeftmostDate\": true, \"hasRightmostDate\": true}"
+    },
+    {
+      "name": "both_edges_1440x900_overflow_indicators",
+      "passed": true,
+      "detail": "leftFade=True, rightFade=True, status='2 earlier \u00b7 4 later off-screen'"
+    },
+    {
+      "name": "both_edges_1440x900_keyboard_reachability",
+      "passed": true,
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 744, 'maxScroll': 744, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+    },
+    {
+      "name": "both_edges_1920x911_layout",
+      "passed": true,
+      "detail": "{\"scrollable\": true, \"scrollWidth\": 2144, \"clientWidth\": 1400, \"scrollLeft\": 232, \"overflowX\": \"auto\", \"todayVisible\": true, \"todayOffsetFromCenter\": 0, \"leftFadeActive\": true, \"rightFadeActive\": true, \"prevDisabled\": false, \"nextDisabled\": false, \"todayBtnVisible\": true, \"statusText\": \"2 earlier \\u00b7 4 later off-screen\", \"cardCount\": 20, \"overlaps\": 0, \"headingOverlap\": false, \"ctrlOverflow\": 0, \"calSectionOverflowPx\": 0, \"pageOverflowPx\": 1, \"trackHeight\": 362, \"hasLeftmostDate\": true, \"hasRightmostDate\": true}"
+    },
+    {
+      "name": "both_edges_1920x911_overflow_indicators",
+      "passed": true,
+      "detail": "leftFade=True, rightFade=True, status='2 earlier \u00b7 4 later off-screen'"
+    },
+    {
+      "name": "both_edges_1920x911_keyboard_reachability",
+      "passed": true,
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 744, 'maxScroll': 744, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+    },
+    {
+      "name": "year_rollover_and_reclassification",
+      "passed": true,
+      "detail": "count=8, skipped=2, xss=False, imgs=0, errs=[], note='2 items omitted (invalid date).'"
+    },
+    {
+      "name": "dense_cluster_no_overlap_same_day_grouped",
+      "passed": true,
+      "detail": "{'cardCount': 6, 'overlaps': 0, 'hitsToday': False, 'dec22Items': 2, 'dec22TickDelta': 0, 'errs': []}, errs=[]"
+    },
+    {
+      "name": "local_midnight_America/Los_Angeles_00:05:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_America/Los_Angeles_23:55:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_America/New_York_00:05:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_America/New_York_23:55:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_Europe/London_00:05:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_Europe/London_23:55:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_Asia/Tokyo_00:05:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_Asia/Tokyo_23:55:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_Pacific/Auckland_00:05:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "local_midnight_Pacific/Auckland_23:55:00",
+      "passed": true,
+      "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "empty_calendar_state",
+      "passed": true,
+      "detail": "note='No scheduled events in this window.', errs=[]"
+    },
+    {
+      "name": "malformed_partial_no_throw",
+      "passed": true,
+      "detail": "note='No scheduled events in this window.', errs=[]"
+    },
+    {
+      "name": "outliers_bounded_and_dates_preserved",
+      "passed": true,
+      "detail": "{'scrollWidth': 1400, 'tickCount': 3, 'has2024': True, 'has2028': True, 'note': ''}, errs=[]"
+    },
+    {
+      "name": "cached_snapshot_survives",
+      "passed": true,
+      "detail": "nodes=4, errs=[]"
+    },
+    {
+      "name": "calendar_error_shows_unavailable_notice",
+      "passed": true,
+      "detail": "note='Calendar data is temporarily unavailable.'"
+    }
+  ]
+}

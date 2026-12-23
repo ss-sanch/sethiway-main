@@ -165,6 +165,25 @@
         el('positions').open = false;
         window.stopHomePortfolio?.();
     };
+    function openShortcut() {
+        if (el('workspace').hidden) return;
+        el('profile-menu').hidePopover?.();
+        const section = location.hash.slice(1);
+        const key = section === 'watchlist' ? 'stocks' : section === 'portfolio' ? 'portfolio' : '';
+        if (!key && section !== 'customise') return;
+        const panel = key && document.querySelector('[data-module="' + key + '"]');
+        const edit = el('customise-workspace');
+        const hidden = panel && panel.querySelector('[data-module-content]').hidden;
+        if ((!key || hidden) && !el('workspace-modules').hasAttribute('data-editing')) edit.click();
+        const target = !key ? edit : hidden ? panel.querySelector('input') : panel.querySelector('h2');
+        if (target.tagName === 'H2') target.tabIndex = -1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center'});
+    }
+    addEventListener('hashchange',openShortcut);
+    el('profile-menu').addEventListener('click',event => {
+        if (event.target.hash === location.hash && location.hash) openShortcut();
+    });
     window.startHome = user => {
         controller = new AbortController();
         lanes = [Promise.resolve(),Promise.resolve(),Promise.resolve()];
@@ -184,6 +203,7 @@
         el('profile-trigger').textContent = (name || user?.email || 'Me').slice(0,1).toUpperCase();
         el('profile-email').textContent = user?.email || 'Signed in';
         welcome(user);
+        requestAnimationFrame(openShortcut);
         input.oninput = () => {
             greet();
             if (user) try { localStorage.setItem(nicknameKey, input.value.trim()); } catch {

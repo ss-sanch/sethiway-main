@@ -14,8 +14,8 @@
     <link rel="stylesheet" href="research.css">
     <link rel="stylesheet" href="hub.css?v=games1">
     <script src="company-example.js" defer></script>
-    <script src="sethiway-members.js" defer></script>
-    <link rel="stylesheet" href="home-nav.css">
+    <script src="sethiway-members.js?v=57" defer></script>
+    <link rel="stylesheet" href="home-nav.css?v=57">
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
 </head>
@@ -28,11 +28,11 @@
             </a>
             <div class="site-header__sections">
                 <a href="account.html" class="site-header__link">Home</a>
-                <a href="#platform" class="site-header__link">Tools</a>
+                <a href="sethistock.html" class="site-header__link">SethiStock</a>
+                <a href="sethimacro.html" class="site-header__link">SethiMacro</a>
+                <a href="sethiportfolio.html" class="site-header__link">SethiPortfolio</a>
+                <a href="sethiquant.html" class="site-header__link">SethiQuant</a>
                 <a href="sethigames.html" class="site-header__link games-link">Games</a>
-                <a href="#recently-added" class="site-header__link">Examples</a>
-                <a href="#about" class="site-header__link">About</a>
-                <a href="#feedback" class="site-header__link">Feedback</a>
             </div>
             <div class="site-header__actions">
                 <button type="button" id="command-palette-trigger" aria-label="Search platform" aria-haspopup="dialog">
@@ -43,14 +43,26 @@
                     <span class="site-header__menu-label">Menu</span>
                 </button>
                 <a href="account.html" data-member-link class="site-header__button site-header__primary">Sign In</a>
+                <button type="button" id="member-toggle" aria-label="Account menu" popovertarget="member-pop" hidden><span></span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                <div id="member-pop" popover>
+                    <strong id="member-label"></strong>
+                    <a href="account.html">Home</a>
+                    <a href="account.html#watchlist">Watchlist</a>
+                    <a href="account.html#portfolio">Paper portfolio</a>
+                    <a href="sethigames.html#progress">Learning progress</a>
+                    <a href="account.html#customise">Customise Home</a>
+                    <button type="button" id="member-exit">Sign out</button>
+                    <small role="status"></small>
+                </div>
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiWay navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
-                <a href="account.html" class="site-header__mobile-link">Home</a><a href="#platform" class="site-header__mobile-link">Tools</a>
+                <a href="account.html" class="site-header__mobile-link">Home</a>
+                <a href="sethistock.html" class="site-header__mobile-link">SethiStock</a>
+                <a href="sethimacro.html" class="site-header__mobile-link">SethiMacro</a>
+                <a href="sethiportfolio.html" class="site-header__mobile-link">SethiPortfolio</a>
+                <a href="sethiquant.html" class="site-header__mobile-link">SethiQuant</a>
                 <a href="sethigames.html" class="site-header__mobile-link games-link">Games</a>
-                <a href="#recently-added" class="site-header__mobile-link">Examples</a>
-                <a href="#about" class="site-header__mobile-link">About</a>
-                <a href="#feedback" class="site-header__mobile-link">Feedback</a>
             </div>
         </div>
     </nav>
@@ -174,10 +186,10 @@
                 </svg>
             </div>
             <div class="game-intro">
-                <h2 id="game-title">SethiGames <span>Market Replay</span></h2>
-                <p>Manage a virtual £100,000 through three quarterly reports. Can you beat the index?</p>
+                <h2 id="game-title">SethiGames <span>5 games</span></h2>
+                <p>Build a streak with short finance challenges or manage £100,000 in Market Replay.</p>
             </div>
-            <a href="sethigames.html">Play Market Replay <span aria-hidden="true">→</span></a>
+            <a href="sethigames.html">Explore games <span aria-hidden="true">→</span></a>
         </section>
 
         <section class="hub-width" id="recently-added" aria-labelledby="explore-title">
@@ -316,7 +328,8 @@
         { tool: 'SethiMacro', label: 'Inflation & Rates', detail: 'Inflation, yields and central banks', href: 'sethimacro.html#inflation-rates', keywords: 'inflation rates yields central bank' },
         { tool: 'SethiMacro', label: 'Currencies', detail: 'FX and currency indicators', href: 'sethimacro.html#currencies', keywords: 'fx currency currencies' },
         { tool: 'SethiStock', label: 'Open SethiStock', detail: 'Single-equity analysis', href: 'sethistock.html', keywords: 'stock equity company security' },
-        { tool: 'SethiGames', label: 'Market Replay', detail: 'Play three quarters with a virtual £100,000', href: 'sethigames.html', keywords: 'games simulator investing practice play portfolio challenge' },
+        { tool: 'SethiGames', label: 'Finance foundations', detail: 'Play five games and track your streak', href: 'sethigames.html', keywords: 'games learn interest chart profit risk points streak xp' },
+        { tool: 'SethiGames', label: 'Market Replay', detail: 'Play three quarters with a virtual £100,000', href: 'sethigames.html#replay', keywords: 'games simulator investing practice play portfolio challenge' },
         { tool: 'SethiStock', label: 'Key Metrics', detail: 'Fundamentals and market statistics', href: 'sethistock.html#key-metrics', keywords: 'metrics fundamentals statistics stock' },
         { tool: 'SethiStock', label: 'Price Chart', detail: 'Explore historical share prices', href: 'sethistock.html#price-chart', keywords: 'price chart stock history' },
         { tool: 'SethiStock', label: 'Valuations', detail: 'DCF and valuation tools', href: 'sethistock.html#valuation', keywords: 'valuation dcf intrinsic value' },

@@ -1,0 +1,171 @@
+/* Learning lobby and rounds. Market Replay keeps its own game controls. */
+#academy{max-width:1120px;padding:0 28px;--purple:#693de2;--shade:#4d23b7;--lilac:#f1ecff;--yes:#00785b;--yes-bg:#e3fbef;--no:#af304d;--no-bg:#fff0f4}
+html[data-theme=dark] #academy{--purple:#bbabff;--lilac:#2b2650;--yes:#71efc6;--yes-bg:#0f3d33;--no:#ff98ae;--no-bg:#4e2737}
+#academy button,.xp-row{transition:transform .15s,box-shadow .15s,background .15s}
+#academy button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+#academy button:focus-visible,#scorecard button:focus-visible{outline:3px solid #519dff;outline-offset:4px}
+#game-top,.scores,.scores button,.lesson-heading,.round-top,.coach,.xp-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#game-top{padding:24px 0}
+#game-top h1{margin:0;font-size:clamp(27px,3vw,39px);font-weight:820;letter-spacing:-.06em}
+#game-top h1 span{color:var(--purple)}
+.scores button{gap:6px;padding:7px 13px;box-shadow:0 3px var(--line);font-size:15px;font-weight:750;color:var(--ink);background:var(--sw-card);white-space:nowrap}
+.scores svg{width:21px;height:23px}
+.summit{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;padding:30px 4%;min-height:258px;color:white;border-radius:26px;background:radial-gradient(ellipse at 72% 100%,#9679fe,transparent 56%),linear-gradient(114deg,#342099,#653ce5 62%,#744eee);box-shadow:inset 0 -6px #23197c40}
+.summit:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.25;background:radial-gradient(#fff8 1px,transparent 1.5px) 0 0/21px 21px;mask-image:linear-gradient(90deg,transparent 25%,#000)}
+.summit-copy{width:55%;z-index:1}
+.eyebrow,.info small{font-size:11px;letter-spacing:.13em;font-weight:800}
+.summit .eyebrow{color:#e1dcff}
+.summit h2{font-size:clamp(32px,4.1vw,54px);letter-spacing:-.055em;margin:6px 0}
+.summit p{font-size:17px;color:#edeaff}
+#begin,.cta{padding:12px 24px;border-radius:14px;font-size:16px;font-weight:750;margin-top:22px;border:0}
+#begin{color:#402387;background:#ffdf68;box-shadow:0 5px #e69d23;white-space:pre}
+#begin:hover{background:#ffe884;transform:translateY(-2px)}
+.panorama{position:absolute;bottom:0;right:0;width:46%;max-height:100%;overflow:visible}
+.lesson-heading{margin:32px 0 13px}
+.lesson-heading h2{font-size:24px;margin:0}
+#count{font-size:14px;color:var(--grey);font-weight:650}
+#course-bar,.steps i{height:9px;border-radius:10px;overflow:hidden;background:var(--line)}
+#course-bar div{height:100%;border-radius:10px;background:linear-gradient(90deg,#6942e5,#a36cff);transition:width .6s}
+#lessons{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:22px 0}
+#lessons .lesson{display:flex;align-items:center;gap:16px;position:relative;text-align:left;padding:20px;min-width:0;color:var(--ink);background:var(--sw-card);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px var(--line)}
+#lessons .lesson:hover{transform:translateY(-3px);box-shadow:0 6px var(--line);border-color:#a795eb}
+.lesson:last-child{grid-column:1/-1}
+.token{border-radius:19px;width:66px;aspect-ratio:1;display:grid;place-items:center;flex-shrink:0;color:var(--pen);background:var(--tint);box-shadow:inset 0 -4px #1319530c;transform:rotate(-5deg)}
+.token svg{width:53%}
+.lesson:hover .token{animation:pop .5s}
+.info{display:grid;gap:2px}
+.info small{color:var(--grey);font-size:10px}
+.info strong{font-size:20px;letter-spacing:-.035em}
+.info>span{font-size:13px;color:var(--grey);font-weight:500;line-height:1.4}
+.reward{margin-left:auto;white-space:nowrap;align-self:flex-start;font-size:12px;color:var(--purple);background:var(--lilac);padding:4px 8px;border-radius:8px}
+.go{font-size:24px;position:absolute;right:24px;bottom:18px;color:var(--grey)}
+#round{max-width:710px;margin:4px auto 40px;padding:clamp(16px,3vw,32px);background:var(--sw-card);border-radius:24px;border:1px solid var(--line);box-shadow:0 4px var(--line)}
+.round-top{font-size:14px}
+.round-top span{white-space:nowrap}
+#academy .back{padding:7px 0;background:none;color:var(--purple);border:0;white-space:nowrap}
+.steps{display:flex;gap:6px;margin:14px 0 20px}
+.steps i{flex:1}
+.steps .lit{background:#8658f0;animation:grow .45s;transform-origin:left}
+.coach{justify-content:start}
+.guide{width:90px;flex-shrink:0;overflow:visible;animation:arrive .4s}
+.coach p{border:1px solid var(--line);font-size:15px;border-radius:18px 18px 18px 4px;padding:13px 18px}
+#round h2{font-size:clamp(22px,2.4vw,30px);margin:20px 0;outline:none}
+.answers,.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.facts{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+.facts div{background:var(--wash);padding:14px;border-radius:14px}
+.facts small{color:var(--grey)}
+.facts b{display:block;font-size:20px}
+#round .answers button{padding:15px 8px;background:var(--sw-card);border:2px solid var(--line);border-radius:14px;box-shadow:0 3px var(--line);color:var(--ink);font-size:16px;opacity:1}
+.answers small{margin-right:10px;color:var(--grey);font-size:12px}
+#round .answers button:not(:disabled):is([aria-pressed=true],:hover){background:var(--lilac);border-color:var(--purple);color:var(--purple)}
+#round .answers button.right,#round .right{color:var(--yes);background:var(--yes-bg);border-color:var(--yes)}
+#round .answers button.wrong,#round .wrong{color:var(--no);background:var(--no-bg);border-color:var(--no)}
+#answer-info:not(:empty){animation:arrive .32s;padding:14px 18px;border-radius:15px;margin-top:15px}
+#answer-info b{display:block;font-size:17px;margin-bottom:3px}
+#academy .cta{width:100%;color:#fff;background:#6b40e1;box-shadow:0 5px #4825ad}
+#academy .cta:disabled{background:var(--line);color:var(--grey);box-shadow:none}
+#academy .cta:hover:enabled{background:#7a4eee}
+.practice-chart{width:100%;max-height:196px;color:var(--purple);display:block}
+.practice-chart text{font:600 13px system-ui;fill:var(--ink);text-anchor:middle}
+#allocation{width:100%;accent-color:#7653ee;height:32px;cursor:grab}
+#amount{font-weight:700}
+#exposure{font-size:14px;color:var(--grey)}
+.victory{text-align:center;padding:18px}
+.victory .guide{width:156px;animation:pop .65s;margin:16px auto}
+.victory .eyebrow{color:var(--purple)}
+#academy #again{margin-top:15px}
+#replay-award:not(:empty),#save-warning:not(:empty){background:var(--lilac);padding:10px;border-radius:14px;margin:10px 0}
+#scorecard{width:min(450px,92vw);background:var(--sw-card);color:var(--ink)}
+#scorecard[open]{animation:arrive .24s}
+#hide-score{float:right;background:var(--wash);color:var(--ink);font-size:22px;padding:2px 10px}
+.xp-row{padding:7px 0;border-top:1px solid var(--line)}
+.week{display:flex;justify-content:space-between;margin:18px 0}
+.week span{display:grid;justify-items:center;gap:5px;font-size:12px}
+.week b{background:var(--wash);border-radius:50%;height:30px;width:30px;display:grid;place-items:center}
+.week .achieved b{background:#6b40e1;color:white}
+.burst{position:fixed;width:9px;height:14px;border-radius:3px;left:50%;top:48%;pointer-events:none;z-index:200}
+.guide.cheer{animation:pop .65s}
+.guide.think{animation:lean .6s}
+.wave,.blink,.nod,.fly,.twinkle,.floatcoin{transform-box:fill-box;transform-origin:center}
+.wave{animation:wave 4s infinite;transform-origin:10% 90%}
+.blink{animation:blink 4.5s infinite}
+.nod{animation:lean 6s infinite}
+.fly{animation:bob 2.8s ease-in-out infinite}
+.floatcoin{animation:bob 3.6s ease-in-out infinite reverse}
+.twinkle{animation:shine 2s ease-in-out infinite}
+@keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.08)}}
+@keyframes wave{0%,10%,30%,100%{transform:rotate(0)}15%,25%{transform:rotate(-24deg)}20%{transform:rotate(9deg)}}
+@keyframes lean{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes shine{50%{opacity:.35}}
+@keyframes pop{0%,100%{transform:scale(1)}25%{transform:scale(1.08,.91)}55%{transform:translateY(-10px) rotate(-7deg)}80%{transform:scale(.97,1.02)}}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:900px){
+ #lessons{grid-template-columns:1fr}
+ .summit{min-height:224px}
+ .summit p{font-size:15px}
+}
+@media(max-width:620px){
+ #academy{padding:0 14px}
+ #game-top{padding:18px 0}
+ .scores{gap:6px}
+ .scores button{font-size:12px;padding:6px 8px;gap:4px}
+ .scores svg{width:15px;height:17px}
+ #game-top h1{font-size:24px}
+ .summit{padding:20px 16px;min-height:230px;align-items:start;border-radius:19px}
+ .summit-copy{width:100%}
+ .summit h2{font-size:30px}
+ .summit p{max-width:68%;font-size:14px}
+ .panorama{width:62%;right:-8%;bottom:2px}
+ #begin{padding:10px 14px;font-size:14px}
+ .lesson-heading{margin-top:23px}
+ .lesson-heading h2{font-size:19px}
+ #count{font-size:12px}
+ #lessons .lesson{padding:13px;gap:11px}
+ .token{width:46px;border-radius:14px}
+ .info strong{font-size:17px}
+ .info>span{font-size:12px}
+ .go{display:none}
+ .reward{padding:3px 5px;font-size:10px}
+ .coach .guide{width:60px}
+ .coach p{font-size:13px;padding:10px}
+ .answers{grid-template-columns:1fr;gap:9px}
+ #round .answers button{text-align:left;padding:10px}
+ .round-top{font-size:12px}
+ .round-top .back{font-size:12px}
+ .facts{gap:6px}
+ .facts div{padding:10px}
+}
+@media(max-width:380px){
+ #game-top{flex-wrap:wrap;gap:8px}
+ #game-top h1{font-size:21px}
+ .scores button{padding:5px}
+ .lesson-heading h2{font-size:17px}
+ .panorama{width:60%}
+ .summit p{max-width:85%}
+}
+@media(prefers-reduced-motion:reduce){
+ #academy *,#academy *:before,#scorecard[open],#pip *,#mint *{animation:none!important;transition:none!important}
+}
+
+#allocation{accent-color:var(--purple)}
+.mix{height:14px;background:#8fceb8;border-radius:10px;overflow:hidden}
+.mix i{display:block;height:100%;background:var(--purple);transition:width .14s}
+.practice-chart polyline{stroke-dasharray:1;animation:trace .72s ease-out}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#check{scroll-margin-bottom:12px}
+
+.saving{display:flex;align-items:center;gap:12px}
+.saving .facts{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.saving .facts b{font-size:clamp(15px,4vw,20px)}
+.money-tree{width:clamp(52px,15vw,94px);overflow:visible}
+.fruit:last-child,.money-tree.cheer{transform-box:fill-box;transform-origin:center;animation:pop .7s}
+.practice-chart.interactive{cursor:pointer}
+.price-dot{transition:r .2s}
+.price-dot.picked,.price-dot.solution{r:9px;stroke:var(--sw-card);stroke-width:2px}
+.price-dot.solution{fill:var(--yes)}
+.stars{color:#ffa218;font-size:40px;line-height:1.1;margin-top:12px}
+.stars span{display:inline-block;animation:pop .55s backwards;animation-delay:calc(var(--n) * .14s)}
+.stars span:nth-child(2){font-size:1.3em}
+@media(max-width:380px){.saving{gap:5px}.saving .facts div{padding:8px}.saving .facts small{font-size:11px}}

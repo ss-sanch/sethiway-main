@@ -72,3 +72,19 @@ All four heads were one commit ahead of their recorded bases with no divergence.
 - SW-26 ACCEPTED as audit evidence 6d5f0c4fe1e4990db29ce3c6e952babab5049938 on gemini/sw-26-risk-roundtrip, base 46689f30cbf2aac4eb4b9dfde17435bba70a3548. Six local invariants passed and five discrepancies reproduced. Gemini reports 14 browser scenarios. On return the stored 75/25 allocation loses its £80,000 invested value and defaults to £100,000. SW-27 covers this and labelling. SW-28 covers incomplete totals. The largest-holding issue already has SW-17. Ignoring source is informational, with no tracking requested.
 
 SW-24 and SW-25 both change sethistock.html on different bases. Preserve quote status text and its styling together and verify delayed, cached, unknown and failed states. SW-23 edits history only. SW-26 adds tests and documentation only. No release approved.
+
+## 23 December 2026 · Management check
+
+Compared each head with its pinned BACKLOG base. All five are ahead. File lists and handovers checked only. All decisions below are PENDING independent review. No tests run or release authorised.
+
+| ID | Owner | Head | Evidence and outstanding check |
+| --- | --- | --- | --- |
+| SW-27 | Antigravity | 9185087a08765758848bf27f04879c9cc80889b8 | Submitted risk page and tests. Check invested capital round trip. |
+| SW-28 | Antigravity | 813281f291e178c5a4c61118114a9fc57baf0fc6 | Submitted portfolio page and tests. Check incomplete totals alongside SW-52 findings. |
+| SW-52 | Antigravity | 3f341ed714eea12ef63b5f91022ac410ab7b4b60 | Submitted snapshot diagnosis and fixtures only. Reproduce before treating as defects. |
+| SW-50 | Kiro | 5c92757eabf72223bd81f74055be3fe26a9b3939 | Remote tests and notes beyond pinned 2e9aaeb. Notes still say local only and Node unavailable. Execution unconfirmed. |
+| SW-58 | Antigravity | d51418d90556c684d41274f27347da86dcfadff2 | Submitted Games page, academy module, JS, CSS and tests. Passes reported only. Defer maths, progress, accessibility, offline and design checks. |
+
+Only PROGRESS.md overlaps among these submissions. Preserve separate histories. Main matched SW-58 base at comparison. Recheck before integration. SW-59–61 stay on HOLD with no successor base approved.
+
+Gemini Chat · 23 Dec · advisory only, no SHA. Quiz validator received instead of question JSON. Static reading supports the six example outcomes in principle, but the supplied empty-input return is malformed. Games developer should reject null and blank numeric input before conversion (spaces otherwise match zero), accept explicit zero, check tolerance boundaries and preserve duplicate counts in unordered selections. No execution or integration.

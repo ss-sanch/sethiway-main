@@ -17,7 +17,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT implementation | SW-46 through SW-48 and header SW-57 reserved for interactive work | Scheduled builds skip these. Await independent review. |
+| ChatGPT implementation | SW-46 through SW-48 and header SW-57 SUBMITTED at [caa1019](https://github.com/ss-sanch/sethiway-main/commit/caa101925c8f1bc1e24bdd68b956541cfee7070b) | Scheduled builds skip these. Await independent review. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
 

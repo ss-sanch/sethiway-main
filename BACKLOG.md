@@ -17,13 +17,15 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT implementation | SW-58 to SW-61, weekly SethiGames expansion from 23 December | One dated assignment at a time. See [SethiGames](#sethigames). SW-46/47/48/57 released. |
+| ChatGPT | Build paused to conserve weekly usage. Management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
 
 Each run reads the current AGENTS.md and DESIGN.md from this management branch. Use the branch prefix to determine the sole owner. Skip any item marked HOLD, including its original pinned base, until the coordinator records a reviewed replacement base and removes the hold. A suggestion or a reserved branch does not indicate a running agent. Review results supersede dated snapshots above.
 
 ## Antigravity queue · gemini/ outputs only
+
+After pending corrections, take SW-58 on gemini/sw-58-foundations. See SethiGames below for the pinned base and full brief.
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
 Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 through SW-49 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent. Keep production data, credentials and management files untouched. For dependent features, use isolated fixtures and document interfaces until dependencies are reviewed. Record blockers once. For performance tests label simulated timings clearly.
 
@@ -159,9 +161,9 @@ HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update
 
 ### SethiGames expansion · UK build schedule
 
-Sole owner ChatGPT build, one item per run. These are earliest preview dates, not release dates. Independent review at 05:00. Do not publish automatically. Preserve the approved violet design, original characters, five existing games including Market Replay, saved XP and local streaks. Keep SW-49 separate and held.
+SW-58 belongs exclusively to Gemini via Antigravity. The untouched ChatGPT starter is retired. SW-59 to SW-61 remain on hold until reassigned or ChatGPT build resumes. These are earliest preview dates, not release dates. Independent review at 05:00. Do not publish automatically. Preserve the approved violet design, original characters, five existing games including Market Replay, saved XP and local streaks. Keep SW-49 separate and held.
 
-SW-58 | output chatgpt/sw-58-foundations | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+SW-58 | output gemini/sw-58-foundations | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
 READY from 23 December 2026 at 02:00. The branch starts at the release base. Expand Finance Foundations with at least 12 additional bite-sized lessons in a clear progression covering budgeting, saving, debt, inflation, returns and diversification. Include worked feedback, graduated difficulty, a review of mistakes and a way to resume. Test calculations, completion, keyboard and mobile use, existing progress and no duplicate XP.
 
 SW-59 | output chatgpt/sw-59-courses | HOLD until 30 December 2026 and SW-58 accepted

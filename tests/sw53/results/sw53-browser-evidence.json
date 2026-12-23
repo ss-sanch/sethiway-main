@@ -1,0 +1,3468 @@
+{
+  "suite": "SW-53 SethiMacro browser consistency audit",
+  "fixedNowIso": "2026-12-22T12:00:00Z",
+  "substitutes": {
+    "tailwind": "minimal local utility CSS stub (NOT real Tailwind CDN)",
+    "plotly": "trace-recording JS stub (NOT real Plotly 2.24.1)",
+    "supabase": "local auth mock + intercepted snapshot JSON",
+    "liveApis": "intercepted synthetic JSON / HTTP 503 responses"
+  },
+  "scenarios": [
+    {
+      "scenario": "fresh_aligned",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": "Cached \u00b7 15m ago \u00b7 updating",
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 0,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Live data",
+        "statusHistory": [
+          "Cached \u00b7 15m ago \u00b7 updating",
+          "Refreshing live macro data",
+          "Live data"
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200",
+        "kpis": {
+          "riskVal": "32",
+          "riskBadge": "Moderate",
+          "sahmVal": "0.27%",
+          "spreadVal": "0.28%",
+          "fedVal": "4.25%",
+          "dxyVal": "126.4",
+          "dxyStat": "+1.9%",
+          "dxyStatClass": "text-sm font-semibold mb-1 text-green-600"
+        },
+        "strips": {
+          "unemp": "US \u00b7 aligned 4.0% \u2191 +0.1pp \u00b7 3M UK \u00b7 aligned 4.3% \u2191 +0.1pp \u00b7 3M Germany \u00b7 aligned 3.5% \u2191 +0.1pp \u00b7 3M",
+          "spread": "10Y\u20132Y 0.28% \u2191 +9bp \u00b7 3M",
+          "inflation": "CPI 2.70% \u2191 +0.30pp \u00b7 3M Core PCE 2.60% \u2191 +0.15pp \u00b7 3M PPI 3.00% \u2191 +0.40pp \u00b7 3M",
+          "dxy": "Broad USD 126.4 \u2191 +0.2% \u00b7 1M"
+        },
+        "unempFreshness": "Aligned comparison window: Apr 2026\u2013Sept 2026. Latest available \u2014 US: Nov 2026 \u00b7 UK: Oct 2026 \u00b7 Germany: Sept 2026. Publication lags differ by country.",
+        "regimeLabel": "Growth improving \u00b7 Inflation heating",
+        "regimeCoverage": "4 growth \u00b7 3 inflation",
+        "regimeComponents": "US unemployment Softening 4.20% \u2191 +0.20pp \u00b7 3M Retail sales YoY Strengthening 2.90% \u2191 +0.40pp \u00b7 3M Industrial production YoY Strengthening 0.80% \u2191 +0.30pp \u00b7 3M Payrolls 3M avg Strengthening 153k \u2191 +22k \u00b7 vs prior 3M Headline CPI YoY Heating 2.70% \u2191 +0.30pp \u00b7 3M Core PCE YoY Heating 2.60% \u2191 +0.15pp \u00b7 3M PPI YoY Heating 3.00% \u2191 +0.40pp \u00b7 3M",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "Synthetic fresh brief (22 Dec 2026): Broad USD at 126.4 (+1.9% over 30 days), US 10Y\u20132Y positive at +0.28%, US unemployment 4.2% (Nov 2026), and headline CPI 2.7% YoY (Nov 2026, heating).",
+          "jobs": "Synthetic jobs brief: US unemployment 4.2% in Nov 2026; UK and Germany lag to Oct and Sep 2026.",
+          "inflation": "Synthetic inflation brief: US headline CPI 2.7% YoY (Nov 2026), Core PCE 2.6% YoY (Oct 2026), PPI 3.0% YoY (Nov 2026).",
+          "fx": "Synthetic FX brief: Broad USD Index sits at 126.4, up 1.9% over 30 calendar days.",
+          "spinningIds": []
+        },
+        "plotly": {
+          "chart-unemp": {
+            "traces": [
+              {
+                "name": "US",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.8,
+                "lastY": 4
+              },
+              {
+                "name": "UK",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 4.1,
+                "lastY": 4.3
+              },
+              {
+                "name": "Germany",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.3,
+                "lastY": 3.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jolts": {
+            "traces": [
+              {
+                "name": "Job Openings (M)",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 7.85,
+                "lastY": 7.52
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-nfp": {
+            "traces": [
+              {
+                "name": "NFP Added (K)",
+                "type": "bar",
+                "count": 6,
+                "firstX": "2026-06-01",
+                "lastX": "2026-11-01",
+                "firstY": 145,
+                "lastY": 165
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-wages": {
+            "traces": [
+              {
+                "name": "Wage Growth",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.65,
+                "lastY": 3.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-cb-rates": {
+            "traces": [
+              {
+                "name": "Fed Funds",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.5,
+                "lastY": 4.25
+              },
+              {
+                "name": "ECB Rate",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3,
+                "lastY": 2.75
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-spreads": {
+            "traces": [
+              {
+                "name": "US 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.95,
+                "lastY": 4.25
+              },
+              {
+                "name": "UK Gilt 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.2,
+                "lastY": 4.45
+              },
+              {
+                "name": "GER Bund 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.18,
+                "lastY": 2.35
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-inflation": {
+            "traces": [
+              {
+                "name": "Headline CPI",
+                "type": "scatter",
+                "count": 8,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.6,
+                "lastY": 2.7
+              },
+              {
+                "name": "Core PCE",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.4,
+                "lastY": 2.6
+              },
+              {
+                "name": "PPI (Wholesale)",
+                "type": "scatter",
+                "count": 8,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.4,
+                "lastY": 3
+              },
+              {
+                "name": "Fed Target (2%)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2,
+                "lastY": 2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-real-yields": {
+            "traces": [
+              {
+                "name": "10Y Breakeven (Inflation Exp.)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.22,
+                "lastY": 2.3
+              },
+              {
+                "name": "10Y Real Yield",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 1.8,
+                "lastY": 1.95
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-term-structure": {
+            "traces": [
+              {
+                "name": "Today",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.25,
+                "lastY": 4.68
+              },
+              {
+                "name": "1 Year Ago",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.85,
+                "lastY": 4.4
+              }
+            ],
+            "yaxisTitle": "Yield (%)",
+            "xaxisType": "category",
+            "renderedAt": 1797940800000
+          },
+          "chart-yield-spread": {
+            "traces": [
+              {
+                "name": "10Y-2Y Spread",
+                "type": "scatter",
+                "count": 66,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": -0.12,
+                "lastY": 0.28
+              },
+              {
+                "name": "Zero Line",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": 0,
+                "lastY": 0
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gdp": {
+            "traces": [
+              {
+                "name": "US GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 2.1,
+                "lastY": 2.4
+              },
+              {
+                "name": "UK GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.9,
+                "lastY": 1.15
+              },
+              {
+                "name": "EU GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.65,
+                "lastY": 0.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-indpro": {
+            "traces": [
+              {
+                "name": "Industrial Production",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 0.5,
+                "lastY": 0.8
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-retail": {
+            "traces": [
+              {
+                "name": "Retail Sales Growth",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.5,
+                "lastY": 2.9
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-sentiment": {
+            "traces": [
+              {
+                "name": "Consumer Sentiment",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-09-01",
+                "lastX": "2026-12-01",
+                "firstY": 68.9,
+                "lastY": 72.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-dxy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 35,
+                "firstX": "2026-11-04",
+                "lastX": "2026-12-22",
+                "firstY": 124,
+                "lastY": 126.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gbp": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.249,
+                "lastY": 1.258
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-eur": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.036,
+                "lastY": 1.045
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jpy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 155.55,
+                "lastY": 154.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-oil": {
+            "traces": [
+              {
+                "name": "WTI Oil",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 70.5,
+                "lastY": 71.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gold": {
+            "traces": [
+              {
+                "name": "Gold",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 2590,
+                "lastY": 2680
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-credit": {
+            "traces": [
+              {
+                "name": "HY Spread",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 3.1,
+                "lastY": 2.85
+              }
+            ],
+            "yaxisTitle": "Spread (%)",
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          }
+        },
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "pulseGridAfterOpen": "Broad USD 126.4 \u2191 +0.2% Dec 2026 Gold $2680 \u2191 +2.3% Dec 2026 WTI crude $71.2 \u2191 +2.0% Dec 2026 HY OAS 2.85% \u2193 -10bp Dec 2026 US 10Y 4.25% \u2191 +15bp Nov 2026 10Y real yield 1.95% \u2191 +10bp Nov 2026"
+      },
+      "modalChecks": {
+        "modalSpread": "Global Yield Spread  The difference between the US 10-Year Treasury yield and the UK 10-Year Gilt. This spread dictates global capital flows. Capital generally flows toward the country offering the higher risk-free return, strengthening their currency.  Close",
+        "modalDxy": "Broad USD Index Momentum  Tracks the rolling 30-day percentage change in the strength of the US Dollar against a basket of foreign currencies. A rising dollar often pressures emerging market debt and multinational corporate earnings.  Close",
+        "modalUnemp": "Global Unemployment  Tracks the percentage of the labor force actively looking for work. Comparing the US, UK, and Eurozone reveals divergence in global economic health and central bank policy timing. A rising trend here is the ultimate leading indicator for interest rate cuts."
+      }
+    },
+    {
+      "scenario": "fresh_period_diff_and_gaps",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": null,
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 0,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Live data",
+        "statusHistory": [
+          "Refreshing live macro data",
+          "Live data"
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200",
+        "kpis": {
+          "riskVal": "32",
+          "riskBadge": "Moderate",
+          "sahmVal": "0.27%",
+          "spreadVal": "null%",
+          "fedVal": "4.25%",
+          "dxyVal": "104.2",
+          "dxyStat": "0.0%",
+          "dxyStatClass": "text-sm font-semibold mb-1 text-red-600"
+        },
+        "strips": {
+          "unemp": "US \u00b7 aligned 4.0% \u2191 +0.2pp \u00b7 3M UK \u00b7 aligned 4.3% \u2191 +0.2pp \u00b7 3M Germany \u00b7 aligned 3.5% \u2191 +0.2pp \u00b7 3M",
+          "spread": "10Y\u20132Y 0.28% \u2191 +9bp \u00b7 3M",
+          "inflation": "CPI 2.70% \u2191 +0.30pp \u00b7 3M Core PCE 2.60% \u2191 +0.15pp \u00b7 3M PPI 3.00% \u2191 +0.40pp \u00b7 3M",
+          "dxy": ""
+        },
+        "unempFreshness": "Aligned comparison window: Apr 2026\u2013Sept 2026. Latest available \u2014 US: Sept 2026 \u00b7 UK: Oct 2026 \u00b7 Germany: Sept 2026. Publication lags differ by country.",
+        "regimeLabel": "Growth improving \u00b7 Inflation heating",
+        "regimeCoverage": "4 growth \u00b7 3 inflation",
+        "regimeComponents": "US unemployment Softening 4.20% \u2191 +0.20pp \u00b7 3M Retail sales YoY Strengthening 2.90% \u2191 +0.40pp \u00b7 3M Industrial production YoY Strengthening 0.80% \u2191 +0.30pp \u00b7 3M Payrolls 3M avg Strengthening 153k \u2191 +22k \u00b7 vs prior 3M Headline CPI YoY Heating 2.70% \u2191 +0.30pp \u00b7 3M Core PCE YoY Heating 2.60% \u2191 +0.15pp \u00b7 3M PPI YoY Heating 3.00% \u2191 +0.40pp \u00b7 3M",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "Synthetic fresh brief (22 Dec 2026): Broad USD at 126.4 (+1.9% over 30 days), US 10Y\u20132Y positive at +0.28%, US unemployment 4.2% (Nov 2026), and headline CPI 2.7% YoY (Nov 2026, heating).",
+          "jobs": "Synthetic jobs brief: US unemployment 4.2% in Nov 2026; UK and Germany lag to Oct and Sep 2026.",
+          "inflation": "Synthetic inflation brief: US headline CPI 2.7% YoY (Nov 2026), Core PCE 2.6% YoY (Oct 2026), PPI 3.0% YoY (Nov 2026).",
+          "fx": "Synthetic FX brief: Broad USD Index sits at 126.4, up 1.9% over 30 calendar days.",
+          "spinningIds": []
+        },
+        "plotly": {
+          "chart-unemp": {
+            "traces": [
+              {
+                "name": "US",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.8,
+                "lastY": 4
+              },
+              {
+                "name": "UK",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 4.1,
+                "lastY": 4.3
+              },
+              {
+                "name": "Germany",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.3,
+                "lastY": 3.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jolts": {
+            "traces": [
+              {
+                "name": "Job Openings (M)",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 7.85,
+                "lastY": 7.52
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-nfp": {
+            "traces": [
+              {
+                "name": "NFP Added (K)",
+                "type": "bar",
+                "count": 6,
+                "firstX": "2026-06-01",
+                "lastX": "2026-11-01",
+                "firstY": 145,
+                "lastY": 165
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-wages": {
+            "traces": [
+              {
+                "name": "Wage Growth",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.65,
+                "lastY": 3.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-cb-rates": {
+            "traces": [
+              {
+                "name": "Fed Funds",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.5,
+                "lastY": 4.25
+              },
+              {
+                "name": "ECB Rate",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3,
+                "lastY": 2.75
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-spreads": {
+            "traces": [
+              {
+                "name": "US 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.95,
+                "lastY": 4.25
+              },
+              {
+                "name": "UK Gilt 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.2,
+                "lastY": 4.45
+              },
+              {
+                "name": "GER Bund 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.18,
+                "lastY": 2.35
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-inflation": {
+            "traces": [
+              {
+                "name": "Headline CPI",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-11-01",
+                "lastX": "2026-08-01",
+                "firstY": 2.7,
+                "lastY": 2.4
+              },
+              {
+                "name": "Core PCE",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.4,
+                "lastY": 2.6
+              },
+              {
+                "name": "PPI (Wholesale)",
+                "type": "scatter",
+                "count": 9,
+                "firstX": "2026-01-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.1,
+                "lastY": 3
+              },
+              {
+                "name": "Fed Target (2%)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-11-01",
+                "lastX": "2026-08-01",
+                "firstY": 2,
+                "lastY": 2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-real-yields": {
+            "traces": [
+              {
+                "name": "10Y Breakeven (Inflation Exp.)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.22,
+                "lastY": 2.3
+              },
+              {
+                "name": "10Y Real Yield",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 1.8,
+                "lastY": 1.95
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-term-structure": {
+            "traces": [
+              {
+                "name": "Today",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.25,
+                "lastY": 4.68
+              },
+              {
+                "name": "1 Year Ago",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.85,
+                "lastY": 4.4
+              }
+            ],
+            "yaxisTitle": "Yield (%)",
+            "xaxisType": "category",
+            "renderedAt": 1797940800000
+          },
+          "chart-yield-spread": {
+            "traces": [
+              {
+                "name": "10Y-2Y Spread",
+                "type": "scatter",
+                "count": 66,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": -0.12,
+                "lastY": 0.28
+              },
+              {
+                "name": "Zero Line",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": 0,
+                "lastY": 0
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gdp": {
+            "traces": [
+              {
+                "name": "US GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 2.1,
+                "lastY": 2.4
+              },
+              {
+                "name": "UK GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.9,
+                "lastY": 1.15
+              },
+              {
+                "name": "EU GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.65,
+                "lastY": 0.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-indpro": {
+            "traces": [
+              {
+                "name": "Industrial Production",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 0.5,
+                "lastY": 0.8
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-retail": {
+            "traces": [
+              {
+                "name": "Retail Sales Growth",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.5,
+                "lastY": 2.9
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-sentiment": {
+            "traces": [
+              {
+                "name": "Consumer Sentiment",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-09-01",
+                "lastX": "2026-12-01",
+                "firstY": 68.9,
+                "lastY": 72.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-dxy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 0,
+                "firstX": null,
+                "lastX": null,
+                "firstY": null,
+                "lastY": null
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gbp": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.249,
+                "lastY": 1.258
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-eur": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.036,
+                "lastY": 1.045
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jpy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 155.55,
+                "lastY": 154.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-oil": {
+            "traces": [
+              {
+                "name": "WTI Oil",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 70.5,
+                "lastY": 71.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gold": {
+            "traces": [
+              {
+                "name": "Gold",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 2590,
+                "lastY": 2680
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-credit": {
+            "traces": [
+              {
+                "name": "HY Spread",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 3.1,
+                "lastY": 2.85
+              }
+            ],
+            "yaxisTitle": "Spread (%)",
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          }
+        },
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    },
+    {
+      "scenario": "mixed_live_partial_sig_stale",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": "Cached \u00b7 3d ago \u00b7 updating",
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 2,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Live data",
+        "statusHistory": [
+          "Cached \u00b7 3d ago \u00b7 updating",
+          "Refreshing live macro data",
+          "Live data"
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200",
+        "kpis": {
+          "riskVal": "48",
+          "riskBadge": "Cautious",
+          "sahmVal": "0.18%",
+          "spreadVal": "-0.15%",
+          "fedVal": "4.5%",
+          "dxyVal": "123.5",
+          "dxyStat": "-0.8%",
+          "dxyStatClass": "text-sm font-semibold mb-1 text-red-600"
+        },
+        "strips": {
+          "unemp": "US \u00b7 aligned 4.0% \u2191 +0.1pp \u00b7 3M UK \u00b7 aligned 4.3% \u2191 +0.1pp \u00b7 3M Germany \u00b7 aligned 3.5% \u2191 +0.1pp \u00b7 3M",
+          "spread": "10Y\u20132Y 0.28% \u2191 +9bp \u00b7 3M",
+          "inflation": "CPI 2.70% \u2191 +0.30pp \u00b7 3M Core PCE 2.60% \u2191 +0.15pp \u00b7 3M PPI 3.00% \u2191 +0.40pp \u00b7 3M",
+          "dxy": "Broad USD 126.4 \u2191 +0.2% \u00b7 1M"
+        },
+        "unempFreshness": "Aligned comparison window: Apr 2026\u2013Sept 2026. Latest available \u2014 US: Nov 2026 \u00b7 UK: Oct 2026 \u00b7 Germany: Sept 2026. Publication lags differ by country.",
+        "regimeLabel": "Growth slowing \u00b7 Inflation cooling",
+        "regimeCoverage": "4 growth \u00b7 3 inflation",
+        "regimeComponents": "US unemployment Softening 4.00% \u2191 +0.10pp \u00b7 3M Retail sales YoY Softening 2.10% \u2193 -0.20pp \u00b7 3M Industrial production YoY Softening 0.30% \u2193 -0.15pp \u00b7 3M Payrolls 3M avg Softening 115k \u2193 -17k \u00b7 vs prior 3M Headline CPI YoY Cooling 2.30% \u2193 -0.25pp \u00b7 3M Core PCE YoY Cooling 2.35% \u2193 -0.15pp \u00b7 3M PPI YoY Cooling 2.20% \u2193 -0.25pp \u00b7 3M",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.5 (-0.8%), US 10Y\u20132Y curve inverted at -0.15%, US unemployment 4.0% (Oct 2026), and headline CPI cooling at 2.3% YoY (Oct 2026).",
+          "jobs": "Synthetic cached jobs brief: US unemployment 4.0% in Oct 2026.",
+          "inflation": "Synthetic cached inflation brief: Headline CPI 2.3% YoY (cooling).",
+          "fx": "Synthetic cached FX brief: Broad USD Index weaker at 123.5.",
+          "spinningIds": []
+        },
+        "plotly": {
+          "chart-unemp": {
+            "traces": [
+              {
+                "name": "US",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.8,
+                "lastY": 4
+              },
+              {
+                "name": "UK",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 4.1,
+                "lastY": 4.3
+              },
+              {
+                "name": "Germany",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.3,
+                "lastY": 3.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jolts": {
+            "traces": [
+              {
+                "name": "Job Openings (M)",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 7.85,
+                "lastY": 7.52
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-nfp": {
+            "traces": [
+              {
+                "name": "NFP Added (K)",
+                "type": "bar",
+                "count": 6,
+                "firstX": "2026-06-01",
+                "lastX": "2026-11-01",
+                "firstY": 145,
+                "lastY": 165
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-wages": {
+            "traces": [
+              {
+                "name": "Wage Growth",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.65,
+                "lastY": 3.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-cb-rates": {
+            "traces": [
+              {
+                "name": "Fed Funds",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.5,
+                "lastY": 4.25
+              },
+              {
+                "name": "ECB Rate",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3,
+                "lastY": 2.75
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-spreads": {
+            "traces": [
+              {
+                "name": "US 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.95,
+                "lastY": 4.25
+              },
+              {
+                "name": "UK Gilt 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.2,
+                "lastY": 4.45
+              },
+              {
+                "name": "GER Bund 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.18,
+                "lastY": 2.35
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-inflation": {
+            "traces": [
+              {
+                "name": "Headline CPI",
+                "type": "scatter",
+                "count": 8,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.6,
+                "lastY": 2.7
+              },
+              {
+                "name": "Core PCE",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.4,
+                "lastY": 2.6
+              },
+              {
+                "name": "PPI (Wholesale)",
+                "type": "scatter",
+                "count": 8,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.4,
+                "lastY": 3
+              },
+              {
+                "name": "Fed Target (2%)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2,
+                "lastY": 2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-real-yields": {
+            "traces": [
+              {
+                "name": "10Y Breakeven (Inflation Exp.)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.22,
+                "lastY": 2.3
+              },
+              {
+                "name": "10Y Real Yield",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 1.8,
+                "lastY": 1.95
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-term-structure": {
+            "traces": [
+              {
+                "name": "Today",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.25,
+                "lastY": 4.68
+              },
+              {
+                "name": "1 Year Ago",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.85,
+                "lastY": 4.4
+              }
+            ],
+            "yaxisTitle": "Yield (%)",
+            "xaxisType": "category",
+            "renderedAt": 1797940800000
+          },
+          "chart-yield-spread": {
+            "traces": [
+              {
+                "name": "10Y-2Y Spread",
+                "type": "scatter",
+                "count": 66,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": -0.12,
+                "lastY": 0.28
+              },
+              {
+                "name": "Zero Line",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": 0,
+                "lastY": 0
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gdp": {
+            "traces": [
+              {
+                "name": "US GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 2.1,
+                "lastY": 2.4
+              },
+              {
+                "name": "UK GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.9,
+                "lastY": 1.15
+              },
+              {
+                "name": "EU GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.65,
+                "lastY": 0.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-indpro": {
+            "traces": [
+              {
+                "name": "Industrial Production",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 0.5,
+                "lastY": 0.8
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-retail": {
+            "traces": [
+              {
+                "name": "Retail Sales Growth",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.5,
+                "lastY": 2.9
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-sentiment": {
+            "traces": [
+              {
+                "name": "Consumer Sentiment",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-09-01",
+                "lastX": "2026-12-01",
+                "firstY": 68.9,
+                "lastY": 72.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-dxy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 35,
+                "firstX": "2026-11-04",
+                "lastX": "2026-12-22",
+                "firstY": 124,
+                "lastY": 126.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gbp": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.249,
+                "lastY": 1.258
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-eur": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.036,
+                "lastY": 1.045
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jpy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 155.55,
+                "lastY": 154.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-oil": {
+            "traces": [
+              {
+                "name": "WTI Oil",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 70.5,
+                "lastY": 71.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gold": {
+            "traces": [
+              {
+                "name": "Gold",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 2590,
+                "lastY": 2680
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-credit": {
+            "traces": [
+              {
+                "name": "HY Spread",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 3.1,
+                "lastY": 2.85
+              }
+            ],
+            "yaxisTitle": "Spread (%)",
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          }
+        },
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    },
+    {
+      "scenario": "mixed_live_sig_fresh_pillars_stale",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": "Cached \u00b7 3d ago \u00b7 updating",
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 8,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Live data",
+        "statusHistory": [
+          "Cached \u00b7 3d ago \u00b7 updating",
+          "Refreshing live macro data",
+          "Live data"
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200",
+        "kpis": {
+          "riskVal": "32",
+          "riskBadge": "Moderate",
+          "sahmVal": "0.27%",
+          "spreadVal": "0.28%",
+          "fedVal": "4.25%",
+          "dxyVal": "126.4",
+          "dxyStat": "+1.9%",
+          "dxyStatClass": "text-sm font-semibold mb-1 text-green-600"
+        },
+        "strips": {
+          "unemp": "US \u00b7 aligned 3.9% \u2191 +0.1pp \u00b7 3M UK \u00b7 aligned 4.3% \u2191 +0.2pp \u00b7 3M Germany \u00b7 aligned 3.4% \u2191 +0.1pp \u00b7 3M",
+          "spread": "10Y\u20132Y -0.15% \u2191 +3bp \u00b7 3M",
+          "inflation": "CPI 2.30% \u2193 -0.25pp \u00b7 3M Core PCE 2.35% \u2193 -0.15pp \u00b7 3M PPI 2.20% \u2193 -0.25pp \u00b7 3M",
+          "dxy": "Broad USD 123.5 \u2193 -0.2% \u00b7 1M"
+        },
+        "unempFreshness": "Aligned comparison window: Apr 2026\u2013Aug 2026. Latest available \u2014 US: Oct 2026 \u00b7 UK: Sept 2026 \u00b7 Germany: Aug 2026. Publication lags differ by country.",
+        "regimeLabel": "Growth improving \u00b7 Inflation heating",
+        "regimeCoverage": "4 growth \u00b7 3 inflation",
+        "regimeComponents": "US unemployment Softening 4.20% \u2191 +0.20pp \u00b7 3M Retail sales YoY Strengthening 2.90% \u2191 +0.40pp \u00b7 3M Industrial production YoY Strengthening 0.80% \u2191 +0.30pp \u00b7 3M Payrolls 3M avg Strengthening 153k \u2191 +22k \u00b7 vs prior 3M Headline CPI YoY Heating 2.70% \u2191 +0.30pp \u00b7 3M Core PCE YoY Heating 2.60% \u2191 +0.15pp \u00b7 3M PPI YoY Heating 3.00% \u2191 +0.40pp \u00b7 3M",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.5 (-0.8%), US 10Y\u20132Y curve inverted at -0.15%, US unemployment 4.0% (Oct 2026), and headline CPI cooling at 2.3% YoY (Oct 2026).",
+          "jobs": "Synthetic cached jobs brief: US unemployment 4.0% in Oct 2026.",
+          "inflation": "Synthetic cached inflation brief: Headline CPI 2.3% YoY (cooling).",
+          "fx": "Synthetic cached FX brief: Broad USD Index weaker at 123.5.",
+          "spinningIds": []
+        },
+        "plotly": {
+          "chart-unemp": {
+            "traces": [
+              {
+                "name": "US",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-08-01",
+                "firstY": 3.8,
+                "lastY": 3.9
+              },
+              {
+                "name": "UK",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-08-01",
+                "firstY": 4.1,
+                "lastY": 4.3
+              },
+              {
+                "name": "Germany",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-08-01",
+                "firstY": 3.3,
+                "lastY": 3.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jolts": {
+            "traces": [
+              {
+                "name": "Job Openings (M)",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-06-01",
+                "lastX": "2026-09-01",
+                "firstY": 8.05,
+                "lastY": 7.9
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-nfp": {
+            "traces": [
+              {
+                "name": "NFP Added (K)",
+                "type": "bar",
+                "count": 6,
+                "firstX": "2026-05-01",
+                "lastX": "2026-10-01",
+                "firstY": 140,
+                "lastY": 115
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-wages": {
+            "traces": [
+              {
+                "name": "Wage Growth",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 3.5,
+                "lastY": 3.6
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-cb-rates": {
+            "traces": [
+              {
+                "name": "Fed Funds",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 4.75,
+                "lastY": 4.5
+              },
+              {
+                "name": "ECB Rate",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 3.25,
+                "lastY": 3
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-spreads": {
+            "traces": [
+              {
+                "name": "US 10Y",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-08-01",
+                "lastX": "2026-10-01",
+                "firstY": 3.9,
+                "lastY": 4.05
+              },
+              {
+                "name": "UK Gilt 10Y",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-08-01",
+                "lastX": "2026-10-01",
+                "firstY": 4.18,
+                "lastY": 4.3
+              },
+              {
+                "name": "GER Bund 10Y",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-08-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.15,
+                "lastY": 2.25
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-inflation": {
+            "traces": [
+              {
+                "name": "Headline CPI",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.7,
+                "lastY": 2.3
+              },
+              {
+                "name": "Core PCE",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 2.6,
+                "lastY": 2.35
+              },
+              {
+                "name": "PPI (Wholesale)",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.6,
+                "lastY": 2.2
+              },
+              {
+                "name": "Fed Target (2%)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2,
+                "lastY": 2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-real-yields": {
+            "traces": [
+              {
+                "name": "10Y Breakeven (Inflation Exp.)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.12,
+                "lastY": 2.15
+              },
+              {
+                "name": "10Y Real Yield",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-01",
+                "lastX": "2026-10-01",
+                "firstY": 1.7,
+                "lastY": 1.75
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-term-structure": {
+            "traces": [
+              {
+                "name": "Today",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.25,
+                "lastY": 4.45
+              },
+              {
+                "name": "1 Year Ago",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.85,
+                "lastY": 4.3
+              }
+            ],
+            "yaxisTitle": "Yield (%)",
+            "xaxisType": "category",
+            "renderedAt": 1797940800000
+          },
+          "chart-yield-spread": {
+            "traces": [
+              {
+                "name": "10Y-2Y Spread",
+                "type": "scatter",
+                "count": 66,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": -0.35,
+                "lastY": -0.15
+              },
+              {
+                "name": "Zero Line",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": 0,
+                "lastY": 0
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gdp": {
+            "traces": [
+              {
+                "name": "US GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 1.95,
+                "lastY": 2.1
+              },
+              {
+                "name": "UK GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.85,
+                "lastY": 1
+              },
+              {
+                "name": "EU GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.6,
+                "lastY": 0.7
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-indpro": {
+            "traces": [
+              {
+                "name": "Industrial Production",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 0.45,
+                "lastY": 0.3
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-retail": {
+            "traces": [
+              {
+                "name": "Retail Sales Growth",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.3,
+                "lastY": 2.1
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-sentiment": {
+            "traces": [
+              {
+                "name": "Consumer Sentiment",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 66,
+                "lastY": 67.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-dxy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 35,
+                "firstX": "2026-11-04",
+                "lastX": "2026-12-22",
+                "firstY": 124.5,
+                "lastY": 123.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gbp": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.284,
+                "lastY": 1.275
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-eur": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.071,
+                "lastY": 1.062
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jpy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 149.75,
+                "lastY": 151.1
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-oil": {
+            "traces": [
+              {
+                "name": "WTI Oil",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 69,
+                "lastY": 67.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gold": {
+            "traces": [
+              {
+                "name": "Gold",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 2470,
+                "lastY": 2510
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-credit": {
+            "traces": [
+              {
+                "name": "HY Spread",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.5,
+                "lastY": 3.4
+              }
+            ],
+            "yaxisTitle": "Spread (%)",
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          }
+        },
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    },
+    {
+      "scenario": "failed_refresh_with_cache",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": "Cached \u00b7 3d ago \u00b7 updating",
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 9,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Partial data. Some figures are cached.",
+        "statusHistory": [
+          "Cached \u00b7 3d ago \u00b7 updating",
+          "Refreshing live macro data",
+          "Partial data. Some figures are cached."
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-gray-50 text-gray-600 border-gray-200",
+        "kpis": {
+          "riskVal": "48",
+          "riskBadge": "Cautious",
+          "sahmVal": "0.18%",
+          "spreadVal": "-0.15%",
+          "fedVal": "4.5%",
+          "dxyVal": "123.5",
+          "dxyStat": "-0.8%",
+          "dxyStatClass": "text-sm font-semibold mb-1 text-red-600"
+        },
+        "strips": {
+          "unemp": "US \u00b7 aligned 3.9% \u2191 +0.1pp \u00b7 3M UK \u00b7 aligned 4.3% \u2191 +0.2pp \u00b7 3M Germany \u00b7 aligned 3.4% \u2191 +0.1pp \u00b7 3M",
+          "spread": "10Y\u20132Y -0.15% \u2191 +3bp \u00b7 3M",
+          "inflation": "CPI 2.30% \u2193 -0.25pp \u00b7 3M Core PCE 2.35% \u2193 -0.15pp \u00b7 3M PPI 2.20% \u2193 -0.25pp \u00b7 3M",
+          "dxy": "Broad USD 123.5 \u2193 -0.2% \u00b7 1M"
+        },
+        "unempFreshness": "Aligned comparison window: Apr 2026\u2013Aug 2026. Latest available \u2014 US: Oct 2026 \u00b7 UK: Sept 2026 \u00b7 Germany: Aug 2026. Publication lags differ by country.",
+        "regimeLabel": "Growth slowing \u00b7 Inflation cooling",
+        "regimeCoverage": "4 growth \u00b7 3 inflation",
+        "regimeComponents": "US unemployment Softening 4.00% \u2191 +0.10pp \u00b7 3M Retail sales YoY Softening 2.10% \u2193 -0.20pp \u00b7 3M Industrial production YoY Softening 0.30% \u2193 -0.15pp \u00b7 3M Payrolls 3M avg Softening 115k \u2193 -17k \u00b7 vs prior 3M Headline CPI YoY Cooling 2.30% \u2193 -0.25pp \u00b7 3M Core PCE YoY Cooling 2.35% \u2193 -0.15pp \u00b7 3M PPI YoY Cooling 2.20% \u2193 -0.25pp \u00b7 3M",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.5 (-0.8%), US 10Y\u20132Y curve inverted at -0.15%, US unemployment 4.0% (Oct 2026), and headline CPI cooling at 2.3% YoY (Oct 2026).",
+          "jobs": "Synthetic cached jobs brief: US unemployment 4.0% in Oct 2026.",
+          "inflation": "Synthetic cached inflation brief: Headline CPI 2.3% YoY (cooling).",
+          "fx": "Synthetic cached FX brief: Broad USD Index weaker at 123.5.",
+          "spinningIds": []
+        },
+        "plotly": {
+          "chart-unemp": {
+            "traces": [
+              {
+                "name": "US",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-08-01",
+                "firstY": 3.8,
+                "lastY": 3.9
+              },
+              {
+                "name": "UK",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-08-01",
+                "firstY": 4.1,
+                "lastY": 4.3
+              },
+              {
+                "name": "Germany",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "2026-04-01",
+                "lastX": "2026-08-01",
+                "firstY": 3.3,
+                "lastY": 3.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jolts": {
+            "traces": [
+              {
+                "name": "Job Openings (M)",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-06-01",
+                "lastX": "2026-09-01",
+                "firstY": 8.05,
+                "lastY": 7.9
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-nfp": {
+            "traces": [
+              {
+                "name": "NFP Added (K)",
+                "type": "bar",
+                "count": 6,
+                "firstX": "2026-05-01",
+                "lastX": "2026-10-01",
+                "firstY": 140,
+                "lastY": 115
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-wages": {
+            "traces": [
+              {
+                "name": "Wage Growth",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 3.5,
+                "lastY": 3.6
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-cb-rates": {
+            "traces": [
+              {
+                "name": "Fed Funds",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 4.75,
+                "lastY": 4.5
+              },
+              {
+                "name": "ECB Rate",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 3.25,
+                "lastY": 3
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-spreads": {
+            "traces": [
+              {
+                "name": "US 10Y",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-08-01",
+                "lastX": "2026-10-01",
+                "firstY": 3.9,
+                "lastY": 4.05
+              },
+              {
+                "name": "UK Gilt 10Y",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-08-01",
+                "lastX": "2026-10-01",
+                "firstY": 4.18,
+                "lastY": 4.3
+              },
+              {
+                "name": "GER Bund 10Y",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-08-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.15,
+                "lastY": 2.25
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-inflation": {
+            "traces": [
+              {
+                "name": "Headline CPI",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.7,
+                "lastY": 2.3
+              },
+              {
+                "name": "Core PCE",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 2.6,
+                "lastY": 2.35
+              },
+              {
+                "name": "PPI (Wholesale)",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.6,
+                "lastY": 2.2
+              },
+              {
+                "name": "Fed Target (2%)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2,
+                "lastY": 2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-real-yields": {
+            "traces": [
+              {
+                "name": "10Y Breakeven (Inflation Exp.)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.12,
+                "lastY": 2.15
+              },
+              {
+                "name": "10Y Real Yield",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-01",
+                "lastX": "2026-10-01",
+                "firstY": 1.7,
+                "lastY": 1.75
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-term-structure": {
+            "traces": [
+              {
+                "name": "Today",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.25,
+                "lastY": 4.45
+              },
+              {
+                "name": "1 Year Ago",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.85,
+                "lastY": 4.3
+              }
+            ],
+            "yaxisTitle": "Yield (%)",
+            "xaxisType": "category",
+            "renderedAt": 1797940800000
+          },
+          "chart-yield-spread": {
+            "traces": [
+              {
+                "name": "10Y-2Y Spread",
+                "type": "scatter",
+                "count": 66,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": -0.35,
+                "lastY": -0.15
+              },
+              {
+                "name": "Zero Line",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": 0,
+                "lastY": 0
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gdp": {
+            "traces": [
+              {
+                "name": "US GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 1.95,
+                "lastY": 2.1
+              },
+              {
+                "name": "UK GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.85,
+                "lastY": 1
+              },
+              {
+                "name": "EU GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.6,
+                "lastY": 0.7
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-indpro": {
+            "traces": [
+              {
+                "name": "Industrial Production",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 0.45,
+                "lastY": 0.3
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-retail": {
+            "traces": [
+              {
+                "name": "Retail Sales Growth",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.3,
+                "lastY": 2.1
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-sentiment": {
+            "traces": [
+              {
+                "name": "Consumer Sentiment",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 66,
+                "lastY": 67.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-dxy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 35,
+                "firstX": "2026-11-04",
+                "lastX": "2026-12-22",
+                "firstY": 124.5,
+                "lastY": 123.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gbp": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.284,
+                "lastY": 1.275
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-eur": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.071,
+                "lastY": 1.062
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jpy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 149.75,
+                "lastY": 151.1
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-oil": {
+            "traces": [
+              {
+                "name": "WTI Oil",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 69,
+                "lastY": 67.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gold": {
+            "traces": [
+              {
+                "name": "Gold",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 2470,
+                "lastY": 2510
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-credit": {
+            "traces": [
+              {
+                "name": "HY Spread",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.5,
+                "lastY": 3.4
+              }
+            ],
+            "yaxisTitle": "Spread (%)",
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          }
+        },
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    },
+    {
+      "scenario": "failed_refresh_cold_no_cache",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": null,
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 9,
+      "snapshot": {
+        "dashboardClasses": "opacity-30 transition-opacity duration-1000 pointer-events-none",
+        "dashboardLocked": true,
+        "statusText": "Partial data. Some figures are cached.",
+        "statusHistory": [
+          "Refreshing live macro data",
+          "Partial data. Some figures are cached."
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-gray-50 text-gray-600 border-gray-200",
+        "kpis": {
+          "riskVal": "--",
+          "riskBadge": "Calculating",
+          "sahmVal": "--",
+          "spreadVal": "--",
+          "fedVal": "--",
+          "dxyVal": "--",
+          "dxyStat": "",
+          "dxyStatClass": "text-sm font-semibold mb-0.5"
+        },
+        "strips": {
+          "unemp": null,
+          "spread": null,
+          "inflation": null,
+          "dxy": null
+        },
+        "unempFreshness": "Monthly seasonally adjusted data; publication dates vary by country.",
+        "regimeLabel": "Calculating",
+        "regimeCoverage": "",
+        "regimeComponents": "Awaiting macro inputs\u2026",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "AI synthesis is temporarily unavailable; quantitative macro data remains available.",
+          "jobs": "Awaiting labor market analysis...",
+          "inflation": "Awaiting inflation & rates analysis...",
+          "fx": "Awaiting currency regime analysis...",
+          "spinningIds": [
+            "ai-jobs",
+            "ai-inflation",
+            "ai-gdp",
+            "ai-fx",
+            "ai-commodities"
+          ]
+        },
+        "plotly": {},
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    },
+    {
+      "scenario": "failed_refresh_calendar_only",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": null,
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 10,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Partial data. Some figures are cached.",
+        "statusHistory": [
+          "Refreshing live macro data",
+          "Partial data. Some figures are cached."
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-gray-50 text-gray-600 border-gray-200",
+        "kpis": {
+          "riskVal": "--",
+          "riskBadge": "Calculating",
+          "sahmVal": "--",
+          "spreadVal": "--",
+          "fedVal": "--",
+          "dxyVal": "--",
+          "dxyStat": "",
+          "dxyStatClass": "text-sm font-semibold mb-0.5"
+        },
+        "strips": {
+          "unemp": "",
+          "spread": "",
+          "inflation": "",
+          "dxy": ""
+        },
+        "unempFreshness": "Monthly seasonally adjusted data; publication dates vary by country.",
+        "regimeLabel": "Partial data",
+        "regimeCoverage": "0 growth \u00b7 0 inflation",
+        "regimeComponents": "Awaiting macro inputs\u2026",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "AI synthesis is temporarily unavailable; quantitative macro data remains available.",
+          "jobs": "Awaiting labor market analysis...",
+          "inflation": "Awaiting inflation & rates analysis...",
+          "fx": "Awaiting currency regime analysis...",
+          "spinningIds": [
+            "ai-jobs",
+            "ai-inflation",
+            "ai-gdp",
+            "ai-fx",
+            "ai-commodities"
+          ]
+        },
+        "plotly": {},
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    },
+    {
+      "scenario": "future_timestamp_skew",
+      "viewport": "1440x900",
+      "timezone": "Europe/London",
+      "earlyStatus": "Cached \u00b7 just now \u00b7 updating",
+      "requests": [
+        "supabase:core",
+        "supabase:macro-ai",
+        "api:pillar-jobs",
+        "api:pillar-rates",
+        "api:pillar-gdp",
+        "api:pillar-fx",
+        "api:quant-signals",
+        "api:pillar-yield-curve",
+        "api:pillar-commodities",
+        "api:macro-ai",
+        "api:calendar-timeline"
+      ],
+      "blockedExternalCount": 0,
+      "blockedExternal": [],
+      "pageErrors": [],
+      "consoleErrorsCount": 9,
+      "snapshot": {
+        "dashboardClasses": "transition-opacity duration-1000 opacity-100",
+        "dashboardLocked": false,
+        "statusText": "Partial data. Some figures are cached.",
+        "statusHistory": [
+          "Cached \u00b7 just now \u00b7 updating",
+          "Refreshing live macro data",
+          "Partial data. Some figures are cached."
+        ],
+        "statusClasses": "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-gray-50 text-gray-600 border-gray-200",
+        "kpis": {
+          "riskVal": "32",
+          "riskBadge": "Moderate",
+          "sahmVal": "0.27%",
+          "spreadVal": "0.28%",
+          "fedVal": "4.25%",
+          "dxyVal": "126.4",
+          "dxyStat": "+1.9%",
+          "dxyStatClass": "text-sm font-semibold mb-1 text-green-600"
+        },
+        "strips": {
+          "unemp": "US \u00b7 aligned 4.0% \u2191 +0.1pp \u00b7 3M UK \u00b7 aligned 4.3% \u2191 +0.1pp \u00b7 3M Germany \u00b7 aligned 3.5% \u2191 +0.1pp \u00b7 3M",
+          "spread": "10Y\u20132Y 0.28% \u2191 +9bp \u00b7 3M",
+          "inflation": "CPI 2.70% \u2191 +0.30pp \u00b7 3M Core PCE 2.60% \u2191 +0.15pp \u00b7 3M PPI 3.00% \u2191 +0.40pp \u00b7 3M",
+          "dxy": "Broad USD 126.4 \u2191 +0.2% \u00b7 1M"
+        },
+        "unempFreshness": "Aligned comparison window: Apr 2026\u2013Sept 2026. Latest available \u2014 US: Nov 2026 \u00b7 UK: Oct 2026 \u00b7 Germany: Sept 2026. Publication lags differ by country.",
+        "regimeLabel": "Growth improving \u00b7 Inflation heating",
+        "regimeCoverage": "4 growth \u00b7 3 inflation",
+        "regimeComponents": "US unemployment Softening 4.20% \u2191 +0.20pp \u00b7 3M Retail sales YoY Strengthening 2.90% \u2191 +0.40pp \u00b7 3M Industrial production YoY Strengthening 0.80% \u2191 +0.30pp \u00b7 3M Payrolls 3M avg Strengthening 153k \u2191 +22k \u00b7 vs prior 3M Headline CPI YoY Heating 2.70% \u2191 +0.30pp \u00b7 3M Core PCE YoY Heating 2.60% \u2191 +0.15pp \u00b7 3M PPI YoY Heating 3.00% \u2191 +0.40pp \u00b7 3M",
+        "pulseGrid": "",
+        "ai": {
+          "executive": "AI synthesis is temporarily unavailable; quantitative macro data remains available.",
+          "jobs": "Awaiting labor market analysis...",
+          "inflation": "Awaiting inflation & rates analysis...",
+          "fx": "Awaiting currency regime analysis...",
+          "spinningIds": [
+            "ai-jobs",
+            "ai-inflation",
+            "ai-gdp",
+            "ai-fx",
+            "ai-commodities"
+          ]
+        },
+        "plotly": {
+          "chart-unemp": {
+            "traces": [
+              {
+                "name": "US",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.8,
+                "lastY": 4
+              },
+              {
+                "name": "UK",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 4.1,
+                "lastY": 4.3
+              },
+              {
+                "name": "Germany",
+                "type": "scatter",
+                "count": 6,
+                "firstX": "2026-04-01",
+                "lastX": "2026-09-01",
+                "firstY": 3.3,
+                "lastY": 3.5
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jolts": {
+            "traces": [
+              {
+                "name": "Job Openings (M)",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-07-01",
+                "lastX": "2026-10-01",
+                "firstY": 7.85,
+                "lastY": 7.52
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-nfp": {
+            "traces": [
+              {
+                "name": "NFP Added (K)",
+                "type": "bar",
+                "count": 6,
+                "firstX": "2026-06-01",
+                "lastX": "2026-11-01",
+                "firstY": 145,
+                "lastY": 165
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-wages": {
+            "traces": [
+              {
+                "name": "Wage Growth",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.65,
+                "lastY": 3.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-cb-rates": {
+            "traces": [
+              {
+                "name": "Fed Funds",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.5,
+                "lastY": 4.25
+              },
+              {
+                "name": "ECB Rate",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3,
+                "lastY": 2.75
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-spreads": {
+            "traces": [
+              {
+                "name": "US 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 3.95,
+                "lastY": 4.25
+              },
+              {
+                "name": "UK Gilt 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 4.2,
+                "lastY": 4.45
+              },
+              {
+                "name": "GER Bund 10Y",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.18,
+                "lastY": 2.35
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-inflation": {
+            "traces": [
+              {
+                "name": "Headline CPI",
+                "type": "scatter",
+                "count": 8,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.6,
+                "lastY": 2.7
+              },
+              {
+                "name": "Core PCE",
+                "type": "scatter",
+                "count": 7,
+                "firstX": "2026-04-01",
+                "lastX": "2026-10-01",
+                "firstY": 2.4,
+                "lastY": 2.6
+              },
+              {
+                "name": "PPI (Wholesale)",
+                "type": "scatter",
+                "count": 8,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.4,
+                "lastY": 3
+              },
+              {
+                "name": "Fed Target (2%)",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-04-01",
+                "lastX": "2026-11-01",
+                "firstY": 2,
+                "lastY": 2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-real-yields": {
+            "traces": [
+              {
+                "name": "10Y Breakeven (Inflation Exp.)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.22,
+                "lastY": 2.3
+              },
+              {
+                "name": "10Y Real Yield",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-09-01",
+                "lastX": "2026-11-01",
+                "firstY": 1.8,
+                "lastY": 1.95
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-term-structure": {
+            "traces": [
+              {
+                "name": "Today",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.25,
+                "lastY": 4.68
+              },
+              {
+                "name": "1 Year Ago",
+                "type": "scatter",
+                "count": 5,
+                "firstX": "3M",
+                "lastX": "30Y",
+                "firstY": 4.85,
+                "lastY": 4.4
+              }
+            ],
+            "yaxisTitle": "Yield (%)",
+            "xaxisType": "category",
+            "renderedAt": 1797940800000
+          },
+          "chart-yield-spread": {
+            "traces": [
+              {
+                "name": "10Y-2Y Spread",
+                "type": "scatter",
+                "count": 66,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": -0.12,
+                "lastY": 0.28
+              },
+              {
+                "name": "Zero Line",
+                "type": "scatter",
+                "count": 2,
+                "firstX": "2026-09-22",
+                "lastX": "2026-12-22",
+                "firstY": 0,
+                "lastY": 0
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gdp": {
+            "traces": [
+              {
+                "name": "US GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 2.1,
+                "lastY": 2.4
+              },
+              {
+                "name": "UK GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.9,
+                "lastY": 1.15
+              },
+              {
+                "name": "EU GDP (YoY %)",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-01-01",
+                "lastX": "2026-07-01",
+                "firstY": 0.65,
+                "lastY": 0.85
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-indpro": {
+            "traces": [
+              {
+                "name": "Industrial Production",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 0.5,
+                "lastY": 0.8
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-retail": {
+            "traces": [
+              {
+                "name": "Retail Sales Growth",
+                "type": "bar",
+                "count": 4,
+                "firstX": "2026-08-01",
+                "lastX": "2026-11-01",
+                "firstY": 2.5,
+                "lastY": 2.9
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-sentiment": {
+            "traces": [
+              {
+                "name": "Consumer Sentiment",
+                "type": "scatter",
+                "count": 4,
+                "firstX": "2026-09-01",
+                "lastX": "2026-12-01",
+                "firstY": 68.9,
+                "lastY": 72.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-dxy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 35,
+                "firstX": "2026-11-04",
+                "lastX": "2026-12-22",
+                "firstY": 124,
+                "lastY": 126.4
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gbp": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.249,
+                "lastY": 1.258
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-eur": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 1.036,
+                "lastY": 1.045
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-jpy": {
+            "traces": [
+              {
+                "name": null,
+                "type": "scatter",
+                "count": 10,
+                "firstX": "2026-12-09",
+                "lastX": "2026-12-22",
+                "firstY": 155.55,
+                "lastY": 154.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-oil": {
+            "traces": [
+              {
+                "name": "WTI Oil",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 70.5,
+                "lastY": 71.2
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-gold": {
+            "traces": [
+              {
+                "name": "Gold",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 2590,
+                "lastY": 2680
+              }
+            ],
+            "yaxisTitle": null,
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          },
+          "chart-credit": {
+            "traces": [
+              {
+                "name": "HY Spread",
+                "type": "scatter",
+                "count": 3,
+                "firstX": "2026-10-01",
+                "lastX": "2026-12-01",
+                "firstY": 3.1,
+                "lastY": 2.85
+              }
+            ],
+            "yaxisTitle": "Spread (%)",
+            "xaxisType": "date",
+            "renderedAt": 1797940800000
+          }
+        },
+        "infoButtonsWithoutLabel": 47,
+        "overflow": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "modalChecks": null
+    }
+  ],
+  "viewports": [
+    {
+      "viewport": "320x640",
+      "overflow": 352,
+      "scrollWidth": 672,
+      "innerWidth": 320,
+      "infoButtonsWithoutLabel": 47,
+      "statusText": "Live data",
+      "blockedExternalCount": 0
+    },
+    {
+      "viewport": "390x844",
+      "overflow": 317,
+      "scrollWidth": 707,
+      "innerWidth": 390,
+      "infoButtonsWithoutLabel": 47,
+      "statusText": "Live data",
+      "blockedExternalCount": 0
+    },
+    {
+      "viewport": "1440x900",
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "infoButtonsWithoutLabel": 47,
+      "statusText": "Live data",
+      "blockedExternalCount": 0
+    },
+    {
+      "viewport": "1920x911",
+      "overflow": 0,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "infoButtonsWithoutLabel": 47,
+      "statusText": "Live data",
+      "blockedExternalCount": 0
+    }
+  ],
+  "timezoneComparison": {
+    "Europe/London": {
+      "unempFreshness": "Aligned comparison window: Apr 2026\u2013Sept 2026. Latest available \u2014 US: Nov 2026 \u00b7 UK: Oct 2026 \u00b7 Germany: Sept 2026. Publication lags differ by country.",
+      "pulseGrid": ""
+    },
+    "America/Los_Angeles": {
+      "unempFreshness": "Aligned comparison window: Mar 2026\u2013Aug 2026. Latest available \u2014 US: Oct 2026 \u00b7 UK: Sept 2026 \u00b7 Germany: Aug 2026. Publication lags differ by country.",
+      "pulseGrid": ""
+    }
+  },
+  "manualRefresh": {
+    "scenario": "manual_refresh_stale_ai",
+    "beforeAi": "Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.5 (-0.8%), US 10Y\u20132Y curve inverted at -0.15%, US unemployment 4.0% (Oct 2026), and headline CPI cooling at 2.3% YoY (Oct 2026).",
+    "afterAi": "Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.5 (-0.8%), US 10Y\u20132Y curve inverted at -0.15%, US unemployment 4.0% (Oct 2026), and headline CPI cooling at 2.3% YoY (Oct 2026).",
+    "afterSpreadKpi": "0.28%",
+    "afterDxyKpi": "126.4",
+    "refreshRequests": [
+      "api:pillar-jobs",
+      "api:pillar-rates",
+      "api:pillar-gdp",
+      "api:pillar-fx",
+      "api:quant-signals",
+      "api:pillar-yield-curve",
+      "api:pillar-commodities",
+      "api:calendar-timeline"
+    ],
+    "aiRefetchedOnManualRefresh": false
+  },
+  "assertions": [
+    {
+      "name": "SW53-B01",
+      "passed": true,
+      "detail": "Zero uncaught page errors across 8 scenarios"
+    },
+    {
+      "name": "SW53-B02",
+      "passed": true,
+      "detail": "Zero unmocked external network requests leaked"
+    },
+    {
+      "name": "SW53-B03",
+      "passed": true,
+      "detail": "Broad USD KPI (+1.9%) vs strip (Broad USD 126.4 \u2191 +0.2% \u00b7 1M)"
+    },
+    {
+      "name": "SW53-B04",
+      "passed": true,
+      "detail": "10Y-2Y KPI (0.28%) vs strip (10Y\u20132Y 0.28% \u2191 +9bp \u00b7 3M)"
+    },
+    {
+      "name": "SW53-B05",
+      "passed": true,
+      "detail": "Aligned US unemp 4.0% (Sept 2026) vs full Regime US unemp 4.20% (Nov 2026)"
+    },
+    {
+      "name": "SW53-B06",
+      "passed": true,
+      "detail": "KPI info modal #modal-spread describes US 10Y vs UK 10Y Gilt"
+    },
+    {
+      "name": "SW53-B07",
+      "passed": true,
+      "detail": "Null us_spread rendered as 'null%'"
+    },
+    {
+      "name": "SW53-B08",
+      "passed": true,
+      "detail": "Neutral '0.0%' USD status styled red"
+    },
+    {
+      "name": "SW53-B09",
+      "passed": true,
+      "detail": "EU_Unemp fallback mislabelled 'Germany \u00b7 aligned'"
+    },
+    {
+      "name": "SW53-B10",
+      "passed": true,
+      "detail": "Truthy empty fx.broad_usd=[] blocked fallback to fx.dxy"
+    },
+    {
+      "name": "SW53-B11",
+      "passed": true,
+      "detail": "Ascending CPI reversed Fed Target endpoints and omitted PPI Jan-Jul 2026"
+    },
+    {
+      "name": "SW53-B12",
+      "passed": true,
+      "detail": "Freshness caption trusted stale Unemployment_Metadata (Sept 2026) over series (Nov 2026)"
+    },
+    {
+      "name": "SW53-B13",
+      "passed": true,
+      "detail": "Mixed A status='Live data', kpiSpread='-0.15%', stripSpread='10Y\u20132Y 0.28% \u2191 +9bp \u00b7 3M', stripInfl='CPI 2.70% \u2191 +0.30pp \u00b7 3M Core PCE 2.60% \u2191 +0.15pp \u00b7 3M PPI 3.00% \u2191 +0.40pp \u00b7 3M', regimeHas2.30=True, ai='Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.'"
+    },
+    {
+      "name": "SW53-B14",
+      "passed": true,
+      "detail": "Mixed B status='Live data', kpiSpread='0.28%', stripSpread='10Y\u20132Y -0.15% \u2191 +3bp \u00b7 3M', stripInfl='CPI 2.30% \u2193 -0.25pp \u00b7 3M Core PCE 2.35% \u2193 -0.15pp \u00b7 3M PPI 2.20% \u2193 -0.25pp \u00b7 3M', regimeHas2.70=True, ai='Synthetic cached brief (19 Dec 2026): Broad USD soft at 123.'"
+    },
+    {
+      "name": "SW53-B15",
+      "passed": true,
+      "detail": "All-failed refresh drops '3d ago' cache age and keeps 3-day-old AI prose with no warning"
+    },
+    {
+      "name": "SW53-B16",
+      "passed": true,
+      "detail": "Cold outage leaves dashboard locked and 5 sector AI boxes spinning"
+    },
+    {
+      "name": "SW53-B17",
+      "passed": true,
+      "detail": "Calendar-only response unlocks empty dashboard claiming cached figures exist"
+    },
+    {
+      "name": "SW53-B18",
+      "passed": true,
+      "detail": "Future snapshot (+24h) displayed as 'Cached \u00b7 just now \u00b7 updating'"
+    },
+    {
+      "name": "SW53-B19",
+      "passed": true,
+      "detail": "Timezone shift confirmed: Europe/London='Aligned comparison window: Apr 2026\u2013Sept 2026. Latest available \u2014...' vs America/Los_Angeles='Aligned comparison window: Mar 2026\u2013Aug 2026. Latest available \u2014 ...'"
+    },
+    {
+      "name": "SW53-B20",
+      "passed": true,
+      "detail": "Manual 'Refresh Data' updates quantitative pillars but never re-fetches /api/macro-ai"
+    }
+  ]
+}

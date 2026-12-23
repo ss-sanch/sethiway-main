@@ -1,0 +1,92 @@
+{
+  "suite": "SW-53 Node logic audit",
+  "fixedNowIso": "2026-12-22T12:00:00Z",
+  "total": 14,
+  "passed": 14,
+  "checks": [
+    {
+      "id": "SW53-L01",
+      "classification": "DEFECT_LOOKBACK_MISMATCH",
+      "detail": "Broad USD daily lookback=1 gives +0.2% (1 trading day) vs +1.9% (30 calendar days)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L02",
+      "classification": "DEFECT_LOOKBACK_MISMATCH",
+      "detail": "10Y–2Y daily lookback=3 gives +9bp (3 trading days) vs +40bp (3 calendar months)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L03",
+      "classification": "LEGIT_DIFFERENT_PERIOD",
+      "detail": "Term_Structure 10Y (4.38% on 2026-12-22) differs from monthly rates.US_10Y (4.25% on 2026-11-01)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L04",
+      "classification": "LEGIT_DIFFERENT_PERIOD",
+      "detail": "US unemployment aligned window ends Sep 2026 (4.0%) vs full US series Nov 2026 (4.2%)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L05",
+      "classification": "DEFECT_CALENDAR_GAP",
+      "detail": "Missing UK 2026-07 causes aligned index-4 lookback to compare 2026-09 against 2026-05 (4 months labelled 3M)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L06",
+      "classification": "LEGIT_DIFFERENT_PERIOD",
+      "detail": "Inflation strip mixes CPI/PPI Nov 2026 with Core PCE Oct 2026 without per-series dates",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L07",
+      "classification": "DEFECT_MIXED_CACHE_CONTRADICTION",
+      "detail": "Fresh rates.CPI (2.70% Heating) contradicts stale sig.Macro_Regime (2.30% Cooling)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L08",
+      "classification": "DEFECT_FALLBACK_BUG",
+      "detail": "Truthy empty array fx.broad_usd=[] prevents fallback to fx.dxy",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L09",
+      "classification": "DEFECT_SORT_ASSUMPTION",
+      "detail": "Ascending CPI produces reversed fedTarget endpoints [latest, earliest] via .reverse()",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L10",
+      "classification": "DEFECT_CLOCK_SKEW",
+      "detail": "Future snapshot timestamp (+24h) is clamped to \"just now\" by formatMacroAge()",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L11",
+      "classification": "DEFECT_MODAL_LABEL_CONTRADICTION",
+      "detail": "KPI #modal-spread describes US 10Y vs UK 10Y Gilt while KPI card shows US 10Y - 2Y",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L12",
+      "classification": "DEFECT_TIMEZONE_SHIFT",
+      "detail": "toLocaleDateString without timeZone:\"UTC\" shifts 2026-10-01 to Sep 2026 in America/Los_Angeles",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L13",
+      "classification": "DEFECT_STATUS_LIE",
+      "detail": "refreshMacroData() sets mode=\"live\" whenever liveSuccesses >= 1 (even 1 of 7)",
+      "status": "PASS"
+    },
+    {
+      "id": "SW53-L14",
+      "classification": "DEFECT_NULL_COERCION",
+      "detail": "Null Yield_Spread.us_spread passes !== \"N/A\" and prints \"null%\"; \"0.0%\" USD status renders red",
+      "status": "PASS"
+    }
+  ]
+}

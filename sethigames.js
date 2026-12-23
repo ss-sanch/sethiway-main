@@ -186,6 +186,7 @@
     function finish() {
         phase = 'finished';
         el('resultLabel').textContent = 'Three-quarter review';
+        window.dispatchEvent(new Event('sethiway:replay-finished'));
         el('resultTitle').textContent = Math.abs(total - index) < 0.5 ? 'You matched the index.' :
             pounds(total - index) + (total > index ? ' ahead of the index.' : ' behind the index.');
         el('explain').textContent = 'How would you have done by sticking to one allocation for all three quarters?';
@@ -216,6 +217,7 @@
     }
 
     function reset(key, replay = false) {
+        el('replay-award').textContent = '';
         previousRun = replay ? {total, weights: rounds.map(r => r.weight)} : null;
         el('scenario').value = key;
         active = cases[key];

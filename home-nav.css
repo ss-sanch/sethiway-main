@@ -8,3 +8,19 @@
 .site-header .site-header__brand img{height:auto;width:clamp(74px,23vw,112px)}
 .site-header .site-header__button{font-size:12px;padding-inline:8px}
 }
+.hub .site-header__sections{gap:clamp(13px,1.65vw,27px);left:46%}
+.hub .site-header__actions [hidden]{display:none!important}
+#member-toggle{display:flex;align-items:center;gap:6px;color:white;padding:2px}
+#member-toggle span{background:#2563eb;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:700}
+#member-pop{position:fixed;inset:calc(var(--header-height) + 6px) max(var(--header-gutter),calc((100vw - 1344px)/2)) auto auto;
+    background:var(--sw-card);color:var(--sw-fg);border:1px solid var(--sw-line);box-shadow:0 16px 50px #0c1a3630;
+    border-radius:16px;padding:10px;width:245px;margin:0;max-height:75vh;overflow:auto;text-align:left;font-size:14px}
+#member-label{overflow-wrap:anywhere;display:block;padding:9px 12px;border-bottom:1px solid var(--sw-line)}
+#member-pop a,#member-exit,.home-page #profile-menu a{display:block;padding:10px 12px;font-size:14px;font-weight:550;color:var(--sw-fg);border-radius:8px}
+#member-pop a:hover,#member-exit:hover,.home-page #profile-menu a:hover{background:#3576f51a;color:var(--sw-link)}
+#member-exit{color:#d14250;width:100%;text-align:left}
+#profile-menu #sign-out{margin-top:6px}
+@media(min-width:1024px) and (max-width:1279px){
+ .hub #command-palette-trigger :is(kbd,span){display:none}
+ .hub .site-header__sections{left:50%}
+}

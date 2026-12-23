@@ -238,10 +238,31 @@
         if (!document.hidden && session) refreshWatchlist().catch(reportSyncError);
     });
 
+    const toggle = document.getElementById('member-toggle');
+    const popup = document.getElementById('member-pop');
     function updateAccountLinks() {
-        document.querySelectorAll('[data-member-link]').forEach(link => {
-            link.textContent = session ? 'My account' : 'Sign In';
-        });
+        if (!toggle) return;
+        const user = session?.user;
+        document.querySelector('[data-member-link]').hidden = !!user;
+        toggle.hidden = !user;
+        const label = user?.user_metadata?.full_name || user?.email || '';
+        toggle.querySelector('span').textContent = String(label || 'S').trim().charAt(0).toUpperCase();
+        document.getElementById('member-label').textContent = label;
+        if (!user) popup.hidePopover?.();
+    }
+    if (toggle) {
+        const leave = document.getElementById('member-exit');
+        leave.onclick = async () => {
+            leave.disabled = true;
+            try {
+                const {error} = await (await connect()).auth.signOut({scope:'local'});
+                if (error) throw error;
+                location.reload();
+            } catch {
+                popup.querySelector('small').textContent = 'Sign out failed. Please try again.';
+                leave.disabled = false;
+            }
+        };
     }
     window.addEventListener('sethiway:member-change', updateAccountLinks);
     notify();

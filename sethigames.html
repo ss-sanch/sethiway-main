@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
     <script src="appearance.js"></script>
-    <title>Market Replay | SethiGames · SethiWay</title>
-    <meta name="description" content="Play Market Replay. Invest a virtual £100,000 over three fictional quarters, test your decisions and compare your return with an index.">
+    <title>SethiGames | Learn finance by playing</title>
+    <meta name="description" content="Learn to read charts, compare businesses and manage risk in five bite-sized finance games.">
     <link rel="stylesheet" href="sethigames.css?v=1">
     <link rel="stylesheet" href="sethiway-header.css?v=3">
-    <script defer src="sethigames.js?v=2"></script>
+    <script defer src="sethigames.js?v=46"></script>
     <link rel="stylesheet" href="home-nav.css">
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
+    <link rel="stylesheet" href="academy.css">
+    <script defer src="academy.js"></script>
 </head>
 <body>
 <nav class="site-header" aria-label="SethiGames navigation">
@@ -32,8 +34,76 @@
         </div>
     </div>
 </nav>
-<main>
-<header class="tool-title game-title"><h1>Sethi<span>Games</span></h1></header>
+<main id="academy">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+                <linearGradient id="fur" x2=".3" y2="1"><stop stop-color="#ffac48"/><stop offset="1" stop-color="#f35326"/></linearGradient>
+                <linearGradient id="coin" x2=".2" y2="1"><stop stop-color="#fff387"/><stop offset="1" stop-color="#ffa915"/></linearGradient>
+                <path id="glint" d="M0 -11 Q1 -1 9 0 Q1 1 0 11 Q-1 1 -9 0 Q-1 -1 0 -11" fill="#fff8c4"/>
+                <g id="pip">
+                 <path class="tail" d="M99 151Q-10 181 10 56Q82 50 91 135" fill="url(#fur)"/>
+                 <path d="M10 56Q2 92 16 115L29 91L49 94L46 77L66 76Q41 51 10 56" fill="#fff0cf"/>
+                 <ellipse cx="92" cy="174" rx="24" ry="11" fill="#702f36"/><ellipse cx="155" cy="174" rx="24" ry="11" fill="#702f36"/>
+                 <path d="M83 88Q50 178 122 174Q191 172 159 87" fill="url(#fur)"/>
+                 <ellipse cx="124" cy="139" rx="25" ry="29" fill="#ffe5bb"/>
+                 <g class="wave"><path d="M152 130Q189 137 202 98" stroke="#fb7b32" stroke-width="22" fill="none" stroke-linecap="round"/><ellipse cx="202" cy="95" rx="14" ry="16" fill="#723138"/></g>
+                 <g class="nod">
+                  <path d="M54 66Q43 -4 59 1Q82 6 99 28Q125 21 151 28Q178 -2 191 2Q199 8 189 66Q210 97 170 111Q122 137 71 111Q31 97 54 66" fill="url(#fur)"/>
+                  <path d="M65 45L61 14Q76 22 86 33M160 33Q175 19 184 15L180 45" fill="#813441"/>
+                  <path d="M44 77Q68 61 93 84Q123 110 150 84Q173 61 199 77Q190 120 123 124Q61 122 44 77" fill="#fff4dd"/>
+                  <g class="blink" fill="#222345"><ellipse cx="88" cy="68" rx="9" ry="13"/><ellipse cx="156" cy="68" rx="9" ry="13"/><g fill="white"><circle cx="91" cy="64" r="3"/><circle cx="159" cy="64" r="3"/></g></g>
+                  <path d="M112 82Q122 78 132 82Q132 91 122 93Q112 90 112 82" fill="#302440"/>
+                  <path d="M111 96Q122 109 133 96" stroke="#52243c" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <path d="M75 83h12m71 0h12" stroke="#ffac98" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M84 45l9 -3m58 0l9 3" stroke="#9c411d" stroke-width="4" stroke-linecap="round"/>
+                 </g>
+                 <path d="M84 118Q127 131 162 117L158 132L139 136L152 157L135 160L116 137L87 132Z" fill="#244dd7"/>
+                 <ellipse cx="85" cy="142" rx="13" ry="16" fill="#723138"/>
+                </g>
+                <g id="mint">
+                 <path d="M38 42L3 30Q2 50 32 57" fill="#00aa9b"/>
+                 <path d="M36 15Q23 0 38 0L47 10Q54 -2 60 4L55 16" fill="#60ebbb"/>
+                 <path d="M21 40Q26 8 52 11Q84 12 81 58Q74 84 42 76Q15 69 21 40" fill="#34e0b2"/>
+                 <ellipse cx="54" cy="58" rx="22" ry="17" fill="#bcffe1"/>
+                 <path d="M26 42Q-5 32 10 60Q22 73 37 58" fill="#10ba9a"/>
+                 <path d="M67 44L87 48L68 55Z" fill="#ffb224"/>
+                 <ellipse cx="56" cy="36" rx="5" ry="7" fill="#162042"/><circle cx="57" cy="34" r="2" fill="white"/>
+                </g>
+              </defs></svg>
+    <div id="game-top">
+        <h1>Sethi<span>Games</span></h1>
+        <div class="scores">
+            <button id="streak" aria-haspopup="dialog"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill="#ff762b" d="M10 0Q21 6 18 13L22 10C28 30 -4 31 2 14L7 6L8 12Q13 9 10 0"/><path fill="#ffdc54" d="M12 11Q21 23 12 24Q4 23 12 11"/></svg><span>0 days</span></button>
+            <button id="xp" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1L3 14H11L10 23L21 9H13Z" fill="#ffcc34" stroke="#e89419" stroke-width="2" stroke-linejoin="round"/></svg><span>0 XP</span></button>
+        </div>
+    </div>
+    <section id="lobby">
+        <div class="summit">
+            <div class="summit-copy">
+                <div class="eyebrow" id="unit">TODAY’S PRACTICE</div>
+                <h2 id="mission"></h2>
+                <p id="pitch"></p>
+                <button id="begin"></button>
+            </div>
+            <svg class="panorama" viewBox="0 0 460 252" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+              
+              <circle cx="236" cy="182" r="163" fill="#ffffff0d"/><circle cx="236" cy="182" r="132" fill="#ffffff0e"/>
+              <g fill="#c5c6ff" opacity=".33"><path d="M0 207V148H28V172H53V137H73V91H90V79H97V91H112V193H300V136H328V166H357V120H370V112H383V120H390V67H402V51H409V67H424V187H443V156H460V252H0Z"/></g>
+              <path d="M0 234Q60 188 154 220Q318 258 460 177V252H0" fill="#3a26ac"/>
+              <ellipse cx="226" cy="233" rx="152" ry="15" fill="#281f8f"/>
+              <use href="#pip" x="90" y="33" transform="scale(1.07)"/>
+              <g class="fly"><use href="#mint" x="309" y="26" transform="translate(700 0) scale(-1 1)"/></g>
+              <g class="floatcoin"><circle cx="85" cy="69" r="26" fill="#f39815"/><circle cx="85" cy="65" r="25" fill="url(#coin)" stroke="#fff5a1" stroke-width="3"/><text x="85" y="76" fill="#aa5808" font-weight="900" font-size="30" text-anchor="middle">£</text></g>
+              <g class="twinkle"><use href="#glint" x="32" y="100"/><use href="#glint" x="273" y="23"/><use href="#glint" x="369" y="137"/><use href="#glint" x="136" y="24"/></g>
+            </svg>
+        </div>
+        <div class="lesson-heading"><h2>Finance foundations</h2><span id="count"></span></div>
+        <div id="course-bar"><div></div></div>
+        <div id="lessons"></div>
+    </section>
+    <section hidden id="round"></section>
+    <section hidden id="replay">
+    <button class="back" id="leave-replay">← All games</button>
+    <p id="replay-award" role="status"></p>
 <p class="sub">Three quarters. £100,000 of virtual capital. Can you beat the index?</p>
 <div class="game-controls">
     <h2><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-3h8a4 4 0 0 1 4 3l2 9a2 2 0 0 1-3.5 1.5L15 15H9l-3.5 3.5A2 2 0 0 1 2 17Z"/><path d="M6 10h5M8.5 7.5v5M15 11h1M17 9h1"/></svg>Market Replay</h2>
@@ -78,8 +148,16 @@
 </section>
 </div>
 <div id="history"></div>
+</section>
+    <p id="save-warning" role="status"></p>
 </main>
-<footer>All companies, figures and events in this game are fictional. No account is needed. Your decisions and notes stay on this page and disappear when you restart or reload.</footer>
+<dialog id="scorecard" aria-labelledby="score-title"><button id="hide-score" aria-label="Close">×</button><h2 id="score-title">Your progress</h2>
+    <div id="breakdown"></div>
+    <p>Each game earns 10 XP the first time you finish it each day. Replays are for practice. Your score never depends on investment returns.</p>
+    <p>Complete any game each day to extend your streak. A missed day resets it. The day changes at local midnight.</p>
+    <p>Progress is shared by players on this browser and does not sync to an account.</p>
+</dialog>
+<footer>Fictional scenarios for learning. Streaks and XP stay in this browser. Market Replay notes disappear when you restart or reload.</footer>
 <dialog id="rules" aria-labelledby="rules-title">
     <h2 id="rules-title">How to play Market Replay</h2>
     <ol>

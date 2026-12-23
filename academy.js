@@ -1,6 +1,9 @@
 (() => {
     'use strict';
     const $ = id => document.getElementById(id);
+    const F = window.SethiFoundations;
+    if (!F) throw new Error('academy-foundations.js must load before academy.js');
+
     const games = [
         ['grow','Money Tree','See how interest earns interest.','M12 21V9M12 15Q2 15 3 6Q12 6 12 15M12 11Q12 2 21 3Q21 11 12 11','#017c60','#ccfae7'],
         ['chart','Chart Detective','Spot trends, recoveries and drawdowns.','M3 4V20H21M6 14L11 9L15 12L21 5M16 5H21V10','#2457d6','#deebff'],
@@ -8,52 +11,273 @@
         ['risk','Risk Mixer','Size a position to limit a potential loss.','M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9','#ac3950','#ffe2e9'],
         ['replay','Market Replay','Invest £100,000 through three quarterly reports.','M10 5A8 8 0 1 1 5 9M3 4V10H9M11 10L16 13L11 16Z','#693ad1','#ebe3ff']
     ];
+    const topicMeta = new Map(F.TOPICS.map(t => [t.id, t]));
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const isPlainObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
     const symbol = i => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${games[i][3]}"/></svg>`;
+    const topicSymbol = topic => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${topicMeta.get(topic)?.path || ''}"/></svg>`;
     const guide = (friend='pip') => `<svg class="guide" viewBox="${friend==='pip'?'0 0 220 190':'0 0 93 85'}" aria-hidden="true"><use href="#${friend}"/></svg>`;
     const key = 'sethiway.learn.v1';
     const day = date => Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())/86400000);
     const today = () => day(new Date());
-    let memory = {};
+    let memory = null;
+
     function read() {
         try {
-            const record = JSON.parse(localStorage.getItem(key) || '{}');
-            if (!record || Array.isArray(record) || typeof record!=='object') throw Error();
-            return record;
+            const raw = localStorage.getItem(key);
+            if (!raw) return memory ? structuredCloneSafe(memory) : {};
+            const record = JSON.parse(raw);
+            if (!isPlainObj(record)) throw Error();
+            return memory ? mergeLogs(record, memory) : record;
         } catch {
             $('save-warning').textContent = 'Storage unavailable. Progress lasts for this visit only.';
-            return memory;
+            return memory ? structuredCloneSafe(memory) : {};
         }
     }
+    function structuredCloneSafe(obj) {
+        try { return JSON.parse(JSON.stringify(obj)); } catch { return {}; }
+    }
+    function mergeLogs(base, extra) {
+        const merged = {...base};
+        for (const [k, v] of Object.entries(extra)) {
+            if (k === 'foundations') {
+                merged.foundations = F.sanitiseFoundations(v);
+            } else if (isPlainObj(v) && isPlainObj(merged[k])) {
+                merged[k] = {...merged[k], ...v};
+            } else {
+                merged[k] = v;
+            }
+        }
+        return merged;
+    }
+    function write(log) {
+        try {
+            localStorage.setItem(key, JSON.stringify(log));
+            memory = null;
+        } catch {
+            memory = structuredCloneSafe(log);
+            $('save-warning').textContent = 'Progress could not be saved. Keep this tab open to retain it.';
+        }
+    }
+    function updateFoundations(mutator) {
+        const log = read();
+        const f = F.sanitiseFoundations(log.foundations);
+        const result = mutator(f, log);
+        log.foundations = f;
+        write(log);
+        refresh();
+        return result;
+    }
+
     function data() {
-        const log = {...read(),...memory};
+        const log = read();
         const date = today();
-        const totals = games.map(([id]) => Object.keys(log).filter(d => Number(d)<=date && Number.isInteger(Number(d)) && log[d]?.[id]===true).length*10);
-        const done = games.map(([id]) => log[date]?.[id]===true);
-        const active = d => games.some(([id])=>log[d]?.[id]===true);
+        const totals = games.map(([id]) => Object.keys(log).filter(d => Number(d)<=date && Number.isInteger(Number(d)) && isPlainObj(log[d]) && log[d][id]===true).length*10);
+        const done = games.map(([id]) => isPlainObj(log[date]) && log[date][id]===true);
+        const active = d => isPlainObj(log[d]) && (games.some(([id])=>log[d][id]===true) || log[d]._f===true);
         let streak = 0;
         for (let d=active(date)?date:date-1;active(d);d--) streak++;
-        return {streak,done,totals,total:totals.reduce((a,b)=>a+b,0),active};
+        const foundations = F.sanitiseFoundations(log.foundations);
+        const foundationsDoneCount = Object.keys(foundations.completed).length;
+        const foundationsXP = foundationsDoneCount * 10;
+        const coreTotal = totals.reduce((a,b)=>a+b,0);
+        return {
+            streak,
+            done,
+            totals,
+            coreTotal,
+            foundations,
+            foundationsDoneCount,
+            foundationsXP,
+            total: coreTotal + foundationsXP,
+            active
+        };
     }
-    // All games share the same completion record. Persist once per game and local date.
+
+    // All daily games share the same completion record. Persist once per game and local date.
     function complete(i) {
         const date = today();
         const id = games[i][0];
-        const log = {...read(),...memory};
-        const xp = log[date]?.[id]===true ? 0 : 10;
-        log[date] = {...log[date],[id]:true};
-        try {
-            localStorage.setItem(key, JSON.stringify(log));
-            memory = {};
-        } catch {
-            memory = log;
-            $('save-warning').textContent = 'Progress could not be saved. Keep this tab open to retain it.';
-        }
+        const log = read();
+        const dayEntry = isPlainObj(log[date]) ? {...log[date]} : {};
+        const xp = dayEntry[id]===true ? 0 : 10;
+        dayEntry[id] = true;
+        log[date] = dayEntry;
+        write(log);
         refresh();
         return {game:id,day:date,xp,completed:true};
     }
+
+    // Guided lessons award 10 XP once per lesson (lifetime). Replays update best score only.
+    function completeFoundationLesson(lessonId, score) {
+        const date = today();
+        return updateFoundations((f, log) => {
+            const prev = f.completed[lessonId];
+            const xp = prev ? 0 : 10;
+            f.completed[lessonId] = prev
+                ? { day: prev.day, xp: 10, best: Math.max(prev.best, score), attempts: prev.attempts + 1 }
+                : { day: date, xp: 10, best: score, attempts: 1 };
+            const dayEntry = isPlainObj(log[date]) ? {...log[date]} : {};
+            dayEntry._f = true;
+            log[date] = dayEntry;
+            if (f.resume?.lessonId === lessonId) f.resume = null;
+            return { lessonId, day: date, xp, alreadyCompleted: Boolean(prev), completed: true };
+        });
+    }
+
+    function recordMistake(qId, chosen) {
+        const info = F.getQuestion(qId);
+        if (!info) return;
+        const date = today();
+        updateFoundations(f => {
+            const idx = f.mistakes.findIndex(m => m.qId === qId);
+            if (idx >= 0) {
+                const prev = f.mistakes[idx];
+                f.mistakes.splice(idx, 1);
+                f.mistakes.unshift({
+                    qId,
+                    lessonId: info.lesson.id,
+                    topic: info.lesson.topic,
+                    lastChosen: String(chosen).slice(0, 140),
+                    wrongCount: prev.wrongCount + 1,
+                    day: date
+                });
+            } else {
+                f.mistakes.unshift({
+                    qId,
+                    lessonId: info.lesson.id,
+                    topic: info.lesson.topic,
+                    lastChosen: String(chosen).slice(0, 140),
+                    wrongCount: 1,
+                    day: date
+                });
+                if (f.mistakes.length > F.MAX_MISTAKES) f.mistakes.length = F.MAX_MISTAKES;
+            }
+        });
+    }
+
+    function clearMistake(qId) {
+        updateFoundations(f => {
+            f.mistakes = f.mistakes.filter(m => m.qId !== qId);
+        });
+    }
+
+    function clearAllMistakes() {
+        updateFoundations(f => { f.mistakes = []; });
+    }
+
+    function saveResume(state) {
+        const date = today();
+        updateFoundations(f => {
+            f.resume = state ? {...state, updatedDay: date} : null;
+        });
+    }
+
     let selected = 0;
+    let activeTopic = 'All';
+
+    function renderFoundationsLobby(state) {
+        const f = state.foundations;
+        const totalLessons = F.LESSONS.length;
+        const doneCount = state.foundationsDoneCount;
+        const nextLesson = F.LESSONS.find(l => !f.completed[l.id]) || null;
+        const mistakeCount = f.mistakes.length;
+
+        const countEl = $('foundations-count');
+        const barEl = $('foundations-bar');
+        if (countEl) countEl.textContent = `${doneCount} / ${totalLessons} complete`;
+        if (barEl) {
+            barEl.setAttribute('aria-valuenow', String(doneCount));
+            barEl.setAttribute('aria-valuemax', String(totalLessons));
+            barEl.firstElementChild.style.width = `${Math.round((doneCount / totalLessons) * 100)}%`;
+        }
+
+        const actionsEl = $('foundations-actions');
+        if (actionsEl) {
+            const pathLabel = nextLesson
+                ? `${doneCount ? 'Continue path' : 'Start path'}: Lesson ${String(nextLesson.order).padStart(2,'0')} →`
+                : 'All 12 complete · Review Lesson 01 →';
+            const pathTarget = nextLesson ? nextLesson.id : F.LESSONS[0].id;
+            actionsEl.innerHTML =
+                `<button type="button" class="f-action-primary" data-open-lesson="${esc(pathTarget)}">${esc(pathLabel)}</button>` +
+                `<button type="button" class="f-action-secondary${mistakeCount ? ' has-mistakes' : ''}" id="open-mistakes">` +
+                `Review mistakes<span class="mistake-pill">${mistakeCount}</span></button>`;
+        }
+
+        const resumeEl = $('foundations-resume');
+        if (resumeEl) {
+            const pausedLesson = f.resume ? F.getLesson(f.resume.lessonId) : null;
+            if (pausedLesson) {
+                const qNum = f.resume.step + 1;
+                resumeEl.innerHTML = `<div class="resume-card" role="region" aria-label="Paused lesson">
+                    <div class="resume-copy">
+                        <span class="eyebrow">RESUME WHERE YOU LEFT OFF</span>
+                        <strong>Lesson ${String(pausedLesson.order).padStart(2,'0')} · ${esc(pausedLesson.title)}</strong>
+                        <span>${esc(pausedLesson.topic)} · Question ${qNum} of ${pausedLesson.questions.length} · ${esc(pausedLesson.levelLabel)}</span>
+                    </div>
+                    <div class="resume-buttons">
+                        <button type="button" class="f-resume-go" data-open-lesson="${esc(pausedLesson.id)}">Resume →</button>
+                        <button type="button" class="f-resume-reset" data-restart-lesson="${esc(pausedLesson.id)}">Start over</button>
+                    </div>
+                </div>`;
+            } else {
+                resumeEl.innerHTML = '';
+            }
+        }
+
+        const filtersEl = $('topic-filters');
+        if (filtersEl) {
+            const labels = ['All', ...F.TOPICS.map(t => t.id)];
+            filtersEl.innerHTML = labels.map(label => {
+                const count = label === 'All'
+                    ? totalLessons
+                    : F.LESSONS.filter(l => l.topic === label).length;
+                return `<button type="button" class="topic-chip" data-topic="${esc(label)}" aria-pressed="${String(activeTopic === label)}">${esc(label)}<span>${count}</span></button>`;
+            }).join('');
+        }
+
+        const listEl = $('foundations-list');
+        if (listEl) {
+            const visible = activeTopic === 'All'
+                ? F.LESSONS
+                : F.LESSONS.filter(l => l.topic === activeTopic);
+            const blocks = F.STAGES.map(stage => {
+                const items = visible.filter(l => l.stage === stage.id);
+                if (!items.length) return '';
+                const stageDone = items.filter(l => Boolean(f.completed[l.id])).length;
+                return `<div class="stage-block">
+                    <div class="stage-head">
+                        <div><h3>${esc(stage.title)}</h3><p>${esc(stage.subtitle)}</p></div>
+                        <span class="stage-meta">${esc(stage.levelRange)} · ${stageDone}/${items.length}</span>
+                    </div>
+                    <div class="foundations-grid">${items.map(item => {
+                        const meta = topicMeta.get(item.topic) || { pen: '#693de2', wash: '#f1ecff' };
+                        const completed = Boolean(f.completed[item.id]);
+                        const paused = f.resume?.lessonId === item.id;
+                        const isNext = !paused && nextLesson?.id === item.id;
+                        const rewardText = paused
+                            ? `Q${f.resume.step + 1}/3`
+                            : (completed ? '✓ Done' : '+10 XP');
+                        const bestNote = completed ? ` · Best ${f.completed[item.id].best}/3` : '';
+                        return `<button type="button" class="f-card${completed ? ' is-done' : ''}${isNext ? ' is-next' : ''}${paused ? ' is-paused' : ''}" style="--tint:${meta.wash};--pen:${meta.pen}" data-open-lesson="${esc(item.id)}">
+                            <span class="f-token">${topicSymbol(item.topic)}</span>
+                            <span class="f-info">
+                                <small>${String(item.order).padStart(2,'0')} / ${esc(item.topic.toUpperCase())} · ${esc(item.levelLabel)} · ${item.minutes} min${esc(bestNote)}</small>
+                                <strong>${esc(item.title)}</strong>
+                                <span class="f-summary">${esc(item.summary)}</span>
+                            </span>
+                            <span class="reward${completed ? ' done-pill' : ''}">${esc(rewardText)}</span>
+                        </button>`;
+                    }).join('')}</div>
+                </div>`;
+            }).join('');
+            listEl.innerHTML = blocks || '<p class="foundations-empty">No lessons match that topic.</p>';
+        }
+    }
+
     function refresh() {
-        const {done,streak,total,totals,active} = data();
+        const state = data();
+        const {done,streak,total,totals,active,foundationsDoneCount,foundationsXP} = state;
         const count = done.filter(Boolean).length;
         selected = done.indexOf(false);
         if (selected<0) selected = today()%4;
@@ -70,14 +294,17 @@
               <span class="token">${symbol(i)}</span><span class="info"><small>0${i+1}  /  ${i===4?'SIMULATION':'LESSON'}</small>
               <strong>${name}</strong><span>${desc}</span></span>
               <span class="reward">${done[i]?'✓ Done':'+10 XP'}</span><span class="go" aria-hidden="true">›</span></button>`).join('');
+        renderFoundationsLobby(state);
         $('breakdown').innerHTML = `<p>${streak} day${streak===1?'':'s'} in a row · ${total} XP</p>
           <div class="week">${Array.from({length:7},(_,i)=>{
             const date = new Date();
             date.setDate(date.getDate()+i-6);
             return `<span class="${active(day(date))?'achieved':''}">${date.toLocaleDateString('en-GB',{weekday:'short'})}<b>${active(day(date))?'✓':date.getDate()}</b></span>`;
-          }).join('')}</div><p>${count?'Today’s streak is safe. Play again tomorrow.':'Finish any game to earn today’s streak.'}</p>` +
-          games.map((g,i)=>`<div class="xp-row">${g[1]}<strong>${totals[i]} XP</strong></div>`).join('');
+          }).join('')}</div><p>${active(today())?'Today’s streak is safe. Play again tomorrow.':'Finish any game or lesson to earn today’s streak.'}</p>` +
+          games.map((g,i)=>`<div class="xp-row">${g[1]}<strong>${totals[i]} XP</strong></div>`).join('') +
+          `<div class="foundations-score-row">Guided lessons (${foundationsDoneCount} / ${F.LESSONS.length})<strong>${foundationsXP} XP</strong></div>`;
     }
+
     function confetti(n) {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         for (let i=0;i<n;i++) {
@@ -96,7 +323,7 @@
         }
     }
     const pounds = x => '£'+Number(x.toFixed(2)).toLocaleString('en-GB',{maximumFractionDigits:2});
-    const facts = pairs => '<div class="facts">'+pairs.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')+'</div>';
+    const facts = pairs => '<div class="facts">'+pairs.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')+'</div>';
     function tree(year) {
         const branches = [[29,30],[61,23],[37,10]];
         return `<svg class="money-tree" viewBox="0 0 90 76" aria-hidden="true">
@@ -184,37 +411,134 @@
             };
         });
     }
-    let current=0, questions=[], step=0, correct=0, locked=false, choice=null;
+
+    let mode = 'game'; // 'game' | 'lesson' | 'retry' | 'mistakes'
+    let current = 0;
+    let activeLesson = null;
+    let questions = [];
+    let step = 0;
+    let correct = 0;
+    let locked = false;
+    let choice = null;
+    let lessonFinished = false;
+    let sessionWrongIds = [];
+    let sessionWrongChoices = {};
+    let clearConfirmArmed = false;
+    let reviewCleared = 0;
     const round = $('round');
+
     function route() {
         const name = location.hash.slice(1);
-        if(name!=='progress' && $('scorecard').open)$('scorecard').close();
-        current = games.findIndex(g=>g[0]===name);
-        const replay = current===4;
-        $('replay').hidden=!replay;
-        $('lobby').hidden=current>=0;
-        round.hidden=current<0||replay;
+        if (name !== 'progress' && $('scorecard').open) $('scorecard').close();
+
+        if (name === 'mistakes') {
+            $('replay').hidden = true;
+            $('lobby').hidden = true;
+            round.hidden = false;
+            mode = 'mistakes';
+            clearConfirmArmed = false;
+            reviewCleared = 0;
+            refresh();
+            startMistakesQueue();
+            window.scrollTo(0, 0);
+            return;
+        }
+
+        if (name.startsWith('lesson/')) {
+            const parts = name.split('/');
+            const lessonId = parts[1];
+            const restart = parts[2] === 'restart';
+            const found = F.getLesson(lessonId);
+            if (found) {
+                $('replay').hidden = true;
+                $('lobby').hidden = true;
+                round.hidden = false;
+                mode = 'lesson';
+                activeLesson = found;
+                lessonFinished = false;
+                const saved = data().foundations.resume;
+                if (restart) {
+                    if (saved?.lessonId === found.id) saveResume(null);
+                    step = 0;
+                    correct = 0;
+                    sessionWrongIds = [];
+                    sessionWrongChoices = {};
+                    history.replaceState(null, '', '#lesson/' + found.id);
+                } else if (saved?.lessonId === found.id) {
+                    step = saved.step;
+                    correct = saved.correct;
+                    sessionWrongIds = saved.wrongIds.slice();
+                    sessionWrongChoices = {...saved.wrongChoices};
+                } else {
+                    step = 0;
+                    correct = 0;
+                    sessionWrongIds = [];
+                    sessionWrongChoices = {};
+                }
+                questions = found.questions;
+                refresh();
+                showFoundationQuestion();
+                window.scrollTo(0, 0);
+                return;
+            }
+        }
+
+        current = games.findIndex(g => g[0] === name);
+        const replay = current === 4;
+        $('replay').hidden = !replay;
+        $('lobby').hidden = current >= 0;
+        round.hidden = current < 0 || replay;
         refresh();
-        if(current>=0&&!replay) {
-            questions=lesson(current);
-            step=correct=0;
+        if (current >= 0 && !replay) {
+            mode = 'game';
+            activeLesson = null;
+            questions = lesson(current);
+            step = correct = 0;
+            lessonFinished = false;
             showQuestion();
-        } else if(name==='progress'&&!$('scorecard').open) $('scorecard').showModal();
-        window.scrollTo(0,0);
+        } else if (name === 'progress' && !$('scorecard').open) {
+            $('scorecard').showModal();
+        }
+        window.scrollTo(0, 0);
     }
-    const openGame = i => {location.hash=games[i][0];};
-    $('begin').onclick=()=>openGame(selected);
-    $('lessons').onclick=e=>{
-        const button=e.target.closest('[data-game]');
-        if(button)openGame(Number(button.dataset.game));
+
+    const openGame = i => { location.hash = games[i][0]; };
+    const openLesson = (id, restart = false) => { location.hash = `lesson/${id}${restart ? '/restart' : ''}`; };
+
+    $('begin').onclick = () => openGame(selected);
+    $('lessons').onclick = e => {
+        const button = e.target.closest('[data-game]');
+        if (button) openGame(Number(button.dataset.game));
     };
-    $('leave-replay').onclick=()=>location.hash='games';
+    $('foundations').onclick = e => {
+        const restartBtn = e.target.closest('[data-restart-lesson]');
+        if (restartBtn) {
+            openLesson(restartBtn.dataset.restartLesson, true);
+            return;
+        }
+        const openBtn = e.target.closest('[data-open-lesson]');
+        if (openBtn) {
+            openLesson(openBtn.dataset.openLesson);
+            return;
+        }
+        if (e.target.closest('#open-mistakes')) {
+            location.hash = 'mistakes';
+            return;
+        }
+        const filterBtn = e.target.closest('[data-topic]');
+        if (filterBtn) {
+            activeTopic = filterBtn.dataset.topic;
+            renderFoundationsLobby(data());
+        }
+    };
+    $('leave-replay').onclick = () => { location.hash = 'games'; };
+
     function showQuestion() {
-        const q=questions[step];
-        locked=false;
-        choice=null;
-        const options=q.choices ? shuffle(q.choices) : [];
-        round.innerHTML=`<div class="round-top"><button class="back">← All games</button><strong>${games[current][1]}</strong><span>${step+1} / 3</span></div>
+        const q = questions[step];
+        locked = false;
+        choice = null;
+        const options = q.choices ? shuffle(q.choices) : [];
+        round.innerHTML = `<div class="round-top"><button class="back">← All games</button><strong>${games[current][1]}</strong><span>${step+1} / 3</span></div>
         <div class="steps">${questions.map((_,i)=>'<i class="'+(i<=step?'lit':'')+'"></i>').join('')}</div>
         <div class="coach">${guide(current%2?'mint':'pip')}<p>${q.hint}</p></div>
         <h2 tabindex="-1">${q.title}</h2>${q.display}
@@ -222,9 +546,9 @@
         '<label for="allocation" id="amount"></label><input id="allocation" type="range" min="0" max="100" value="50" step="5"><div class="mix" aria-hidden="true"><i></i></div><p id="exposure"></p>'}
         <div id="answer-info" role="status"></div><button class="cta" id="check" disabled>Check answer</button>`;
         round.querySelector('h2').focus({preventScroll:true});
-        round.querySelector('.back').onclick=()=>location.hash='games';
-        const buttons=[...round.querySelectorAll('.answers button')];
-        const check=$('check');
+        round.querySelector('.back').onclick = () => { location.hash = 'games'; };
+        const buttons = [...round.querySelectorAll('.answers button')];
+        const check = $('check');
         buttons.forEach((button,i)=>button.onclick=()=>{
             if(locked)return;
             choice=options[i];
@@ -286,6 +610,180 @@
             check.scrollIntoView({block:'nearest'});
         };
     }
+
+    function renderWorkedFeedback(ok, rightText, steps, takeaway, extraNote) {
+        return `<b>${ok ? '✓ Exactly right!' : '✗ Not quite · Answer: ' + esc(rightText)}</b>` +
+            `<ol class="worked-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
+            `<p class="worked-takeaway">${esc(takeaway)}</p>` +
+            (extraNote ? `<p class="worked-note">${esc(extraNote)}</p>` : '');
+    }
+
+    function showFoundationQuestion() {
+        const q = questions[step];
+        const isRetry = mode === 'retry';
+        const isMistakeMode = mode === 'mistakes';
+        const metaLesson = isMistakeMode ? q._lesson : activeLesson;
+        locked = false;
+        choice = null;
+        clearConfirmArmed = false;
+        const options = shuffle(q.choices);
+        const totalSteps = questions.length;
+        const headerTitle = isMistakeMode
+            ? `Review mistakes`
+            : `${isRetry ? 'Retry · ' : ''}${metaLesson.title}`;
+        const badgeLine = isMistakeMode
+            ? `${metaLesson.topic} · Lesson ${String(metaLesson.order).padStart(2,'0')} · Practice only (0 XP)`
+            : `${metaLesson.topic} · ${metaLesson.levelLabel}${isRetry ? ' · Practice only (0 XP)' : ''}`;
+        const prevChoiceBanner = isMistakeMode && q._lastChosen
+            ? `<p class="prev-mistake">Previously picked: <strong>${esc(q._lastChosen)}</strong></p>`
+            : '';
+
+        round.innerHTML = `<div class="round-top"><button type="button" class="back">← All games</button><strong>${esc(headerTitle)}</strong><span>${step+1} / ${totalSteps}</span></div>
+        <div class="lesson-meta-bar"><span class="level-pill">${esc(badgeLine)}</span><span class="diff-pill">${esc(q.difficulty)}</span></div>
+        <div class="steps">${questions.map((_,i)=>'<i class="'+(i<=step?'lit':'')+'"></i>').join('')}</div>
+        <div class="coach">${guide(q.friend || 'pip')}<p>${esc(q.hint)}</p></div>
+        <h2 tabindex="-1">${esc(q.title)}</h2>
+        ${prevChoiceBanner}
+        ${facts(q.facts)}
+        <div class="answers">${options.map((opt,i)=>`<button type="button" aria-pressed="false"><small>${i+1}</small><span>${esc(opt)}</span></button>`).join('')}</div>
+        <div id="answer-info" role="status" aria-live="polite"></div>
+        <button type="button" class="cta" id="check" disabled>Check answer</button>
+        ${isMistakeMode ? `<div class="round-sub-actions"><button type="button" class="link-danger" id="clear-mistakes">${clearConfirmArmed ? 'Confirm clear all mistakes' : 'Clear mistakes list'}</button></div>` : ''}`;
+
+        round.querySelector('h2').focus({preventScroll:true});
+        round.querySelector('.back').onclick = () => { location.hash = 'games'; };
+
+        const clearBtn = $('clear-mistakes');
+        if (clearBtn) {
+            clearBtn.onclick = () => {
+                if (!clearConfirmArmed) {
+                    clearConfirmArmed = true;
+                    clearBtn.textContent = 'Confirm clear all mistakes';
+                    return;
+                }
+                clearConfirmArmed = false;
+                clearAllMistakes();
+                renderMistakesEmpty();
+            };
+        }
+
+        const buttons = [...round.querySelectorAll('.answers button')];
+        const check = $('check');
+        buttons.forEach((button, i) => button.onclick = () => {
+            if (locked) return;
+            choice = options[i];
+            buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+            check.disabled = false;
+        });
+
+        check.onclick = () => {
+            if (locked) {
+                step += 1;
+                if (step >= questions.length) {
+                    if (isMistakeMode) finishMistakesReview();
+                    else if (isRetry) finishRetryRound();
+                    else finishFoundation();
+                } else {
+                    showFoundationQuestion();
+                }
+                window.scrollTo(0, 0);
+                return;
+            }
+            if (choice === null) return;
+            locked = true;
+            const right = q.choices[0];
+            const ok = choice === right;
+            let extraNote = '';
+
+            if (isMistakeMode) {
+                if (ok) {
+                    clearMistake(q.id);
+                    reviewCleared += 1;
+                    extraNote = 'Cleared from your mistakes list (practice only · 0 XP).';
+                    confetti(13);
+                } else {
+                    recordMistake(q.id, choice);
+                    extraNote = 'Kept in your mistakes list so you can revisit it later.';
+                }
+            } else if (isRetry) {
+                if (ok) {
+                    clearMistake(q.id);
+                    correct += 1;
+                    extraNote = 'Cleared from your mistakes list (practice only · 0 XP).';
+                    confetti(13);
+                } else {
+                    recordMistake(q.id, choice);
+                    sessionWrongIds.push(q.id);
+                    sessionWrongChoices[q.id] = choice;
+                }
+            } else {
+                if (ok) {
+                    correct += 1;
+                    confetti(13);
+                } else {
+                    if (!sessionWrongIds.includes(q.id)) sessionWrongIds.push(q.id);
+                    sessionWrongChoices[q.id] = choice;
+                    recordMistake(q.id, choice);
+                }
+                const nextStep = step + 1;
+                if (nextStep < questions.length) {
+                    saveResume({
+                        lessonId: activeLesson.id,
+                        step: nextStep,
+                        correct,
+                        wrongIds: sessionWrongIds.slice(),
+                        wrongChoices: {...sessionWrongChoices}
+                    });
+                }
+            }
+
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                if (options[i] === right) b.classList.add('right');
+                else if (choice === options[i]) b.classList.add('wrong');
+            });
+
+            const info = $('answer-info');
+            info.className = ok ? 'right' : 'wrong';
+            info.innerHTML = renderWorkedFeedback(ok, right, q.steps, q.takeaway, extraNote);
+            round.querySelector('.guide').classList.add(ok ? 'cheer' : 'think');
+            check.textContent = step === questions.length - 1 ? 'See results →' : 'Continue →';
+            check.scrollIntoView({block:'nearest'});
+        };
+    }
+
+    function startMistakesQueue() {
+        const list = data().foundations.mistakes;
+        if (!list.length) {
+            renderMistakesEmpty();
+            return;
+        }
+        questions = list.map(m => {
+            const info = F.getQuestion(m.qId);
+            return info ? { ...info.question, _lesson: info.lesson, _lastChosen: m.lastChosen } : null;
+        }).filter(Boolean);
+        if (!questions.length) {
+            renderMistakesEmpty();
+            return;
+        }
+        step = 0;
+        correct = 0;
+        showFoundationQuestion();
+    }
+
+    function renderMistakesEmpty() {
+        round.innerHTML = `<div class="round-top"><button type="button" class="back">← All games</button><strong>Review mistakes</strong><span>0 saved</span></div>
+        <div class="mistakes-empty">
+            ${guide('mint')}
+            <h2 tabindex="-1">No mistakes to review yet</h2>
+            <p>Whenever you miss a guided lesson question, it is saved here with worked steps so you can practise it again.</p>
+            <button type="button" class="cta" id="back-to-foundations">Explore guided lessons →</button>
+        </div>`;
+        round.querySelector('h2').focus({preventScroll:true});
+        round.querySelector('.back').onclick = () => { location.hash = 'games'; };
+        $('back-to-foundations').onclick = () => { location.hash = 'games'; };
+    }
+
     function finish() {
         const result=complete(current);
         round.innerHTML=`<div class="victory">${guide()}<div class="eyebrow">LESSON COMPLETE</div>
@@ -298,8 +796,95 @@
         $('again').onclick=route;
         confetti(55);
     }
+
+    function finishFoundation() {
+        if (lessonFinished) return;
+        lessonFinished = true;
+        const result = completeFoundationLesson(activeLesson.id, correct);
+        const nextLesson = F.LESSONS.find(l => l.order === activeLesson.order + 1) || null;
+        const wrongItems = sessionWrongIds
+            .map(id => F.getQuestion(id))
+            .filter(Boolean);
+
+        const mistakesHtml = wrongItems.length
+            ? `<section class="mistake-summary" aria-labelledby="lesson-mistakes-title">
+                <h3 id="lesson-mistakes-title">Review your mistakes (${wrongItems.length})</h3>
+                ${wrongItems.map(({question: qItem}) => `
+                    <article class="mistake-item">
+                        <strong>${esc(qItem.title)}</strong>
+                        <p class="mistake-picked">You picked: <span>${esc(sessionWrongChoices[qItem.id] || '—')}</span> · Right answer: <b>${esc(qItem.choices[0])}</b></p>
+                        <ol class="worked-steps">${qItem.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+                    </article>`).join('')}
+                <button type="button" class="f-action-secondary retry-missed-btn" id="retry-missed">Retry missed questions (0 XP)</button>
+            </section>`
+            : '';
+
+        round.innerHTML = `<div class="victory">
+            ${guide(correct === 3 ? 'pip' : 'mint')}
+            <div class="eyebrow">LESSON ${String(activeLesson.order).padStart(2,'0')} COMPLETE · ${esc(activeLesson.topic.toUpperCase())}</div>
+            <div class="stars" aria-label="${correct} of 3 stars">${[0,1,2].map(i=>`<span style="--n:${i}" aria-hidden="true">${i<correct?'★':'☆'}</span>`).join('')}</div>
+            <h2 tabindex="-1">${correct===3 ? 'Perfect lesson!' : `${correct} out of 3 correct`}</h2>
+            <p>${result.xp ? '+10 XP earned once for this lesson · Today’s streak is safe.' : 'Practice complete. You already earned XP for this lesson (0 duplicate XP).'}</p>
+            ${mistakesHtml}
+            ${nextLesson ? `<button type="button" class="cta" id="next-lesson">Next: ${esc(nextLesson.title)} →</button>` : '<button type="button" class="cta" id="more">Back to all games →</button>'}
+            <div class="victory-links">
+                ${nextLesson ? '<button type="button" class="back" id="more">All games</button>' : ''}
+                <button type="button" class="back" id="again">Practise again</button>
+            </div>
+        </div>`;
+
+        round.querySelector('h2').focus({preventScroll:true});
+        if ($('next-lesson')) $('next-lesson').onclick = () => openLesson(nextLesson.id);
+        $('more').onclick = () => { location.hash = 'games'; };
+        $('again').onclick = () => openLesson(activeLesson.id, true);
+        if ($('retry-missed')) {
+            $('retry-missed').onclick = () => {
+                mode = 'retry';
+                questions = wrongItems.map(w => w.question);
+                sessionWrongIds = [];
+                sessionWrongChoices = {};
+                step = 0;
+                correct = 0;
+                showFoundationQuestion();
+                window.scrollTo(0, 0);
+            };
+        }
+        confetti(55);
+    }
+
+    function finishRetryRound() {
+        const totalRetry = questions.length;
+        const remaining = data().foundations.mistakes.length;
+        round.innerHTML = `<div class="victory">
+            ${guide(correct === totalRetry ? 'pip' : 'mint')}
+            <div class="eyebrow">MISTAKE RETRY COMPLETE</div>
+            <h2 tabindex="-1">${correct} out of ${totalRetry} cleared</h2>
+            <p>Practice only (0 XP). ${remaining ? `${remaining} question${remaining===1?'':'s'} remain in your mistakes list.` : 'Your mistakes list is clear.'}</p>
+            ${remaining ? '<button type="button" class="cta" id="review-all-mistakes">Open mistakes list →</button>' : '<button type="button" class="cta" id="more">All games →</button>'}
+            <div class="victory-links">${remaining ? '<button type="button" class="back" id="more">All games</button>' : ''}</div>
+        </div>`;
+        round.querySelector('h2').focus({preventScroll:true});
+        if ($('review-all-mistakes')) $('review-all-mistakes').onclick = () => { location.hash = 'mistakes'; };
+        $('more').onclick = () => { location.hash = 'games'; };
+    }
+
+    function finishMistakesReview() {
+        const remaining = data().foundations.mistakes.length;
+        round.innerHTML = `<div class="victory">
+            ${guide(remaining === 0 ? 'pip' : 'mint')}
+            <div class="eyebrow">REVIEW SESSION COMPLETE</div>
+            <h2 tabindex="-1">${reviewCleared} mistake${reviewCleared===1?'':'s'} cleared</h2>
+            <p>Practice only (0 XP). ${remaining ? `${remaining} question${remaining===1?'':'s'} still saved for another look.` : 'You cleared every saved mistake.'}</p>
+            ${remaining ? '<button type="button" class="cta" id="review-again">Review remaining →</button>' : '<button type="button" class="cta" id="more">All games →</button>'}
+            <div class="victory-links">${remaining ? '<button type="button" class="back" id="more">All games</button>' : ''}</div>
+        </div>`;
+        round.querySelector('h2').focus({preventScroll:true});
+        if ($('review-again')) $('review-again').onclick = startMistakesQueue;
+        $('more').onclick = () => { location.hash = 'games'; };
+    }
+
     document.addEventListener('keydown',event=>{
-        if(round.hidden||locked||event.altKey||event.ctrlKey||event.metaKey||$('scorecard').open)return;
+        if(round.hidden||locked||event.altKey||event.ctrlKey||event.metaKey||$('scorecard').open||$('rules').open||$('confirm-reset').open)return;
         if(/^[123]$/.test(event.key))round.querySelectorAll('.answers button')[Number(event.key)-1]?.click();
     });
     window.addEventListener('sethiway:replay-finished',()=>{

@@ -14,6 +14,7 @@
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
     <link rel="stylesheet" href="academy.css">
+    <script defer src="academy-foundations.js"></script>
     <script defer src="academy.js"></script>
 </head>
 <body>
@@ -99,6 +100,20 @@
         <div class="lesson-heading"><h2>Finance foundations</h2><span id="count"></span></div>
         <div id="course-bar"><div></div></div>
         <div id="lessons"></div>
+        <section id="foundations" aria-labelledby="foundations-heading">
+            <div class="lesson-heading foundations-heading">
+                <div>
+                    <h2 id="foundations-heading">Guided lessons</h2>
+                    <p class="foundations-sub">12 bite-sized lessons across budgeting, saving, debt, inflation, returns and diversification.</p>
+                </div>
+                <span id="foundations-count">0 / 12 complete</span>
+            </div>
+            <div id="foundations-bar" role="progressbar" aria-label="Guided lessons progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div></div></div>
+            <div id="foundations-actions" class="foundations-actions"></div>
+            <div id="foundations-resume"></div>
+            <div id="topic-filters" class="topic-filters" role="group" aria-label="Filter lessons by topic"></div>
+            <div id="foundations-list"></div>
+        </section>
     </section>
     <section hidden id="round"></section>
     <section hidden id="replay">
@@ -153,8 +168,8 @@
 </main>
 <dialog id="scorecard" aria-labelledby="score-title"><button id="hide-score" aria-label="Close">×</button><h2 id="score-title">Your progress</h2>
     <div id="breakdown"></div>
-    <p>Each game earns 10 XP the first time you finish it each day. Replays are for practice. Your score never depends on investment returns.</p>
-    <p>Complete any game each day to extend your streak. A missed day resets it. The day changes at local midnight.</p>
+    <p>Each daily game earns 10 XP the first time you finish it each day. Each guided lesson earns 10 XP once when first completed. Replays and mistake reviews are for practice. Your score never depends on investment returns.</p>
+    <p>Complete any daily game or guided lesson each day to extend your streak. A missed day resets it. The day changes at local midnight.</p>
     <p>Progress is shared by players on this browser and does not sync to an account.</p>
 </dialog>
 <footer>Fictional scenarios for learning. Streaks and XP stay in this browser. Market Replay notes disappear when you restart or reload.</footer>

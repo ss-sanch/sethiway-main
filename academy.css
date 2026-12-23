@@ -169,3 +169,105 @@ html[data-theme=dark] #academy{--purple:#bbabff;--lilac:#2b2650;--yes:#71efc6;--
 .stars span{display:inline-block;animation:pop .55s backwards;animation-delay:calc(var(--n) * .14s)}
 .stars span:nth-child(2){font-size:1.3em}
 @media(max-width:380px){.saving{gap:5px}.saving .facts div{padding:8px}.saving .facts small{font-size:11px}}
+
+/* SW-58: Guided Finance Foundations path, resume card, worked feedback and mistakes review */
+#foundations{margin:34px 0 28px}
+.foundations-heading{align-items:flex-end;margin-top:0}
+.foundations-sub{margin:4px 0 0;font-size:14px;color:var(--grey)}
+#foundations-count{font-size:14px;color:var(--grey);font-weight:650;white-space:nowrap}
+#foundations-bar{height:9px;border-radius:10px;overflow:hidden;background:var(--line)}
+#foundations-bar div{height:100%;border-radius:10px;background:linear-gradient(90deg,#6942e5,#a36cff);transition:width .5s}
+.foundations-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#academy .f-action-primary,#academy .f-resume-go{min-height:42px;padding:10px 18px;border-radius:12px;border:0;font-size:14px;font-weight:750;color:#fff;background:#6b40e1;box-shadow:0 4px #4825ad}
+#academy .f-action-primary:hover,#academy .f-resume-go:hover{background:#7a4eee;transform:translateY(-2px)}
+#academy .f-action-secondary{min-height:42px;display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:var(--sw-card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 3px var(--line)}
+#academy .f-action-secondary:hover{border-color:#a795eb;background:var(--lilac);color:var(--purple)}
+#academy .f-action-secondary.has-mistakes{border-color:var(--no);color:var(--no)}
+.mistake-pill{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;font-size:12px;font-weight:750;background:var(--wash);color:var(--grey)}
+.has-mistakes .mistake-pill{background:var(--no-bg);color:var(--no)}
+.resume-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;margin:0 0 18px;border-radius:18px;background:var(--lilac);border:1.5px solid var(--purple)}
+.resume-copy{display:grid;gap:2px;min-width:0}
+.resume-copy .eyebrow{color:var(--purple);font-size:10px}
+.resume-copy strong{font-size:16px;color:var(--ink);overflow-wrap:anywhere}
+.resume-copy>span:last-child{font-size:13px;color:var(--grey)}
+.resume-buttons{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+#academy .f-resume-reset{min-height:42px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sw-card);color:var(--ink);font-size:13px;font-weight:650}
+#academy .f-resume-reset:hover{border-color:var(--purple);color:var(--purple)}
+.topic-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+#academy .topic-chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sw-card);color:var(--ink);font-size:13px;font-weight:650}
+.topic-chip span{font-size:11px;color:var(--grey)}
+#academy .topic-chip[aria-pressed=true]{background:var(--lilac);border-color:var(--purple);color:var(--purple)}
+.topic-chip[aria-pressed=true] span{color:var(--purple)}
+.stage-block{margin:20px 0 26px}
+.stage-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.stage-head h3{margin:0;font-size:18px;letter-spacing:-.025em;color:var(--ink)}
+.stage-head p{margin:2px 0 0;font-size:13px;color:var(--grey)}
+.stage-meta{font-size:12px;font-weight:700;color:var(--grey);white-space:nowrap}
+.foundations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#academy .f-card{display:flex;align-items:flex-start;gap:13px;text-align:left;padding:16px;min-width:0;color:var(--ink);background:var(--sw-card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 4px var(--line)}
+#academy .f-card:hover{transform:translateY(-2px);box-shadow:0 6px var(--line);border-color:#a795eb}
+#academy .f-card.is-next{border-color:var(--purple)}
+#academy .f-card.is-paused{border-color:#e89419}
+#academy .f-card.is-done{background:var(--sw-card)}
+.f-token{border-radius:15px;width:48px;aspect-ratio:1;display:grid;place-items:center;flex-shrink:0;color:var(--pen);background:var(--tint);box-shadow:inset 0 -3px #1319530d}
+.f-token svg{width:54%}
+.f-info{display:grid;gap:3px;min-width:0;flex:1}
+.f-info small{font-size:10px;letter-spacing:.08em;font-weight:800;color:var(--grey);line-height:1.35}
+.f-info strong{font-size:16px;letter-spacing:-.025em;line-height:1.25;overflow-wrap:anywhere}
+.f-summary{font-size:13px;color:var(--grey);font-weight:480;line-height:1.38}
+.reward.done-pill{background:var(--yes-bg);color:var(--yes)}
+.foundations-empty{padding:18px;border:1px solid var(--line);border-radius:14px;color:var(--grey);background:var(--sw-card)}
+.foundations-score-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0 4px;border-top:2px solid var(--line);margin-top:4px;font-weight:700;color:var(--purple)}
+.lesson-meta-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px}
+.level-pill,.diff-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:750}
+.level-pill{background:var(--lilac);color:var(--purple)}
+.diff-pill{background:var(--wash);color:var(--grey);border:1px solid var(--line)}
+.prev-mistake{margin:0 0 14px;padding:9px 12px;border-radius:10px;background:var(--no-bg);color:var(--no);font-size:13px}
+#round .answers button{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.3;overflow-wrap:anywhere}
+#round .answers button small{margin-right:2px;flex-shrink:0}
+.worked-steps{margin:8px 0 6px;padding-left:20px;font-size:14px;line-height:1.5}
+.worked-steps li{margin:2px 0}
+.worked-takeaway{margin:6px 0 0;font-size:14px;line-height:1.45}
+.worked-note{margin:8px 0 0;font-size:13px;font-weight:700}
+.mistake-summary{text-align:left;margin:20px 0 6px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--wash)}
+.mistake-summary h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.mistake-item{padding:12px 0;border-top:1px solid var(--line)}
+.mistake-item:first-of-type{border-top:0;padding-top:0}
+.mistake-item strong{display:block;font-size:14px;color:var(--ink)}
+.mistake-picked{margin:4px 0 0;font-size:13px;color:var(--grey)}
+.mistake-picked span{color:var(--no);font-weight:650}
+.mistake-picked b{color:var(--yes)}
+.retry-missed-btn{margin-top:10px;width:100%;justify-content:center}
+.victory-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin-top:14px}
+.round-sub-actions{margin-top:12px;text-align:center}
+#academy .link-danger{background:none;border:0;color:var(--no);font-size:13px;font-weight:650;padding:8px 10px;text-decoration:underline;min-height:40px}
+.mistakes-empty{text-align:center;padding:24px 8px}
+.mistakes-empty .guide{width:96px;margin:0 auto 10px}
+.mistakes-empty p{color:var(--grey);max-width:420px;margin:0 auto}
+html[data-theme=dark] .mistake-summary,html[data-theme=dark] .diff-pill,html[data-theme=dark] .mistake-pill{background:var(--soft);color:var(--sw-fg)}
+html[data-theme=dark] .has-mistakes .mistake-pill{background:var(--no-bg);color:var(--no)}
+html[data-theme=dark] .resume-card{background:var(--lilac);border-color:var(--purple)}
+@media(max-width:900px){
+ .foundations-grid{grid-template-columns:1fr}
+ .foundations-heading{flex-wrap:wrap;align-items:flex-start}
+}
+@media(max-width:620px){
+ .resume-card{flex-direction:column;align-items:stretch}
+ .resume-buttons{display:grid;grid-template-columns:1fr 1fr}
+ .foundations-actions{display:grid;grid-template-columns:1fr}
+ #academy .f-action-secondary{justify-content:center}
+ .stage-head{flex-direction:column;gap:2px}
+ #academy .f-card{padding:13px;gap:10px;flex-wrap:wrap}
+ .f-token{width:40px;border-radius:12px}
+ #round .answers button{justify-content:flex-start;text-align:left;min-height:44px;padding:11px 12px}
+ .topic-filters{gap:6px}
+ #academy .topic-chip{min-height:40px;padding:6px 10px;font-size:12px}
+}
+@media(max-width:520px){
+ #academy .f-card{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:8px 12px;padding:13px}
+ #academy .f-card .reward{grid-column:2;justify-self:start;margin-left:0}
+}
+@media(max-width:380px){
+ .resume-buttons{grid-template-columns:1fr}
+}
+

@@ -1,0 +1,3155 @@
+{
+  "_meta": {
+    "task": "SW-54",
+    "synthetic_only": true,
+    "contains_personal_holdings": false,
+    "base_sha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+    "holding_count": 20,
+    "invested_weight_pct": 88.0,
+    "cash_weight_pct": 12.0,
+    "total_nav_gbp": 100000.0
+  },
+  "core": {
+    "portfolio": {
+      "slug": "fundamental",
+      "name": "Synthetic Fundamental Portfolio",
+      "description": "Offline synthetic fixture (20 positions + 12% GBP cash). No personal holdings.",
+      "initial_capital": 93457.94,
+      "inception_date": "2026-09-23",
+      "base_currency": "GBP"
+    },
+    "snapshot": {
+      "base_currency": "GBP",
+      "portfolio_value": 100000.0,
+      "cash_value": 12000.0,
+      "cash_weight_pct": 12.0,
+      "pricing_timestamp": "2026-12-22T16:30:00Z",
+      "holdings": [
+        {
+          "symbol": "SYNA",
+          "name": "Alpha Synthetic Tech PLC",
+          "quantity": 120,
+          "average_cost": 90.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 12000.0,
+          "weight_pct": 12.0,
+          "unrealised_pnl": 1200.0,
+          "unrealised_return_pct": 11.11
+        },
+        {
+          "symbol": "SYNB",
+          "name": "Beta Global Software Corp",
+          "quantity": 100,
+          "average_cost": 92.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 10000.0,
+          "weight_pct": 10.0,
+          "unrealised_pnl": 800.0,
+          "unrealised_return_pct": 8.7
+        },
+        {
+          "symbol": "SYNC.L",
+          "name": "Gamma Broad Equity ETF",
+          "quantity": 80,
+          "average_cost": 95.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 8000.0,
+          "weight_pct": 8.0,
+          "unrealised_pnl": 400.0,
+          "unrealised_return_pct": 5.26
+        },
+        {
+          "symbol": "SYND",
+          "name": "Delta Healthcare Group",
+          "quantity": 70,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 7000.000000000001,
+          "weight_pct": 7.0,
+          "unrealised_pnl": 280.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNE",
+          "name": "Epsilon Financials Ltd",
+          "quantity": 60,
+          "average_cost": 91.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 6000.0,
+          "weight_pct": 6.0,
+          "unrealised_pnl": 540.0,
+          "unrealised_return_pct": 9.89
+        },
+        {
+          "symbol": "SYNF.L",
+          "name": "Zeta Energy Index Fund",
+          "quantity": 50,
+          "average_cost": 105.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": -250.0,
+          "unrealised_return_pct": -4.76
+        },
+        {
+          "symbol": "SYNG",
+          "name": "Eta Consumer Staples Inc",
+          "quantity": 50,
+          "average_cost": 97.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 3.09
+        },
+        {
+          "symbol": "SYNH",
+          "name": "Theta Industrials PLC",
+          "quantity": 45,
+          "average_cost": 98.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 4500.0,
+          "weight_pct": 4.5,
+          "unrealised_pnl": 90.0,
+          "unrealised_return_pct": 2.04
+        },
+        {
+          "symbol": "SYNI",
+          "name": "Iota Communication Services Holdings",
+          "quantity": 40,
+          "average_cost": 88.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 4000.0,
+          "weight_pct": 4.0,
+          "unrealised_pnl": 480.0,
+          "unrealised_return_pct": 13.64
+        },
+        {
+          "symbol": "SYNJ",
+          "name": "Kappa Consumer Discretionary Co",
+          "quantity": 35,
+          "average_cost": 104.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 3500.0000000000005,
+          "weight_pct": 3.5,
+          "unrealised_pnl": -140.0,
+          "unrealised_return_pct": -3.85
+        },
+        {
+          "symbol": "SYNK",
+          "name": "Lambda Utilities Corp",
+          "quantity": 30,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": 30.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNL",
+          "name": "Mu Real Estate Trust",
+          "quantity": 30,
+          "average_cost": 102.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -1.96
+        },
+        {
+          "symbol": "SYNM",
+          "name": "Nu Materials Group",
+          "quantity": 25,
+          "average_cost": 94.0,
+          "current_price": 100.0,
+          "currency": "AUD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 6.38
+        },
+        {
+          "symbol": "SYNN",
+          "name": "Xi Semiconductor Foundry",
+          "quantity": 25,
+          "average_cost": 85.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 17.65
+        },
+        {
+          "symbol": "SYNO",
+          "name": "Omicron Aerospace & Defence",
+          "quantity": 25,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 100.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNP",
+          "name": "Pi Payment Networks",
+          "quantity": 20,
+          "average_cost": 93.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 140.0,
+          "unrealised_return_pct": 7.53
+        },
+        {
+          "symbol": "SYNQ",
+          "name": "Rho BioDiagnostics",
+          "quantity": 20,
+          "average_cost": 103.0,
+          "current_price": 100.0,
+          "currency": "CHF",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -2.91
+        },
+        {
+          "symbol": "SYNR",
+          "name": "Sigma Specialty Logistics",
+          "quantity": 20,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "JPY",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 20.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNS",
+          "name": "Tau Clean Power Fund",
+          "quantity": 20,
+          "average_cost": 108.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -160.0,
+          "unrealised_return_pct": -7.41
+        },
+        {
+          "symbol": "SYNT",
+          "name": "Upsilon Micro-Cap Ventures",
+          "quantity": 15,
+          "average_cost": 75.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 1500.0,
+          "weight_pct": 1.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 33.33
+        }
+      ]
+    }
+  },
+  "core_updated": {
+    "portfolio": {
+      "slug": "fundamental",
+      "name": "Synthetic Fundamental Portfolio",
+      "description": "Offline synthetic fixture (20 positions + 12% GBP cash). No personal holdings.",
+      "initial_capital": 93457.94,
+      "inception_date": "2026-09-23",
+      "base_currency": "GBP"
+    },
+    "snapshot": {
+      "base_currency": "GBP",
+      "portfolio_value": 104500.0,
+      "cash_value": 12000.0,
+      "cash_weight_pct": 12.0,
+      "pricing_timestamp": "2026-12-23T09:15:00Z",
+      "holdings": [
+        {
+          "symbol": "SYNA",
+          "name": "Alpha Synthetic Tech PLC",
+          "quantity": 120,
+          "average_cost": 90.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 12000.0,
+          "weight_pct": 12.0,
+          "unrealised_pnl": 1200.0,
+          "unrealised_return_pct": 11.11
+        },
+        {
+          "symbol": "SYNB",
+          "name": "Beta Global Software Corp",
+          "quantity": 100,
+          "average_cost": 92.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 10000.0,
+          "weight_pct": 10.0,
+          "unrealised_pnl": 800.0,
+          "unrealised_return_pct": 8.7
+        },
+        {
+          "symbol": "SYNC.L",
+          "name": "Gamma Broad Equity ETF",
+          "quantity": 80,
+          "average_cost": 95.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 8000.0,
+          "weight_pct": 8.0,
+          "unrealised_pnl": 400.0,
+          "unrealised_return_pct": 5.26
+        },
+        {
+          "symbol": "SYND",
+          "name": "Delta Healthcare Group",
+          "quantity": 70,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 7000.000000000001,
+          "weight_pct": 7.0,
+          "unrealised_pnl": 280.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNE",
+          "name": "Epsilon Financials Ltd",
+          "quantity": 60,
+          "average_cost": 91.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 6000.0,
+          "weight_pct": 6.0,
+          "unrealised_pnl": 540.0,
+          "unrealised_return_pct": 9.89
+        },
+        {
+          "symbol": "SYNF.L",
+          "name": "Zeta Energy Index Fund",
+          "quantity": 50,
+          "average_cost": 105.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": -250.0,
+          "unrealised_return_pct": -4.76
+        },
+        {
+          "symbol": "SYNG",
+          "name": "Eta Consumer Staples Inc",
+          "quantity": 50,
+          "average_cost": 97.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 3.09
+        },
+        {
+          "symbol": "SYNH",
+          "name": "Theta Industrials PLC",
+          "quantity": 45,
+          "average_cost": 98.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 4500.0,
+          "weight_pct": 4.5,
+          "unrealised_pnl": 90.0,
+          "unrealised_return_pct": 2.04
+        },
+        {
+          "symbol": "SYNI",
+          "name": "Iota Communication Services Holdings",
+          "quantity": 40,
+          "average_cost": 88.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 4000.0,
+          "weight_pct": 4.0,
+          "unrealised_pnl": 480.0,
+          "unrealised_return_pct": 13.64
+        },
+        {
+          "symbol": "SYNJ",
+          "name": "Kappa Consumer Discretionary Co",
+          "quantity": 35,
+          "average_cost": 104.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 3500.0000000000005,
+          "weight_pct": 3.5,
+          "unrealised_pnl": -140.0,
+          "unrealised_return_pct": -3.85
+        },
+        {
+          "symbol": "SYNK",
+          "name": "Lambda Utilities Corp",
+          "quantity": 30,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": 30.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNL",
+          "name": "Mu Real Estate Trust",
+          "quantity": 30,
+          "average_cost": 102.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -1.96
+        },
+        {
+          "symbol": "SYNM",
+          "name": "Nu Materials Group",
+          "quantity": 25,
+          "average_cost": 94.0,
+          "current_price": 100.0,
+          "currency": "AUD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 6.38
+        },
+        {
+          "symbol": "SYNN",
+          "name": "Xi Semiconductor Foundry",
+          "quantity": 25,
+          "average_cost": 85.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 17.65
+        },
+        {
+          "symbol": "SYNO",
+          "name": "Omicron Aerospace & Defence",
+          "quantity": 25,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 100.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNP",
+          "name": "Pi Payment Networks",
+          "quantity": 20,
+          "average_cost": 93.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 140.0,
+          "unrealised_return_pct": 7.53
+        },
+        {
+          "symbol": "SYNQ",
+          "name": "Rho BioDiagnostics",
+          "quantity": 20,
+          "average_cost": 103.0,
+          "current_price": 100.0,
+          "currency": "CHF",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -2.91
+        },
+        {
+          "symbol": "SYNR",
+          "name": "Sigma Specialty Logistics",
+          "quantity": 20,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "JPY",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 20.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNS",
+          "name": "Tau Clean Power Fund",
+          "quantity": 20,
+          "average_cost": 108.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -160.0,
+          "unrealised_return_pct": -7.41
+        },
+        {
+          "symbol": "SYNT",
+          "name": "Upsilon Micro-Cap Ventures",
+          "quantity": 15,
+          "average_cost": 75.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 1500.0,
+          "weight_pct": 1.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 33.33
+        }
+      ]
+    }
+  },
+  "core_cash_only": {
+    "portfolio": {
+      "slug": "fundamental",
+      "name": "Synthetic Cash-Only Portfolio",
+      "description": "Zero invested holdings, 100% GBP cash.",
+      "initial_capital": 100000.0,
+      "inception_date": "2026-09-23",
+      "base_currency": "GBP"
+    },
+    "snapshot": {
+      "base_currency": "GBP",
+      "portfolio_value": 100000.0,
+      "cash_value": 100000.0,
+      "cash_weight_pct": 100.0,
+      "pricing_timestamp": "2026-12-22T16:30:00Z",
+      "holdings": []
+    }
+  },
+  "core_unsorted": {
+    "portfolio": {
+      "slug": "fundamental",
+      "name": "Synthetic Fundamental Portfolio",
+      "description": "Offline synthetic fixture (20 positions + 12% GBP cash). No personal holdings.",
+      "initial_capital": 93457.94,
+      "inception_date": "2026-09-23",
+      "base_currency": "GBP"
+    },
+    "snapshot": {
+      "base_currency": "GBP",
+      "portfolio_value": 100000.0,
+      "cash_value": 12000.0,
+      "cash_weight_pct": 12.0,
+      "pricing_timestamp": "2026-12-22T16:30:00Z",
+      "holdings": [
+        {
+          "symbol": "SYNB",
+          "name": "Beta Global Software Corp",
+          "quantity": 100,
+          "average_cost": 92.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 10000.0,
+          "weight_pct": 10.0,
+          "unrealised_pnl": 800.0,
+          "unrealised_return_pct": 8.7
+        },
+        {
+          "symbol": "SYNA",
+          "name": "Alpha Synthetic Tech PLC",
+          "quantity": 120,
+          "average_cost": 90.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 12000.0,
+          "weight_pct": 12.0,
+          "unrealised_pnl": 1200.0,
+          "unrealised_return_pct": 11.11
+        },
+        {
+          "symbol": "SYNC.L",
+          "name": "Gamma Broad Equity ETF",
+          "quantity": 80,
+          "average_cost": 95.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 8000.0,
+          "weight_pct": 8.0,
+          "unrealised_pnl": 400.0,
+          "unrealised_return_pct": 5.26
+        },
+        {
+          "symbol": "SYND",
+          "name": "Delta Healthcare Group",
+          "quantity": 70,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 7000.000000000001,
+          "weight_pct": 7.0,
+          "unrealised_pnl": 280.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNE",
+          "name": "Epsilon Financials Ltd",
+          "quantity": 60,
+          "average_cost": 91.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 6000.0,
+          "weight_pct": 6.0,
+          "unrealised_pnl": 540.0,
+          "unrealised_return_pct": 9.89
+        },
+        {
+          "symbol": "SYNF.L",
+          "name": "Zeta Energy Index Fund",
+          "quantity": 50,
+          "average_cost": 105.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": -250.0,
+          "unrealised_return_pct": -4.76
+        },
+        {
+          "symbol": "SYNG",
+          "name": "Eta Consumer Staples Inc",
+          "quantity": 50,
+          "average_cost": 97.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 3.09
+        },
+        {
+          "symbol": "SYNH",
+          "name": "Theta Industrials PLC",
+          "quantity": 45,
+          "average_cost": 98.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 4500.0,
+          "weight_pct": 4.5,
+          "unrealised_pnl": 90.0,
+          "unrealised_return_pct": 2.04
+        },
+        {
+          "symbol": "SYNI",
+          "name": "Iota Communication Services Holdings",
+          "quantity": 40,
+          "average_cost": 88.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 4000.0,
+          "weight_pct": 4.0,
+          "unrealised_pnl": 480.0,
+          "unrealised_return_pct": 13.64
+        },
+        {
+          "symbol": "SYNJ",
+          "name": "Kappa Consumer Discretionary Co",
+          "quantity": 35,
+          "average_cost": 104.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 3500.0000000000005,
+          "weight_pct": 3.5,
+          "unrealised_pnl": -140.0,
+          "unrealised_return_pct": -3.85
+        },
+        {
+          "symbol": "SYNK",
+          "name": "Lambda Utilities Corp",
+          "quantity": 30,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": 30.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNL",
+          "name": "Mu Real Estate Trust",
+          "quantity": 30,
+          "average_cost": 102.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -1.96
+        },
+        {
+          "symbol": "SYNM",
+          "name": "Nu Materials Group",
+          "quantity": 25,
+          "average_cost": 94.0,
+          "current_price": 100.0,
+          "currency": "AUD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 6.38
+        },
+        {
+          "symbol": "SYNN",
+          "name": "Xi Semiconductor Foundry",
+          "quantity": 25,
+          "average_cost": 85.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 17.65
+        },
+        {
+          "symbol": "SYNO",
+          "name": "Omicron Aerospace & Defence",
+          "quantity": 25,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 100.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNP",
+          "name": "Pi Payment Networks",
+          "quantity": 20,
+          "average_cost": 93.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 140.0,
+          "unrealised_return_pct": 7.53
+        },
+        {
+          "symbol": "SYNQ",
+          "name": "Rho BioDiagnostics",
+          "quantity": 20,
+          "average_cost": 103.0,
+          "current_price": 100.0,
+          "currency": "CHF",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -2.91
+        },
+        {
+          "symbol": "SYNR",
+          "name": "Sigma Specialty Logistics",
+          "quantity": 20,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "JPY",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 20.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNS",
+          "name": "Tau Clean Power Fund",
+          "quantity": 20,
+          "average_cost": 108.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -160.0,
+          "unrealised_return_pct": -7.41
+        },
+        {
+          "symbol": "SYNT",
+          "name": "Upsilon Micro-Cap Ventures",
+          "quantity": 15,
+          "average_cost": 75.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 1500.0,
+          "weight_pct": 1.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 33.33
+        }
+      ]
+    }
+  },
+  "core_cash_boundary": {
+    "portfolio": {
+      "slug": "fundamental",
+      "name": "Synthetic Fundamental Portfolio",
+      "description": "Offline synthetic fixture (20 positions + 12% GBP cash). No personal holdings.",
+      "initial_capital": 93457.94,
+      "inception_date": "2026-09-23",
+      "base_currency": "GBP"
+    },
+    "snapshot": {
+      "base_currency": "GBP",
+      "portfolio_value": 100000.0,
+      "cash_value": 12000.0,
+      "cash_weight_pct": 0.01,
+      "pricing_timestamp": "2026-12-22T16:30:00Z",
+      "holdings": [
+        {
+          "symbol": "SYNA",
+          "name": "Alpha Synthetic Tech PLC",
+          "quantity": 120,
+          "average_cost": 90.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 12000.0,
+          "weight_pct": 12.0,
+          "unrealised_pnl": 1200.0,
+          "unrealised_return_pct": 11.11
+        },
+        {
+          "symbol": "SYNB",
+          "name": "Beta Global Software Corp",
+          "quantity": 100,
+          "average_cost": 92.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 10000.0,
+          "weight_pct": 10.0,
+          "unrealised_pnl": 800.0,
+          "unrealised_return_pct": 8.7
+        },
+        {
+          "symbol": "SYNC.L",
+          "name": "Gamma Broad Equity ETF",
+          "quantity": 80,
+          "average_cost": 95.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 8000.0,
+          "weight_pct": 8.0,
+          "unrealised_pnl": 400.0,
+          "unrealised_return_pct": 5.26
+        },
+        {
+          "symbol": "SYND",
+          "name": "Delta Healthcare Group",
+          "quantity": 70,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 7000.000000000001,
+          "weight_pct": 7.0,
+          "unrealised_pnl": 280.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNE",
+          "name": "Epsilon Financials Ltd",
+          "quantity": 60,
+          "average_cost": 91.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 6000.0,
+          "weight_pct": 6.0,
+          "unrealised_pnl": 540.0,
+          "unrealised_return_pct": 9.89
+        },
+        {
+          "symbol": "SYNF.L",
+          "name": "Zeta Energy Index Fund",
+          "quantity": 50,
+          "average_cost": 105.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": -250.0,
+          "unrealised_return_pct": -4.76
+        },
+        {
+          "symbol": "SYNG",
+          "name": "Eta Consumer Staples Inc",
+          "quantity": 50,
+          "average_cost": 97.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 5000.0,
+          "weight_pct": 5.0,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 3.09
+        },
+        {
+          "symbol": "SYNH",
+          "name": "Theta Industrials PLC",
+          "quantity": 45,
+          "average_cost": 98.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 4500.0,
+          "weight_pct": 4.5,
+          "unrealised_pnl": 90.0,
+          "unrealised_return_pct": 2.04
+        },
+        {
+          "symbol": "SYNI",
+          "name": "Iota Communication Services Holdings",
+          "quantity": 40,
+          "average_cost": 88.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 4000.0,
+          "weight_pct": 4.0,
+          "unrealised_pnl": 480.0,
+          "unrealised_return_pct": 13.64
+        },
+        {
+          "symbol": "SYNJ",
+          "name": "Kappa Consumer Discretionary Co",
+          "quantity": 35,
+          "average_cost": 104.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 3500.0000000000005,
+          "weight_pct": 3.5,
+          "unrealised_pnl": -140.0,
+          "unrealised_return_pct": -3.85
+        },
+        {
+          "symbol": "SYNK",
+          "name": "Lambda Utilities Corp",
+          "quantity": 30,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": 30.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNL",
+          "name": "Mu Real Estate Trust",
+          "quantity": 30,
+          "average_cost": 102.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 3000.0,
+          "weight_pct": 3.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -1.96
+        },
+        {
+          "symbol": "SYNM",
+          "name": "Nu Materials Group",
+          "quantity": 25,
+          "average_cost": 94.0,
+          "current_price": 100.0,
+          "currency": "AUD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 150.0,
+          "unrealised_return_pct": 6.38
+        },
+        {
+          "symbol": "SYNN",
+          "name": "Xi Semiconductor Foundry",
+          "quantity": 25,
+          "average_cost": 85.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 17.65
+        },
+        {
+          "symbol": "SYNO",
+          "name": "Omicron Aerospace & Defence",
+          "quantity": 25,
+          "average_cost": 96.0,
+          "current_price": 100.0,
+          "currency": "EUR",
+          "market_value": 2500.0,
+          "weight_pct": 2.5,
+          "unrealised_pnl": 100.0,
+          "unrealised_return_pct": 4.17
+        },
+        {
+          "symbol": "SYNP",
+          "name": "Pi Payment Networks",
+          "quantity": 20,
+          "average_cost": 93.0,
+          "current_price": 100.0,
+          "currency": "USD",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 140.0,
+          "unrealised_return_pct": 7.53
+        },
+        {
+          "symbol": "SYNQ",
+          "name": "Rho BioDiagnostics",
+          "quantity": 20,
+          "average_cost": 103.0,
+          "current_price": 100.0,
+          "currency": "CHF",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -60.0,
+          "unrealised_return_pct": -2.91
+        },
+        {
+          "symbol": "SYNR",
+          "name": "Sigma Specialty Logistics",
+          "quantity": 20,
+          "average_cost": 99.0,
+          "current_price": 100.0,
+          "currency": "JPY",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": 20.0,
+          "unrealised_return_pct": 1.01
+        },
+        {
+          "symbol": "SYNS",
+          "name": "Tau Clean Power Fund",
+          "quantity": 20,
+          "average_cost": 108.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 2000.0,
+          "weight_pct": 2.0,
+          "unrealised_pnl": -160.0,
+          "unrealised_return_pct": -7.41
+        },
+        {
+          "symbol": "SYNT",
+          "name": "Upsilon Micro-Cap Ventures",
+          "quantity": 15,
+          "average_cost": 75.0,
+          "current_price": 100.0,
+          "currency": "GBP",
+          "market_value": 1500.0,
+          "weight_pct": 1.5,
+          "unrealised_pnl": 375.0,
+          "unrealised_return_pct": 33.33
+        }
+      ]
+    }
+  },
+  "performance": {
+    "base_currency": "GBP",
+    "dates": [
+      "2026-09-23",
+      "2026-09-30",
+      "2026-10-07",
+      "2026-10-14",
+      "2026-10-21",
+      "2026-10-28",
+      "2026-11-04",
+      "2026-11-11",
+      "2026-11-18",
+      "2026-11-23",
+      "2026-11-30",
+      "2026-12-07",
+      "2026-12-14",
+      "2026-12-21",
+      "2026-12-22"
+    ],
+    "portfolio": [
+      100.0,
+      100.8,
+      101.5,
+      101.1,
+      102.3,
+      103.0,
+      102.4,
+      103.8,
+      104.2,
+      104.0,
+      105.1,
+      105.6,
+      106.2,
+      106.8,
+      107.0
+    ],
+    "benchmarks": {
+      "^SP500TR": {
+        "values": [
+          100.0,
+          100.4,
+          100.9,
+          100.5,
+          101.4,
+          102.0,
+          101.8,
+          102.7,
+          103.1,
+          103.0,
+          103.8,
+          104.2,
+          104.6,
+          105.0,
+          105.2
+        ]
+      },
+      "QQQ": {
+        "values": [
+          100.0,
+          101.0,
+          101.8,
+          101.0,
+          102.8,
+          103.6,
+          102.9,
+          104.4,
+          104.9,
+          104.6,
+          105.9,
+          106.3,
+          107.1,
+          107.6,
+          108.0
+        ]
+      },
+      "VWRL.L": {
+        "values": [
+          100.0,
+          100.3,
+          100.6,
+          100.4,
+          101.1,
+          101.6,
+          101.3,
+          102.0,
+          102.2,
+          102.1,
+          102.8,
+          103.1,
+          103.4,
+          103.8,
+          104.0
+        ]
+      }
+    }
+  },
+  "attribution": {
+    "periods": {
+      "SI": {
+        "start_date": "2026-09-23",
+        "end_date": "2026-12-22",
+        "portfolio_return_pct": 7.0,
+        "total_pnl": 6542.06,
+        "component_contribution_pp": -0.38,
+        "reconciliation_error": 0.01,
+        "components": [
+          {
+            "symbol": "SYNA",
+            "name": "Alpha Synthetic Tech PLC",
+            "average_weight_pct": 12.0,
+            "pnl": 600.0,
+            "contribution_pp": 0.6
+          },
+          {
+            "symbol": "SYNB",
+            "name": "Beta Global Software Corp",
+            "average_weight_pct": 10.0,
+            "pnl": 530.0,
+            "contribution_pp": 0.53
+          },
+          {
+            "symbol": "SYNC.L",
+            "name": "Gamma Broad Equity ETF",
+            "average_weight_pct": 8.0,
+            "pnl": 470.0,
+            "contribution_pp": 0.47
+          },
+          {
+            "symbol": "SYND",
+            "name": "Delta Healthcare Group",
+            "average_weight_pct": 7.0,
+            "pnl": 400.0,
+            "contribution_pp": 0.4
+          },
+          {
+            "symbol": "SYNE",
+            "name": "Epsilon Financials Ltd",
+            "average_weight_pct": 6.0,
+            "pnl": 340.0,
+            "contribution_pp": 0.34
+          },
+          {
+            "symbol": "SYNF.L",
+            "name": "Zeta Energy Index Fund",
+            "average_weight_pct": 5.0,
+            "pnl": 270.0,
+            "contribution_pp": 0.27
+          },
+          {
+            "symbol": "SYNG",
+            "name": "Eta Consumer Staples Inc",
+            "average_weight_pct": 5.0,
+            "pnl": 210.0,
+            "contribution_pp": 0.21
+          },
+          {
+            "symbol": "SYNH",
+            "name": "Theta Industrials PLC",
+            "average_weight_pct": 4.5,
+            "pnl": 140.0,
+            "contribution_pp": 0.14
+          },
+          {
+            "symbol": "SYNI",
+            "name": "Iota Communication Services Holdings",
+            "average_weight_pct": 4.0,
+            "pnl": 80.0,
+            "contribution_pp": 0.08
+          },
+          {
+            "symbol": "SYNJ",
+            "name": "Kappa Consumer Discretionary Co",
+            "average_weight_pct": 3.5,
+            "pnl": 20.0,
+            "contribution_pp": 0.02
+          },
+          {
+            "symbol": "SYNK",
+            "name": "Lambda Utilities Corp",
+            "average_weight_pct": 3.0,
+            "pnl": -50.0,
+            "contribution_pp": -0.05
+          },
+          {
+            "symbol": "SYNL",
+            "name": "Mu Real Estate Trust",
+            "average_weight_pct": 3.0,
+            "pnl": -120.0,
+            "contribution_pp": -0.12
+          },
+          {
+            "symbol": "SYNM",
+            "name": "Nu Materials Group",
+            "average_weight_pct": 2.5,
+            "pnl": -180.0,
+            "contribution_pp": -0.18
+          },
+          {
+            "symbol": "SYNN",
+            "name": "Xi Semiconductor Foundry",
+            "average_weight_pct": 2.5,
+            "pnl": -240.0,
+            "contribution_pp": -0.24
+          },
+          {
+            "symbol": "SYNO",
+            "name": "Omicron Aerospace & Defence",
+            "average_weight_pct": 2.5,
+            "pnl": -310.0,
+            "contribution_pp": -0.31
+          },
+          {
+            "symbol": "SYNP",
+            "name": "Pi Payment Networks",
+            "average_weight_pct": 2.0,
+            "pnl": -380.0,
+            "contribution_pp": -0.38
+          },
+          {
+            "symbol": "SYNQ",
+            "name": "Rho BioDiagnostics",
+            "average_weight_pct": 2.0,
+            "pnl": -440.0,
+            "contribution_pp": -0.44
+          },
+          {
+            "symbol": "SYNR",
+            "name": "Sigma Specialty Logistics",
+            "average_weight_pct": 2.0,
+            "pnl": -510.0,
+            "contribution_pp": -0.51
+          },
+          {
+            "symbol": "SYNS",
+            "name": "Tau Clean Power Fund",
+            "average_weight_pct": 2.0,
+            "pnl": -570.0,
+            "contribution_pp": -0.57
+          },
+          {
+            "symbol": "SYNT",
+            "name": "Upsilon Micro-Cap Ventures",
+            "average_weight_pct": 1.5,
+            "pnl": -640.0,
+            "contribution_pp": -0.64
+          }
+        ]
+      }
+    }
+  },
+  "exposures": {
+    "full": {
+      "portfolio": {
+        "holding_count": 20,
+        "invested_value": 88000.0,
+        "portfolio_value": 100000.0,
+        "cash_value": 12000.0
+      },
+      "coverage": {
+        "sector_lookthrough_pct": 100.0,
+        "geography_lookthrough_pct": 100.0,
+        "metadata_failures": []
+      },
+      "largest": {
+        "sector": {
+          "label": "Technology",
+          "weight_pct": 32.3864
+        },
+        "currency": {
+          "label": "USD",
+          "weight_pct": 44.5
+        }
+      },
+      "exposures": {
+        "sector": [
+          {
+            "label": "Technology",
+            "weight_pct": 32.3864
+          },
+          {
+            "label": "Healthcare",
+            "weight_pct": 12.5
+          },
+          {
+            "label": "Financials",
+            "weight_pct": 6.8182
+          },
+          {
+            "label": "Energy",
+            "weight_pct": 5.6818
+          },
+          {
+            "label": "Consumer Staples",
+            "weight_pct": 5.6818
+          },
+          {
+            "label": "Industrials",
+            "weight_pct": 5.1136
+          },
+          {
+            "label": "Communication Services",
+            "weight_pct": 4.5455
+          },
+          {
+            "label": "Consumer Discretionary",
+            "weight_pct": 3.9773
+          },
+          {
+            "label": "Utilities",
+            "weight_pct": 3.4091
+          },
+          {
+            "label": "Real Estate",
+            "weight_pct": 3.4091
+          },
+          {
+            "label": "Materials",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Aerospace & Defence",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Payment Infrastructure",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Biotechnology Tools",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Specialty Logistics",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Clean Energy Utilities",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Specialty Ventures",
+            "weight_pct": 1.7045
+          }
+        ],
+        "currency": [
+          {
+            "label": "USD",
+            "weight_pct": 44.5
+          },
+          {
+            "label": "GBP",
+            "weight_pct": 38.0
+          },
+          {
+            "label": "EUR",
+            "weight_pct": 11.0
+          },
+          {
+            "label": "AUD",
+            "weight_pct": 2.5
+          },
+          {
+            "label": "CHF",
+            "weight_pct": 2.0
+          },
+          {
+            "label": "JPY",
+            "weight_pct": 2.0
+          }
+        ],
+        "geography": [
+          {
+            "label": "United States",
+            "weight_pct": 57.9545
+          },
+          {
+            "label": "United Kingdom",
+            "weight_pct": 25.0
+          },
+          {
+            "label": "Germany",
+            "weight_pct": 3.9773
+          },
+          {
+            "label": "Australia",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Taiwan",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "France",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Switzerland",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Japan",
+            "weight_pct": 2.2727
+          }
+        ],
+        "security_type": [
+          {
+            "label": "Equity",
+            "weight_pct": 73.0
+          },
+          {
+            "label": "ETF / Fund",
+            "weight_pct": 15.0
+          },
+          {
+            "label": "Cash",
+            "weight_pct": 12.0
+          }
+        ]
+      },
+      "methodology": "Synthetic full-coverage classification (100% direct + look-through)."
+    },
+    "partial": {
+      "portfolio": {
+        "holding_count": 20,
+        "invested_value": 88000.0,
+        "portfolio_value": 100000.0,
+        "cash_value": 12000.0
+      },
+      "coverage": {
+        "sector_lookthrough_pct": 92.0455,
+        "geography_lookthrough_pct": 82.9545,
+        "metadata_failures": [
+          "SYNF.L",
+          "SYNS"
+        ]
+      },
+      "largest": {
+        "sector": {
+          "label": "Technology",
+          "weight_pct": 32.3864
+        },
+        "currency": {
+          "label": "USD",
+          "weight_pct": 44.5
+        }
+      },
+      "exposures": {
+        "sector": [
+          {
+            "label": "Technology",
+            "weight_pct": 32.3864
+          },
+          {
+            "label": "Healthcare",
+            "weight_pct": 12.5
+          },
+          {
+            "label": "Unclassified",
+            "weight_pct": 7.9545
+          },
+          {
+            "label": "Financials",
+            "weight_pct": 6.8182
+          },
+          {
+            "label": "Consumer Staples",
+            "weight_pct": 5.6818
+          },
+          {
+            "label": "Industrials",
+            "weight_pct": 5.1136
+          },
+          {
+            "label": "Communication Services",
+            "weight_pct": 4.5455
+          },
+          {
+            "label": "Consumer Discretionary",
+            "weight_pct": 3.9773
+          },
+          {
+            "label": "Utilities",
+            "weight_pct": 3.4091
+          },
+          {
+            "label": "Real Estate",
+            "weight_pct": 3.4091
+          },
+          {
+            "label": "Materials",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Aerospace & Defence",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Payment Infrastructure",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Biotechnology Tools",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Specialty Logistics",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Specialty Ventures",
+            "weight_pct": 1.7045
+          }
+        ],
+        "currency": [
+          {
+            "label": "USD",
+            "weight_pct": 44.5
+          },
+          {
+            "label": "GBP",
+            "weight_pct": 38.0
+          },
+          {
+            "label": "EUR",
+            "weight_pct": 11.0
+          },
+          {
+            "label": "AUD",
+            "weight_pct": 2.5
+          },
+          {
+            "label": "CHF",
+            "weight_pct": 2.0
+          },
+          {
+            "label": "JPY",
+            "weight_pct": 2.0
+          }
+        ],
+        "geography": [
+          {
+            "label": "United States",
+            "weight_pct": 47.7273
+          },
+          {
+            "label": "United Kingdom",
+            "weight_pct": 18.1818
+          },
+          {
+            "label": "ETF / Fund \u2014 geographic look-through unavailable",
+            "weight_pct": 17.0455
+          },
+          {
+            "label": "Germany",
+            "weight_pct": 3.9773
+          },
+          {
+            "label": "Australia",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Taiwan",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "France",
+            "weight_pct": 2.8409
+          },
+          {
+            "label": "Switzerland",
+            "weight_pct": 2.2727
+          },
+          {
+            "label": "Japan",
+            "weight_pct": 2.2727
+          }
+        ],
+        "security_type": [
+          {
+            "label": "Equity",
+            "weight_pct": 73.0
+          },
+          {
+            "label": "ETF / Fund",
+            "weight_pct": 15.0
+          },
+          {
+            "label": "Cash",
+            "weight_pct": 12.0
+          }
+        ]
+      },
+      "methodology": "Synthetic partial-coverage fixture; ETF look-through absent for SYNF.L and SYNS."
+    },
+    "zero_genuine": {
+      "portfolio": {
+        "holding_count": 20,
+        "invested_value": 88000.0,
+        "portfolio_value": 100000.0,
+        "cash_value": 12000.0
+      },
+      "coverage": {
+        "sector_lookthrough_pct": 0.0,
+        "geography_lookthrough_pct": 0.0,
+        "metadata_failures": [
+          "SYNA",
+          "SYNB",
+          "SYNC.L",
+          "SYND",
+          "SYNE",
+          "SYNF.L",
+          "SYNG",
+          "SYNH",
+          "SYNI",
+          "SYNJ",
+          "SYNK",
+          "SYNL",
+          "SYNM",
+          "SYNN",
+          "SYNO",
+          "SYNP",
+          "SYNQ",
+          "SYNR",
+          "SYNS",
+          "SYNT"
+        ]
+      },
+      "largest": {
+        "sector": {
+          "label": "Unclassified",
+          "weight_pct": 100.0
+        },
+        "currency": {
+          "label": "USD",
+          "weight_pct": 44.5
+        }
+      },
+      "exposures": {
+        "sector": [
+          {
+            "label": "Unclassified",
+            "weight_pct": 100.0
+          }
+        ],
+        "currency": [
+          {
+            "label": "USD",
+            "weight_pct": 44.5
+          },
+          {
+            "label": "GBP",
+            "weight_pct": 38.0
+          },
+          {
+            "label": "EUR",
+            "weight_pct": 11.0
+          },
+          {
+            "label": "AUD",
+            "weight_pct": 2.5
+          },
+          {
+            "label": "CHF",
+            "weight_pct": 2.0
+          },
+          {
+            "label": "JPY",
+            "weight_pct": 2.0
+          }
+        ],
+        "geography": [
+          {
+            "label": "ETF / Fund \u2014 geographic look-through unavailable",
+            "weight_pct": 100.0
+          }
+        ],
+        "security_type": [
+          {
+            "label": "Equity",
+            "weight_pct": 73.0
+          },
+          {
+            "label": "ETF / Fund",
+            "weight_pct": 15.0
+          },
+          {
+            "label": "Cash",
+            "weight_pct": 12.0
+          }
+        ]
+      },
+      "methodology": "All 20 synthetic securities failed classification metadata lookup."
+    },
+    "zero_empty": {
+      "portfolio": {
+        "holding_count": 20,
+        "invested_value": 88000.0,
+        "portfolio_value": 100000.0,
+        "cash_value": 12000.0
+      },
+      "coverage": {
+        "sector_lookthrough_pct": 0.0,
+        "geography_lookthrough_pct": 0.0,
+        "metadata_failures": []
+      },
+      "largest": {
+        "sector": null,
+        "currency": {
+          "label": "USD",
+          "weight_pct": 44.5
+        }
+      },
+      "exposures": {
+        "sector": [],
+        "currency": [
+          {
+            "label": "USD",
+            "weight_pct": 44.5
+          },
+          {
+            "label": "GBP",
+            "weight_pct": 38.0
+          },
+          {
+            "label": "EUR",
+            "weight_pct": 11.0
+          },
+          {
+            "label": "AUD",
+            "weight_pct": 2.5
+          },
+          {
+            "label": "CHF",
+            "weight_pct": 2.0
+          },
+          {
+            "label": "JPY",
+            "weight_pct": 2.0
+          }
+        ],
+        "geography": [],
+        "security_type": [
+          {
+            "label": "Equity",
+            "weight_pct": 73.0
+          },
+          {
+            "label": "ETF / Fund",
+            "weight_pct": 15.0
+          },
+          {
+            "label": "Cash",
+            "weight_pct": 12.0
+          }
+        ]
+      },
+      "methodology": "Empty sector and geography exposure arrays with zero coverage."
+    },
+    "missing_null": {
+      "portfolio": {
+        "holding_count": 20
+      },
+      "coverage": {
+        "sector_lookthrough_pct": null,
+        "geography_lookthrough_pct": null,
+        "metadata_failures": null
+      },
+      "largest": {
+        "sector": null,
+        "currency": null
+      },
+      "exposures": {
+        "sector": [
+          {
+            "label": null,
+            "weight_pct": 100.0
+          }
+        ],
+        "currency": [],
+        "geography": [
+          {
+            "label": "",
+            "weight_pct": 100.0
+          }
+        ]
+      },
+      "methodology": null
+    },
+    "missing_undefined": {
+      "portfolio": {
+        "holding_count": 20
+      },
+      "coverage": {},
+      "largest": {},
+      "exposures": {}
+    },
+    "sub_threshold": {
+      "portfolio": {
+        "holding_count": 20
+      },
+      "coverage": {
+        "sector_lookthrough_pct": 99.996,
+        "geography_lookthrough_pct": 100.0,
+        "metadata_failures": []
+      },
+      "largest": {
+        "sector": {
+          "label": "Technology",
+          "weight_pct": 99.99
+        },
+        "currency": {
+          "label": "GBP",
+          "weight_pct": 99.99
+        }
+      },
+      "exposures": {
+        "sector": [
+          {
+            "label": "Technology",
+            "weight_pct": 99.99
+          },
+          {
+            "label": "Borderline Kept",
+            "weight_pct": 0.006
+          },
+          {
+            "label": "Hidden Dust",
+            "weight_pct": 0.004
+          }
+        ],
+        "currency": [
+          {
+            "label": "GBP",
+            "weight_pct": 100.0
+          }
+        ],
+        "geography": [
+          {
+            "label": "United Kingdom",
+            "weight_pct": 100.0
+          }
+        ],
+        "security_type": [
+          {
+            "label": "Equity",
+            "weight_pct": 100.0
+          }
+        ]
+      },
+      "methodology": "Threshold boundary fixture (0.004% filtered out vs 0.006% kept)."
+    },
+    "long_labels": {
+      "portfolio": {
+        "holding_count": 20
+      },
+      "coverage": {
+        "sector_lookthrough_pct": 75.0,
+        "geography_lookthrough_pct": 60.0,
+        "metadata_failures": [
+          "SYNF.L",
+          "SYNS"
+        ]
+      },
+      "largest": {
+        "sector": {
+          "label": "Communication Services & Interactive Media",
+          "weight_pct": 38.0
+        },
+        "currency": {
+          "label": "USD",
+          "weight_pct": 48.0
+        }
+      },
+      "exposures": {
+        "sector": [
+          {
+            "label": "Communication Services & Interactive Media",
+            "weight_pct": 38.0
+          },
+          {
+            "label": "Information Technology Infrastructure",
+            "weight_pct": 22.0
+          },
+          {
+            "label": "Consumer Discretionary Retail & Leisure",
+            "weight_pct": 15.0
+          },
+          {
+            "label": "Unclassified Direct Equity \u2014 Metadata Pending",
+            "weight_pct": 25.0
+          }
+        ],
+        "currency": [
+          {
+            "label": "USD \u2014 United States Dollar (FX Exposed)",
+            "weight_pct": 48.0
+          },
+          {
+            "label": "GBP \u2014 British Pound Sterling (incl. Cash)",
+            "weight_pct": 52.0
+          }
+        ],
+        "geography": [
+          {
+            "label": "ETF / Fund \u2014 geographic look-through unavailable",
+            "weight_pct": 40.0
+          },
+          {
+            "label": "United Kingdom / Dual-Listed Multinational",
+            "weight_pct": 35.0
+          },
+          {
+            "label": "United States of America (Issuer Domicile)",
+            "weight_pct": 25.0
+          }
+        ],
+        "security_type": [
+          {
+            "label": "ETF / Fund",
+            "weight_pct": 15.0
+          },
+          {
+            "label": "Equity",
+            "weight_pct": 73.0
+          },
+          {
+            "label": "Cash",
+            "weight_pct": 12.0
+          }
+        ]
+      },
+      "methodology": "Long-label fixture measuring truncation and margin behaviour."
+    }
+  },
+  "risk": {
+    "full": {
+      "portfolio": {
+        "holding_count": 20,
+        "invested_value": 88000.0,
+        "cash_excluded_value": 12000.0
+      },
+      "parameters": {
+        "observations": 252,
+        "confidence": 0.99,
+        "horizon_days": 10,
+        "lookback": "2y"
+      },
+      "concentration": {
+        "top_5_invested_weight_pct": 48.86,
+        "effective_holdings": 14.17,
+        "weighted_average_correlation": 0.42,
+        "top_risk_contributor": {
+          "ticker": "SYNA",
+          "contribution_pct": 15.0,
+          "invested_weight_pct": 13.6364
+        },
+        "largest_risk_weight_gap": {
+          "ticker": "SYNT",
+          "contribution_pct": 13.0,
+          "invested_weight_pct": 1.7045,
+          "risk_minus_weight_pp": 11.3
+        },
+        "highest_correlation_pair": {
+          "left": "SYNA",
+          "right": "SYNB",
+          "correlation": 0.72
+        },
+        "lowest_correlation_pair": {
+          "left": "SYNA",
+          "right": "SYND",
+          "correlation": -0.1
+        }
+      },
+      "attribution": {
+        "diversification_pct": 24.6,
+        "components": [
+          {
+            "ticker": "SYNA",
+            "invested_weight_pct": 13.6364,
+            "contribution_pct": 15.0,
+            "component_var_gbp": 1320.0
+          },
+          {
+            "ticker": "SYNB",
+            "invested_weight_pct": 11.3636,
+            "contribution_pct": 11.5,
+            "component_var_gbp": 1012.0
+          },
+          {
+            "ticker": "SYNC.L",
+            "invested_weight_pct": 9.0909,
+            "contribution_pct": 6.5,
+            "component_var_gbp": 572.0
+          },
+          {
+            "ticker": "SYND",
+            "invested_weight_pct": 7.9545,
+            "contribution_pct": 5.2,
+            "component_var_gbp": 457.6
+          },
+          {
+            "ticker": "SYNE",
+            "invested_weight_pct": 6.8182,
+            "contribution_pct": 6.8,
+            "component_var_gbp": 598.4
+          },
+          {
+            "ticker": "SYNF.L",
+            "invested_weight_pct": 5.6818,
+            "contribution_pct": 4.5,
+            "component_var_gbp": 396.0
+          },
+          {
+            "ticker": "SYNG",
+            "invested_weight_pct": 5.6818,
+            "contribution_pct": 2.4,
+            "component_var_gbp": 211.2
+          },
+          {
+            "ticker": "SYNH",
+            "invested_weight_pct": 5.1136,
+            "contribution_pct": 3.6,
+            "component_var_gbp": 316.8
+          },
+          {
+            "ticker": "SYNI",
+            "invested_weight_pct": 4.5455,
+            "contribution_pct": 5.0,
+            "component_var_gbp": 440.0
+          },
+          {
+            "ticker": "SYNJ",
+            "invested_weight_pct": 3.9773,
+            "contribution_pct": 4.2,
+            "component_var_gbp": 369.6
+          },
+          {
+            "ticker": "SYNK",
+            "invested_weight_pct": 3.4091,
+            "contribution_pct": 1.4,
+            "component_var_gbp": 123.2
+          },
+          {
+            "ticker": "SYNL",
+            "invested_weight_pct": 3.4091,
+            "contribution_pct": 2.8,
+            "component_var_gbp": 246.4
+          },
+          {
+            "ticker": "SYNM",
+            "invested_weight_pct": 2.8409,
+            "contribution_pct": 3.1,
+            "component_var_gbp": 272.8
+          },
+          {
+            "ticker": "SYNN",
+            "invested_weight_pct": 2.8409,
+            "contribution_pct": 4.4,
+            "component_var_gbp": 387.2
+          },
+          {
+            "ticker": "SYNO",
+            "invested_weight_pct": 2.8409,
+            "contribution_pct": 2.2,
+            "component_var_gbp": 193.6
+          },
+          {
+            "ticker": "SYNP",
+            "invested_weight_pct": 2.2727,
+            "contribution_pct": 2.6,
+            "component_var_gbp": 228.8
+          },
+          {
+            "ticker": "SYNQ",
+            "invested_weight_pct": 2.2727,
+            "contribution_pct": 2.1,
+            "component_var_gbp": 184.8
+          },
+          {
+            "ticker": "SYNR",
+            "invested_weight_pct": 2.2727,
+            "contribution_pct": 1.9,
+            "component_var_gbp": 167.2
+          },
+          {
+            "ticker": "SYNS",
+            "invested_weight_pct": 2.2727,
+            "contribution_pct": 1.8,
+            "component_var_gbp": 158.4
+          },
+          {
+            "ticker": "SYNT",
+            "invested_weight_pct": 1.7045,
+            "contribution_pct": 13.0,
+            "component_var_gbp": 1144.0
+          }
+        ]
+      },
+      "correlation": {
+        "tickers": [
+          "SYNA",
+          "SYNB",
+          "SYNC.L",
+          "SYND",
+          "SYNE",
+          "SYNF.L",
+          "SYNG",
+          "SYNH",
+          "SYNI",
+          "SYNJ",
+          "SYNK",
+          "SYNL",
+          "SYNM",
+          "SYNN",
+          "SYNO",
+          "SYNP",
+          "SYNQ",
+          "SYNR",
+          "SYNS",
+          "SYNT"
+        ],
+        "matrix": {
+          "SYNA": {
+            "SYNA": 1.0,
+            "SYNB": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.72
+          },
+          "SYNB": {
+            "SYNA": 0.72,
+            "SYNB": 1.0,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.72
+          },
+          "SYNC.L": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 1.0,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72,
+            "SYNS": 0.28,
+            "SYNT": -0.1
+          },
+          "SYND": {
+            "SYNA": 0.28,
+            "SYNB": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 1.0,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.28
+          },
+          "SYNE": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 1.0,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72,
+            "SYNS": 0.28,
+            "SYNT": -0.1
+          },
+          "SYNF.L": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.28,
+            "SYND": -0.1,
+            "SYNE": 0.28,
+            "SYNF.L": 1.0,
+            "SYNG": -0.1,
+            "SYNH": 0.28,
+            "SYNI": -0.1,
+            "SYNJ": 0.28,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.72,
+            "SYNN": -0.1,
+            "SYNO": 0.28,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.28,
+            "SYNS": 0.72,
+            "SYNT": -0.1
+          },
+          "SYNG": {
+            "SYNA": 0.28,
+            "SYNB": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 1.0,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.28
+          },
+          "SYNH": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 1.0,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72,
+            "SYNS": 0.28,
+            "SYNT": -0.1
+          },
+          "SYNI": {
+            "SYNA": 0.72,
+            "SYNB": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 1.0,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.72
+          },
+          "SYNJ": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 1.0,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72,
+            "SYNS": 0.28,
+            "SYNT": -0.1
+          },
+          "SYNK": {
+            "SYNA": 0.28,
+            "SYNB": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 1.0,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.28
+          },
+          "SYNL": {
+            "SYNA": 0.28,
+            "SYNB": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 1.0,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.28
+          },
+          "SYNM": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.28,
+            "SYND": -0.1,
+            "SYNE": 0.28,
+            "SYNF.L": 0.72,
+            "SYNG": -0.1,
+            "SYNH": 0.28,
+            "SYNI": -0.1,
+            "SYNJ": 0.28,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 1.0,
+            "SYNN": -0.1,
+            "SYNO": 0.28,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.28,
+            "SYNS": 0.72,
+            "SYNT": -0.1
+          },
+          "SYNN": {
+            "SYNA": 0.72,
+            "SYNB": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 1.0,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.72
+          },
+          "SYNO": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 1.0,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72,
+            "SYNS": 0.28,
+            "SYNT": -0.1
+          },
+          "SYNP": {
+            "SYNA": 0.72,
+            "SYNB": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 1.0,
+            "SYNQ": 0.28,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.72
+          },
+          "SYNQ": {
+            "SYNA": 0.28,
+            "SYNB": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 1.0,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 0.28
+          },
+          "SYNR": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 1.0,
+            "SYNS": 0.28,
+            "SYNT": -0.1
+          },
+          "SYNS": {
+            "SYNA": -0.1,
+            "SYNB": -0.1,
+            "SYNC.L": 0.28,
+            "SYND": -0.1,
+            "SYNE": 0.28,
+            "SYNF.L": 0.72,
+            "SYNG": -0.1,
+            "SYNH": 0.28,
+            "SYNI": -0.1,
+            "SYNJ": 0.28,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.72,
+            "SYNN": -0.1,
+            "SYNO": 0.28,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.28,
+            "SYNS": 1.0,
+            "SYNT": -0.1
+          },
+          "SYNT": {
+            "SYNA": 0.72,
+            "SYNB": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1,
+            "SYNS": -0.1,
+            "SYNT": 1.0
+          }
+        }
+      },
+      "methodology": "Synthetic variance-covariance Euler VaR attribution (cash excluded)."
+    },
+    "mismatch": {
+      "portfolio": {
+        "holding_count": 0
+      },
+      "parameters": {
+        "observations": 180,
+        "confidence": 0.99,
+        "horizon_days": 10,
+        "lookback": "1y"
+      },
+      "concentration": {
+        "top_5_invested_weight_pct": null,
+        "effective_holdings": null,
+        "weighted_average_correlation": null,
+        "top_risk_contributor": null,
+        "largest_risk_weight_gap": null,
+        "highest_correlation_pair": null,
+        "lowest_correlation_pair": null
+      },
+      "attribution": {
+        "diversification_pct": null,
+        "components": [
+          {
+            "ticker": "SYNB",
+            "invested_weight_pct": 11.8343,
+            "contribution_pct": 13.4977,
+            "component_var_gbp": 1012.0
+          },
+          {
+            "ticker": "SYNA",
+            "invested_weight_pct": 14.2012,
+            "contribution_pct": 17.6056,
+            "component_var_gbp": 1320.0
+          },
+          {
+            "ticker": "SYNC.L",
+            "invested_weight_pct": 9.4675,
+            "contribution_pct": 7.6291,
+            "component_var_gbp": 572.0
+          },
+          {
+            "ticker": "SYND",
+            "invested_weight_pct": 8.284,
+            "contribution_pct": 6.1033,
+            "component_var_gbp": 457.6
+          },
+          {
+            "ticker": "SYNE",
+            "invested_weight_pct": 7.1006,
+            "contribution_pct": 7.9812,
+            "component_var_gbp": 598.4
+          },
+          {
+            "ticker": "SYNF.L",
+            "invested_weight_pct": 5.9171,
+            "contribution_pct": 5.2817,
+            "component_var_gbp": 396.0
+          },
+          {
+            "ticker": "SYNG",
+            "invested_weight_pct": 5.9171,
+            "contribution_pct": 2.8169,
+            "component_var_gbp": 211.2
+          },
+          {
+            "ticker": "SYNH",
+            "invested_weight_pct": 5.3254,
+            "contribution_pct": 4.2254,
+            "component_var_gbp": 316.8
+          },
+          {
+            "ticker": "SYNI",
+            "invested_weight_pct": 4.7338,
+            "contribution_pct": 5.8685,
+            "component_var_gbp": 440.0
+          },
+          {
+            "ticker": "SYNJ",
+            "invested_weight_pct": 4.142,
+            "contribution_pct": 4.9296,
+            "component_var_gbp": 369.6
+          },
+          {
+            "ticker": "SYNK",
+            "invested_weight_pct": 3.5503,
+            "contribution_pct": 1.6432,
+            "component_var_gbp": 123.2
+          },
+          {
+            "ticker": "SYNL",
+            "invested_weight_pct": 3.5503,
+            "contribution_pct": 3.2864,
+            "component_var_gbp": 246.4
+          },
+          {
+            "ticker": "SYNM",
+            "invested_weight_pct": 2.9586,
+            "contribution_pct": 3.6385,
+            "component_var_gbp": 272.8
+          },
+          {
+            "ticker": "SYNN",
+            "invested_weight_pct": 2.9586,
+            "contribution_pct": 5.1643,
+            "component_var_gbp": 387.2
+          },
+          {
+            "ticker": "SYNO",
+            "invested_weight_pct": 2.9586,
+            "contribution_pct": 2.5822,
+            "component_var_gbp": 193.6
+          },
+          {
+            "ticker": "SYNP",
+            "invested_weight_pct": 2.3668,
+            "contribution_pct": 3.0516,
+            "component_var_gbp": 228.8
+          },
+          {
+            "ticker": "SYNQ",
+            "invested_weight_pct": 2.3668,
+            "contribution_pct": 2.4648,
+            "component_var_gbp": 184.8
+          },
+          {
+            "ticker": "SYNR",
+            "invested_weight_pct": 2.3668,
+            "contribution_pct": 2.23,
+            "component_var_gbp": 167.2
+          }
+        ]
+      },
+      "correlation": {
+        "tickers": [
+          "SYNB",
+          "SYNA",
+          "SYNC.L",
+          "SYND",
+          "SYNE",
+          "SYNF.L",
+          "SYNG",
+          "SYNH",
+          "SYNI",
+          "SYNJ",
+          "SYNK",
+          "SYNL",
+          "SYNM",
+          "SYNN",
+          "SYNO",
+          "SYNP",
+          "SYNQ",
+          "SYNR"
+        ],
+        "matrix": {
+          "SYNB": {
+            "SYNB": 1.0,
+            "SYNA": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1
+          },
+          "SYNA": {
+            "SYNB": 0.72,
+            "SYNA": 1.0,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1
+          },
+          "SYNC.L": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 1.0,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72
+          },
+          "SYND": {
+            "SYNB": 0.28,
+            "SYNA": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 1.0,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1
+          },
+          "SYNE": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 1.0,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72
+          },
+          "SYNF.L": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.28,
+            "SYND": -0.1,
+            "SYNE": 0.28,
+            "SYNF.L": 1.0,
+            "SYNG": -0.1,
+            "SYNH": 0.28,
+            "SYNI": -0.1,
+            "SYNJ": 0.28,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.72,
+            "SYNN": -0.1,
+            "SYNO": 0.28,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.28
+          },
+          "SYNG": {
+            "SYNB": 0.28,
+            "SYNA": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 1.0,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1
+          },
+          "SYNH": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 1.0,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72
+          },
+          "SYNI": {
+            "SYNB": 0.72,
+            "SYNA": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 1.0,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1
+          },
+          "SYNJ": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 1.0,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72
+          },
+          "SYNK": {
+            "SYNB": 0.28,
+            "SYNA": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 1.0,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1
+          },
+          "SYNL": {
+            "SYNB": 0.28,
+            "SYNA": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 1.0,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 0.72,
+            "SYNR": -0.1
+          },
+          "SYNM": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.28,
+            "SYND": -0.1,
+            "SYNE": 0.28,
+            "SYNF.L": 0.72,
+            "SYNG": -0.1,
+            "SYNH": 0.28,
+            "SYNI": -0.1,
+            "SYNJ": 0.28,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 1.0,
+            "SYNN": -0.1,
+            "SYNO": 0.28,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.28
+          },
+          "SYNN": {
+            "SYNB": 0.72,
+            "SYNA": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 1.0,
+            "SYNO": -0.1,
+            "SYNP": 0.72,
+            "SYNQ": 0.28,
+            "SYNR": -0.1
+          },
+          "SYNO": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 1.0,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 0.72
+          },
+          "SYNP": {
+            "SYNB": 0.72,
+            "SYNA": 0.72,
+            "SYNC.L": -0.1,
+            "SYND": 0.28,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.28,
+            "SYNH": -0.1,
+            "SYNI": 0.72,
+            "SYNJ": -0.1,
+            "SYNK": 0.28,
+            "SYNL": 0.28,
+            "SYNM": -0.1,
+            "SYNN": 0.72,
+            "SYNO": -0.1,
+            "SYNP": 1.0,
+            "SYNQ": 0.28,
+            "SYNR": -0.1
+          },
+          "SYNQ": {
+            "SYNB": 0.28,
+            "SYNA": 0.28,
+            "SYNC.L": -0.1,
+            "SYND": 0.72,
+            "SYNE": -0.1,
+            "SYNF.L": -0.1,
+            "SYNG": 0.72,
+            "SYNH": -0.1,
+            "SYNI": 0.28,
+            "SYNJ": -0.1,
+            "SYNK": 0.72,
+            "SYNL": 0.72,
+            "SYNM": -0.1,
+            "SYNN": 0.28,
+            "SYNO": -0.1,
+            "SYNP": 0.28,
+            "SYNQ": 1.0,
+            "SYNR": -0.1
+          },
+          "SYNR": {
+            "SYNB": -0.1,
+            "SYNA": -0.1,
+            "SYNC.L": 0.72,
+            "SYND": -0.1,
+            "SYNE": 0.72,
+            "SYNF.L": 0.28,
+            "SYNG": -0.1,
+            "SYNH": 0.72,
+            "SYNI": -0.1,
+            "SYNJ": 0.72,
+            "SYNK": -0.1,
+            "SYNL": -0.1,
+            "SYNM": 0.28,
+            "SYNN": -0.1,
+            "SYNO": 0.72,
+            "SYNP": -0.1,
+            "SYNQ": -0.1,
+            "SYNR": 1.0
+          }
+        }
+      },
+      "methodology": "Synthetic mismatch fixture: 18 of 20 snapshot holdings present, null KPIs."
+    }
+  },
+  "decisions": {
+    "journal": [],
+    "transactions": []
+  }
+}

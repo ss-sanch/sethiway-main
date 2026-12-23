@@ -1,0 +1,253 @@
+{
+  "task": "SW-54",
+  "base_sha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+  "mode": "baseline-audit",
+  "invariants_passed": 8,
+  "invariants_total": 8,
+  "defects_reproduced": 11,
+  "defects_total": 11,
+  "invariants": [
+    {
+      "id": "INV-01",
+      "title": "Synthetic fixture weights + cash reconcile to 100.00% NAV and 100.00% invested capital",
+      "status": "PASS",
+      "detail": {
+        "holdings": 20,
+        "sumNav": 100,
+        "cashWeightPct": 12,
+        "invSum": 99.9998,
+        "riskSum": 100
+      }
+    },
+    {
+      "id": "INV-02",
+      "title": "Collapsed holdings table keeps all 20 rows in DOM (5 visible, 15 hidden) — not missing",
+      "status": "PASS",
+      "detail": {
+        "domRows": 20,
+        "visibleWhenCollapsed": 5,
+        "hiddenWhenCollapsed": 15,
+        "pieSlices": 21
+      }
+    },
+    {
+      "id": "INV-03",
+      "title": "Search filter reaches collapsed rows without altering pie chart or holdings count",
+      "status": "PASS",
+      "detail": {
+        "substringCollisionQuery": "synt",
+        "substringCollisionMatches": 2,
+        "collapsedMatch": "SYNT via \"upsilon\" (row 20)",
+        "countText": "1 of 20 positions",
+        "restoredVisible": 5
+      }
+    },
+    {
+      "id": "INV-04",
+      "title": "Full coverage renders 100.0% sector & geography with zero metadata failures",
+      "status": "PASS",
+      "detail": {
+        "status": "20 invested holdings · 100.0% sector coverage · 100.0% geography coverage",
+        "sectorCoverage": "100.0%",
+        "geoCoverage": "100.0%",
+        "fundShare": "15.0%"
+      }
+    },
+    {
+      "id": "INV-05",
+      "title": "Partial coverage renders accurate percentages, metadata fallback tickers and shortened ETF geo label",
+      "status": "PASS",
+      "detail": {
+        "status": "20 invested holdings · 92.0% sector coverage · 83.0% geography coverage · metadata fallback: SYNF.L, SYNS",
+        "shortenedGeoLabel": "ETF / Fund — no look-through",
+        "originalHoverLabel": "ETF / Fund — geographic look-through unavailable"
+      }
+    },
+    {
+      "id": "INV-06",
+      "title": "Zero coverage with empty exposure arrays renders 0.0% and unavailable chart copy while keeping currency",
+      "status": "PASS",
+      "detail": {
+        "sectorChart": "unavailable copy",
+        "currencyBars": 6
+      }
+    },
+    {
+      "id": "INV-07",
+      "title": "Cash-only portfolio (0 holdings, 100% cash) renders Cash slice and zero positions safely",
+      "status": "PASS",
+      "detail": {
+        "largest": "Cash",
+        "pieLabels": [
+          "Cash"
+        ]
+      }
+    },
+    {
+      "id": "INV-08",
+      "title": "Correlation matrix fixture is symmetric with unit diagonal and matches 20 snapshot symbols",
+      "status": "PASS",
+      "detail": {
+        "tickers": 20,
+        "symmetric": true
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "DEF-01",
+      "title": "exposurePercent() and riskPercent() coerce null/\"\" to 0.0% instead of \"—\"",
+      "status": "REPRODUCED",
+      "detail": {
+        "exposurePercentNull": "0.0%",
+        "exposurePercentEmpty": "0.0%",
+        "riskPercentNull": "0.0%",
+        "domSectorCoverageWhenNull": "0.0%",
+        "domGeoCoverageWhenNull": "0.0%",
+        "domFundShareWhenSecurityTypeOmitted": "0.0%"
+      }
+    },
+    {
+      "id": "DEF-02",
+      "title": "Omitted exposures.security_type fabricates \"0.0%\" for ETF / Fund Share instead of \"—\"",
+      "status": "REPRODUCED",
+      "detail": {
+        "sectorCoverage": "—",
+        "geographyCoverage": "—",
+        "fundShare": "0.0%"
+      }
+    },
+    {
+      "id": "DEF-03",
+      "title": "Zero genuine coverage displays \"Unclassified\" as Largest Sector",
+      "status": "REPRODUCED",
+      "detail": {
+        "largestSector": "Unclassified",
+        "note": "100.0% of invested capital",
+        "failureCountInStatus": 20
+      }
+    },
+    {
+      "id": "DEF-04",
+      "title": "renderExposureBars() silently truncates >12 sector rows with no UI notice and clamps height at 390px",
+      "status": "REPRODUCED",
+      "detail": {
+        "totalSectorRows": 17,
+        "renderedBars": 12,
+        "droppedRows": [
+          "Payment Infrastructure",
+          "Biotechnology Tools",
+          "Specialty Logistics",
+          "Clean Energy Utilities",
+          "Specialty Ventures"
+        ],
+        "clampedHeightPx": "390px",
+        "truncationNoticeShown": false
+      }
+    },
+    {
+      "id": "DEF-05",
+      "title": "Risk Contribution chart (top 15 by |VaR|) and Correlation Matrix (top 18 by weight) show different ticker subsets",
+      "status": "REPRODUCED",
+      "detail": {
+        "snapshotCount": 20,
+        "riskContribCount": 15,
+        "corrMatrixCount": 18,
+        "inContribOnly": [
+          "SYNT"
+        ],
+        "inCorrOnly": [
+          "SYNK",
+          "SYNO",
+          "SYNQ",
+          "SYNR"
+        ],
+        "contribNote": "Largest 15 risk contributors shown from 20 holdings; all holdings remain included in the risk calculation.",
+        "corrNote": "Largest 18 of 20 holdings shown by invested weight; correlation diagnostics still use the full book."
+      }
+    },
+    {
+      "id": "DEF-06",
+      "title": "renderRiskAnalytics() coerces null concentration/correlation KPIs to 0.0 / 0.00 / 0.0% and falls back to components.length & components[0]",
+      "status": "REPRODUCED",
+      "detail": {
+        "effectiveHoldings": "0.0",
+        "avgCorrelation": "0.00",
+        "diversification": "0.0%",
+        "topRiskFallback": "SYNB",
+        "displayedCount": "18 invested holdings · 180 aligned daily observations · 99% / 10-day Euler VaR",
+        "snapshotCountWarning": false
+      }
+    },
+    {
+      "id": "DEF-07",
+      "title": "renderHoldings() hides Cash slice at exact 0.01% boundary and renderExposureBars() drops rows <= 0.005%",
+      "status": "REPRODUCED",
+      "detail": {
+        "cashAt001ShownInPie": false,
+        "sector006Shown": true,
+        "sector004Shown": false
+      }
+    },
+    {
+      "id": "DEF-08",
+      "title": "Cross-endpoint ID reconciliation gap: Exposure Map has no per-holding IDs, Risk uses \"ticker\" vs snapshot \"symbol\", Holdings uses holdings[0] for Largest Position",
+      "status": "REPRODUCED",
+      "detail": {
+        "largestWhenUnsorted": "SYNB · 10.00%",
+        "exposureTopKeys": [
+          "portfolio",
+          "coverage",
+          "largest",
+          "exposures",
+          "methodology"
+        ],
+        "exposureHasPerHoldingIds": false,
+        "snapshotKeyField": "symbol",
+        "riskKeyField": "ticker",
+        "attributionKeyField": "symbol",
+        "fxKeyField": "symbol"
+      }
+    },
+    {
+      "id": "DEF-09",
+      "title": "Fixed margin l:115 in renderExposureBars() and uniformtext minsize:10 on 21-slice donut risk label clipping/crowding",
+      "status": "REPRODUCED",
+      "detail": {
+        "exposureMarginLeftPx": 115,
+        "exposureMarginRightPx": 24,
+        "longestSectorLabelChars": 45,
+        "longestGeoLabelCharsAfterReplace": 42,
+        "pieSliceCount": 21,
+        "pieUniformtext": {
+          "minsize": 10,
+          "mode": "show"
+        }
+      }
+    },
+    {
+      "id": "DEF-10",
+      "title": "exposure-method uses innerHTML with data.methodology & metadata_failures (vs textContent in exposure-status)",
+      "status": "REPRODUCED",
+      "detail": {
+        "exposureMethodUsesInnerHtml": true,
+        "exposureStatusUsesTextContent": true,
+        "note": "Static diagnosis only; no untrusted payload executed."
+      }
+    },
+    {
+      "id": "DEF-11",
+      "title": "Static check for SW-37 loading gaps: no AbortController/timeout/cache on /exposures or /risk-analytics, and core finally re-invokes ensurePortfolioLabData",
+      "status": "REPRODUCED",
+      "detail": {
+        "exposureHasAbortController": false,
+        "riskHasAbortController": false,
+        "exposureCachedInLocalStorage": false,
+        "riskCachedInLocalStorage": false,
+        "loadPortfolioFinallyReinvokesTabLoader": true,
+        "riskTabGuardsPortfolioRefreshing": false,
+        "whatIfTabGuardsPortfolioRefreshing": true
+      }
+    }
+  ]
+}

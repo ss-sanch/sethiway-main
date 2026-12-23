@@ -1,0 +1,474 @@
+{
+  "task": "SW-54",
+  "base_sha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+  "offline_substitutes": {
+    "tailwind": "local minimal utility CSS stub (NOT cdn.tailwindcss.com)",
+    "plotly": "local SVG/capture stub (NOT plotly-2.35.2)",
+    "supabase": "local auth stub",
+    "api": "intercepted synthetic JSON fixtures"
+  },
+  "scenarios": [
+    {
+      "id": "B01",
+      "title": "Cold load defers Risk/Exposure; collapsed rows remain in DOM; keyboard expand & search preserve full portfolio",
+      "status": "PASS",
+      "detail": {
+        "initialEndpoints": [
+          "/core",
+          "/performance"
+        ],
+        "collapsed": {
+          "total": 20,
+          "visible": 5,
+          "hidden": 15,
+          "toggleText": "Show all 20 holdings",
+          "ariaExpanded": "false",
+          "holdingsCount": "20 positions",
+          "pieLabels": [
+            "SYNA",
+            "SYNB",
+            "SYNC.L",
+            "SYND",
+            "SYNE",
+            "SYNF.L",
+            "SYNG",
+            "SYNH",
+            "SYNI",
+            "SYNJ",
+            "SYNK",
+            "SYNL",
+            "SYNM",
+            "SYNN",
+            "SYNO",
+            "SYNP",
+            "SYNQ",
+            "SYNR",
+            "SYNS",
+            "SYNT",
+            "Cash"
+          ]
+        },
+        "expandedVisible": 20,
+        "syntCount": "2 of 20 positions",
+        "upsilon": {
+          "count": "1 of 20 positions",
+          "visible": 1,
+          "toggleHidden": true,
+          "holdingsCountCard": "20 positions",
+          "pieSlices": 21
+        },
+        "noMatch": "No matching holdings",
+        "restoredAfterClearWhileExpanded": 20
+      }
+    },
+    {
+      "id": "B02",
+      "title": "SW-37 deep-link #risk fires core & risk endpoints in parallel (no loading-card overlay on Risk/Exposure)",
+      "status": "PASS",
+      "detail": {
+        "simulatedDelaysMs": {
+          "/core": 120,
+          "/performance": 120,
+          "/exposures": 180,
+          "/risk-analytics": 280
+        },
+        "requestTimeline": [
+          {
+            "endpoint": "/exposures",
+            "t_start_ms": 76.0,
+            "seq": 1,
+            "t_end_ms": 256.7,
+            "status": 200
+          },
+          {
+            "endpoint": "/risk-analytics",
+            "t_start_ms": 76.3,
+            "seq": 1,
+            "t_end_ms": 357.3,
+            "status": 200
+          },
+          {
+            "endpoint": "/core",
+            "t_start_ms": 76.5,
+            "seq": 1,
+            "t_end_ms": 197.4,
+            "status": 200
+          },
+          {
+            "endpoint": "/performance",
+            "t_start_ms": 76.7,
+            "seq": 1,
+            "t_end_ms": 197.9,
+            "status": 200
+          }
+        ],
+        "loadingCardOnRiskOrExposure": {
+          "exp": false,
+          "risk": false
+        },
+        "note": "Simulated local fixture delays \u2014 NOT live Render backend latency."
+      }
+    },
+    {
+      "id": "B03",
+      "title": "SW-37 defect reproduced: core load finally() silently auto-retries failed /exposures",
+      "status": "REPRODUCED",
+      "detail": {
+        "exposuresCalls": [
+          {
+            "endpoint": "/exposures",
+            "t_start_ms": 84.6,
+            "seq": 1,
+            "t_end_ms": 84.6,
+            "status": 500
+          },
+          {
+            "endpoint": "/exposures",
+            "t_start_ms": 372.4,
+            "seq": 2,
+            "t_end_ms": 372.4,
+            "status": 200
+          }
+        ],
+        "allRequests": [
+          {
+            "endpoint": "/exposures",
+            "t_start_ms": 84.6,
+            "seq": 1,
+            "t_end_ms": 84.6,
+            "status": 500
+          },
+          {
+            "endpoint": "/risk-analytics",
+            "t_start_ms": 86.2,
+            "seq": 1,
+            "t_end_ms": 86.2,
+            "status": 200
+          },
+          {
+            "endpoint": "/core",
+            "t_start_ms": 87.7,
+            "seq": 1,
+            "t_end_ms": 339.2,
+            "status": 200
+          },
+          {
+            "endpoint": "/performance",
+            "t_start_ms": 88.3,
+            "seq": 1,
+            "t_end_ms": 339.9,
+            "status": 200
+          },
+          {
+            "endpoint": "/exposures",
+            "t_start_ms": 372.4,
+            "seq": 2,
+            "t_end_ms": 372.4,
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "B04",
+      "title": "SW-37 defect reproduced: partial failure retry skips /exposures and keeps stale error text while retrying /risk-analytics",
+      "status": "REPRODUCED",
+      "detail": {
+        "exposuresFetchCount": 1,
+        "riskCalls": [
+          {
+            "endpoint": "/risk-analytics",
+            "t_start_ms": 401.3,
+            "seq": 1,
+            "t_end_ms": 401.3,
+            "status": 500
+          },
+          {
+            "endpoint": "/risk-analytics",
+            "t_start_ms": 460.2,
+            "seq": 2,
+            "t_end_ms": 547.7,
+            "status": 200
+          }
+        ],
+        "riskStatusWhileRetrying": "Live risk analytics are temporarily unavailable; the rest of SethiPortfolio is unaffected."
+      }
+    },
+    {
+      "id": "B05",
+      "title": "SW-37 defect reproduced: stale cache renders old NAV while Risk/Exposure finishes against fresh API",
+      "status": "REPRODUCED",
+      "detail": {
+        "midRefreshDom": {
+          "value": "\u00a3100,000",
+          "status": "Saved data from 23 Dec 2026, 13:56 UK time \u00b7 checking for updates\u2026",
+          "expStatus": "20 invested holdings \u00b7 100.0% sector coverage \u00b7 100.0% geography coverage"
+        },
+        "exposuresFinishedMs": 137.8,
+        "coreFinishedMs": 170.9,
+        "note": "Risk & Exposure lacks the !portfolioRefreshing guard used by What-If (line 1628)."
+      }
+    },
+    {
+      "id": "B06",
+      "title": "Pending coverage state shows dashes and empty chart containers (no spinner or placeholder)",
+      "status": "PASS",
+      "detail": {
+        "status": "Classifying live holdings and fund look-through\u2026",
+        "sectorCov": "\u2014",
+        "geoCov": "\u2014",
+        "fundShare": "\u2014",
+        "largestSector": "\u2014",
+        "method": "Method: waiting for the live exposure classification. Quote-currency exposure is not the same as economic or revenue currency exposure.",
+        "chartHasPlaceholder": false
+      }
+    },
+    {
+      "id": "B07a",
+      "title": "Zero coverage (zero_genuine) rendered in Chromium",
+      "status": "REPRODUCED",
+      "detail": {
+        "status": "20 invested holdings \u00b7 0.0% sector coverage \u00b7 0.0% geography coverage \u00b7 metadata fallback: SYNA, SYNB, SYNC.L, SYND, SYNE, SYNF.L, SYNG, SYNH, SYNI, SYNJ, SYNK, SYNL, SYNM, SYNN, SYNO, SYNP, SYNQ, SYNR, SYNS, SYNT",
+        "largestSector": "Unclassified",
+        "sectorCov": "0.0%",
+        "geoCov": "0.0%",
+        "sectorHtml": "SVG STUB (bar, 1 items, l:115 r:24, w:487)Unclassified",
+        "geoLabel": [
+          "ETF / Fund \u2014 no look-through"
+        ]
+      }
+    },
+    {
+      "id": "B07b",
+      "title": "Zero coverage (zero_empty) rendered in Chromium",
+      "status": "PASS",
+      "detail": {
+        "status": "20 invested holdings \u00b7 0.0% sector coverage \u00b7 0.0% geography coverage",
+        "largestSector": "\u2014",
+        "sectorCov": "0.0%",
+        "geoCov": "0.0%",
+        "sectorHtml": "Exposure classification is unavailable.",
+        "geoLabel": []
+      }
+    },
+    {
+      "id": "B08",
+      "title": "Partial coverage shows 92.0%/83.0%, metadata fallback tickers, silent 16->12 truncation and 390px clamp",
+      "status": "REPRODUCED",
+      "detail": {
+        "sectorCov": "92.0%",
+        "geoCov": "83.0%",
+        "status": "20 invested holdings \u00b7 92.0% sector coverage \u00b7 83.0% geography coverage \u00b7 metadata fallback: SYNF.L, SYNS",
+        "sectorBarsShown": 12,
+        "sectorHeight": "390px",
+        "geoLabels": [
+          "United States",
+          "United Kingdom",
+          "ETF / Fund \u2014 no look-through",
+          "Germany",
+          "Australia",
+          "Taiwan",
+          "France",
+          "Switzerland",
+          "Japan"
+        ]
+      }
+    },
+    {
+      "id": "B09",
+      "title": "Full coverage reconciles 20 holdings; Risk charts diverge (15 contrib incl. SYNT vs 18 corr excl. SYNT) and Top 5 uses invested vs NAV",
+      "status": "REPRODUCED",
+      "detail": {
+        "sectorCov": "100.0%",
+        "geoCov": "100.0%",
+        "contribCount": 15,
+        "corrCount": 18,
+        "syntInContrib": true,
+        "syntInCorr": false,
+        "riskTop5": "48.9%",
+        "top5NavFromTable": [
+          "12.00%",
+          "10.00%",
+          "8.00%",
+          "7.00%",
+          "6.00%"
+        ],
+        "contribNote": "Largest 15 risk contributors shown from 20 holdings; all holdings remain included in the risk calculation.",
+        "corrNote": "Largest 18 of 20 holdings shown by invested weight; correlation diagnostics still use the full book."
+      }
+    },
+    {
+      "id": "B10",
+      "title": "Null metadata coerced to 0.0% / 0.0 / 0.00; 18-vs-20 risk mismatch shows no warning",
+      "status": "REPRODUCED",
+      "detail": {
+        "sectorCov": "0.0%",
+        "geoCov": "0.0%",
+        "fundShare": "0.0%",
+        "riskEffective": "0.0",
+        "riskAvgCorr": "0.00",
+        "riskDiv": "0.0%",
+        "riskTopName": "SYNB",
+        "riskStatus": "18 invested holdings \u00b7 180 aligned daily observations \u00b7 99% / 10-day Euler VaR",
+        "snapshotCount": "20 positions"
+      }
+    },
+    {
+      "id": "B11",
+      "title": "Cash-only (100% Cash) and boundary omissions (0.01% cash pie, 0.004% sector row)",
+      "status": "PASS",
+      "detail": {
+        "cashOnly": {
+          "largest": "Cash",
+          "holdingsCount": "0 positions",
+          "pieLabels": [
+            "Cash"
+          ],
+          "searchHidden": true
+        },
+        "boundaries": {
+          "pieHasCashAt001": false,
+          "sectorBars": [
+            "Technology",
+            "Borderline Kept"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B12",
+      "title": "Viewport, clipped-label geometry & keyboard tab-ARIA checks across 320, 390, 1440 and 1920\u00d7911 (substitute CSS/SVG)",
+      "status": "REPRODUCED",
+      "detail": {
+        "viewports": [
+          {
+            "viewport": [
+              320,
+              640
+            ],
+            "docScrollWidth": 320,
+            "docOverflowPx": 0,
+            "exposureSectorChartWidthPx": 212,
+            "exposureGeoChartWidthPx": 212,
+            "riskContribChartWidthPx": 212,
+            "estimatedBarAreaAtMarginL115Px": 73,
+            "maxSecLabelChars": 45,
+            "maxGeoLabelChars": 42,
+            "longestLabelEstPxAt10px": 234,
+            "labTabRoles": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labTabAriaControls": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labPanelRole": null,
+            "largestSectorTextWidthRatio": 0.87
+          },
+          {
+            "viewport": [
+              390,
+              844
+            ],
+            "docScrollWidth": 390,
+            "docOverflowPx": 0,
+            "exposureSectorChartWidthPx": 282,
+            "exposureGeoChartWidthPx": 282,
+            "riskContribChartWidthPx": 282,
+            "estimatedBarAreaAtMarginL115Px": 143,
+            "maxSecLabelChars": 45,
+            "maxGeoLabelChars": 42,
+            "longestLabelEstPxAt10px": 234,
+            "labTabRoles": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labTabAriaControls": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labPanelRole": null,
+            "largestSectorTextWidthRatio": 0.9
+          },
+          {
+            "viewport": [
+              1440,
+              900
+            ],
+            "docScrollWidth": 1440,
+            "docOverflowPx": 0,
+            "exposureSectorChartWidthPx": 487,
+            "exposureGeoChartWidthPx": 398,
+            "riskContribChartWidthPx": 551,
+            "estimatedBarAreaAtMarginL115Px": 348,
+            "maxSecLabelChars": 45,
+            "maxGeoLabelChars": 42,
+            "longestLabelEstPxAt10px": 234,
+            "labTabRoles": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labTabAriaControls": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labPanelRole": null,
+            "largestSectorTextWidthRatio": 0.88
+          },
+          {
+            "viewport": [
+              1920,
+              911
+            ],
+            "docScrollWidth": 1920,
+            "docOverflowPx": 0,
+            "exposureSectorChartWidthPx": 511,
+            "exposureGeoChartWidthPx": 418,
+            "riskContribChartWidthPx": 578,
+            "estimatedBarAreaAtMarginL115Px": 372,
+            "maxSecLabelChars": 45,
+            "maxGeoLabelChars": 42,
+            "longestLabelEstPxAt10px": 234,
+            "labTabRoles": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labTabAriaControls": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "labPanelRole": null,
+            "largestSectorTextWidthRatio": 0.88
+          }
+        ],
+        "note": "Overflow and SVG label estimates use offline substitute CSS/SVG; real Tailwind/Plotly rendering remains unverified (SW-06/SW-14)."
+      }
+    },
+    {
+      "id": "B13",
+      "title": "Zero unexpected external network requests leaked during offline suite",
+      "status": "PASS",
+      "detail": {
+        "blockedExternalCount": 0,
+        "blockedExternalUrls": []
+      }
+    }
+  ]
+}

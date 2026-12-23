@@ -96,7 +96,7 @@
                 renderWatchlist(true);
             });
         }
-        $('watchlist-description').textContent = isPreview ? 'Sample quotes · local currency · forward P/E' : 'SethiStock snapshots · quoted units · P/E';
+        $('watchlist-description').textContent = isPreview ? 'Sample quotes · local currency · forward P/E' : 'Snapshots · daily change · P/E · 22-session trends';
         $('empty-watchlist').hidden = tickers.length > 0;
         $('import-watchlist').hidden = isPreview || !members.guestTickers().some(ticker => !tickers.includes(ticker));
         $('saved-tickers').replaceChildren(...tickers.map(ticker => {
@@ -119,7 +119,7 @@
             const name = document.createElement('p');
             name.className = 'truncate text-xs text-slate-600';
             name.textContent = isPreview ? quote?.name || 'No sample quote' : quote?.updatedAt
-                ? 'Quote · ' + new Date(quote.updatedAt).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' UTC'
+                ? new Date(quote.updatedAt).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' UTC'
                 : quoteStatus;
             identity.append(name);
             const right = document.createElement('div');
@@ -142,7 +142,12 @@
                 right.append(metrics);
             }
             right.append(remove);
-            row.append(identity, right);
+            const badge = document.createElement('span');
+            badge.className = 'monogram';
+            badge.textContent = ticker.slice(0, 1);
+            badge.setAttribute('aria-hidden', 'true');
+            row.append(badge, identity, right);
+            if (quote) window.homeSpark?.(ticker, row, isPreview);
             return row;
         }));
         if (!isPreview && members.watchlistError) message(members.watchlistError);
@@ -155,6 +160,11 @@
             return;
         }
         renderedUser = user?.id;
+        $('paper-form').hidden = true;
+        $('paper-confirmation').textContent = '';
+        $('saved-tickers').replaceChildren();
+        $('workspace-ticker').value = '';
+        window.stopHome?.();
         renderedTickers = undefined;
         quoteVersion++;
         saveErrors.clear();
@@ -170,6 +180,9 @@
         if (!needsOwner) {
             $('member-identity').textContent = user.email || 'Signed in';
             $('sign-out').hidden = false;
+            $('profile-trigger').hidden = false;
+            $('profile-trigger').textContent = (user.email || 'Me')[0].toUpperCase();
+            $('profile-email').textContent = user.email || 'Signed in';
             message('Loading your workspace…');
             let storage;
             try {
@@ -188,6 +201,7 @@
             $('workspace-save-status').textContent = '';
             renderWatchlist();
             initialiseWorkspace(user.id, storage, reportSave);
+            window.startHome(user);
         }
         const { data: owner, error } = await client.rpc('sethiway_is_owner');
         if (version !== displayVersion) return;
@@ -211,6 +225,7 @@
         message('');
         renderWatchlist();
         initialiseWorkspace('member-preview');
+        window.startHome(null);
     }
 
     function handleDisplayError() {

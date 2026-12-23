@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="SethiWay is a connected financial research and portfolio platform spanning macro analysis, equity research, portfolio management, quantitative risk and investing games.">
+    <script src="appearance.js"></script>
     <title>SethiWay | Connected Financial Research Platform</title>
     <style>
         html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
@@ -14,15 +15,19 @@
     <link rel="stylesheet" href="hub.css?v=games1">
     <script src="company-example.js" defer></script>
     <script src="sethiway-members.js" defer></script>
+    <link rel="stylesheet" href="home-nav.css">
+    <script defer src="home-nav.js"></script>
+    <link rel="stylesheet" href="appearance.css">
 </head>
 <body class="hub">
 
     <nav class="site-header" aria-label="SethiWay navigation">
         <div class="site-header__row">
-            <a href="#top" class="site-header__brand" aria-label="SethiWay home">
+            <a href="#top" class="site-header__brand" aria-label="SethiWay public homepage">
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
+                <a href="account.html" class="site-header__link">Home</a>
                 <a href="#platform" class="site-header__link">Tools</a>
                 <a href="sethigames.html" class="site-header__link games-link">Games</a>
                 <a href="#recently-added" class="site-header__link">Examples</a>
@@ -41,7 +46,7 @@
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiWay navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
-                <a href="#platform" class="site-header__mobile-link">Tools</a>
+                <a href="account.html" class="site-header__mobile-link">Home</a><a href="#platform" class="site-header__mobile-link">Tools</a>
                 <a href="sethigames.html" class="site-header__mobile-link games-link">Games</a>
                 <a href="#recently-added" class="site-header__mobile-link">Examples</a>
                 <a href="#about" class="site-header__mobile-link">About</a>

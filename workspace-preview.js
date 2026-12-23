@@ -2,14 +2,14 @@
     'use strict';
 
     const modules = {
-        stocks: 'Watchlist',
         portfolio: 'My Portfolio',
+        stocks: 'Watchlist',
         macro: 'Macro Briefing',
         tools: 'Pinned Tools'
     };
     const topics = {
-        inflation: ['UK inflation', 'sethimacro.html#chart-inflation', 'Example headline · UK price growth slows', 'CPI · 2.6% y/y vs 2.7% prior'],
-        rates: ['US central bank rates', 'sethimacro.html#chart-cb-rates', 'Example headline · Fed leaves rates unchanged', 'Fed target range · 3.75–4.00%'],
+        inflation: ['UK inflation', 'sethimacro.html#inflation-rates', 'Example headline · UK price growth slows', 'CPI · 2.6% y/y vs 2.7% prior'],
+        rates: ['US central bank rates', 'sethimacro.html#inflation-rates', 'Example headline · Fed leaves rates unchanged', 'Fed target range · 3.75–4.00%'],
         jobs: ['US labour market', 'sethimacro.html#job-market', 'Example headline · US hiring picks up', 'Non-farm payrolls · +145k vs +125k prior'],
         currencies: ['Currencies', 'sethimacro.html#currencies', 'Example headline · Sterling strengthens', 'GBP/USD · 1.32']
     };
@@ -104,8 +104,9 @@
             editing = next;
             workspace.toggleAttribute('data-editing', editing);
             toggle.setAttribute('aria-pressed', String(editing));
-            toggle.textContent = editing ? 'Done customising' : 'Customise workspace';
+            toggle.textContent = editing ? 'Done' : 'Customise';
             $('workspace-edit-hint').hidden = !editing;
+            $('name-control').hidden = !editing || !storage;
             renderVisibility();
         }
 
@@ -147,7 +148,10 @@
             ['topics', macroTopics, 'macro-controls', 'macro-topics', 'Choose topics in Macro Briefing settings.'],
             ['tools', tools, 'tool-controls', 'pinned-tools', 'Choose tools in Pinned Tools settings.']
         ]) {
-            const draw = () => renderLinks(list, choices, prefs[key], empty);
+            const draw = () => {
+                renderLinks(list, choices, prefs[key], empty);
+                if (key === 'topics') window.homeCalendar?.(prefs.topics, userId);
+            };
             $(controls).replaceChildren(...Object.entries(choices).map(([id, [label]]) =>
                 checkbox(label, prefs[key].includes(id), checked => {
                     prefs[key] = prefs[key].filter(item => item !== id);

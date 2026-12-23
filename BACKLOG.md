@@ -12,11 +12,11 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | --- | --- | --- |
 | Gemini via Antigravity | Eligible gemini/ outputs only | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
-| Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Prepared, awaiting manual start. Tests and progress only. |
+| Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Submitted at 5c92757. Tests and progress only. Execution pending independent verification. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
-| ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | Reserved together for Home and shared navigation, then appearance in a separate commit. Exclude from scheduled builds. |
+| ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | SUBMITTED at 77efed6ab7fe88dafca97c41e381719c9d960f18. Review Home and appearance together. No release approved. Exclude from scheduled builds. |
 | ChatGPT implementation | SW-46 only · 02:00 UK daily until submitted or blocked | Starter at a3079e0 is not evidence. Games-specific files, isolated tests and PROGRESS.md only. No shared edits. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |

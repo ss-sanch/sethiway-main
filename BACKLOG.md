@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 22 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 23 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -17,7 +17,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT implementation | SW-46 through SW-48 and header SW-57 SUBMITTED at [caa1019](https://github.com/ss-sanch/sethiway-main/commit/caa101925c8f1bc1e24bdd68b956541cfee7070b) | Scheduled builds skip these. Await independent review. |
+| ChatGPT implementation | SW-58 to SW-61, weekly SethiGames expansion from 23 December | One dated assignment at a time. See [SethiGames](#sethigames). SW-46/47/48/57 released. |
 | Gemini Chat | Handover test pending | No automated delivery verified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
 
@@ -157,34 +157,28 @@ HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update
 
 ## SethiGames
 
-### More SethiGames
+### SethiGames expansion · UK build schedule
 
-ChatGPT interactive only. Antigravity and scheduled builds skip SW-46, SW-47, SW-48 and SW-57. One coordinated preview. SW-46 defines the round contract before SW-47/48. SW-57 covers landing page tools, member dropdown and Home shortcuts.
+Sole owner ChatGPT build, one item per run. These are earliest preview dates, not release dates. Independent review at 05:00. Do not publish automatically. Preserve the approved violet design, original characters, five existing games including Market Replay, saved XP and local streaks. Keep SW-49 separate and held.
 
-SW-57 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
+SW-58 | output chatgpt/sw-58-foundations | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+READY from 23 December 2026 at 02:00. The branch starts at the release base. Expand Finance Foundations with at least 12 additional bite-sized lessons in a clear progression covering budgeting, saving, debt, inflation, returns and diversification. Include worked feedback, graduated difficulty, a review of mistakes and a way to resume. Test calculations, completion, keyboard and mobile use, existing progress and no duplicate XP.
 
-SW-46 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
+SW-59 | output chatgpt/sw-59-courses | HOLD until 30 December 2026 and SW-58 accepted
+Add two selectable courses, Investing Basics and Reading Company Accounts, each with at least six short interactive lessons and an end-of-course challenge. Include varied fictional scenarios, explanations and separate course progress. Verify answer maths, navigation, resume and streak continuity.
 
-Keep Market Replay and add a compact game selector. Prototype two original short games, a chart direction challenge and a company fundamentals quiz. Use labelled fictional data, keyboard controls, clear outcomes and replay. Keep answers hidden until submission. Define a shared round result for later scoring.
+SW-60 | output chatgpt/sw-60-sound | HOLD until 6 January 2027 and SW-59 accepted
+Design original, subtle sound cues for selection, correct answers, retry, XP, streak milestones and completion. Start after interaction only. Provide a visible mute control and volume setting that persist locally. Test silent fallback, mobile, repeat taps, no overlapping playback and equivalent visual feedback.
 
-[Submission 46](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-46-games-library/PROGRESS.md)
+SW-61 | output chatgpt/sw-61-motion | HOLD until 13 January 2027 and SW-60 accepted
+Extend the original fox and bird with expressive coaching, encouragement and victory poses. Animate lesson transitions, XP gains, streak milestones and course completion. Keep feedback responsive and readable. Test reduced motion, dark mode, mobile performance and keyboard focus.
 
-### Daily streak
+For SW-58 to SW-61 use sethigames.html, academy.js, academy.css, isolated Games modules and assets, tests/test_academy.py, Games-only tests and PROGRESS.md. Use fictional data only. No shared header, account, database or investment engine edits. Each later item needs an exact compatible base pinned by review after acceptance of its predecessor. Prefer the accepted Games commit, including an unreleased preview when it contains the whole sequence. Keep review history and check intervening main changes. A dated item becomes READY only when the date and prerequisites are met. No other agent may implement these IDs.
 
-SW-47 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
+### Released Games and navigation
 
-Integrate against the SW-46 result contract within this interactive preview. Add a visible streak button in Games showing progress and the next qualifying activity. Count one completed game per calendar day across games. Document the day boundary and test repeat plays, missed days, midnight, daylight saving and unavailable storage. Keep guest progress local.
-
-[Submission 47](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-46-games-library/PROGRESS.md)
-
-### Points across games
-
-SW-48 | output chatgpt/sw-46-games-library | base main at 103ec26bda0262798ddd2c4288df78223335bab5
-
-Integrate against the SW-46 result contract within this interactive preview. Define a simple, transparent scoring rule with a per-game breakdown and combined total. Award once per eligible completed round. Test retries, duplicate events, reloads and cross-game totals. Keep simulated investment balances separate from points. Prototype locally with fixtures.
-
-[Submission 48](https://github.com/ss-sanch/sethiway-main/blob/chatgpt/sw-46-games-library/PROGRESS.md)
-
+23 December 2026 · SW-46/47/48/57 RELEASED by explicit owner approval at [fdabe2d](https://github.com/ss-sanch/sethiway-main/commit/fdabe2de594db3ba6095fb84b1d073258c5cca7e). [Preview evidence](https://github.com/ss-sanch/sethiway-main/blob/caa101925c8f1bc1e24bdd68b956541cfee7070b/PROGRESS.md). Five games, local streaks and XP, tool links and member menus. Verified all five cards, Money Tree launch and homepage links on the public site as a guest. Member checks used fixtures. No rebuild or automatic release.
+ 
 ### Opt-in leaderboard
 
 SW-49 | output gemini/sw-49-games-ranking | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9

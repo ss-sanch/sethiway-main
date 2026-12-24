@@ -94,7 +94,7 @@
             </div>
             <section class="grid grid-cols-1 xl:grid-cols-[360px_minmax(0,1fr)] gap-4 items-stretch">
                 <!-- PORTFOLIO IDENTITY -->
-                <div class="portfolio-identity portfolio-data-card border border-gray-200 rounded-2xl shadow-sm p-4 md:p-5 flex flex-col">
+                <div id="portfolio-identity-card" class="portfolio-identity portfolio-data-card border border-gray-200 rounded-2xl shadow-sm p-4 md:p-5 flex flex-col">
                     <p class="text-sm text-gray-600 mb-1">Public portfolio in GBP</p>
                     <h2 id="portfolio-name" class="text-2xl font-black tracking-tight text-gray-900">Fundamental Portfolio</h2>
                     <div class="mt-3">
@@ -110,11 +110,11 @@
                         <div class="rounded-xl bg-gray-50 border border-gray-100 px-3.5 py-3"><p class="identity-label uppercase font-bold">Since</p><p id="since-date" class="text-xl font-black mt-0.5 text-gray-900">Loading…</p></div>
                     </div>
 
-                    <div class="mt-auto pt-5"><span id="data-status" role="status" class="text-xs text-gray-500 leading-relaxed">Loading portfolio data…</span></div>
+                    <div class="mt-auto pt-5 flex flex-wrap items-center justify-center gap-2"><span id="data-status" role="status" class="text-xs text-gray-500 leading-relaxed">Loading portfolio data…</span><button id="portfolio-retry-btn" type="button" hidden onclick="retryPortfolioCore()" class="text-xs font-black text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1 hover:bg-blue-100 transition">Retry</button></div>
                 </div>
 
                 <!-- PERFORMANCE HERO -->
-                <div class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm p-4 md:p-5 min-w-0">
+                <div id="performance-hero-card" class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm p-4 md:p-5 min-w-0">
                     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-2">
                         <div>
                             <p class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-1">Performance</p>
@@ -179,7 +179,7 @@
                         </div>
                         <div>
                             <p class="text-xs font-bold text-blue-700">How broad the move was</p>
-                            <p id="portfolio-brief-drivers">Loading attribution…</p>
+                            <p id="portfolio-brief-drivers">Open <button type="button" onclick="setPortfolioLabTab('performance', true, true); setPerformanceDiagnostic('attribution', false);" class="font-bold text-blue-700 hover:underline">Performance Diagnostics → Attribution</button> to load return drivers.</p>
                         </div>
                     </div>
                 </aside>
@@ -208,7 +208,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="attribution-reconciliation" class="mt-4 rounded-lg bg-blue-50/50 border border-blue-100 px-4 py-3 text-[11px] font-bold text-blue-800">Loading transaction-aware attribution…</div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2"><div id="attribution-reconciliation" class="flex-1 min-w-0 rounded-lg bg-blue-50/50 border border-blue-100 px-4 py-3 text-[11px] font-bold text-blue-800">Open Attribution to load transaction-aware attribution.</div><button id="attribution-retry-btn" type="button" hidden onclick="retryAttribution()" class="shrink-0 text-xs font-black text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-100 transition">Retry attribution</button></div>
             </section>
 
 
@@ -321,7 +321,7 @@
             <!-- COMPOSITION + HOLDINGS -->
             <div id="holdings" class="section-intro"><h2>Holdings</h2><div class="section-overview"><strong>Where the capital sits</strong>Explore the current allocation, position sizes and unrealised gains or losses. Expand the table to see every holding.</div></div>
             <section class="grid grid-cols-1 xl:grid-cols-[420px_minmax(0,1fr)] gap-5 items-stretch">
-                <div class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-6 h-full flex flex-col">
+                <div id="holdings-composition-card" class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-6 h-full flex flex-col">
                     <div class="mb-2"><p class="text-[10px] font-black uppercase tracking-widest text-amber-600 mb-1">Composition</p><h3 class="text-xl font-black">Where is the capital allocated?</h3></div>
                     <div id="weights-chart" class="flex-1 min-h-[390px]"></div>
                     <div class="grid grid-cols-2 gap-3 mt-3">
@@ -330,7 +330,7 @@
                     </div>
                 </div>
 
-                <div class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <div id="open-positions-card" class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                     <div class="p-5 md:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
                             <h3 class="text-xl font-black">Open positions</h3>
@@ -395,7 +395,7 @@
                     <div>
                         <p class="text-[10px] font-black uppercase tracking-widest text-sky-700 mb-1">Exposure Map</p>
                         <h3 class="text-xl md:text-2xl font-black text-gray-900">What sits underneath the portfolio weights?</h3>
-                        <p id="exposure-status" class="text-sm text-gray-500 mt-1">Classifying live holdings and fund look-through…</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1"><p id="exposure-status" class="text-sm text-gray-500">Classifying live holdings and fund look-through…</p><button id="exposure-retry-btn" type="button" hidden onclick="retryExposureMap()" class="text-xs font-black text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1 hover:bg-sky-100 transition">Retry exposures</button></div>
                     </div>
                     <span class="self-start text-[10px] font-black uppercase tracking-wider rounded-full bg-sky-50 text-sky-700 border border-sky-100 px-3 py-1.5">Current portfolio</span>
                 </div>
@@ -434,7 +434,7 @@
                     <div>
                         <p class="text-[10px] font-black uppercase tracking-widest text-fuchsia-700 mb-1">FX Translation</p>
                         <h3 class="text-xl md:text-2xl font-black text-gray-900">Did the security move, or did sterling move?</h3>
-                        <p id="fx-status" class="text-sm text-gray-500 mt-1">Calculating open-book FX translation and sterling sensitivity…</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1"><p id="fx-status" class="text-sm text-gray-500">Calculating open-book FX translation and sterling sensitivity…</p><button id="fx-retry-btn" type="button" hidden onclick="retryFxAnalytics()" class="text-xs font-black text-fuchsia-800 bg-fuchsia-50 border border-fuchsia-200 rounded-lg px-2.5 py-1 hover:bg-fuchsia-100 transition">Retry FX</button></div>
                     </div>
                     <span class="self-start text-[10px] font-black uppercase tracking-wider rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-100 px-3 py-1.5">GBP base currency</span>
                 </div>
@@ -477,7 +477,7 @@
                     <div>
                         <p class="text-[10px] font-black uppercase tracking-widest text-cyan-700 mb-1">Risk Map</p>
                         <h3 class="text-xl md:text-2xl font-black text-gray-900">Is capital concentration the same as risk concentration?</h3>
-                        <p id="risk-status" class="text-sm text-gray-500 mt-1">Calculating the live invested-book risk map…</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1"><p id="risk-status" class="text-sm text-gray-500">Calculating the live invested-book risk map…</p><button id="risk-retry-btn" type="button" hidden onclick="retryRiskAnalytics()" class="text-xs font-black text-cyan-800 bg-cyan-50 border border-cyan-200 rounded-lg px-2.5 py-1 hover:bg-cyan-100 transition">Retry risk</button></div>
                     </div>
                     <a href="sethiquant.html?portfolio=fundamental&source=sethiportfolio-risk#section-var" class="text-xs font-black text-cyan-800 bg-cyan-50 border border-cyan-100 rounded-lg px-4 py-2.5 hover:bg-cyan-100 hover:border-cyan-200 transition shrink-0" title="Open the live portfolio in SethiQuant's Market Risk Lab">Open full Market Risk Lab →</a>
                 </div>
@@ -620,9 +620,9 @@
             <section class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.8fr)] gap-5 items-start">
                 <div id="journal" class="section-column">
                 <div class="portfolio-data-card bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-6">
-                    <div class="flex items-start justify-between gap-4 mb-5">
-                        <div><p class="text-[10px] font-black uppercase tracking-widest text-amber-600 mb-1">Investment Journal</p><h3 class="text-2xl font-black">The reasoning behind the portfolio</h3><p class="text-sm text-gray-500 mt-1">Dated notes create a permanent record of how the investment case evolved.</p></div>
-                        <span id="journal-count" class="text-[10px] uppercase tracking-wider font-black text-gray-400 bg-gray-50 border border-gray-100 rounded-full px-3 py-1">Loading notes…</span>
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                        <div class="min-w-0"><p class="text-[10px] font-black uppercase tracking-widest text-amber-600 mb-1">Investment Journal</p><h3 class="text-2xl font-black">The reasoning behind the portfolio</h3><p class="text-sm text-gray-500 mt-1">Dated notes create a permanent record of how the investment case evolved.</p></div>
+                        <div class="flex flex-wrap items-center gap-2 max-w-full"><span id="journal-count" class="text-[10px] uppercase tracking-wider font-black text-gray-400 bg-gray-50 border border-gray-100 rounded-full px-3 py-1">Loading on scroll…</span><button id="decisions-retry-btn" type="button" hidden onclick="retryInvestmentDecisions()" class="text-xs font-black text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1 hover:bg-blue-100 transition">Retry decisions</button></div>
                     </div>
                     <div class="space-y-3" id="journal-list"></div>
                     <button type="button" id="journal-list-toggle" class="expand-list" aria-controls="journal-list" aria-expanded="false" hidden></button>
@@ -695,7 +695,10 @@
     const PORTFOLIO_SLUG = 'fundamental';
     const PORTFOLIO_CACHE_KEY = `sethiPortfolio:core:v1:${PORTFOLIO_SLUG}`;
     const PORTFOLIO_CACHE_TTL = 5 * 60 * 1000;
+    const REQUEST_TIMEOUT_MS = 15000;
     let portfolioData = { dates: [], portfolio: [], sp500: [], nasdaq: [], vwrl: [] };
+    let corePayload = null;
+    let performancePayload = null;
     let attributionData = { periods: {} };
     let exposureData = null;
     let fxAnalyticsData = null;
@@ -703,11 +706,37 @@
     let rebalanceSimulationData = null;
     let portfolioSnapshot = null;
     let portfolioRefreshing = false;
+    let coreLoaded = false;
+    let perfLoaded = false;
+    let coreFailed = false;
+    let perfFailed = false;
+    let coreSavedAt = null;
+    let perfSavedAt = null;
+    let coreRequest = null;
+    let perfRequest = null;
+    let coreAttempted = false;
+    let perfAttempted = false;
+    let initialLoadSettled = false;
+    let resolveInitialLoad;
+    const initialLoadPromise = new Promise(resolve => { resolveInitialLoad = resolve; });
+    let exposureRequest = null;
+    let exposureState = 'idle';
+    let riskRequest = null;
+    let riskState = 'idle';
+    let fxRequest = null;
+    let fxState = 'idle';
+    let attributionState = 'idle';
     let journalEntries = [];
+    let journalLoaded = false;
+    let transactionsLoaded = false;
+    let transactionsList = [];
+    let decisionsRequest = null;
     let attributionLoaded = false;
     let attributionRequest = null;
     let decisionsLoaded = false;
     let decisionsLoading = false;
+    let decisionsObserver = null;
+    let rebalanceInitialisedFor = null;
     const portfolioLabLoading = new Set();
     let currentRange = 'SI';
     let currentBenchmark = 'sp500';
@@ -721,11 +750,104 @@
         vwrl:{color:'#d62728', name:'VWRL', dash:'dashdot', width:2}
     };
 
-    const fmtGBP = value => new Intl.NumberFormat('en-GB', {style:'currency', currency:'GBP', maximumFractionDigits:0}).format(value || 0);
-    const fmtMoney = (value, currency='GBP') => new Intl.NumberFormat('en-GB', {style:'currency', currency, minimumFractionDigits:2, maximumFractionDigits:2}).format(value || 0);
-    const fmtPct = value => `${value >= 0 ? '+' : ''}${Number(value || 0).toFixed(2)}%`;
-    const fmtPp = value => `${value >= 0 ? '+' : ''}${Number(value || 0).toFixed(2)}pp`;
-    const prettyDate = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+    const isFiniteNumber = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+    const fmtGBP = value => isFiniteNumber(value)
+        ? new Intl.NumberFormat('en-GB', {style:'currency', currency:'GBP', maximumFractionDigits:0}).format(Number(value))
+        : '—';
+    const fmtMoney = (value, currency='GBP') => isFiniteNumber(value)
+        ? new Intl.NumberFormat('en-GB', {style:'currency', currency:currency || 'GBP', minimumFractionDigits:2, maximumFractionDigits:2}).format(Number(value))
+        : '—';
+    const fmtPct = value => {
+        if (!isFiniteNumber(value)) return '—';
+        const num = Number(value);
+        return `${num >= 0 ? '+' : ''}${num.toFixed(2)}%`;
+    };
+    const fmtPp = value => {
+        if (!isFiniteNumber(value)) return '—';
+        const num = Number(value);
+        return `${num >= 0 ? '+' : ''}${num.toFixed(2)}pp`;
+    };
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[ch]));
+    const prettyDate = value => {
+        if (!value) return '—';
+        const dt = new Date(`${value}T00:00:00`);
+        return Number.isFinite(dt.getTime())
+            ? dt.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'})
+            : '—';
+    };
+    const formatUkTimestamp = ms => {
+        if (!Number.isFinite(ms)) return null;
+        return new Date(ms).toLocaleString('en-GB', {
+            dateStyle:'medium', timeStyle:'short', timeZone:'Europe/London'
+        });
+    };
+    const formatUkTime = ms => {
+        if (!Number.isFinite(ms)) return null;
+        return new Date(ms).toLocaleTimeString('en-GB', {
+            hour:'2-digit', minute:'2-digit', timeZone:'Europe/London'
+        });
+    };
+    const formatPricingTimestamp = value => {
+        if (!value) return null;
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed) ? new Date(parsed).toLocaleString('en-GB') : null;
+    };
+    function setCardLoading(ids, loading) {
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('loading-card', Boolean(loading));
+            if (loading) el.setAttribute('aria-busy', 'true');
+            else el.removeAttribute('aria-busy');
+        });
+    }
+    function setRetryButton(id, visible, label) {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.hidden = !visible;
+        btn.disabled = false;
+        if (label) btn.textContent = label;
+    }
+    function renderPlotlyChart(elementId, traces, layout, config, fallbackText = 'Chart unavailable.') {
+        const node = document.getElementById(elementId);
+        if (!node) return false;
+        if (typeof Plotly === 'undefined' || typeof Plotly.react !== 'function') {
+            node.innerHTML = `<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">${escapeHtml(fallbackText)}</div>`;
+            return false;
+        }
+        try {
+            Plotly.react(elementId, traces, layout, config);
+            return true;
+        } catch (err) {
+            console.warn(`Chart render skipped for ${elementId}:`, err);
+            node.innerHTML = `<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">${escapeHtml(fallbackText)}</div>`;
+            return false;
+        }
+    }
+    async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const upstream = options.signal;
+        if (upstream) {
+            if (upstream.aborted) controller.abort();
+            else upstream.addEventListener('abort', () => controller.abort(), { once: true });
+        }
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    async function readApiErrorDetail(response, fallback) {
+        let detail = fallback;
+        try {
+            const body = await response.json();
+            if (body?.detail) detail = String(body.detail);
+        } catch (_) {}
+        return detail;
+    }
 
     function rangeStartIndex(range) {
         if (!portfolioData.dates.length || range === 'SI') return 0;
@@ -795,23 +917,28 @@
     }
 
     function renderPortfolioBrief() {
-        if (!portfolioSnapshot) return;
         const {dates, portfolio, sp500, baseCurrency} = portfolioData;
-        const start = rangeStartIndex('1M');
-        const startDate = dates[start];
-        const endDate = dates.at(-1);
         const dateEl = document.getElementById('portfolio-brief-date');
         const benchmarkEl = document.getElementById('portfolio-brief-benchmark');
         const driversEl = document.getElementById('portfolio-brief-drivers');
+
+        if (!dates.length) {
+            if (perfFailed && dateEl) dateEl.textContent = 'Unavailable';
+            if (perfFailed && benchmarkEl) benchmarkEl.textContent = 'Performance temporarily unavailable.';
+            return;
+        }
+        const start = rangeStartIndex('1M');
+        const startDate = dates[start];
+        const endDate = dates.at(-1);
 
         dateEl.textContent = startDate && startDate !== endDate
             ? `${prettyDate(startDate)} to ${prettyDate(endDate)}`
             : endDate ? `As of ${prettyDate(endDate)}` : 'Latest month';
         benchmarkEl.textContent = portfolio.length === dates.length && sp500.length === dates.length
-            ? describeBenchmarkGap(portfolio.slice(start), sp500.slice(start), baseCurrency)
+            ? describeBenchmarkGap(portfolio.slice(start), sp500.slice(start), baseCurrency || 'GBP')
             : 'Benchmark breakdown unavailable for these dates.';
 
-        if (attributionLoaded) {
+        if (attributionLoaded && driversEl) {
             const period = attributionData?.periods?.['1M'];
             driversEl.textContent = period && startDate && startDate !== endDate
                 && period.start_date === startDate && period.end_date === endDate
@@ -824,10 +951,15 @@
         const keys = ['portfolio', 'sp500', 'nasdaq', 'vwrl'];
         keys.forEach(key => {
             const series = portfolioData[key] || [];
-            const window = series.slice(start).filter(v => Number.isFinite(Number(v)));
+            const window = series.slice(start).filter(v => isFiniteNumber(v)).map(Number);
             const el = document.getElementById(`period-return-${key}`);
-            if (!el || window.length < 2 || Number(window[0]) === 0) { if (el) el.textContent = '—'; return; }
-            const change = (Number(window.at(-1)) / Number(window[0]) - 1) * 100;
+            if (!el) return;
+            if (window.length < 2 || window[0] === 0) {
+                el.textContent = '—';
+                el.className = 'text-sm font-black mt-0.5 text-gray-900';
+                return;
+            }
+            const change = (window.at(-1) / window[0] - 1) * 100;
             el.textContent = fmtPct(change);
             el.className = `text-sm font-black mt-0.5 ${change >= 0 ? 'text-emerald-600' : 'text-red-600'}`;
         });
@@ -850,11 +982,11 @@
             line:{color:seriesMeta[k].color, width:seriesMeta[k].width, dash:seriesMeta[k].dash},
             hovertemplate:'%{x}<br>%{y:.2f}<extra>'+seriesMeta[k].name+'</extra>'
         }));
-        Plotly.react('performance-chart', traces, {
+        renderPlotlyChart('performance-chart', traces, {
             margin:{t:15,r:25,l:50,b:45}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
             showlegend:false, xaxis:{showgrid:false}, yaxis:{title:'Rebased value',gridcolor:'#f3f4f6'},
             hovermode:'x unified'
-        }, {displayModeBar:false,responsive:true});
+        }, {displayModeBar:false,responsive:true}, 'Performance chart unavailable.');
     }
 
     function toggleSeriesMenu() { document.getElementById('series-menu').classList.toggle('hidden'); }
@@ -1403,7 +1535,10 @@
     });
 
     function readSharedWatchlist() {
-        return window.SethiWayMembers?.readWatchlist() || [];
+        const members = window.SethiWayMembers;
+        // Avoid showing guest localStorage tickers while a stored member session is still resolving.
+        if (members?.hasStoredSession?.() && !members.session) return [];
+        return members?.readWatchlist() || [];
     }
 
     function renderPortfolioWatchlist() {
@@ -1412,10 +1547,12 @@
         if (!ribbon || !container) return;
         const watchlist = readSharedWatchlist();
         ribbon.classList.toggle('hidden', watchlist.length === 0);
-        container.innerHTML = watchlist.map(t => `<a href="sethistock.html?ticker=${encodeURIComponent(t)}&source=portfolio-watchlist" class="px-2.5 py-1 rounded-full bg-white border border-blue-100 text-[11px] font-black text-blue-700 hover:border-blue-300 hover:bg-blue-50 transition">${t}</a>`).join('');
+        container.innerHTML = watchlist.map(t => `<a href="sethistock.html?ticker=${encodeURIComponent(t)}&source=portfolio-watchlist" class="px-2.5 py-1 rounded-full bg-white border border-blue-100 text-[11px] font-black text-blue-700 hover:border-blue-300 hover:bg-blue-50 transition">${escapeHtml(t)}</a>`).join('');
     }
 
-    window.addEventListener('storage', event => { if (event.key === 'sethiWatchlist') renderPortfolioWatchlist(); });
+    window.addEventListener('storage', event => {
+        if (event.key === 'sethiWatchlist' || event.key === 'sethiway-member-session') renderPortfolioWatchlist();
+    });
     window.addEventListener('sethiway:member-change', renderPortfolioWatchlist);
     document.addEventListener('DOMContentLoaded', renderPortfolioWatchlist);
 
@@ -1441,40 +1578,61 @@
     holdingSearch.addEventListener('input', filterHoldings);
 
     function renderHoldings(snapshot) {
-        const holdings = snapshot.holdings || [];
-        const chartLabels = holdings.map(h => h.symbol);
-        const chartValues = holdings.map(h => h.weight_pct);
-        if ((snapshot.cash_weight_pct || 0) > 0.01) { chartLabels.push('Cash'); chartValues.push(snapshot.cash_weight_pct); }
-        Plotly.react('weights-chart', [{labels:chartLabels,values:chartValues,type:'pie',hole:.62,textinfo:'label+percent',textposition:'auto',automargin:true,domain:{x:[0.03,0.88],y:[0.03,0.97]},hovertemplate:'%{label}: %{value:.2f}%<extra></extra>'}], {
-            margin:{t:12,r:44,l:18,b:12}, paper_bgcolor:'rgba(0,0,0,0)', showlegend:false,
-            uniformtext:{minsize:10,mode:'show'}
-        }, {displayModeBar:false,responsive:true});
-
+        const holdings = Array.isArray(snapshot?.holdings) ? snapshot.holdings : [];
+        const baseCurrency = snapshot?.base_currency || 'GBP';
         const largest = holdings[0];
-        document.getElementById('largest-position').textContent = largest ? `${largest.symbol} · ${largest.weight_pct.toFixed(2)}%` : 'Cash';
+        document.getElementById('largest-position').textContent = largest
+            ? `${largest.symbol || '—'}${isFiniteNumber(largest.weight_pct) ? ` · ${Number(largest.weight_pct).toFixed(2)}%` : ''}`
+            : (isFiniteNumber(snapshot?.cash_weight_pct) && Number(snapshot.cash_weight_pct) > 0 ? 'Cash' : '—');
         document.getElementById('holdings-count').textContent = `${holdings.length} position${holdings.length === 1 ? '' : 's'}`;
-        document.getElementById('holdings-table').innerHTML = holdings.length ? holdings.map(h => `
+        document.getElementById('holdings-table').innerHTML = holdings.length ? holdings.map(h => {
+            const sym = escapeHtml(h.symbol || '—');
+            const name = escapeHtml(h.name || h.symbol || '—');
+            const qty = isFiniteNumber(h.quantity) ? Number(h.quantity).toLocaleString('en-GB') : '—';
+            const wt = isFiniteNumber(h.weight_pct) ? `${Number(h.weight_pct).toFixed(2)}%` : '—';
+            const retClass = isFiniteNumber(h.unrealised_return_pct)
+                ? (Number(h.unrealised_return_pct) >= 0 ? 'text-emerald-600' : 'text-red-600')
+                : 'text-gray-500';
+            const pnlClass = isFiniteNumber(h.unrealised_pnl)
+                ? (Number(h.unrealised_pnl) >= 0 ? 'text-emerald-600' : 'text-red-600')
+                : 'text-gray-500';
+            return `
             <tr class="border-t border-gray-100 hover:bg-gray-50/60 transition">
-                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(h.symbol)}&source=portfolio" class="group inline-block" title="Analyse ${h.symbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${h.name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-xs font-medium text-gray-500 group-hover:text-blue-600 transition">${h.symbol} · ${h.quantity.toLocaleString('en-GB')} units</div></a></td>
-                <td class="px-4 py-4 text-right font-black">${h.weight_pct.toFixed(2)}%</td>
+                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(h.symbol || '')}&source=portfolio" class="group inline-block" title="Analyse ${sym} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-xs font-medium text-gray-500 group-hover:text-blue-600 transition">${sym} · ${qty} units</div></a></td>
+                <td class="px-4 py-4 text-right font-black">${wt}</td>
                 <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.average_cost, h.currency)}</td>
                 <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.current_price, h.currency)}</td>
-                <td class="px-4 py-4 text-right font-black ${h.unrealised_return_pct>=0?'text-emerald-600':'text-red-600'}">${fmtPct(h.unrealised_return_pct)}</td>
-                <td class="px-5 py-4 text-right font-black ${h.unrealised_pnl>=0?'text-emerald-600':'text-red-600'}">${fmtMoney(h.unrealised_pnl, snapshot.base_currency)}</td>
-            </tr>`).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
+                <td class="px-4 py-4 text-right font-black ${retClass}">${fmtPct(h.unrealised_return_pct)}</td>
+                <td class="px-5 py-4 text-right font-black ${pnlClass}">${fmtMoney(h.unrealised_pnl, baseCurrency)}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
         holdingSearch.hidden = !holdings.length;
         const rows = document.getElementById('holdings-table').rows;
         holdings.forEach((holding, i) => {
-            rows[i].dataset.holding = ((holding.symbol || '') + ' ' + (holding.name || '')).toLowerCase();
+            if (rows[i]) rows[i].dataset.holding = ((holding.symbol || '') + ' ' + (holding.name || '')).toLowerCase();
         });
         if (!holdings.length) holdingSearch.value = '';
         filterHoldings();
+
+        const chartLabels = holdings.filter(h => isFiniteNumber(h.weight_pct)).map(h => h.symbol);
+        const chartValues = holdings.filter(h => isFiniteNumber(h.weight_pct)).map(h => Number(h.weight_pct));
+        if (isFiniteNumber(snapshot?.cash_weight_pct) && Number(snapshot.cash_weight_pct) > 0.01) {
+            chartLabels.push('Cash');
+            chartValues.push(Number(snapshot.cash_weight_pct));
+        }
+        if (!chartValues.length) {
+            document.getElementById('weights-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Allocation chart unavailable.</div>';
+            return;
+        }
+        renderPlotlyChart('weights-chart', [{labels:chartLabels,values:chartValues,type:'pie',hole:.62,textinfo:'label+percent',textposition:'auto',automargin:true,domain:{x:[0.03,0.88],y:[0.03,0.97]},hovertemplate:'%{label}: %{value:.2f}%<extra></extra>'}], {
+            margin:{t:12,r:44,l:18,b:12}, paper_bgcolor:'rgba(0,0,0,0)', showlegend:false,
+            uniformtext:{minsize:10,mode:'show'}
+        }, {displayModeBar:false,responsive:true}, 'Allocation chart unavailable.');
     }
 
 
     function exposurePercent(value, digits=1) {
-        const number = Number(value);
-        return Number.isFinite(number) ? `${number.toFixed(digits)}%` : '—';
+        return isFiniteNumber(value) ? `${Number(value).toFixed(digits)}%` : '—';
     }
 
     function exposureDisplayLabel(label) {
@@ -1484,17 +1642,17 @@
 
     function renderExposureBars(elementId, rows, color, basisLabel) {
         const chart = document.getElementById(elementId);
-        const data = Array.isArray(rows) ? rows.filter(row => Number(row.weight_pct) > 0.005) : [];
+        const data = Array.isArray(rows) ? rows.filter(row => isFiniteNumber(row.weight_pct) && Number(row.weight_pct) > 0.005) : [];
         if (!data.length) {
             chart.innerHTML = '<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">Exposure classification is unavailable.</div>';
             return;
         }
         const shown = data.slice(0, 12);
         const labels = shown.map(row => exposureDisplayLabel(row.label));
-        const values = shown.map(row => Number(row.weight_pct || 0));
+        const values = shown.map(row => Number(row.weight_pct));
         const dynamicHeight = Math.max(250, Math.min(390, 115 + shown.length * 27));
         chart.style.height = `${dynamicHeight}px`;
-        Plotly.react(elementId, [{
+        renderPlotlyChart(elementId, [{
             x:values,
             y:labels,
             type:'bar',
@@ -1512,7 +1670,7 @@
             showlegend:false,
             xaxis:{title:'Share (%)',gridcolor:'#f3f4f6',rangemode:'tozero'},
             yaxis:{automargin:true,autorange:'reversed',tickfont:{size:10}},
-        }, {displayModeBar:false,responsive:true});
+        }, {displayModeBar:false,responsive:true}, 'Exposure chart unavailable.');
     }
 
     function renderExposureMap(data) {
@@ -1523,7 +1681,8 @@
         const largest = data?.largest || {};
         const failures = Array.isArray(coverage.metadata_failures) ? coverage.metadata_failures : [];
 
-        document.getElementById('exposure-status').textContent = `${portfolio.holding_count || 0} invested holdings · ${exposurePercent(coverage.sector_lookthrough_pct)} sector coverage · ${exposurePercent(coverage.geography_lookthrough_pct)} geography coverage${failures.length ? ` · metadata fallback: ${failures.join(', ')}` : ''}`;
+        const holdingLabel = isFiniteNumber(portfolio.holding_count) ? `${Number(portfolio.holding_count)} invested holdings` : 'Invested holdings unavailable';
+        document.getElementById('exposure-status').textContent = `${holdingLabel} · ${exposurePercent(coverage.sector_lookthrough_pct)} sector coverage · ${exposurePercent(coverage.geography_lookthrough_pct)} geography coverage${failures.length ? ` · metadata fallback: ${failures.join(', ')}` : ''}`;
 
         const sector = largest.sector;
         document.getElementById('exposure-largest-sector').textContent = sector?.label || '—';
@@ -1535,7 +1694,9 @@
 
         const securityRows = Array.isArray(exposures.security_type) ? exposures.security_type : [];
         const fundRow = securityRows.find(row => String(row.label) === 'ETF / Fund');
-        document.getElementById('exposure-fund-share').textContent = fundRow ? exposurePercent(fundRow.weight_pct) : '0.0%';
+        document.getElementById('exposure-fund-share').textContent = securityRows.length
+            ? (fundRow ? exposurePercent(fundRow.weight_pct) : '0.0%')
+            : '—';
         document.getElementById('exposure-sector-coverage').textContent = exposurePercent(coverage.sector_lookthrough_pct);
         document.getElementById('exposure-geography-coverage').textContent = exposurePercent(coverage.geography_lookthrough_pct);
 
@@ -1543,26 +1704,50 @@
         renderExposureBars('exposure-currency-chart', exposures.currency, '#7c3aed', 'Total NAV');
         renderExposureBars('exposure-geography-chart', exposures.geography, '#f59e0b', 'Invested capital');
 
-        document.getElementById('exposure-method').innerHTML = `<strong>Method:</strong> ${data.methodology || 'Live security classification with fund sector look-through where available.'} Sector coverage: ${exposurePercent(coverage.sector_lookthrough_pct)}; geography coverage: ${exposurePercent(coverage.geography_lookthrough_pct)}.${failures.length ? ` Metadata fallback used for ${failures.join(', ')}.` : ''}`;
+        document.getElementById('exposure-method').innerHTML = `<strong>Method:</strong> ${escapeHtml(data.methodology || 'Live security classification with fund sector look-through where available.')} Sector coverage: ${exposurePercent(coverage.sector_lookthrough_pct)}; geography coverage: ${exposurePercent(coverage.geography_lookthrough_pct)}.${failures.length ? ` Metadata fallback used for ${escapeHtml(failures.join(', '))}.` : ''}`;
     }
 
-    async function loadExposureMap() {
-        try {
-            const response = await fetch(`${API_BASE}/${PORTFOLIO_SLUG}/exposures`);
-            if (!response.ok) {
-                let detail = `Exposure request failed (${response.status})`;
-                try { const body = await response.json(); detail = body.detail || detail; } catch (_) {}
-                throw new Error(detail);
+    function loadExposureMap({ force = false } = {}) {
+        if (exposureState === 'loaded' && !force) return Promise.resolve(exposureData);
+        if (exposureRequest) return exposureRequest;
+        if (exposureState === 'error' && !force) return Promise.resolve(null);
+        exposureState = 'loading';
+        setRetryButton('exposure-retry-btn', false, 'Retry exposures');
+        setCardLoading(['exposure-map-card'], true);
+        document.getElementById('exposure-status').textContent = force
+            ? 'Retrying live exposure classification…'
+            : 'Classifying live holdings and fund look-through…';
+        document.getElementById('exposure-method').innerHTML = '<strong>Method:</strong> waiting for live exposure classification.';
+        exposureRequest = (async () => {
+            try {
+                const response = await fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/exposures`);
+                if (!response.ok) {
+                    throw new Error(await readApiErrorDetail(response, `Exposure request failed (${response.status})`));
+                }
+                const payload = await response.json();
+                renderExposureMap(payload);
+                exposureState = 'loaded';
+                return payload;
+            } catch (error) {
+                exposureState = 'error';
+                console.error('SethiPortfolio exposure map failed:', error);
+                document.getElementById('exposure-status').textContent = 'Live exposure classification is temporarily unavailable; the rest of SethiPortfolio is unaffected.';
+                ['exposure-sector-chart','exposure-currency-chart','exposure-geography-chart'].forEach(id => {
+                    document.getElementById(id).innerHTML = '<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">Unable to load the live exposure map.</div>';
+                });
+                document.getElementById('exposure-method').innerHTML = `<strong>Exposure API:</strong> ${escapeHtml(error.name === 'AbortError' ? 'request timed out' : (error.message || 'temporarily unavailable'))}`;
+                setRetryButton('exposure-retry-btn', true, 'Retry exposures');
+                return null;
+            } finally {
+                exposureRequest = null;
+                setCardLoading(['exposure-map-card'], false);
             }
-            renderExposureMap(await response.json());
-        } catch (error) {
-            console.error('SethiPortfolio exposure map failed:', error);
-            document.getElementById('exposure-status').textContent = 'Live exposure classification is temporarily unavailable; the rest of SethiPortfolio is unaffected.';
-            ['exposure-sector-chart','exposure-currency-chart','exposure-geography-chart'].forEach(id => {
-                document.getElementById(id).innerHTML = '<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">Unable to load the live exposure map.</div>';
-            });
-            document.getElementById('exposure-method').innerHTML = `<strong>Exposure API:</strong> ${error.message || 'temporarily unavailable'}`;
-        }
+        })();
+        return exposureRequest;
+    }
+
+    function retryExposureMap() {
+        return loadExposureMap({ force: true });
     }
 
 
@@ -1592,47 +1777,82 @@
         if (content) panel.appendChild(content);
     }
 
-    async function loadAttributionOnDemand() {
-        if (attributionLoaded) return;
-        if (!attributionRequest) {
-            document.getElementById('portfolio-brief-drivers').textContent = 'Loading attribution…';
-            attributionRequest = fetch(`${API_BASE}/${PORTFOLIO_SLUG}/attribution`).then(async response => {
+    function loadAttributionOnDemand({ force = false } = {}) {
+        if (attributionLoaded && !force) return Promise.resolve(attributionData);
+        if (attributionRequest) return attributionRequest;
+        if (attributionState === 'error' && !force) return Promise.resolve(null);
+        attributionState = 'loading';
+        setRetryButton('attribution-retry-btn', false, 'Retry attribution');
+        document.getElementById('portfolio-brief-drivers').textContent = force ? 'Retrying attribution…' : 'Loading attribution…';
+        const reconciliation = document.getElementById('attribution-reconciliation');
+        if (reconciliation) {
+            reconciliation.textContent = force ? 'Retrying transaction-aware attribution…' : 'Loading transaction-aware attribution…';
+        }
+        attributionRequest = (async () => {
+            try {
+                const response = await fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/attribution`);
                 if (!response.ok) {
-                    let detail = `Attribution request failed (${response.status})`;
-                    try { const body = await response.json(); detail = body.detail || detail; } catch (_) {}
-                    throw new Error(detail);
+                    throw new Error(await readApiErrorDetail(response, `Attribution request failed (${response.status})`));
                 }
                 attributionData = await response.json() || { periods: {} };
                 attributionLoaded = true;
+                attributionState = 'loaded';
                 renderPortfolioBrief();
-            }).finally(() => { attributionRequest = null; });
-        }
-        await attributionRequest;
+                if (portfolioData.dates.length) renderAttribution();
+                return attributionData;
+            } catch (error) {
+                attributionState = 'error';
+                console.error('SethiPortfolio attribution lazy load failed:', error);
+                document.getElementById('portfolio-brief-drivers').textContent = 'Attribution temporarily unavailable.';
+                if (reconciliation) {
+                    reconciliation.textContent = `Attribution API: ${error.name === 'AbortError' ? 'request timed out' : (error.message || 'temporarily unavailable')}`;
+                }
+                setRetryButton('attribution-retry-btn', true, 'Retry attribution');
+                return null;
+            } finally {
+                attributionRequest = null;
+            }
+        })();
+        return attributionRequest;
     }
 
-    async function ensurePortfolioLabData(tab) {
-        if (!portfolioLabMap[tab] || portfolioLabLoading.has(tab)) return;
+    function retryAttribution() {
+        return loadAttributionOnDemand({ force: true });
+    }
+
+    async function ensurePortfolioLabData(tab, { deferUntilInitialCore = false } = {}) {
+        if (!portfolioLabMap[tab]) return;
+        if (deferUntilInitialCore && !initialLoadSettled) {
+            await initialLoadPromise;
+            if (currentPortfolioLabTab !== tab) return;
+        }
+        if (portfolioLabLoading.has(tab)) return;
         portfolioLabLoading.add(tab);
         try {
             if (tab === 'performance') {
                 await ensurePerformanceDiagnosticData(currentPerformanceDiagnostic);
             } else if (tab === 'risk') {
                 await Promise.all([
-                    exposureData ? Promise.resolve() : loadExposureMap(),
-                    riskAnalyticsData ? Promise.resolve() : loadRiskAnalytics()
+                    loadExposureMap(),
+                    loadRiskAnalytics()
                 ]);
             } else if (tab === 'fx') {
-                if (!fxAnalyticsData) await loadFxAnalytics();
-                else renderFxHistory();
+                if (fxState === 'loaded' && fxAnalyticsData) renderFxHistory();
+                else await loadFxAnalytics();
             } else if (tab === 'whatif') {
-                if (portfolioSnapshot && !portfolioRefreshing) initRebalanceEditor(portfolioSnapshot);
-                else document.getElementById('rebalance-status').textContent = 'Loading the current portfolio before the simulator can be initialised…';
+                if (portfolioSnapshot && !coreRequest) {
+                    if (rebalanceInitialisedFor !== portfolioSnapshot) initRebalanceEditor(portfolioSnapshot);
+                } else {
+                    document.getElementById('rebalance-status').textContent = coreFailed
+                        ? 'Portfolio holdings are temporarily unavailable; retry above before running a simulation.'
+                        : 'Loading the current portfolio before the simulator can be initialised…';
+                }
             }
         } finally {
             portfolioLabLoading.delete(tab);
             setTimeout(() => {
                 document.querySelectorAll(`#lab-panel-${tab} .js-plotly-plot`).forEach(plot => {
-                    try { Plotly.Plots.resize(plot); } catch (_) {}
+                    try { if (typeof Plotly !== 'undefined' && Plotly.Plots?.resize) Plotly.Plots.resize(plot); } catch (_) {}
                 });
                 window.dispatchEvent(new Event('resize'));
             }, 60);
@@ -1703,15 +1923,8 @@
     async function ensurePerformanceDiagnosticData(view) {
         if (!performanceDiagnosticMap[view]) view = 'attribution';
         if (view === 'attribution') {
-            try {
-                await loadAttributionOnDemand();
-                if (portfolioData.dates.length && attributionLoaded) renderAttribution();
-            } catch (error) {
-                console.error('SethiPortfolio attribution lazy load failed:', error);
-                document.getElementById('portfolio-brief-drivers').textContent = 'Attribution temporarily unavailable.';
-                const reconciliation = document.getElementById('attribution-reconciliation');
-                if (reconciliation) reconciliation.textContent = `Attribution API: ${error.message || 'temporarily unavailable'}`;
-            }
+            await loadAttributionOnDemand();
+            if (portfolioData.dates.length && attributionLoaded) renderAttribution();
         } else if (!portfolioData.dates.length) {
             return;
         } else if (view === 'benchmark') {
@@ -1723,7 +1936,7 @@
         }
     }
 
-    function setPerformanceDiagnostic(view, updateHash=false) {
+    function setPerformanceDiagnostic(view, updateHash=false, deferUntilInitialCore=false) {
         if (!performanceDiagnosticMap[view]) view = 'attribution';
         currentPerformanceDiagnostic = view;
         document.querySelectorAll('[data-performance-diagnostic-panel]').forEach(panel => {
@@ -1735,10 +1948,17 @@
         const question = document.getElementById('performance-diagnostic-question');
         if (question) question.textContent = performanceDiagnosticQuestions[view];
         if (updateHash) history.replaceState(null, '', `#${performanceDiagnosticMap[view]}`);
-        ensurePerformanceDiagnosticData(view).finally(() => {
+        const runLoad = async () => {
+            if (deferUntilInitialCore && !initialLoadSettled) {
+                await initialLoadPromise;
+                if (currentPortfolioLabTab !== 'performance' || currentPerformanceDiagnostic !== view) return;
+            }
+            await ensurePerformanceDiagnosticData(view);
+        };
+        runLoad().finally(() => {
             setTimeout(() => {
                 document.querySelectorAll(`[data-performance-diagnostic-panel="${view}"] .js-plotly-plot`).forEach(plot => {
-                    try { Plotly.Plots.resize(plot); } catch (_) {}
+                    try { if (typeof Plotly !== 'undefined' && Plotly.Plots?.resize) Plotly.Plots.resize(plot); } catch (_) {}
                 });
                 window.dispatchEvent(new Event('resize'));
             }, 50);
@@ -1755,7 +1975,7 @@
         applyPortfolioLabHash(false);
     }
 
-    function setPortfolioLabTab(tab, updateHash=true, scrollToLab=false) {
+    function setPortfolioLabTab(tab, updateHash=true, scrollToLab=false, deferUntilInitialCore=false) {
         if (!portfolioLabMap[tab]) return;
         currentPortfolioLabTab = tab;
         document.querySelectorAll('[data-lab-panel]').forEach(panel => {
@@ -1770,8 +1990,8 @@
         if (context) context.textContent = portfolioLabCopy[tab];
         if (updateHash) history.replaceState(null, '', `#lab-${tab}`);
         if (scrollToLab) document.getElementById('portfolio-lab')?.scrollIntoView({behavior:'smooth', block:'start'});
-        if (tab === 'performance') setPerformanceDiagnostic(currentPerformanceDiagnostic, false);
-        else ensurePortfolioLabData(tab);
+        if (tab === 'performance') setPerformanceDiagnostic(currentPerformanceDiagnostic, false, deferUntilInitialCore);
+        else ensurePortfolioLabData(tab, { deferUntilInitialCore });
     }
 
     function labTabForHash(hash) {
@@ -1798,7 +2018,7 @@
             const diagnostic = Object.entries(performanceDiagnosticMap).find(([, sectionId]) => sectionId === rawId)?.[0];
             if (diagnostic) currentPerformanceDiagnostic = diagnostic;
         }
-        setPortfolioLabTab(tab, false, false);
+        setPortfolioLabTab(tab, false, false, !animate);
         const rawTarget = document.getElementById(rawId);
         const target = rawId.startsWith('lab-')
             ? document.getElementById('portfolio-lab')
@@ -1806,17 +2026,22 @@
         setTimeout(() => target?.scrollIntoView({behavior: animate ? 'smooth' : 'auto', block:'start'}), 30);
     }
 
-    window.addEventListener('hashchange', () => applyPortfolioLabHash(true));
+    window.addEventListener('hashchange', () => {
+        applyPortfolioLabHash(true);
+        if (['#decisions', '#journal', '#changes'].includes(window.location.hash)) {
+            loadInvestmentDecisions();
+        }
+    });
 
     function fxMoney(value) {
+        if (!isFiniteNumber(value)) return '—';
         const number = Number(value);
-        if (!Number.isFinite(number)) return '—';
         return `${number >= 0 ? '+' : '-'}${fmtGBP(Math.abs(number))}`;
     }
 
     function fxSignedPct(value, digits=2) {
+        if (!isFiniteNumber(value)) return '—';
         const number = Number(value);
-        if (!Number.isFinite(number)) return '—';
         return `${number >= 0 ? '+' : ''}${number.toFixed(digits)}%`;
     }
 
@@ -1934,29 +2159,52 @@
         document.getElementById('fx-method').innerHTML = `<strong>Method:</strong> ${data.methodology || 'Weighted-average entry-FX decomposition of the current open book.'} Reconciliation residual: ${fmtGBP(Math.abs(Number(decomposition.reconciliation_error || 0)))}.`;
     }
 
-    async function loadFxAnalytics() {
-        try {
-            const response = await fetch(`${API_BASE}/${PORTFOLIO_SLUG}/fx-analytics`);
-            if (!response.ok) {
-                let detail = `FX analytics request failed (${response.status})`;
-                try { const body = await response.json(); detail = body.detail || detail; } catch (_) {}
-                throw new Error(detail);
+    function loadFxAnalytics({ force = false } = {}) {
+        if (fxState === 'loaded' && !force) return Promise.resolve(fxAnalyticsData);
+        if (fxRequest) return fxRequest;
+        if (fxState === 'error' && !force) return Promise.resolve(null);
+        fxState = 'loading';
+        setRetryButton('fx-retry-btn', false, 'Retry FX');
+        setCardLoading(['fx-analytics-card'], true);
+        document.getElementById('fx-status').textContent = force
+            ? 'Retrying open-book FX translation and sterling sensitivity…'
+            : 'Calculating open-book FX translation and sterling sensitivity…';
+        document.getElementById('fx-method').innerHTML = '<strong>Method:</strong> waiting for live FX decomposition.';
+        fxRequest = (async () => {
+            try {
+                const response = await fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/fx-analytics`);
+                if (!response.ok) {
+                    throw new Error(await readApiErrorDetail(response, `FX analytics request failed (${response.status})`));
+                }
+                const payload = await response.json();
+                renderFxAnalytics(payload);
+                fxState = 'loaded';
+                return payload;
+            } catch (error) {
+                fxState = 'error';
+                console.error('SethiPortfolio FX analytics failed:', error);
+                document.getElementById('fx-status').textContent = 'Live FX analytics are temporarily unavailable; the rest of SethiPortfolio is unaffected.';
+                ['fx-decomposition-chart','fx-scenario-chart','fx-history-chart'].forEach(id => {
+                    document.getElementById(id).innerHTML = '<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">Unable to load live FX analytics.</div>';
+                });
+                document.getElementById('fx-method').innerHTML = `<strong>FX API:</strong> ${escapeHtml(error.name === 'AbortError' ? 'request timed out' : (error.message || 'temporarily unavailable'))}`;
+                setRetryButton('fx-retry-btn', true, 'Retry FX');
+                return null;
+            } finally {
+                fxRequest = null;
+                setCardLoading(['fx-analytics-card'], false);
             }
-            renderFxAnalytics(await response.json());
-        } catch (error) {
-            console.error('SethiPortfolio FX analytics failed:', error);
-            document.getElementById('fx-status').textContent = 'Live FX analytics are temporarily unavailable; the rest of SethiPortfolio is unaffected.';
-            ['fx-decomposition-chart','fx-scenario-chart','fx-history-chart'].forEach(id => {
-                document.getElementById(id).innerHTML = '<div class="h-full flex items-center justify-center text-center px-5 text-sm text-gray-400">Unable to load live FX analytics.</div>';
-            });
-            document.getElementById('fx-method').innerHTML = `<strong>FX API:</strong> ${error.message || 'temporarily unavailable'}`;
-        }
+        })();
+        return fxRequest;
+    }
+
+    function retryFxAnalytics() {
+        return loadFxAnalytics({ force: true });
     }
 
 
     function riskPercent(value, digits=1) {
-        const number = Number(value);
-        return Number.isFinite(number) ? `${number.toFixed(digits)}%` : '—';
+        return isFiniteNumber(value) ? `${Number(value).toFixed(digits)}%` : '—';
     }
 
     function renderRiskAnalytics(data) {
@@ -1974,10 +2222,10 @@
             ? `${riskPercent(topRisk.contribution_pct)} of risk · ${riskPercent(topRisk.invested_weight_pct)} invested weight`
             : 'Euler VaR share vs invested weight';
         document.getElementById('risk-top5').textContent = riskPercent(concentration.top_5_invested_weight_pct);
-        document.getElementById('risk-effective').textContent = Number(concentration.effective_holdings || 0).toFixed(1);
+        document.getElementById('risk-effective').textContent = isFiniteNumber(concentration.effective_holdings) ? Number(concentration.effective_holdings).toFixed(1) : '—';
         document.getElementById('risk-effective-note').textContent = `${portfolio.holding_count || components.length} actual invested holdings`;
         document.getElementById('risk-diversification').textContent = riskPercent(attribution.diversification_pct);
-        document.getElementById('risk-avg-correlation').textContent = Number(concentration.weighted_average_correlation || 0).toFixed(2);
+        document.getElementById('risk-avg-correlation').textContent = isFiniteNumber(concentration.weighted_average_correlation) ? Number(concentration.weighted_average_correlation).toFixed(2) : '—';
 
         const contributionChart = document.getElementById('risk-contribution-chart');
         if (!components.length) {
@@ -1989,7 +2237,7 @@
             document.getElementById('risk-contribution-note').textContent = truncated
                 ? `Largest 15 risk contributors shown from ${components.length} holdings; all holdings remain included in the risk calculation.`
                 : 'Euler VaR contribution compared with each holding\'s share of invested capital.';
-            Plotly.react('risk-contribution-chart', [
+            renderPlotlyChart('risk-contribution-chart', [
                 {
                     x:shown.map(row => Number(row.contribution_pct || 0)),
                     y:shown.map(row => row.ticker),
@@ -2010,7 +2258,7 @@
                 legend:{orientation:'h',x:0,y:1.12,font:{size:10}},
                 xaxis:{title:'Share (%)',gridcolor:'#f3f4f6',zeroline:true,zerolinecolor:'#9ca3af'},
                 yaxis:{automargin:true,autorange:'reversed'},
-            }, {displayModeBar:false,responsive:true});
+            }, {displayModeBar:false,responsive:true}, 'Risk contribution chart unavailable.');
         }
 
         const allTickers = Array.isArray(data?.correlation?.tickers) ? data.correlation.tickers : [];
@@ -2030,7 +2278,7 @@
         } else {
             const z = matrixTickers.map(row => matrixTickers.map(col => Number(matrix?.[row]?.[col] ?? 0)));
             const showValues = matrixTickers.length <= 12;
-            Plotly.react('risk-correlation-chart', [{
+            renderPlotlyChart('risk-correlation-chart', [{
                 z, x:matrixTickers, y:matrixTickers, type:'heatmap', zmin:-1, zmax:1, zmid:0,
                 colorscale:[[0,'#2563eb'],[0.5,'#f8fafc'],[1,'#ef4444']],
                 colorbar:{title:'Corr',thickness:12,len:.8},
@@ -2041,12 +2289,12 @@
             }], {
                 margin:{t:18,r:35,l:72,b:70}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
                 xaxis:{tickangle:-45,side:'bottom',tickfont:{size:9}}, yaxis:{autorange:'reversed',tickfont:{size:9}},
-            }, {displayModeBar:false,responsive:true});
+            }, {displayModeBar:false,responsive:true}, 'Correlation matrix unavailable.');
         }
 
-        const effective = Number(concentration.effective_holdings || 0);
+        const effective = isFiniteNumber(concentration.effective_holdings) ? Number(concentration.effective_holdings).toFixed(1) : '—';
         const actual = Number(portfolio.holding_count || components.length || 0);
-        document.getElementById('risk-concentration-insight').textContent = `The largest five positions represent ${riskPercent(concentration.top_5_invested_weight_pct)} of invested capital. Inverse-HHI concentration is equivalent to about ${effective.toFixed(1)} equally weighted holdings versus ${actual} actual holdings.`;
+        document.getElementById('risk-concentration-insight').textContent = `The largest five positions represent ${riskPercent(concentration.top_5_invested_weight_pct)} of invested capital. Inverse-HHI concentration is equivalent to about ${effective} equally weighted holdings versus ${actual} actual holdings.`;
 
         const gap = concentration.largest_risk_weight_gap;
         if (gap) {
@@ -2060,28 +2308,52 @@
         const low = concentration.lowest_correlation_pair;
         const pairText = high ? `Highest pair: ${high.left}/${high.right} ${Number(high.correlation).toFixed(2)}.` : '';
         const lowText = low ? ` Lowest pair: ${low.left}/${low.right} ${Number(low.correlation).toFixed(2)}.` : '';
-        document.getElementById('risk-correlation-insight').textContent = `Capital-weighted average pairwise correlation is ${Number(concentration.weighted_average_correlation || 0).toFixed(2)}. ${pairText}${lowText}`.trim();
+        const avgCorrText = isFiniteNumber(concentration.weighted_average_correlation) ? Number(concentration.weighted_average_correlation).toFixed(2) : '—';
+        document.getElementById('risk-correlation-insight').textContent = `Capital-weighted average pairwise correlation is ${avgCorrText}. ${pairText}${lowText}`.trim();
 
-        document.getElementById('risk-method').innerHTML = `<strong>Method:</strong> ${data.methodology || 'Variance-covariance Euler VaR attribution.'} Parameters: ${(Number(params.confidence || 0.99) * 100).toFixed(0)}% confidence, ${params.horizon_days || 10}-day horizon, ${params.lookback || '2y'} lookback.`;
+        document.getElementById('risk-method').innerHTML = `<strong>Method:</strong> ${escapeHtml(data.methodology || 'Variance-covariance Euler VaR attribution.')} Parameters: ${(Number(params.confidence || 0.99) * 100).toFixed(0)}% confidence, ${params.horizon_days || 10}-day horizon, ${escapeHtml(params.lookback || '2y')} lookback.`;
     }
 
-    async function loadRiskAnalytics() {
-        try {
-            const response = await fetch(`${API_BASE}/${PORTFOLIO_SLUG}/risk-analytics`);
-            if (!response.ok) {
-                let detail = `Risk analytics request failed (${response.status})`;
-                try { const body = await response.json(); detail = body.detail || detail; } catch (_) {}
-                throw new Error(detail);
+    function loadRiskAnalytics({ force = false } = {}) {
+        if (riskState === 'loaded' && !force) return Promise.resolve(riskAnalyticsData);
+        if (riskRequest) return riskRequest;
+        if (riskState === 'error' && !force) return Promise.resolve(null);
+        riskState = 'loading';
+        setRetryButton('risk-retry-btn', false, 'Retry risk');
+        setCardLoading(['risk-analytics-card'], true);
+        document.getElementById('risk-status').textContent = force
+            ? 'Retrying live invested-book risk map…'
+            : 'Calculating the live invested-book risk map…';
+        document.getElementById('risk-method').innerHTML = '<strong>Method:</strong> waiting for live risk summary. Cash is excluded from invested-book risk calculations.';
+        riskRequest = (async () => {
+            try {
+                const response = await fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/risk-analytics`);
+                if (!response.ok) {
+                    throw new Error(await readApiErrorDetail(response, `Risk analytics request failed (${response.status})`));
+                }
+                const data = await response.json();
+                renderRiskAnalytics(data);
+                riskState = 'loaded';
+                return data;
+            } catch (error) {
+                riskState = 'error';
+                console.error('SethiPortfolio risk analytics failed:', error);
+                document.getElementById('risk-status').textContent = 'Live risk analytics are temporarily unavailable; the rest of SethiPortfolio is unaffected.';
+                document.getElementById('risk-contribution-chart').innerHTML = '<div class="h-full flex items-center justify-center text-center px-6 text-sm text-gray-400">Unable to calculate the live risk-contribution map.</div>';
+                document.getElementById('risk-correlation-chart').innerHTML = '<div class="h-full flex items-center justify-center text-center px-6 text-sm text-gray-400">Unable to calculate the live correlation matrix.</div>';
+                document.getElementById('risk-method').innerHTML = `<strong>Risk API:</strong> ${escapeHtml(error.name === 'AbortError' ? 'request timed out' : (error.message || 'temporarily unavailable'))}`;
+                setRetryButton('risk-retry-btn', true, 'Retry risk');
+                return null;
+            } finally {
+                riskRequest = null;
+                setCardLoading(['risk-analytics-card'], false);
             }
-            const data = await response.json();
-            renderRiskAnalytics(data);
-        } catch (error) {
-            console.error('SethiPortfolio risk analytics failed:', error);
-            document.getElementById('risk-status').textContent = 'Live risk analytics are temporarily unavailable; the rest of SethiPortfolio is unaffected.';
-            document.getElementById('risk-contribution-chart').innerHTML = '<div class="h-full flex items-center justify-center text-center px-6 text-sm text-gray-400">Unable to calculate the live risk-contribution map.</div>';
-            document.getElementById('risk-correlation-chart').innerHTML = '<div class="h-full flex items-center justify-center text-center px-6 text-sm text-gray-400">Unable to calculate the live correlation matrix.</div>';
-            document.getElementById('risk-method').innerHTML = `<strong>Risk API:</strong> ${error.message || 'temporarily unavailable'}`;
-        }
+        })();
+        return riskRequest;
+    }
+
+    function retryRiskAnalytics() {
+        return loadRiskAnalytics({ force: true });
     }
 
     function analyticsQuantile(values, q) {
@@ -2178,13 +2450,14 @@
 
 
     function rebalanceSigned(value, suffix='') {
+        if (!isFiniteNumber(value)) return '—';
         const number = Number(value);
-        if (!Number.isFinite(number)) return '—';
         return `${number >= 0 ? '+' : ''}${number.toFixed(2)}${suffix}`;
     }
 
     function initRebalanceEditor(snapshot) {
         portfolioSnapshot = snapshot;
+        rebalanceInitialisedFor = snapshot;
         const holdings = Array.isArray(snapshot?.holdings) ? snapshot.holdings : [];
         const list = document.getElementById('rebalance-weight-list');
         if (!holdings.length) {
@@ -2398,192 +2671,531 @@
     }
 
 
-    async function loadInvestmentDecisions() {
-        if (decisionsLoaded || decisionsLoading) return;
+    function loadInvestmentDecisions({ force = false } = {}) {
+        if (decisionsLoaded && !force) return Promise.resolve(true);
+        if (decisionsRequest) return decisionsRequest;
         decisionsLoading = true;
-        try {
-            const [journalRes, transactionsRes] = await Promise.all([
-                fetch(`${API_BASE}/${PORTFOLIO_SLUG}/journal?limit=100`),
-                fetch(`${API_BASE}/${PORTFOLIO_SLUG}/transactions`)
-            ]);
-            if (!journalRes.ok || !transactionsRes.ok) throw new Error('Investment Decisions data request failed.');
-            const [journalPayload, transactionPayload] = await Promise.all([journalRes.json(), transactionsRes.json()]);
-            renderJournal(journalPayload.journal);
-            renderTransactions(transactionPayload.transactions);
-            decisionsLoaded = true;
-        } catch (error) {
-            console.error('SethiPortfolio Investment Decisions lazy load failed:', error);
-            document.getElementById('journal-count').textContent = 'Notes unavailable';
-            document.getElementById('journal-list').innerHTML = '<div class="rounded-xl border border-dashed border-gray-200 p-7 text-sm text-gray-400 text-center">Unable to load investment notes right now.</div>';
-            document.getElementById('change-log').innerHTML = '<div class="p-6 text-sm text-gray-400 text-center">Unable to load portfolio changes right now.</div>';
-        } finally {
+        setRetryButton('decisions-retry-btn', false, 'Retry decisions');
+        const needJournal = !journalLoaded || force;
+        const needTx = !transactionsLoaded || force;
+        if (!needJournal && !needTx) {
             decisionsLoading = false;
+            decisionsLoaded = true;
+            return Promise.resolve(true);
         }
+        if (needJournal && !journalLoaded) {
+            document.getElementById('journal-count').textContent = force ? 'Retrying notes…' : 'Loading notes…';
+        }
+        decisionsRequest = (async () => {
+            try {
+                const [journalOutcome, txOutcome] = await Promise.allSettled([
+                    needJournal
+                        ? fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/journal?limit=100`).then(async res => {
+                            if (!res.ok) throw new Error(await readApiErrorDetail(res, `Journal request failed (${res.status})`));
+                            return res.json();
+                        })
+                        : Promise.resolve(null),
+                    needTx
+                        ? fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/transactions`).then(async res => {
+                            if (!res.ok) throw new Error(await readApiErrorDetail(res, `Transactions request failed (${res.status})`));
+                            return res.json();
+                        })
+                        : Promise.resolve(null)
+                ]);
+
+                if (needJournal) {
+                    if (journalOutcome.status === 'fulfilled' && journalOutcome.value) {
+                        journalEntries = Array.isArray(journalOutcome.value.journal) ? journalOutcome.value.journal : [];
+                        journalLoaded = true;
+                        renderJournal(journalEntries);
+                        if (transactionsLoaded) renderTransactions(transactionsList);
+                    } else if (!journalLoaded) {
+                        console.error('SethiPortfolio journal load failed:', journalOutcome.reason);
+                        document.getElementById('journal-count').textContent = 'Notes unavailable';
+                        document.getElementById('journal-list').innerHTML = '<div class="rounded-xl border border-dashed border-gray-200 p-7 text-sm text-gray-400 text-center">Unable to load investment notes right now.</div>';
+                    }
+                }
+
+                if (needTx) {
+                    if (txOutcome.status === 'fulfilled' && txOutcome.value) {
+                        transactionsList = Array.isArray(txOutcome.value.transactions) ? txOutcome.value.transactions : [];
+                        transactionsLoaded = true;
+                        renderTransactions(transactionsList);
+                    } else if (!transactionsLoaded) {
+                        console.error('SethiPortfolio transactions load failed:', txOutcome.reason);
+                        document.getElementById('change-log').innerHTML = '<div class="p-6 text-sm text-gray-400 text-center">Unable to load portfolio changes right now.</div>';
+                    }
+                }
+
+                decisionsLoaded = journalLoaded && transactionsLoaded;
+                if (!decisionsLoaded) {
+                    const label = !journalLoaded && !transactionsLoaded ? 'Retry decisions' : (!journalLoaded ? 'Retry notes' : 'Retry changes');
+                    setRetryButton('decisions-retry-btn', true, label);
+                }
+                return decisionsLoaded;
+            } finally {
+                decisionsLoading = false;
+                decisionsRequest = null;
+            }
+        })();
+        return decisionsRequest;
+    }
+
+    function retryInvestmentDecisions() {
+        return loadInvestmentDecisions({ force: false });
     }
 
     function setupDeferredDecisionLoading() {
         const decisions = document.getElementById('decisions');
         if (!decisions) return;
-        if (window.location.hash === '#decisions' || window.location.hash === '#journal' || window.location.hash === '#changes') {
-            loadInvestmentDecisions();
-            return;
-        }
-        if ('IntersectionObserver' in window) {
-            const observer = new IntersectionObserver(entries => {
-                if (entries.some(entry => entry.isIntersecting)) {
-                    observer.disconnect();
-                    loadInvestmentDecisions();
-                }
-            }, {rootMargin:'400px 0px'});
-            observer.observe(decisions);
-        } else {
-            setTimeout(loadInvestmentDecisions, 1600);
-        }
+        const attach = () => {
+            if (decisionsLoaded || decisionsRequest) return;
+            if (window.location.hash === '#decisions' || window.location.hash === '#journal' || window.location.hash === '#changes') {
+                loadInvestmentDecisions();
+                return;
+            }
+            if ('IntersectionObserver' in window) {
+                if (decisionsObserver) return;
+                decisionsObserver = new IntersectionObserver(entries => {
+                    if (entries.some(entry => entry.isIntersecting)) {
+                        decisionsObserver?.disconnect();
+                        decisionsObserver = null;
+                        loadInvestmentDecisions();
+                    }
+                }, {rootMargin:'250px 0px'});
+                decisionsObserver.observe(decisions);
+            } else {
+                const onScroll = () => {
+                    const rect = decisions.getBoundingClientRect();
+                    if (rect.top <= window.innerHeight + 250) {
+                        window.removeEventListener('scroll', onScroll);
+                        loadInvestmentDecisions();
+                    }
+                };
+                window.addEventListener('scroll', onScroll, { passive: true });
+            }
+        };
+        initialLoadPromise.then(attach);
     }
 
+    const CORE_CARD_IDS = ['portfolio-identity-card', 'holdings-composition-card', 'open-positions-card'];
+    const PERF_CARD_IDS = ['performance-hero-card'];
     let loadingTimer;
-    function startLoadingState() {
-        const cards = document.querySelectorAll('#performance + section .portfolio-data-card, #holdings + section .portfolio-data-card');
-        cards.forEach(card => card.classList.add('loading-card'));
+    function startLoadingBar() {
         const progress = document.getElementById('loading-progress');
         const bar = document.getElementById('loading-progress-bar');
+        if (!progress || !bar) return;
+        clearInterval(loadingTimer);
         progress.style.display = 'block';
-        bar.style.width = '8%';
-        let pct = 8;
+        bar.style.width = '10%';
+        let pct = 10;
         loadingTimer = setInterval(() => { pct = Math.min(88, pct + Math.max(2, (88 - pct) * .12)); bar.style.width = `${pct}%`; }, 220);
     }
 
-    function finishLoadingState() {
+    function advanceLoadingBar(targetPct) {
+        const bar = document.getElementById('loading-progress-bar');
+        if (!bar) return;
+        const current = parseFloat(bar.style.width) || 10;
+        if (targetPct > current) bar.style.width = `${targetPct}%`;
+    }
+
+    function finishLoadingBar() {
         clearInterval(loadingTimer);
         const bar = document.getElementById('loading-progress-bar');
         const progress = document.getElementById('loading-progress');
+        if (!progress || !bar) return;
         bar.style.width = '100%';
-        document.querySelectorAll('.loading-card').forEach(card => card.classList.remove('loading-card'));
         setTimeout(() => { progress.style.display = 'none'; bar.style.width = '6%'; }, 350);
     }
 
-    function hasPortfolioData(payload, performance) {
+    function hasCorePayload(payload) {
         const info = payload?.portfolio;
         const snapshot = payload?.snapshot;
-        return typeof info?.name === 'string' && Number.isFinite(info.initial_capital) && info.initial_capital > 0
-            && Number.isFinite(snapshot?.portfolio_value) && Array.isArray(snapshot.holdings)
-            && snapshot.holdings.every(holding => Number.isFinite(holding?.weight_pct) && Number.isFinite(holding.quantity))
-            && Array.isArray(performance?.dates) && Array.isArray(performance.portfolio)
+        return typeof info?.name === 'string'
+            && (!info.slug || info.slug === PORTFOLIO_SLUG)
+            && isFiniteNumber(info.initial_capital) && Number(info.initial_capital) > 0
+            && isFiniteNumber(snapshot?.portfolio_value)
+            && Array.isArray(snapshot.holdings)
+            && snapshot.holdings.every(holding =>
+                typeof holding?.symbol === 'string'
+                && isFiniteNumber(holding.weight_pct)
+                && isFiniteNumber(holding.quantity)
+            );
+    }
+
+    function hasPerformancePayload(performance) {
+        return Array.isArray(performance?.dates)
+            && Array.isArray(performance.portfolio)
             && performance.portfolio.length === performance.dates.length
-            && performance.benchmarks && typeof performance.benchmarks === 'object'
+            && Boolean(performance.benchmarks) && typeof performance.benchmarks === 'object'
             && ['^SP500TR', 'QQQ', 'VWRL.L'].every(symbol => {
                 const series = performance.benchmarks[symbol];
                 return !series || (Array.isArray(series.values) && series.values.length === performance.dates.length);
             });
     }
 
-    function readPortfolioCache() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(PORTFOLIO_CACHE_KEY));
-            if (Number.isFinite(saved?.savedAt) && saved.savedAt > 0 && saved.savedAt <= Date.now()
-                && hasPortfolioData(saved.payload, saved.performance) && saved.performance.dates.length) {
-                return saved;
-            }
-        } catch (_) {
-            // A storage restriction or invalid entry must not block the data requests.
-        }
-        return null;
+    function hasPortfolioData(payload, performance) {
+        return hasCorePayload(payload) && hasPerformancePayload(performance);
     }
 
-    function showPortfolioData(portfolioPayload, performance) {
-        const info = portfolioPayload.portfolio, snapshot = portfolioPayload.snapshot;
+    function isValidCacheTime(ts) {
+        return Number.isFinite(ts) && ts > 0 && ts <= Date.now();
+    }
+
+    function readPortfolioCache() {
+        try {
+            const raw = localStorage.getItem(PORTFOLIO_CACHE_KEY);
+            if (!raw) return null;
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved !== 'object') return null;
+            const legacyTime = isValidCacheTime(saved.savedAt) ? saved.savedAt : null;
+            const pTime = isValidCacheTime(saved.payloadSavedAt) ? saved.payloadSavedAt : legacyTime;
+            const perfTime = isValidCacheTime(saved.performanceSavedAt) ? saved.performanceSavedAt : legacyTime;
+            const validPayload = pTime && hasCorePayload(saved.payload) ? saved.payload : null;
+            const validPerf = perfTime && hasPerformancePayload(saved.performance) && saved.performance.dates.length
+                ? saved.performance
+                : null;
+            if (!validPayload && !validPerf) return null;
+            return {
+                payload: validPayload,
+                payloadSavedAt: validPayload ? pTime : null,
+                performance: validPerf,
+                performanceSavedAt: validPerf ? perfTime : null,
+                savedAt: Math.min(...[validPayload ? pTime : null, validPerf ? perfTime : null].filter(Boolean))
+            };
+        } catch (_) {
+            // A storage restriction or invalid entry must not block data requests.
+            return null;
+        }
+    }
+
+    function writePortfolioCache() {
+        const timestamps = [];
+        if (corePayload && isValidCacheTime(coreSavedAt)) timestamps.push(coreSavedAt);
+        if (performancePayload && performancePayload.dates?.length && isValidCacheTime(perfSavedAt)) timestamps.push(perfSavedAt);
+        if (!timestamps.length) return;
+        const entry = {
+            savedAt: Math.min(...timestamps),
+            payload: corePayload && isValidCacheTime(coreSavedAt) ? corePayload : null,
+            payloadSavedAt: corePayload && isValidCacheTime(coreSavedAt) ? coreSavedAt : null,
+            performance: performancePayload && performancePayload.dates?.length && isValidCacheTime(perfSavedAt) ? performancePayload : null,
+            performanceSavedAt: performancePayload && performancePayload.dates?.length && isValidCacheTime(perfSavedAt) ? perfSavedAt : null
+        };
+        try {
+            localStorage.setItem(PORTFOLIO_CACHE_KEY, JSON.stringify(entry));
+        } catch (_) {
+            // The current view stays usable when storage is full or disabled.
+        }
+    }
+
+    function updateVsSp500() {
+        const el = document.getElementById('vs-sp500');
+        if (!el) return;
+        if (coreRequest || perfRequest) {
+            if (!coreLoaded || !perfLoaded) {
+                el.textContent = 'Loading…';
+                return;
+            }
+        }
+        if (!coreLoaded || !perfLoaded) {
+            el.textContent = '—';
+            return;
+        }
+        const info = corePayload.portfolio;
+        const snapshot = corePayload.snapshot;
+        const benchmarkValue = portfolioData.sp500?.at(-1);
+        const totalReturn = (Number(snapshot.portfolio_value) / Number(info.initial_capital) - 1) * 100;
+        el.textContent = isFiniteNumber(benchmarkValue)
+            ? fmtPp(totalReturn - (Number(benchmarkValue) - 100))
+            : '—';
+    }
+
+    function showCoreData(payload) {
+        corePayload = payload;
+        const info = payload.portfolio;
+        const snapshot = payload.snapshot;
         portfolioSnapshot = snapshot;
-        const sp500 = performance.benchmarks['^SP500TR']?.values || [];
-        const nasdaq = performance.benchmarks['QQQ']?.values || [];
-        const vwrl = performance.benchmarks['VWRL.L']?.values || [];
-        portfolioData = {dates:performance.dates || [], portfolio:performance.portfolio || [], sp500, nasdaq, vwrl, baseCurrency:performance.base_currency || snapshot.base_currency || 'GBP'};
+        coreLoaded = true;
 
         document.getElementById('portfolio-name').textContent = info.name;
         document.getElementById('portfolio-description').textContent = info.description || '';
         document.getElementById('portfolio-value').textContent = fmtGBP(snapshot.portfolio_value);
-        const totalReturn = (snapshot.portfolio_value / info.initial_capital - 1) * 100;
-        document.getElementById('total-return').textContent = fmtPct(totalReturn);
-        document.getElementById('total-return').className = `text-xl font-black mt-0.5 ${totalReturn >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
-        document.getElementById('since-date').textContent = new Date(`${info.inception_date}T00:00:00`).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
-        const benchmarkValue = sp500.at(-1);
-        document.getElementById('vs-sp500').textContent = Number.isFinite(benchmarkValue)
-            ? fmtPp(totalReturn - (benchmarkValue - 100))
+        const totalReturn = (Number(snapshot.portfolio_value) / Number(info.initial_capital) - 1) * 100;
+        const returnEl = document.getElementById('total-return');
+        returnEl.textContent = fmtPct(totalReturn);
+        returnEl.className = `text-xl font-black mt-0.5 ${totalReturn >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
+        const inception = info.inception_date ? new Date(`${info.inception_date}T00:00:00`) : null;
+        document.getElementById('since-date').textContent = inception && Number.isFinite(inception.getTime())
+            ? inception.toLocaleDateString('en-GB', {month:'short', year:'numeric'})
             : '—';
-        document.getElementById('holdings-status').textContent = `Priced ${new Date(snapshot.pricing_timestamp).toLocaleString('en-GB')}`;
+        const priced = formatPricingTimestamp(snapshot.pricing_timestamp);
+        document.getElementById('holdings-status').textContent = priced ? `Priced ${priced}` : 'Pricing date unavailable';
 
-        renderPerformance();
         renderHoldings(snapshot);
+        updateVsSp500();
+        if (currentPortfolioLabTab === 'whatif' && rebalanceInitialisedFor !== snapshot) {
+            initRebalanceEditor(snapshot);
+        }
+    }
+
+    function showPerformanceData(performance) {
+        performancePayload = performance;
+        perfLoaded = true;
+        const sp500 = performance.benchmarks['^SP500TR']?.values || [];
+        const nasdaq = performance.benchmarks['QQQ']?.values || [];
+        const vwrl = performance.benchmarks['VWRL.L']?.values || [];
+        portfolioData = {
+            dates: performance.dates || [],
+            portfolio: performance.portfolio || [],
+            sp500,
+            nasdaq,
+            vwrl,
+            baseCurrency: performance.base_currency || portfolioSnapshot?.base_currency || 'GBP'
+        };
+        renderPerformance();
         renderPortfolioBrief();
+        updateVsSp500();
+        if (currentPortfolioLabTab === 'performance' && ['benchmark', 'drawdown', 'efficiency'].includes(currentPerformanceDiagnostic)) {
+            ensurePerformanceDiagnosticData(currentPerformanceDiagnostic);
+        }
+    }
+
+    function showCoreUnavailable() {
+        document.getElementById('portfolio-description').textContent = 'Portfolio summary unavailable.';
+        document.getElementById('portfolio-value').textContent = '—';
+        const returnEl = document.getElementById('total-return');
+        returnEl.textContent = '—';
+        returnEl.className = 'text-xl font-black mt-0.5 text-gray-900';
+        document.getElementById('since-date').textContent = '—';
+        document.getElementById('holdings-status').textContent = 'Unavailable';
+        document.getElementById('largest-position').textContent = '—';
+        document.getElementById('holdings-count').textContent = '—';
+        holdingSearch.hidden = true;
+        document.getElementById('holding-count').hidden = true;
+        document.getElementById('holdings-table-toggle').hidden = true;
+        document.getElementById('holdings-table').innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Unable to load holdings.</td></tr>';
+        document.getElementById('weights-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Unable to load allocation chart.</div>';
+        updateVsSp500();
+    }
+
+    function showPerformanceUnavailable() {
+        document.getElementById('portfolio-brief-date').textContent = 'Unavailable';
+        document.getElementById('portfolio-brief-benchmark').textContent = 'Performance temporarily unavailable.';
+        document.getElementById('performance-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Unable to load live portfolio data.</div>';
+        ['portfolio', 'sp500', 'nasdaq', 'vwrl'].forEach(key => {
+            const el = document.getElementById(`period-return-${key}`);
+            if (el) {
+                el.textContent = '—';
+                el.className = 'text-sm font-black mt-0.5 text-gray-900';
+            }
+        });
+        updateVsSp500();
+    }
+
+    function updatePortfolioStatus() {
+        const status = document.getElementById('data-status');
+        if (!status) return;
+        const refreshingCore = Boolean(coreRequest);
+        const refreshingPerf = Boolean(perfRequest);
+
+        if (refreshingCore && refreshingPerf) {
+            if (coreLoaded && perfLoaded) {
+                status.textContent = `Saved data from ${formatUkTimestamp(Math.min(coreSavedAt, perfSavedAt))} UK time · checking for updates…`;
+            } else if (coreLoaded) {
+                status.textContent = 'Updating holdings and loading performance…';
+            } else if (perfLoaded) {
+                status.textContent = 'Updating performance and loading holdings…';
+            } else {
+                status.textContent = 'Loading portfolio data…';
+            }
+            setRetryButton('portfolio-retry-btn', false);
+            return;
+        }
+        if (refreshingCore && !refreshingPerf) {
+            status.textContent = perfLoaded
+                ? (perfFailed
+                    ? `Performance showing saved data from ${formatUkTimestamp(perfSavedAt)} UK time · retrying holdings…`
+                    : (coreLoaded ? 'Performance loaded · updating holdings…' : 'Performance loaded · loading holdings…'))
+                : 'Holdings temporarily pending · retrying holdings…';
+            setRetryButton('portfolio-retry-btn', false);
+            return;
+        }
+        if (refreshingPerf && !refreshingCore) {
+            status.textContent = coreLoaded
+                ? (coreFailed
+                    ? `Holdings showing saved data from ${formatUkTimestamp(coreSavedAt)} UK time · retrying performance…`
+                    : (perfLoaded ? 'Holdings loaded · updating performance…' : 'Holdings loaded · loading performance…'))
+                : 'Performance temporarily pending · retrying performance…';
+            setRetryButton('portfolio-retry-btn', false);
+            return;
+        }
+
+        // Neither request is in flight.
+        if (!coreFailed && !perfFailed && coreLoaded && perfLoaded) {
+            if (!coreAttempted && !perfAttempted) {
+                status.textContent = `Saved data · checked ${formatUkTimestamp(Math.min(coreSavedAt, perfSavedAt))} UK time`;
+            } else if (coreSavedAt === perfSavedAt) {
+                status.textContent = `Data checked ${formatUkTime(coreSavedAt)} UK time`;
+            } else {
+                status.textContent = `Holdings checked ${formatUkTime(coreSavedAt)} UK time · performance checked ${formatUkTime(perfSavedAt)} UK time`;
+            }
+            setRetryButton('portfolio-retry-btn', false);
+            return;
+        }
+        if (coreFailed && perfFailed) {
+            status.textContent = (coreLoaded && perfLoaded)
+                ? `Showing saved data from ${formatUkTimestamp(Math.min(coreSavedAt, perfSavedAt))} UK time · update unavailable`
+                : 'Live data temporarily unavailable · please retry shortly';
+            setRetryButton('portfolio-retry-btn', true, 'Retry');
+            return;
+        }
+        if (perfFailed && !coreFailed) {
+            status.textContent = perfLoaded
+                ? `Holdings updated ${formatUkTime(coreSavedAt)} UK time · performance showing saved data from ${formatUkTimestamp(perfSavedAt)} UK time (update unavailable)`
+                : 'Holdings loaded · performance temporarily unavailable';
+            setRetryButton('portfolio-retry-btn', true, 'Retry performance');
+            return;
+        }
+        if (coreFailed && !perfFailed) {
+            status.textContent = coreLoaded
+                ? `Performance updated ${formatUkTime(perfSavedAt)} UK time · holdings showing saved data from ${formatUkTimestamp(coreSavedAt)} UK time (update unavailable)`
+                : 'Performance loaded · holdings temporarily unavailable';
+            setRetryButton('portfolio-retry-btn', true, 'Retry holdings');
+        }
+    }
+
+    function fetchCoreSnapshot() {
+        if (coreRequest) return coreRequest;
+        coreAttempted = true;
+        if (!coreLoaded) setCardLoading(CORE_CARD_IDS, true);
+        coreRequest = (async () => {
+            try {
+                const response = await fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}`);
+                if (!response.ok) throw new Error(`Core portfolio request failed (${response.status})`);
+                const payload = await response.json();
+                if (!hasCorePayload(payload)) throw new Error('Core portfolio data was incomplete.');
+                coreFailed = false;
+                coreSavedAt = Date.now();
+                showCoreData(payload);
+                writePortfolioCache();
+            } catch (error) {
+                coreFailed = true;
+                console.error('SethiPortfolio core load failed:', error);
+                if (!coreLoaded) showCoreUnavailable();
+            } finally {
+                coreRequest = null;
+                setCardLoading(CORE_CARD_IDS, false);
+                if (perfRequest) advanceLoadingBar(55);
+                updateVsSp500();
+                updatePortfolioStatus();
+            }
+        })();
+        return coreRequest;
+    }
+
+    function fetchPerformanceSeries() {
+        if (perfRequest) return perfRequest;
+        perfAttempted = true;
+        if (!perfLoaded) setCardLoading(PERF_CARD_IDS, true);
+        perfRequest = (async () => {
+            try {
+                const response = await fetchWithTimeout(`${API_BASE}/${PORTFOLIO_SLUG}/performance`);
+                if (!response.ok) throw new Error(`Performance request failed (${response.status})`);
+                const performance = await response.json();
+                if (!hasPerformancePayload(performance) || (perfLoaded && !performance.dates.length)) {
+                    throw new Error('Performance series was incomplete.');
+                }
+                perfFailed = false;
+                perfSavedAt = Date.now();
+                showPerformanceData(performance);
+                writePortfolioCache();
+            } catch (error) {
+                perfFailed = true;
+                console.error('SethiPortfolio performance load failed:', error);
+                if (!perfLoaded) showPerformanceUnavailable();
+            } finally {
+                perfRequest = null;
+                setCardLoading(PERF_CARD_IDS, false);
+                if (coreRequest) advanceLoadingBar(55);
+                updateVsSp500();
+                updatePortfolioStatus();
+            }
+        })();
+        return perfRequest;
     }
 
     async function loadPortfolio() {
-        const status = document.getElementById('data-status');
-        let saved = readPortfolioCache();
-        if (saved) {
+        const saved = readPortfolioCache();
+        if (saved?.payload) {
             try {
-                showPortfolioData(saved.payload, saved.performance);
+                coreSavedAt = saved.payloadSavedAt;
+                showCoreData(saved.payload);
             } catch (error) {
-                console.warn('SethiPortfolio saved data could not be displayed:', error);
-                saved = null;
+                console.warn('SethiPortfolio saved holdings could not be displayed:', error);
+                coreLoaded = false;
+                corePayload = null;
+                coreSavedAt = null;
+            }
+        }
+        if (saved?.performance) {
+            try {
+                perfSavedAt = saved.performanceSavedAt;
+                showPerformanceData(saved.performance);
+            } catch (error) {
+                console.warn('SethiPortfolio saved performance could not be displayed:', error);
+                perfLoaded = false;
+                performancePayload = null;
+                perfSavedAt = null;
             }
         }
 
-        const savedAt = saved && new Date(saved.savedAt).toLocaleString('en-GB', {
-            dateStyle:'medium', timeStyle:'short', timeZone:'Europe/London'
-        });
-        if (saved && Date.now() - saved.savedAt < PORTFOLIO_CACHE_TTL) {
-            status.textContent = `Saved data · checked ${savedAt} UK time`;
-            if (currentPortfolioLabTab) ensurePortfolioLabData(currentPortfolioLabTab);
+        const now = Date.now();
+        const needCore = !coreLoaded || !isValidCacheTime(coreSavedAt) || (now - coreSavedAt >= PORTFOLIO_CACHE_TTL);
+        const needPerf = !perfLoaded || !isValidCacheTime(perfSavedAt) || (now - perfSavedAt >= PORTFOLIO_CACHE_TTL);
+
+        if (!needCore && !needPerf) {
+            updatePortfolioStatus();
+            initialLoadSettled = true;
+            resolveInitialLoad();
             return;
         }
 
         portfolioRefreshing = true;
-        if (saved) status.textContent = `Saved data from ${savedAt} UK time · checking for updates…`;
-        else startLoadingState();
+        if (!coreLoaded || !perfLoaded) startLoadingBar();
+        const tasks = [];
+        if (needCore) tasks.push(fetchCoreSnapshot());
+        if (needPerf) tasks.push(fetchPerformanceSeries());
+        updatePortfolioStatus();
 
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 35000);
         try {
-            const options = {signal:controller.signal};
-            const [portfolioRes, performanceRes] = await Promise.all([
-                fetch(`${API_BASE}/${PORTFOLIO_SLUG}`, options),
-                fetch(`${API_BASE}/${PORTFOLIO_SLUG}/performance`, options)
-            ]);
-            if (!portfolioRes.ok || !performanceRes.ok) throw new Error('Core portfolio data request failed.');
-            const [payload, performance] = await Promise.all([portfolioRes.json(), performanceRes.json()]);
-            if (!hasPortfolioData(payload, performance) || (saved && !performance.dates.length)) {
-                throw new Error('Core portfolio data was incomplete.');
-            }
-
-            showPortfolioData(payload, performance);
-            const checkedAt = Date.now();
-            status.textContent = `Data checked ${new Date(checkedAt).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/London'})} UK time`;
-            try {
-                if (performance.dates.length) {
-                    localStorage.setItem(PORTFOLIO_CACHE_KEY, JSON.stringify({savedAt:checkedAt, payload, performance}));
-                }
-            } catch (_) {
-                // The current view stays usable when storage is full or disabled.
-            }
-        } catch (error) {
-            console.error('SethiPortfolio core load failed:', error);
-            if (saved) {
-                status.textContent = `Showing saved data from ${savedAt} UK time · update unavailable`;
-            } else {
-                document.getElementById('portfolio-brief-benchmark').textContent = 'Performance temporarily unavailable.';
-                status.textContent = 'Live data temporarily unavailable · please retry shortly';
-                document.getElementById('performance-chart').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">Unable to load live portfolio data.</div>';
-                holdingSearch.hidden = true;
-                document.getElementById('holding-count').hidden = true;
-                document.getElementById('holdings-table-toggle').hidden = true;
-                document.getElementById('holdings-table').innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Unable to load holdings.</td></tr>';
-            }
+            await Promise.allSettled(tasks);
         } finally {
-            clearTimeout(timeout);
-            controller.abort();
             portfolioRefreshing = false;
-            if (!saved) finishLoadingState();
-            if (currentPortfolioLabTab) ensurePortfolioLabData(currentPortfolioLabTab);
+            finishLoadingBar();
+            updatePortfolioStatus();
+            initialLoadSettled = true;
+            resolveInitialLoad();
+        }
+    }
+
+    async function retryPortfolioCore() {
+        const needCore = coreFailed || !coreLoaded;
+        const needPerf = perfFailed || !perfLoaded;
+        if (!needCore && !needPerf) return;
+        const btn = document.getElementById('portfolio-retry-btn');
+        if (btn) btn.disabled = true;
+        portfolioRefreshing = true;
+        startLoadingBar();
+        const tasks = [];
+        if (needCore) tasks.push(fetchCoreSnapshot());
+        if (needPerf) tasks.push(fetchPerformanceSeries());
+        updatePortfolioStatus();
+        try {
+            await Promise.allSettled(tasks);
+        } finally {
+            portfolioRefreshing = false;
+            finishLoadingBar();
+            updatePortfolioStatus();
         }
     }
 

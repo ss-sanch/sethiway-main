@@ -1,0 +1,303 @@
+{
+  "mode": "verify",
+  "notes": {
+    "simulatedTimings": true,
+    "tailwindSubstitute": true,
+    "plotlySubstitute": true
+  },
+  "scenarios": [
+    {
+      "name": "cold_fast_core_slow_perf_1440",
+      "status": "PASS",
+      "metrics": {
+        "holdingsUsableMs": 233.6,
+        "perfUsableMs": 740.2,
+        "cacheHoldingsMs": null,
+        "cachePerfMs": null,
+        "counts": {
+          "core": 1,
+          "performance": 1
+        },
+        "secondaryDuringLoad": {},
+        "briefDrivers": "Open Performance Diagnostics \u2192 Attribution to load return drivers."
+      },
+      "errors": [],
+      "details": "Holdings must become usable before slow performance finishes; zero secondary calls on default load."
+    },
+    {
+      "name": "cold_slow_core_fast_perf_390",
+      "status": "PASS",
+      "metrics": {
+        "holdingsUsableMs": 725.7,
+        "perfUsableMs": 203,
+        "cacheHoldingsMs": null,
+        "cachePerfMs": null,
+        "counts": {
+          "core": 1,
+          "performance": 1
+        }
+      },
+      "errors": [],
+      "details": "Performance chart must become usable before slow core/holdings finishes."
+    },
+    {
+      "name": "warm_cache_no_network_1440",
+      "status": "PASS",
+      "metrics": {
+        "holdingsUsableMs": 124,
+        "perfUsableMs": 124,
+        "cacheHoldingsMs": null,
+        "cachePerfMs": null,
+        "counts": {},
+        "status": "Saved data \u00b7 checked 24 Dec 2026, 08:09 UK time"
+      },
+      "errors": [],
+      "details": "Fresh cache (<5m) paints immediately with zero API requests."
+    },
+    {
+      "name": "stale_cache_partial_refresh_1440",
+      "status": "PASS",
+      "metrics": {
+        "portfolioValue": "\u00a3114,000",
+        "status": "Holdings updated 08:10 UK time \u00b7 performance showing saved data from 24 Dec 2026, 08:00 UK time (update unavailable)",
+        "hasSeparateTimestamps": true,
+        "counts": {
+          "core": 1,
+          "performance": 1
+        }
+      },
+      "errors": [],
+      "details": "Stale cache renders immediately; fresh core updates holdings without falsely stamping failed performance as fresh."
+    },
+    {
+      "name": "deeplink_risk_no_double_fetch_and_retry_1440",
+      "status": "PASS",
+      "metrics": {
+        "countsBeforeRetry": {
+          "exposures": 1,
+          "risk": 1
+        },
+        "countsAfterRetry": {
+          "core": 1,
+          "performance": 1,
+          "exposures": 2,
+          "risk": 1
+        },
+        "coreFinishedBeforeExposuresStarted": true,
+        "retryVisible": true,
+        "recovered": true,
+        "events": [
+          {
+            "endpoint": "core",
+            "phase": "start",
+            "tMs": 127.8
+          },
+          {
+            "endpoint": "performance",
+            "phase": "start",
+            "tMs": 128.4
+          },
+          {
+            "endpoint": "core",
+            "phase": "end",
+            "tMs": 248.1
+          },
+          {
+            "endpoint": "performance",
+            "phase": "end",
+            "tMs": 308.7
+          },
+          {
+            "endpoint": "exposures",
+            "phase": "start",
+            "tMs": 323.9
+          },
+          {
+            "endpoint": "risk",
+            "phase": "start",
+            "tMs": 325.2
+          },
+          {
+            "endpoint": "exposures",
+            "phase": "end",
+            "tMs": 404.1
+          },
+          {
+            "endpoint": "risk",
+            "phase": "end",
+            "tMs": 425.4
+          },
+          {
+            "endpoint": "exposures",
+            "phase": "start",
+            "tMs": 2017.1
+          },
+          {
+            "endpoint": "exposures",
+            "phase": "end",
+            "tMs": 2097.4
+          }
+        ]
+      },
+      "errors": [],
+      "details": "Deep-link #risk must prioritise core load, never auto-retry failed /exposures (no double fetch), and recover via explicit Retry."
+    },
+    {
+      "name": "deeplink_decisions_deferred_after_core_1440",
+      "status": "PASS",
+      "metrics": {
+        "coreBeforeJournal": true,
+        "counts": {
+          "core": 1,
+          "performance": 1,
+          "journal": 1,
+          "transactions": 1
+        },
+        "events": [
+          {
+            "endpoint": "core",
+            "phase": "start",
+            "tMs": 112.8
+          },
+          {
+            "endpoint": "performance",
+            "phase": "start",
+            "tMs": 117.4
+          },
+          {
+            "endpoint": "core",
+            "phase": "end",
+            "tMs": 263.1
+          },
+          {
+            "endpoint": "performance",
+            "phase": "end",
+            "tMs": 317.6
+          },
+          {
+            "endpoint": "journal",
+            "phase": "start",
+            "tMs": 337.7
+          },
+          {
+            "endpoint": "transactions",
+            "phase": "start",
+            "tMs": 338.4
+          },
+          {
+            "endpoint": "journal",
+            "phase": "end",
+            "tMs": 418.0
+          },
+          {
+            "endpoint": "transactions",
+            "phase": "end",
+            "tMs": 418.6
+          }
+        ]
+      },
+      "errors": [],
+      "details": "Deep-link #decisions defers journal/transactions until initial core load completes."
+    },
+    {
+      "name": "partial_failure_retry_only_perf_320",
+      "status": "PASS",
+      "metrics": {
+        "portfolioValue": "\u00a3112,500",
+        "vsSp500BeforeRetry": "\u2014",
+        "retryVisible": true,
+        "recoveredPerfOnly": true,
+        "overflowPx320": 0,
+        "counts": {
+          "core": 1,
+          "performance": 2
+        }
+      },
+      "errors": [],
+      "details": "Partial outage keeps holdings usable, avoids stuck Loading.../fake zeroes, and Retry fetches only /performance."
+    },
+    {
+      "name": "full_outage_keyboard_retry_390",
+      "status": "PASS",
+      "metrics": {
+        "stuckLoading": false,
+        "retryVisible": true,
+        "recoveredViaKeyboard": true,
+        "overflowPx390": 0,
+        "counts": {
+          "core": 2,
+          "performance": 2
+        }
+      },
+      "errors": [],
+      "details": "Full outage clears all Loading... indicators, exposes keyboard-accessible Retry, and recovers cleanly."
+    },
+    {
+      "name": "null_numbers_and_invalid_dates_no_fake_zeroes",
+      "status": "PASS",
+      "metrics": {
+        "hasFakeZero": false,
+        "hasInvalidDate": false,
+        "since": "\u2014",
+        "holdingsStatus": "Pricing date unavailable",
+        "rowText": "Acme Industrial Systems \u2197ACME \u00b7 120 units 90.00% \u2014 \u2014 \u2014 \u2014"
+      },
+      "errors": [],
+      "details": "Null holding metrics must display '\u2014' (never \u00a30.00/+0.00%) and invalid dates must not display 'Invalid Date'."
+    },
+    {
+      "name": "blocked_storage_loads_cleanly_390",
+      "status": "PASS",
+      "metrics": {
+        "portfolioValue": "\u00a3112,500",
+        "counts": {
+          "core": 1,
+          "performance": 1
+        }
+      },
+      "errors": [],
+      "details": "SecurityError from blocked localStorage must not stop portfolio loading."
+    },
+    {
+      "name": "pending_member_session_hides_guest_watchlist",
+      "status": "PASS",
+      "metrics": {
+        "ribbonHidden": true,
+        "watchlistText": ""
+      },
+      "errors": [],
+      "details": "While a stored member session is unresolved, guest sethiWatchlist tickers must not be shown."
+    },
+    {
+      "name": "responsive_and_keyboard_journeys_320_390_1440",
+      "status": "PASS",
+      "metrics": {
+        "320x700": {
+          "overflowPx": 0,
+          "searchVisibleRowsForNOVA": 1,
+          "fxWeightAfterKeyboardTab": "28.0%",
+          "pageErrors": []
+        },
+        "390x844": {
+          "overflowPx": 0,
+          "searchVisibleRowsForNOVA": 1,
+          "fxWeightAfterKeyboardTab": "28.0%",
+          "pageErrors": []
+        },
+        "1440x900": {
+          "overflowPx": 0,
+          "searchVisibleRowsForNOVA": 1,
+          "fxWeightAfterKeyboardTab": "28.0%",
+          "pageErrors": []
+        }
+      },
+      "errors": [],
+      "details": "Checks holdings search, keyboard Portfolio Lab tab switch, FX render, and overflow at 320/390/1440 px."
+    }
+  ],
+  "summary": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+  }
+}

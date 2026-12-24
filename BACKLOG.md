@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 23 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 24 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -10,7 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | Eligible gemini/ outputs only. SW-52 and SW-58 submitted at 3f341ed and d51418d, review pending. | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
+| Gemini via Antigravity | Eligible gemini/ outputs only. SW-36 and SW-53–55 submitted, pending review. SW-37 remains eligible. SW-52 and SW-58 submitted at 3f341ed and d51418d, review pending. | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Submitted at 5c92757. Tests and progress only. Execution pending independent verification. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -25,7 +25,7 @@ Each run reads the current AGENTS.md and DESIGN.md from this management branch. 
 
 ## Antigravity queue · gemini/ outputs only
 
-After pending corrections, take SW-58 on gemini/sw-58-foundations. See SethiGames below for the pinned base and full brief.
+SW-58 on gemini/sw-58-foundations is submitted. Skip pending submissions unless a revision is requested. See SethiGames below for the pinned base and full brief.
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
 Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 through SW-49 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent. Keep production data, credentials and management files untouched. For dependent features, use isolated fixtures and document interfaces until dependencies are reviewed. Record blockers once. For performance tests label simulated timings clearly.
 

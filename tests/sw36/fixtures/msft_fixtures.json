@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "description": "Synthetic offline fixtures for SW-36 SethiStock refresh, cache hygiene, timeout and race verification.",
+    "synthetic": true,
+    "snapshot_timestamp": "2026-12-20T10:30:00Z",
+    "live_timestamp": "2026-12-24T01:55:00Z",
+    "older_cached_timestamp": "2026-12-18T09:15:00Z"
+  },
+  "runtime_status_warm": {
+    "status": "ok",
+    "process_uptime_seconds": 5400
+  },
+  "runtime_status_cold": {
+    "status": "ok",
+    "process_uptime_seconds": 18
+  },
+  "msft_snapshot": {
+    "ticker": "MSFT",
+    "quote_updated_at": "2026-12-20T10:30:00Z",
+    "analysis_updated_at": "2026-12-20T10:30:00Z",
+    "chart_updated_at": "2026-12-20T10:30:00Z",
+    "updated_at": "2026-12-20T10:30:00Z",
+    "quote_payload": {
+      "ticker": "MSFT",
+      "current_price": 408.50,
+      "change": -2.10,
+      "pct_change": -0.51,
+      "market_cap": "$3.04T",
+      "quote_updated_at": "2026-12-20T10:30:00Z"
+    },
+    "chart_payload": {
+      "dates": ["2025-12-22", "2026-04-20", "2026-08-20", "2026-12-20"],
+      "opens": [380.0, 392.0, 401.0, 410.0],
+      "highs": [384.0, 396.0, 405.0, 412.0],
+      "lows": [378.0, 389.0, 398.0, 406.0],
+      "closes": [381.0, 393.0, 402.0, 408.50]
+    },
+    "analysis_payload": {
+      "ticker": "MSFT",
+      "current_price": 408.50,
+      "change": -2.10,
+      "pct_change": -0.51,
+      "summary": "Synthetic cached MSFT snapshot for offline SW-36 testing.",
+      "fcf": 71000000000,
+      "shares": 7430000000,
+      "peers": ["AAPL"],
+      "insiders": [],
+      "stats": {
+        "mkt_cap": "$3.04T",
+        "pe": "31.20",
+        "eps": "13.09",
+        "forward_eps": "14.40",
+        "ev_ebitda": "22.1",
+        "roe": "35.4%",
+        "fcf_yield": "2.3%",
+        "rsi_14": "49.1",
+        "stoch_k": "52.0",
+        "sma_200_pct": "+3.2%",
+        "dist_52w_high": "-5.1%",
+        "beta": "0.91",
+        "short_interest": "0.7%",
+        "div_yield": "0.78%",
+        "next_earnings": "2027-01-28",
+        "next_dividend": "2027-02-18",
+        "sethi_score": 78,
+        "fiftyTwoWeekLow": 360.0,
+        "fiftyTwoWeekHigh": 440.0
+      },
+      "financials": {
+        "years": ["2023", "2024", "2025"],
+        "dates": ["2023-06-30", "2024-06-30", "2025-06-30"],
+        "revenue": [211900000000, 245100000000, 268000000000],
+        "net": [72300000000, 88100000000, 96500000000],
+        "ebitda": [102000000000, 118000000000, 129000000000],
+        "gross_margin": [68.9, 69.8, 70.1],
+        "op_margin": [41.8, 44.6, 45.2],
+        "net_margin": [34.1, 35.9, 36.0],
+        "fcf": [59400000000, 71000000000, 76500000000],
+        "ocf": [87500000000, 115000000000, 124000000000],
+        "capex": [28100000000, 44000000000, 47500000000],
+        "cash": [111000000000, 75500000000, 82000000000],
+        "debt": [59900000000, 51600000000, 48000000000],
+        "shares": [7432000000, 7430000000, 7420000000]
+      },
+      "risk_profile": {
+        "daily_var_95": -1.85,
+        "annualized_volatility": 22.4
+      },
+      "dupont_analysis": {
+        "net_profit_margin": 36.0,
+        "asset_turnover": 0.54,
+        "equity_multiplier": 1.82,
+        "calculated_roe": 35.4
+      }
+    }
+  },
+  "msft_quote_live": {
+    "ticker": "MSFT",
+    "current_price": 431.20,
+    "change": 5.40,
+    "pct_change": 1.27,
+    "market_cap": "$3.20T",
+    "quote_updated_at": "2026-12-24T01:55:00Z"
+  },
+  "msft_quote_cached": {
+    "ticker": "MSFT",
+    "current_price": 408.50,
+    "change": -2.10,
+    "pct_change": -0.51,
+    "market_cap": "$3.04T",
+    "is_cached": true,
+    "quote_updated_at": "2026-12-20T10:30:00Z"
+  },
+  "msft_stock_live": {
+    "ticker": "MSFT",
+    "current_price": 431.20,
+    "change": 5.40,
+    "pct_change": 1.27,
+    "summary": "Synthetic live MSFT analysis response for SW-36 verification.",
+    "fcf": 76500000000,
+    "shares": 7420000000,
+    "peers": ["AAPL"],
+    "insiders": [],
+    "_meta": {
+      "request_ms": 420,
+      "analysis_ms": 380,
+      "served_from_cache": false,
+      "analysis_degraded": false,
+      "quote_updated_at": "2026-12-24T01:55:00Z"
+    },
+    "stats": {
+      "mkt_cap": "$3.20T",
+      "pe": "32.94",
+      "eps": "13.09",
+      "forward_eps": "14.40",
+      "ev_ebitda": "23.2",
+      "roe": "36.1%",
+      "fcf_yield": "2.4%",
+      "rsi_14": "58.4",
+      "stoch_k": "64.2",
+      "sma_200_pct": "+7.8%",
+      "dist_52w_high": "-2.0%",
+      "beta": "0.90",
+      "short_interest": "0.7%",
+      "div_yield": "0.75%",
+      "next_earnings": "2027-01-28",
+      "next_dividend": "2027-02-18",
+      "sethi_score": 82,
+      "fiftyTwoWeekLow": 360.0,
+      "fiftyTwoWeekHigh": 440.0
+    },
+    "financials": {
+      "years": ["2023", "2024", "2025"],
+      "dates": ["2023-06-30", "2024-06-30", "2025-06-30"],
+      "revenue": [211900000000, 245100000000, 272000000000],
+      "net": [72300000000, 88100000000, 98200000000],
+      "ebitda": [102000000000, 118000000000, 131000000000],
+      "gross_margin": [68.9, 69.8, 70.4],
+      "op_margin": [41.8, 44.6, 45.6],
+      "net_margin": [34.1, 35.9, 36.1],
+      "fcf": [59400000000, 71000000000, 78000000000],
+      "ocf": [87500000000, 115000000000, 126000000000],
+      "capex": [28100000000, 44000000000, 48000000000],
+      "cash": [111000000000, 75500000000, 84000000000],
+      "debt": [59900000000, 51600000000, 47000000000],
+      "shares": [7432000000, 7430000000, 7420000000]
+    },
+    "risk_profile": {
+      "daily_var_95": -1.78,
+      "annualized_volatility": 21.8
+    },
+    "dupont_analysis": {
+      "net_profit_margin": 36.1,
+      "asset_turnover": 0.55,
+      "equity_multiplier": 1.80,
+      "calculated_roe": 36.1
+    },
+    "research": {
+      "available": true,
+      "ticker": "MSFT",
+      "valuation_bands": { "available": false },
+      "earnings_reaction": { "available": false }
+    }
+  },
+  "msft_stock_cached_flag": {
+    "ticker": "MSFT",
+    "current_price": 408.50,
+    "change": -2.10,
+    "pct_change": -0.51,
+    "is_cached": true,
+    "source": "snapshot",
+    "quote_updated_at": "2026-12-20T10:30:00Z",
+    "summary": "Synthetic cached MSFT stock payload (is_cached=true).",
+    "fcf": 71000000000,
+    "shares": 7430000000,
+    "peers": [],
+    "insiders": [],
+    "stats": {
+      "mkt_cap": "$3.04T",
+      "pe": "31.20",
+      "eps": "13.09",
+      "forward_eps": "14.40",
+      "sethi_score": 78,
+      "fiftyTwoWeekLow": 360.0,
+      "fiftyTwoWeekHigh": 440.0
+    },
+    "financials": {
+      "years": ["2024", "2025"],
+      "dates": ["2024-06-30", "2025-06-30"],
+      "revenue": [245100000000, 268000000000],
+      "net": [88100000000, 96500000000],
+      "ebitda": [118000000000, 129000000000],
+      "gross_margin": [69.8, 70.1],
+      "op_margin": [44.6, 45.2],
+      "net_margin": [35.9, 36.0],
+      "fcf": [71000000000, 76500000000],
+      "ocf": [115000000000, 124000000000],
+      "capex": [44000000000, 47500000000],
+      "cash": [75500000000, 82000000000],
+      "debt": [51600000000, 48000000000],
+      "shares": [7430000000, 7420000000]
+    }
+  },
+  "msft_chart_live": {
+    "dates": ["2025-12-24", "2026-04-24", "2026-08-24", "2026-12-24"],
+    "opens": [382.0, 400.0, 418.0, 427.0],
+    "highs": [388.0, 405.0, 422.0, 434.0],
+    "lows": [380.0, 396.0, 414.0, 425.0],
+    "closes": [385.0, 402.0, 420.0, 431.20]
+  },
+  "aapl_quote_live": {
+    "ticker": "AAPL",
+    "current_price": 248.60,
+    "change": 3.10,
+    "pct_change": 1.26,
+    "market_cap": "$3.76T",
+    "quote_updated_at": "2026-12-24T01:55:00Z"
+  },
+  "aapl_stock_live": {
+    "ticker": "AAPL",
+    "current_price": 248.60,
+    "change": 3.10,
+    "pct_change": 1.26,
+    "summary": "Synthetic live AAPL analysis response for ticker-switch race verification.",
+    "fcf": 108000000000,
+    "shares": 15120000000,
+    "peers": ["MSFT"],
+    "insiders": [],
+    "_meta": {
+      "request_ms": 210,
+      "analysis_ms": 190,
+      "served_from_cache": false,
+      "analysis_degraded": false,
+      "quote_updated_at": "2026-12-24T01:55:00Z"
+    },
+    "stats": {
+      "mkt_cap": "$3.76T",
+      "pe": "33.50",
+      "eps": "7.42",
+      "forward_eps": "8.10",
+      "sethi_score": 84,
+      "fiftyTwoWeekLow": 198.0,
+      "fiftyTwoWeekHigh": 255.0
+    },
+    "financials": {
+      "years": ["2024", "2025"],
+      "dates": ["2024-09-30", "2025-09-30"],
+      "revenue": [391000000000, 412000000000],
+      "net": [93700000000, 102000000000],
+      "ebitda": [134000000000, 145000000000],
+      "gross_margin": [46.2, 46.8],
+      "op_margin": [31.5, 32.1],
+      "net_margin": [24.0, 24.8],
+      "fcf": [108000000000, 112000000000],
+      "ocf": [118000000000, 123000000000],
+      "capex": [10000000000, 11000000000],
+      "cash": [65000000000, 70000000000],
+      "debt": [96000000000, 92000000000],
+      "shares": [15200000000, 15120000000]
+    },
+    "research": {
+      "available": true,
+      "ticker": "AAPL",
+      "valuation_bands": { "available": false },
+      "earnings_reaction": { "available": false }
+    }
+  },
+  "aapl_chart_live": {
+    "dates": ["2025-12-24", "2026-04-24", "2026-08-24", "2026-12-24"],
+    "opens": [210.0, 222.0, 236.0, 245.0],
+    "highs": [214.0, 226.0, 240.0, 250.0],
+    "lows": [208.0, 219.0, 233.0, 244.0],
+    "closes": [212.0, 224.0, 238.0, 248.60]
+  },
+  "peers_payload": {
+    "results": [
+      {
+        "ticker": "AAPL",
+        "current_price": 248.60,
+        "stats": {
+          "mkt_cap": "$3.76T",
+          "pe": "33.50",
+          "pb": "48.1",
+          "eps": "7.42",
+          "div_yield": "0.42%",
+          "fcf_yield": "2.9%"
+        }
+      }
+    ]
+  },
+  "pillar_rates": {
+    "Real_Yield": [{ "date": "2026-12-20", "value": 1.9 }]
+  },
+  "sec_series_empty": {
+    "ticker": "MSFT",
+    "period": "annual",
+    "series": {}
+  },
+  "research_unavailable": {
+    "available": false,
+    "valuation_bands": { "available": false },
+    "earnings_reaction": { "available": false }
+  }
+}

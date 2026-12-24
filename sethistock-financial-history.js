@@ -40,6 +40,7 @@
     let prefetchGeneration = 0;
     let requestId = 0;
     let requestController = null;
+    let activeRequestKey = '';
     const financialMemoryCache = new Map();
     let researchData = null;
     let researchTicker = '';
@@ -2197,9 +2198,12 @@
             return cached.view;
         }
 
+        if (requestController && activeRequestKey === key) return null;
+
         const thisRequest = ++requestId;
         if (requestController) requestController.abort();
         requestController = new AbortController();
+        activeRequestKey = key;
         setStatus(`Loading ${humanPeriod(period)} SEC history…`, 'loading');
 
         try {
@@ -2228,13 +2232,17 @@
             }
             return null;
         } finally {
-            if (thisRequest === requestId) requestController = null;
+            if (thisRequest === requestId) {
+                requestController = null;
+                activeRequestKey = '';
+            }
         }
     }
 
     function resetForTicker(ticker, fin) {
         if (requestController) requestController.abort();
         requestController = null;
+        activeRequestKey = '';
         requestId += 1;
         prefetchGeneration += 1;
         desiredWindow = 'max';
@@ -2299,8 +2307,12 @@
             loadFinancialResearch(ticker, prefetchGeneration).catch(() => null);
         }
 
-        setStatus('Loading long-run SEC history…', 'loading');
-        loadFinancialHistory('annual').catch(() => null);
+        const autoAnnualKey = `${prefetchGeneration}|${ticker}|annual`;
+        if (activeRequestKey !== `${ticker}|annual` && autoAnnualKey !== window.__sethiStockLastAutoAnnualKey) {
+            window.__sethiStockLastAutoAnnualKey = autoAnnualKey;
+            setStatus('Loading long-run SEC history…', 'loading');
+            loadFinancialHistory('annual').catch(() => null);
+        }
     };
 
     document.querySelectorAll('.financial-period-btn').forEach(button => {
@@ -2333,6 +2345,8 @@
         requestId += 1;
         if (requestController) requestController.abort();
         requestController = null;
+        activeRequestKey = '';
+        window.__sethiStockLastAutoAnnualKey = '';
         selectedTranslationKey = null;
         latestTranslationModel = null;
         closeExpandedChart();

@@ -256,9 +256,10 @@
             stockResponseCache.clear();
             return;
         }
-        const suffix = `/api/stock/${encodeURIComponent(symbol)}`;
+        const escaped = encodeURIComponent(symbol).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const pattern = new RegExp(`/api/stock/${escaped}(?:\\?|$)`, 'i');
         for (const key of stockResponseCache.keys()) {
-            if (key.includes(suffix)) stockResponseCache.delete(key);
+            if (pattern.test(key)) stockResponseCache.delete(key);
         }
     }
 
@@ -295,7 +296,24 @@
                         const rawPrice = parsed?.current_price;
                         const validPrice = rawPrice !== null && rawPrice !== undefined && rawPrice !== '' &&
                             typeof rawPrice !== 'boolean' && Number.isFinite(Number(rawPrice)) && Number(rawPrice) > 0;
-                        if (!validPrice || parsed?._meta?.analysis_degraded || parsed?._meta?.served_from_cache || parsed?.cached || parsed?.stale) {
+                        const meta = parsed?._meta && typeof parsed._meta === 'object' ? parsed._meta : {};
+                        const source = String(meta.source || parsed?.source || '').toLowerCase();
+                        const isCachedOrStale = Boolean(
+                            parsed?.cached ||
+                            parsed?.is_cached ||
+                            parsed?.served_from_cache ||
+                            parsed?.stale ||
+                            parsed?.is_stale ||
+                            meta.served_from_cache ||
+                            meta.cached ||
+                            meta.is_cached ||
+                            meta.stale ||
+                            meta.is_stale ||
+                            source === 'cache' ||
+                            source === 'cached' ||
+                            source === 'snapshot'
+                        );
+                        if (!validPrice || meta.analysis_degraded || isCachedOrStale) {
                             shouldCache = false;
                         }
                     } catch (_) {

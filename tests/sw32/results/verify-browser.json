@@ -1,0 +1,2094 @@
+{
+  "mode": "verify",
+  "baseSha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+  "offlineSubstitutes": {
+    "css": "Minimal local Tailwind utility stub (NOT real Tailwind CDN)",
+    "charts": "Deterministic SVG plot/margin/legend stub (NOT real Plotly 2.24.1)"
+  },
+  "viewports": {
+    "320x700": {
+      "beforeExpand": {
+        "innerWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": true,
+            "h2CenterY": 3154.4,
+            "panelCenterY": 3254.7,
+            "centerDeltaPx": 100.3,
+            "h2Bottom": 3178.4,
+            "panelTop": 3190.4
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": true,
+            "h2CenterY": 5290.9,
+            "panelCenterY": 5391.2,
+            "centerDeltaPx": 100.3,
+            "h2Bottom": 5314.9,
+            "panelTop": 5326.9
+          },
+          {
+            "id": "gdp-output",
+            "stacked": true,
+            "h2CenterY": 8437.8,
+            "panelCenterY": 8526.1,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 8449.8,
+            "panelTop": 8461.8
+          },
+          {
+            "id": "currencies",
+            "stacked": true,
+            "h2CenterY": 10275,
+            "panelCenterY": 10363.3,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 10287,
+            "panelTop": 10299
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": true,
+            "h2CenterY": 11529.3,
+            "panelCenterY": 11629.5,
+            "centerDeltaPx": 100.3,
+            "h2Bottom": 11553.3,
+            "panelTop": 11565.3
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 480.8,
+            "bottomDeltaPx": 480.8,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": 3633.2,
+              "bottom": 3822.2,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": 4114,
+              "bottom": 4303,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 413.6,
+            "bottomDeltaPx": 413.6,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": 4527.5,
+              "bottom": 4716.5,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": 4941.1,
+              "bottom": 5130.1,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 490.9,
+            "bottomDeltaPx": 490.9,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": 5758.5,
+              "bottom": 5937.5,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": 6249.4,
+              "bottom": 6428.4,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 489.6,
+            "bottomDeltaPx": 489.6,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": 6249.4,
+              "bottom": 6428.4,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": 6739,
+              "bottom": 6918,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 882,
+            "bottomDeltaPx": 882,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": 7211.3,
+              "bottom": 7390.3,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": 8093.3,
+              "bottom": 8272.3,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          }
+        ]
+      },
+      "afterExpand": {
+        "innerWidth": 320,
+        "scrollWidth": 320,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": true,
+            "h2CenterY": -9280.6,
+            "panelCenterY": -8986.9,
+            "centerDeltaPx": 293.6,
+            "h2Bottom": -9256.6,
+            "panelTop": -9244.6
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": true,
+            "h2CenterY": -6757.3,
+            "panelCenterY": -6509.2,
+            "centerDeltaPx": 248.1,
+            "h2Bottom": -6733.3,
+            "panelTop": -6721.3
+          },
+          {
+            "id": "gdp-output",
+            "stacked": true,
+            "h2CenterY": -3314.7,
+            "panelCenterY": -3112.7,
+            "centerDeltaPx": 202,
+            "h2Bottom": -3302.7,
+            "panelTop": -3290.7
+          },
+          {
+            "id": "currencies",
+            "stacked": true,
+            "h2CenterY": -1250,
+            "panelCenterY": -1059.3,
+            "centerDeltaPx": 190.6,
+            "h2Bottom": -1238,
+            "panelTop": -1226
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": true,
+            "h2CenterY": 209,
+            "panelCenterY": 400.3,
+            "centerDeltaPx": 191.3,
+            "h2Bottom": 233,
+            "panelTop": 245
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 480.8,
+            "bottomDeltaPx": 480.8,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": -8415.1,
+              "bottom": -8226.1,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": -7934.3,
+              "bottom": -7745.3,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 413.6,
+            "bottomDeltaPx": 413.6,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": -7520.7,
+              "bottom": -7331.7,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": -7107.1,
+              "bottom": -6918.1,
+              "height": 189,
+              "width": 156,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 490.9,
+            "bottomDeltaPx": 490.9,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": -5994,
+              "bottom": -5815,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": -5503.1,
+              "bottom": -5324.1,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 489.6,
+            "bottomDeltaPx": 489.6,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": -5503.1,
+              "bottom": -5324.1,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": -5013.5,
+              "bottom": -4834.5,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 882,
+            "bottomDeltaPx": 882,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": -4541.2,
+              "bottom": -4362.2,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": -3659.2,
+              "bottom": -3480.2,
+              "height": 179,
+              "width": 150,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          }
+        ]
+      },
+      "pageErrors": []
+    },
+    "390x844": {
+      "beforeExpand": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": true,
+            "h2CenterY": 2932.9,
+            "panelCenterY": 3021.2,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 2944.9,
+            "panelTop": 2956.9
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": true,
+            "h2CenterY": 4946.7,
+            "panelCenterY": 5035,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 4958.7,
+            "panelTop": 4970.7
+          },
+          {
+            "id": "gdp-output",
+            "stacked": true,
+            "h2CenterY": 7963.6,
+            "panelCenterY": 8051.9,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 7975.6,
+            "panelTop": 7987.6
+          },
+          {
+            "id": "currencies",
+            "stacked": true,
+            "h2CenterY": 9769,
+            "panelCenterY": 9857.3,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 9781,
+            "panelTop": 9793
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": true,
+            "h2CenterY": 11011.3,
+            "panelCenterY": 11099.5,
+            "centerDeltaPx": 88.3,
+            "h2Bottom": 11023.3,
+            "panelTop": 11035.3
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 450.4,
+            "bottomDeltaPx": 450.4,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": 3358.6,
+              "bottom": 3547.6,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": 3809,
+              "bottom": 3998,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 399.9,
+            "bottomDeltaPx": 399.9,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": 4209,
+              "bottom": 4398,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": 4608.9,
+              "bottom": 4797.9,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 472.8,
+            "bottomDeltaPx": 472.8,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": 5361.2,
+              "bottom": 5540.2,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": 5834,
+              "bottom": 6013,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 472.7,
+            "bottomDeltaPx": 472.7,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": 5834,
+              "bottom": 6013,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": 6306.7,
+              "bottom": 6485.7,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 860.7,
+            "bottomDeltaPx": 860.7,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": 6758.3,
+              "bottom": 6937.3,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": 7619,
+              "bottom": 7798,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          }
+        ]
+      },
+      "afterExpand": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": true,
+            "h2CenterY": -8558.1,
+            "panelCenterY": -8333.3,
+            "centerDeltaPx": 224.8,
+            "h2Bottom": -8546.1,
+            "panelTop": -8534.1
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": true,
+            "h2CenterY": -6271.3,
+            "panelCenterY": -6080.6,
+            "centerDeltaPx": 190.6,
+            "h2Bottom": -6259.3,
+            "panelTop": -6247.3
+          },
+          {
+            "id": "gdp-output",
+            "stacked": true,
+            "h2CenterY": -3049.6,
+            "panelCenterY": -2881.8,
+            "centerDeltaPx": 167.9,
+            "h2Bottom": -3037.6,
+            "panelTop": -3025.6
+          },
+          {
+            "id": "currencies",
+            "stacked": true,
+            "h2CenterY": -1085,
+            "panelCenterY": -928.5,
+            "centerDeltaPx": 156.5,
+            "h2Bottom": -1073,
+            "panelTop": -1061
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": true,
+            "h2CenterY": 293.8,
+            "panelCenterY": 438.9,
+            "centerDeltaPx": 145.1,
+            "h2Bottom": 305.8,
+            "panelTop": 317.8
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 450.4,
+            "bottomDeltaPx": 450.4,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": -7859.4,
+              "bottom": -7670.4,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": -7409,
+              "bottom": -7220,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 399.9,
+            "bottomDeltaPx": 399.9,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": -7009,
+              "bottom": -6820,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": -6609.1,
+              "bottom": -6420.1,
+              "height": 189,
+              "width": 226,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.2
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 472.7,
+            "bottomDeltaPx": 472.7,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": -5652,
+              "bottom": -5473,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": -5179.3,
+              "bottom": -5000.3,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 472.8,
+            "bottomDeltaPx": 472.8,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": -5179.3,
+              "bottom": -5000.3,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": -4706.5,
+              "bottom": -4527.5,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 860.8,
+            "bottomDeltaPx": 860.8,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": -4255,
+              "bottom": -4076,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": -3394.2,
+              "bottom": -3215.2,
+              "height": 179,
+              "width": 220,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.4
+            }
+          }
+        ]
+      },
+      "pageErrors": []
+    },
+    "1280x800": {
+      "beforeExpand": {
+        "innerWidth": 1280,
+        "scrollWidth": 1280,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": false,
+            "h2CenterY": 1571.6,
+            "panelCenterY": 1571.6,
+            "centerDeltaPx": 0,
+            "h2Bottom": 1600.4,
+            "panelTop": 1507.4
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": false,
+            "h2CenterY": 2647.5,
+            "panelCenterY": 2647.5,
+            "centerDeltaPx": 0,
+            "h2Bottom": 2676.3,
+            "panelTop": 2583.3
+          },
+          {
+            "id": "gdp-output",
+            "stacked": false,
+            "h2CenterY": 3812.5,
+            "panelCenterY": 3812.5,
+            "centerDeltaPx": 0,
+            "h2Bottom": 3826.9,
+            "panelTop": 3748.3
+          },
+          {
+            "id": "currencies",
+            "stacked": false,
+            "h2CenterY": 4775.6,
+            "panelCenterY": 4775.6,
+            "centerDeltaPx": 0,
+            "h2Bottom": 4790,
+            "panelTop": 4711.4
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": false,
+            "h2CenterY": 5229.3,
+            "panelCenterY": 5229.3,
+            "centerDeltaPx": 0,
+            "h2Bottom": 5258.1,
+            "panelTop": 5165
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": 1829.1,
+              "bottom": 2013.1,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": 1829.1,
+              "bottom": 2013.1,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": 2255.3,
+              "bottom": 2439.3,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": 2255.3,
+              "bottom": 2439.3,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": 2957.3,
+              "bottom": 3131.3,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": 2957.3,
+              "bottom": 3131.3,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": 2957.3,
+              "bottom": 3131.3,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": 2957.3,
+              "bottom": 3131.3,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": 3414.3,
+              "bottom": 3588.3,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": 3414.3,
+              "bottom": 3588.3,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            }
+          }
+        ]
+      },
+      "afterExpand": {
+        "innerWidth": 1280,
+        "scrollWidth": 1280,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": false,
+            "h2CenterY": -3423.2,
+            "panelCenterY": -3423.2,
+            "centerDeltaPx": 0,
+            "h2Bottom": -3394.4,
+            "panelTop": -3521.6
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": false,
+            "h2CenterY": -2290.5,
+            "panelCenterY": -2290.5,
+            "centerDeltaPx": 0,
+            "h2Bottom": -2261.7,
+            "panelTop": -2377.5
+          },
+          {
+            "id": "gdp-output",
+            "stacked": false,
+            "h2CenterY": -1091.3,
+            "panelCenterY": -1091.3,
+            "centerDeltaPx": 0,
+            "h2Bottom": -1076.9,
+            "panelTop": -1167
+          },
+          {
+            "id": "currencies",
+            "stacked": false,
+            "h2CenterY": -105.5,
+            "panelCenterY": -105.5,
+            "centerDeltaPx": 0,
+            "h2Bottom": -91.1,
+            "panelTop": -181.1
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": false,
+            "h2CenterY": 370.9,
+            "panelCenterY": 370.9,
+            "centerDeltaPx": 0,
+            "h2Bottom": 399.7,
+            "panelTop": 295.3
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": -3131.7,
+              "bottom": -2947.7,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": -3131.7,
+              "bottom": -2947.7,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": -2705.5,
+              "bottom": -2521.5,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": -2705.5,
+              "bottom": -2521.5,
+              "height": 184,
+              "width": 476,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16.3
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": -1957.9,
+              "bottom": -1783.9,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": -1957.9,
+              "bottom": -1783.9,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": -1957.9,
+              "bottom": -1783.9,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": -1957.9,
+              "bottom": -1783.9,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": -1501,
+              "bottom": -1327,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": -1501,
+              "bottom": -1327,
+              "height": 174,
+              "width": 270,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.5
+            }
+          }
+        ]
+      },
+      "pageErrors": []
+    },
+    "1440x900": {
+      "beforeExpand": {
+        "innerWidth": 1440,
+        "scrollWidth": 1440,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": false,
+            "h2CenterY": 1560,
+            "panelCenterY": 1560,
+            "centerDeltaPx": 0,
+            "h2Bottom": 1588.8,
+            "panelTop": 1495.8
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": false,
+            "h2CenterY": 2665.9,
+            "panelCenterY": 2665.9,
+            "centerDeltaPx": 0,
+            "h2Bottom": 2694.7,
+            "panelTop": 2601.7
+          },
+          {
+            "id": "gdp-output",
+            "stacked": false,
+            "h2CenterY": 3839.8,
+            "panelCenterY": 3839.8,
+            "centerDeltaPx": 0,
+            "h2Bottom": 3854.2,
+            "panelTop": 3775.5
+          },
+          {
+            "id": "currencies",
+            "stacked": false,
+            "h2CenterY": 4832.8,
+            "panelCenterY": 4832.8,
+            "centerDeltaPx": 0,
+            "h2Bottom": 4847.2,
+            "panelTop": 4768.6
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": false,
+            "h2CenterY": 5286.5,
+            "panelCenterY": 5286.5,
+            "centerDeltaPx": 0,
+            "h2Bottom": 5315.3,
+            "panelTop": 5222.3
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": 1817.5,
+              "bottom": 2016.5,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": 1817.5,
+              "bottom": 2016.5,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": 2258.7,
+              "bottom": 2457.7,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": 2258.7,
+              "bottom": 2457.7,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": 2954.5,
+              "bottom": 3143.5,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": 2954.5,
+              "bottom": 3143.5,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": 2954.5,
+              "bottom": 3143.5,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": 2954.5,
+              "bottom": 3143.5,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": 3426.5,
+              "bottom": 3615.5,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": 3426.5,
+              "bottom": 3615.5,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            }
+          }
+        ]
+      },
+      "afterExpand": {
+        "innerWidth": 1440,
+        "scrollWidth": 1440,
+        "overflowPx": 0,
+        "greyBoxCount": 0,
+        "headerAlignment": [
+          {
+            "id": "job-market",
+            "stacked": false,
+            "h2CenterY": -3441.8,
+            "panelCenterY": -3441.8,
+            "centerDeltaPx": 0,
+            "h2Bottom": -3413,
+            "panelTop": -3540.2
+          },
+          {
+            "id": "inflation-rates",
+            "stacked": false,
+            "h2CenterY": -2279.1,
+            "panelCenterY": -2279.1,
+            "centerDeltaPx": 0,
+            "h2Bottom": -2250.3,
+            "panelTop": -2366.1
+          },
+          {
+            "id": "gdp-output",
+            "stacked": false,
+            "h2CenterY": -1071.1,
+            "panelCenterY": -1071.1,
+            "centerDeltaPx": 0,
+            "h2Bottom": -1056.7,
+            "panelTop": -1146.7
+          },
+          {
+            "id": "currencies",
+            "stacked": false,
+            "h2CenterY": -55.3,
+            "panelCenterY": -55.3,
+            "centerDeltaPx": 0,
+            "h2Bottom": -40.9,
+            "panelTop": -130.9
+          },
+          {
+            "id": "pillar-commodities",
+            "stacked": false,
+            "h2CenterY": 409.8,
+            "panelCenterY": 409.8,
+            "centerDeltaPx": 0,
+            "h2Bottom": 438.6,
+            "panelTop": 345.5
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "chart-unemp",
+              "chart-wages"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-unemp",
+              "top": -3150.3,
+              "bottom": -2951.3,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            },
+            "b": {
+              "id": "chart-wages",
+              "top": -3150.3,
+              "bottom": -2951.3,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            }
+          },
+          {
+            "pair": [
+              "chart-jolts",
+              "chart-nfp"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-jolts",
+              "top": -2709.1,
+              "bottom": -2510.1,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            },
+            "b": {
+              "id": "chart-nfp",
+              "top": -2709.1,
+              "bottom": -2510.1,
+              "height": 199,
+              "width": 524,
+              "marginL": 48,
+              "marginR": 18,
+              "marginT": 38,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 16
+            }
+          },
+          {
+            "pair": [
+              "chart-cb-rates",
+              "chart-spreads"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-cb-rates",
+              "top": -1967.7,
+              "bottom": -1778.7,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            },
+            "b": {
+              "id": "chart-spreads",
+              "top": -1967.7,
+              "bottom": -1778.7,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            }
+          },
+          {
+            "pair": [
+              "chart-spreads",
+              "chart-inflation"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-spreads",
+              "top": -1967.7,
+              "bottom": -1778.7,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            },
+            "b": {
+              "id": "chart-inflation",
+              "top": -1967.7,
+              "bottom": -1778.7,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            }
+          },
+          {
+            "pair": [
+              "chart-real-yields",
+              "chart-yield-spread"
+            ],
+            "topDeltaPx": 0,
+            "bottomDeltaPx": 0,
+            "heightDeltaPx": 0,
+            "marginMatch": true,
+            "a": {
+              "id": "chart-real-yields",
+              "top": -1495.7,
+              "bottom": -1306.7,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            },
+            "b": {
+              "id": "chart-yield-spread",
+              "top": -1495.7,
+              "bottom": -1306.7,
+              "height": 189,
+              "width": 323,
+              "marginL": 54,
+              "marginR": 18,
+              "marginT": 48,
+              "marginB": 38,
+              "legendClipped": false,
+              "legendTopRel": 26.2
+            }
+          }
+        ]
+      },
+      "pageErrors": []
+    }
+  },
+  "checks": [
+    {
+      "name": "320px no page errors",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "320px no horizontal overflow (stub CSS)",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "name": "320px zero small grey boxes in metric strips",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "320px pillar headings stack cleanly above panels",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "390px no page errors",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "390px no horizontal overflow (stub CSS)",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "name": "390px zero small grey boxes in metric strips",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "390px pillar headings stack cleanly above panels",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "1280px no page errors",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "1280px no horizontal overflow (stub CSS)",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "name": "1280px zero small grey boxes in metric strips",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "1280px headings vertically centred (collapsed)",
+      "ok": true,
+      "detail": "maxDelta=0px"
+    },
+    {
+      "name": "1280px headings vertically centred (after Read more)",
+      "ok": true,
+      "detail": "maxDelta=0px"
+    },
+    {
+      "name": "1280px Unemp vs Wages plot alignment",
+      "ok": true,
+      "detail": {
+        "topDelta": 0,
+        "bottomDelta": 0,
+        "marginMatch": true
+      }
+    },
+    {
+      "name": "1280px JOLTS vs NFP plot alignment",
+      "ok": true,
+      "detail": {
+        "topDelta": 0,
+        "bottomDelta": 0,
+        "marginMatch": true
+      }
+    },
+    {
+      "name": "1280px no clipped Plotly legends",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "1440px no page errors",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "1440px no horizontal overflow (stub CSS)",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "name": "1440px zero small grey boxes in metric strips",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "1440px headings vertically centred (collapsed)",
+      "ok": true,
+      "detail": "maxDelta=0px"
+    },
+    {
+      "name": "1440px headings vertically centred (after Read more)",
+      "ok": true,
+      "detail": "maxDelta=0px"
+    },
+    {
+      "name": "1440px Unemp vs Wages plot alignment",
+      "ok": true,
+      "detail": {
+        "topDelta": 0,
+        "bottomDelta": 0,
+        "marginMatch": true
+      }
+    },
+    {
+      "name": "1440px JOLTS vs NFP plot alignment",
+      "ok": true,
+      "detail": {
+        "topDelta": 0,
+        "bottomDelta": 0,
+        "marginMatch": true
+      }
+    },
+    {
+      "name": "1440px no clipped Plotly legends",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Keyboard period switching (Labour 1Y/All, Inflation 3Y, 0 live requests)",
+      "ok": true,
+      "detail": {
+        "unemp1Y": 13,
+        "unempAll": 69,
+        "cpi3Y": 37,
+        "extraReqs": 0
+      }
+    },
+    {
+      "name": "Info modal keyboard Enter/Escape & focus restore",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "closed": true,
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "Missing data displays empty states without errors",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "wages": "Data unavailable for US Wage Growth.",
+        "unemp": "Data unavailable \u2014 requires US, UK and Germany series.",
+        "term": "Data unavailable for US Yield Curve Term Structure."
+      }
+    },
+    {
+      "name": "Cached warning preserves age and never claims Live data",
+      "ok": true,
+      "detail": {
+        "status": "Cached \u00b7 2h ago \u00b7 live refresh unavailable",
+        "errors": []
+      }
+    }
+  ],
+  "summary": {
+    "passed": 28,
+    "total": 28,
+    "failed": 0
+  }
+}

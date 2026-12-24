@@ -16,15 +16,202 @@
             -webkit-line-clamp: 2;
             overflow: hidden;
         }
-        /* Responsive charts: compact enough for laptops without crushing axes. */
-        .macro-chart { height: 265px; width: 100%; }
-        .macro-mini-chart { height: 175px; width: 100%; }
+        /* Responsive charts: compact enough for laptops without crushing axes or legends. */
+        .macro-chart { height: 275px; width: 100%; min-width: 0; margin-inline: auto; }
+        .macro-mini-chart { height: 175px; width: 100%; min-width: 0; margin-inline: auto; }
+        .macro-pillar-header {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .macro-pillar-title {
+            line-height: 1.2;
+            color: #101d31;
+            min-width: 0;
+        }
+        .macro-controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            margin-bottom: 0.875rem;
+        }
+        .macro-controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.75rem;
+        }
+        .macro-controls-label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #536478;
+        }
+        .macro-period-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.1875rem;
+            border: 1px solid #dfe5ec;
+            border-radius: 0.625rem;
+            background: #f5f8fb;
+        }
+        .macro-period-btn {
+            min-width: 2.75rem;
+            min-height: 2.25rem;
+            padding: 0.375rem 0.75rem;
+            border: 1px solid transparent;
+            border-radius: 0.4375rem;
+            background: transparent;
+            color: #334155;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+        }
+        .macro-period-btn:hover {
+            background: #e2e8f0;
+            color: #101d31;
+        }
+        .macro-period-btn[aria-pressed="true"] {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+        .macro-period-btn:focus-visible,
+        .macro-info-btn:focus-visible,
+        .macro-insight-toggle:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .macro-controls-hint {
+            font-size: 0.75rem;
+            line-height: 1.4;
+            color: #536478;
+        }
+        .macro-chart-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-width: 0;
+        }
+        .macro-chart-card__head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.625rem;
+            margin-bottom: 0.375rem;
+        }
+        .macro-chart-card__head h3 {
+            line-height: 1.3;
+            min-width: 0;
+        }
+        .macro-info-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 2rem;
+            min-height: 2rem;
+            margin: -0.25rem -0.25rem 0 0;
+            border: 0;
+            border-radius: 0.5rem;
+            background: transparent;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .macro-metric-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.1875rem 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8125rem;
+            line-height: 1.4;
+            color: #536478;
+            min-width: 0;
+        }
+        .macro-metric-item {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.3125rem;
+            max-width: 100%;
+        }
+        .macro-metric-label {
+            font-weight: 600;
+            color: #536478;
+        }
+        .macro-metric-value {
+            font-weight: 700;
+            color: #101d31;
+            font-variant-numeric: tabular-nums;
+        }
+        .macro-metric-change {
+            font-weight: 500;
+            color: #536478;
+            font-variant-numeric: tabular-nums;
+        }
+        .macro-chart-plot-wrap {
+            margin-top: auto;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 0;
+        }
+        .macro-chart-note {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            color: #536478;
+        }
+        .macro-chart-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            padding: 1rem;
+            border: 1px dashed #cbd5e1;
+            border-radius: 0.75rem;
+            background: #f8fafc;
+            color: #536478;
+            font-size: 0.875rem;
+            line-height: 1.45;
+        }
+        @media (min-width: 768px) {
+            .macro-chart-note--inflation { min-height: 2.25rem; }
+        }
+        @media (min-width: 1024px) {
+            .macro-pillar-header {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1.5rem;
+            }
+            .macro-pillar-title {
+                flex: 0 0 16rem;
+            }
+            .macro-chart-note--labour-row1 { min-height: 2.5rem; }
+            .macro-chart-note--labour-row2 { min-height: 1.25rem; }
+        }
         @media (min-width: 1024px) and (max-width: 1439px) {
-            .macro-chart { height: 245px; }
+            .macro-chart { height: 260px; }
+        }
+        @media (min-width: 1280px) {
+            .macro-pillar-title {
+                flex-basis: 18rem;
+            }
         }
         @media (max-width: 639px) {
-            .macro-chart { height: 250px; }
+            .macro-chart { height: 265px; }
             .macro-mini-chart { height: 165px; }
+            .macro-controls-bar { align-items: flex-start; }
         }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
@@ -254,8 +441,8 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
                 <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-2 mb-3">
                     <div>
-                        <p class="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600 mb-1">Growth × Inflation</p>
-                        <h2 class="text-xl font-black text-gray-900">US Macro Regime</h2>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">Growth × Inflation</p>
+                        <h3 class="text-xl font-black text-gray-900">US Macro Regime</h3>
                         <p class="text-xs text-gray-500 mt-1">Directional breadth across observable US growth and inflation indicators.</p>
                     </div>
                     <span id="regime-label" class="inline-flex self-start px-3 py-1.5 rounded-full border border-gray-200 bg-gray-50 text-[11px] font-black text-gray-600">Calculating</span>
@@ -264,52 +451,52 @@
                 <div class="relative h-52 sm:h-56 rounded-2xl overflow-hidden border border-gray-200 bg-gray-50">
                     <div class="absolute inset-0 grid grid-cols-2 grid-rows-2">
                         <div class="border-r border-b border-gray-200 bg-rose-50/40 p-3 flex items-start">
-                            <span class="text-[10px] sm:text-xs font-bold text-rose-700">Growth slowing<br>Inflation heating</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-rose-700">Growth slowing<br>Inflation heating</span>
                         </div>
                         <div class="border-b border-gray-200 bg-amber-50/50 p-3 flex items-start justify-end text-right">
-                            <span class="text-[10px] sm:text-xs font-bold text-amber-700">Growth improving<br>Inflation heating</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-amber-700">Growth improving<br>Inflation heating</span>
                         </div>
                         <div class="border-r border-gray-200 bg-blue-50/40 p-3 flex items-end">
-                            <span class="text-[10px] sm:text-xs font-bold text-blue-700">Growth slowing<br>Inflation cooling</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-blue-700">Growth slowing<br>Inflation cooling</span>
                         </div>
                         <div class="bg-emerald-50/50 p-3 flex items-end justify-end text-right">
-                            <span class="text-[10px] sm:text-xs font-bold text-emerald-700">Growth improving<br>Inflation cooling</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-emerald-700">Growth improving<br>Inflation cooling</span>
                         </div>
                     </div>
                     <div class="absolute left-1/2 top-0 bottom-0 w-px bg-gray-300"></div>
                     <div class="absolute top-1/2 left-0 right-0 h-px bg-gray-300"></div>
                     <div id="regime-dot" class="absolute w-5 h-5 rounded-full bg-gray-900 border-[3px] border-white shadow-lg -translate-x-1/2 -translate-y-1/2 transition-all duration-700" style="left:50%;top:50%"></div>
-                    <span class="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 origin-left text-[9px] font-black uppercase tracking-widest text-gray-400">Inflation</span>
-                    <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-black uppercase tracking-widest text-gray-400">Growth momentum</span>
+                    <span class="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 origin-left text-[10px] font-black uppercase tracking-widest text-gray-500">Inflation</span>
+                    <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-widest text-gray-500">Growth momentum</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 mt-3">
                     <div class="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                        <p class="text-[10px] font-black uppercase tracking-wider text-gray-400">Growth breadth</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Growth breadth</p>
                         <div class="flex items-end gap-2 mt-1">
                             <span id="regime-growth-score" class="text-xl font-black text-gray-900">--</span>
-                            <span id="regime-growth-state" class="text-[11px] font-bold text-gray-500 mb-0.5">Awaiting data</span>
+                            <span id="regime-growth-state" class="text-xs font-semibold text-gray-600 mb-0.5">Awaiting data</span>
                         </div>
                     </div>
                     <div class="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                        <p class="text-[10px] font-black uppercase tracking-wider text-gray-400">Inflation breadth</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Inflation breadth</p>
                         <div class="flex items-end gap-2 mt-1">
                             <span id="regime-inflation-score" class="text-xl font-black text-gray-900">--</span>
-                            <span id="regime-inflation-state" class="text-[11px] font-bold text-gray-500 mb-0.5">Awaiting data</span>
+                            <span id="regime-inflation-state" class="text-xs font-semibold text-gray-600 mb-0.5">Awaiting data</span>
                         </div>
                     </div>
                 </div>
-                <p class="mt-3 text-[10px] leading-relaxed text-gray-400">Breadth scores range from -100 to +100 and measure the direction of the underlying indicators, not forecast probabilities.</p>
+                <p class="mt-3 text-xs leading-relaxed text-gray-500">Breadth scores range from -100 to +100 and measure the direction of the underlying indicators, not forecast probabilities.</p>
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
                 <div class="flex items-start justify-between gap-2 mb-3">
                     <div>
-                        <p class="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-600 mb-1">What changed?</p>
-                        <h2 class="text-xl font-black text-gray-900">Macro Momentum</h2>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">What changed?</p>
+                        <h3 class="text-xl font-black text-gray-900">Macro Momentum</h3>
                         <p class="text-xs text-gray-500 mt-1">Latest levels and recent directional changes used in the regime framework.</p>
                     </div>
-                    <span id="regime-coverage" class="text-[10px] font-black uppercase tracking-wider text-gray-400"></span>
+                    <span id="regime-coverage" class="text-[11px] font-bold uppercase tracking-wider text-gray-500"></span>
                 </div>
                 <div id="regime-components" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div class="rounded-xl border border-gray-200 p-3 text-xs text-gray-400">Awaiting macro inputs…</div>
@@ -322,65 +509,89 @@
         <!-- PILLAR 1: JOB MARKET & EMPLOYMENT -->
         <!-- ========================================== -->
         <div id="job-market" class="scroll-mt-24 max-w-7xl mx-auto mb-9 pt-5 border-t border-gray-200">
-            <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Job Market & Employment</h2>
+            <div class="macro-pillar-header">
+                <h2 class="macro-pillar-title text-xl xl:text-2xl font-black uppercase tracking-tight">Job Market &amp; Employment</h2>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
-                        <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h3>
+                        <button type="button" onclick="toggleModal('modal-ai-disclaimer')" class="macro-info-btn text-blue-500 hover:text-blue-700 transition" aria-label="AI disclaimer and methodology">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
                     <div id="ai-jobs" class="text-sm text-gray-700 font-medium leading-relaxed macro-insight-preview">
                         <div class="flex items-center gap-2 text-gray-500 animate-pulse">
-                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                            Awaiting labor market analysis...
+                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            Awaiting labour market analysis...
                         </div>
                     </div>
-                    <button type="button" aria-expanded="false" aria-controls="ai-jobs" onclick="toggleMacroInsight('ai-jobs', this)" class="mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">Read more</button>
+                    <button type="button" aria-expanded="false" aria-controls="ai-jobs" data-section-label="Job Market &amp; Employment" aria-label="Read more about Job Market &amp; Employment" onclick="toggleMacroInsight('ai-jobs', this)" class="macro-insight-toggle mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 rounded">Read more</button>
                 </div>
             </div>
-            
+
+            <div class="macro-controls-bar">
+                <div class="macro-controls-group">
+                    <span class="macro-controls-label" id="jobs-period-label">Chart period</span>
+                    <div class="macro-period-group" role="group" aria-labelledby="jobs-period-label">
+                        <button type="button" class="macro-period-btn" data-period-group="jobs" data-period="1Y" aria-pressed="false" onclick="setMacroPeriod('jobs', '1Y')">1Y</button>
+                        <button type="button" class="macro-period-btn" data-period-group="jobs" data-period="3Y" aria-pressed="false" onclick="setMacroPeriod('jobs', '3Y')">3Y</button>
+                        <button type="button" class="macro-period-btn" data-period-group="jobs" data-period="5Y" aria-pressed="false" onclick="setMacroPeriod('jobs', '5Y')">5Y</button>
+                        <button type="button" class="macro-period-btn" data-period-group="jobs" data-period="ALL" aria-pressed="true" onclick="setMacroPeriod('jobs', 'ALL')">All</button>
+                    </div>
+                </div>
+                <p id="jobs-period-summary" class="macro-controls-hint">Applies to all four labour charts. Headline figures show latest available reading.</p>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">Global Unemployment</h3>
-                        <button onclick="toggleModal('modal-unemp')" class="text-gray-400 hover:text-blue-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-unemp')" class="macro-info-btn text-gray-400 hover:text-blue-600 transition" aria-label="About Global Unemployment">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-unemp" class="macro-chart"></div>
-                    <p id="unemp-freshness" class="mt-2 text-[10px] font-semibold text-gray-400">Monthly seasonally adjusted data; publication dates vary by country.</p>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-unemp" class="macro-chart"></div>
+                    </div>
+                    <p id="unemp-freshness" class="macro-chart-note macro-chart-note--labour-row1">Monthly seasonally adjusted data; publication dates vary by country.</p>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Wage Growth (YoY %)</h3>
-                        <button onclick="toggleModal('modal-wages')" class="text-gray-400 hover:text-amber-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-wages')" class="macro-info-btn text-gray-400 hover:text-amber-500 transition" aria-label="About US Wage Growth">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-wages" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-wages" class="macro-chart"></div>
+                    </div>
+                    <p id="wages-freshness" class="macro-chart-note macro-chart-note--labour-row1">Monthly US average hourly earnings.</p>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Job Openings (JOLTS)</h3>
-                        <button onclick="toggleModal('modal-jolts')" class="text-gray-400 hover:text-purple-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-jolts')" class="macro-info-btn text-gray-400 hover:text-purple-600 transition" aria-label="About US Job Openings">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-jolts" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-jolts" class="macro-chart"></div>
+                    </div>
+                    <p id="jolts-freshness" class="macro-chart-note macro-chart-note--labour-row2">Unfilled US job openings (millions).</p>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Nonfarm Payrolls</h3>
-                        <button onclick="toggleModal('modal-nfp')" class="text-gray-400 hover:text-blue-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-nfp')" class="macro-info-btn text-gray-400 hover:text-blue-500 transition" aria-label="About US Nonfarm Payrolls">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-nfp" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-nfp" class="macro-chart"></div>
+                    </div>
+                    <p id="nfp-freshness" class="macro-chart-note macro-chart-note--labour-row2">Monthly US payroll additions (thousands).</p>
                 </div>
             </div>
         </div>
@@ -389,90 +600,121 @@
         <!-- PILLAR 2: INFLATION, RATES & YIELDS -->
         <!-- ========================================== -->
         <div id="inflation-rates" class="scroll-mt-24 w-full max-w-[1600px] mx-auto mb-9 pt-5 border-t border-gray-200">
-            <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Inflation, Rates & Yields</h2>
+            <div class="macro-pillar-header">
+                <h2 class="macro-pillar-title text-xl xl:text-2xl font-black uppercase tracking-tight">Inflation, Rates &amp; Yields</h2>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
                     <div class="flex items-center justify-between mb-1">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
-                        <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h3>
+                        <button type="button" onclick="toggleModal('modal-ai-disclaimer')" class="macro-info-btn text-blue-500 hover:text-blue-700 transition" aria-label="AI disclaimer and methodology">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
                     <div id="ai-inflation" class="text-sm text-gray-700 font-medium leading-relaxed macro-insight-preview">
                         <div class="flex items-center gap-2 text-gray-500 animate-pulse">
-                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                            Awaiting inflation & rates analysis...
+                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            Awaiting inflation &amp; rates analysis...
                         </div>
                     </div>
-                    <button type="button" aria-expanded="false" aria-controls="ai-inflation" onclick="toggleMacroInsight('ai-inflation', this)" class="mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">Read more</button>
+                    <button type="button" aria-expanded="false" aria-controls="ai-inflation" data-section-label="Inflation, Rates &amp; Yields" aria-label="Read more about Inflation, Rates &amp; Yields" onclick="toggleMacroInsight('ai-inflation', this)" class="macro-insight-toggle mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 rounded">Read more</button>
                 </div>
             </div>
-            
+
+            <div class="macro-controls-bar">
+                <div class="macro-controls-group">
+                    <span class="macro-controls-label" id="inflation-period-label">Chart period</span>
+                    <div class="macro-period-group" role="group" aria-labelledby="inflation-period-label">
+                        <button type="button" class="macro-period-btn" data-period-group="inflation" data-period="1Y" aria-pressed="false" onclick="setMacroPeriod('inflation', '1Y')">1Y</button>
+                        <button type="button" class="macro-period-btn" data-period-group="inflation" data-period="3Y" aria-pressed="false" onclick="setMacroPeriod('inflation', '3Y')">3Y</button>
+                        <button type="button" class="macro-period-btn" data-period-group="inflation" data-period="5Y" aria-pressed="false" onclick="setMacroPeriod('inflation', '5Y')">5Y</button>
+                        <button type="button" class="macro-period-btn" data-period-group="inflation" data-period="ALL" aria-pressed="true" onclick="setMacroPeriod('inflation', 'ALL')">All</button>
+                    </div>
+                </div>
+                <p id="inflation-period-summary" class="macro-controls-hint">Applies to time-series charts below. Term structure compares Today vs 1 year ago.</p>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <!-- 1. Central Bank Rates -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">Global Central Bank Rates</h3>
-                        <button onclick="toggleModal('modal-cb-rates')" class="text-gray-400 hover:text-green-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-cb-rates')" class="macro-info-btn text-gray-400 hover:text-green-600 transition" aria-label="About Global Central Bank Rates">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-cb-rates" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-cb-rates" class="macro-chart"></div>
+                    </div>
+                    <p id="cb-rates-freshness" class="macro-chart-note macro-chart-note--inflation">Matched policy rate dates across Fed and ECB.</p>
                 </div>
 
                 <!-- 2. Sovereign Yield Spreads -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">Global 10Y Sovereign Spreads</h3>
-                        <button onclick="toggleModal('modal-spreads')" class="text-gray-400 hover:text-red-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-spreads')" class="macro-info-btn text-gray-400 hover:text-red-500 transition" aria-label="About Global 10Y Sovereign Spreads">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-spreads" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-spreads" class="macro-chart"></div>
+                    </div>
+                    <p id="spreads-freshness" class="macro-chart-note macro-chart-note--inflation">Matched dates across US, UK and Germany 10Y yields.</p>
                 </div>
 
                 <!-- 3. Advanced US Inflation Tracker -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Inflation vs Fed Target (YoY)</h3>
-                        <button onclick="toggleModal('modal-inflation')" class="text-gray-400 hover:text-orange-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-inflation')" class="macro-info-btn text-gray-400 hover:text-orange-500 transition" aria-label="About US Inflation vs Fed Target">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-inflation" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-inflation" class="macro-chart"></div>
+                    </div>
+                    <p id="inflation-freshness" class="macro-chart-note macro-chart-note--inflation">Headline CPI, Core PCE and wholesale PPI vs 2% target.</p>
                 </div>
 
                 <!-- 4. Real Yields vs Breakevens -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">10Y Real Yield vs Inflation Expectations</h3>
-                        <button onclick="toggleModal('modal-real-yield')" class="text-gray-400 hover:text-blue-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-real-yield')" class="macro-info-btn text-gray-400 hover:text-blue-500 transition" aria-label="About 10Y Real Yield vs Inflation Expectations">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-real-yields" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-real-yields" class="macro-chart"></div>
+                    </div>
+                    <p id="real-yields-freshness" class="macro-chart-note macro-chart-note--inflation">10Y TIPS real yield and market breakeven.</p>
                 </div>
 
                 <!-- 5. US Yield Curve (Term Structure) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Yield Curve Term Structure</h3>
-                        <button onclick="toggleModal('modal-term')" class="text-gray-400 hover:text-indigo-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-term')" class="macro-info-btn text-gray-400 hover:text-indigo-500 transition" aria-label="About US Yield Curve Term Structure">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-term-structure" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-term-structure" class="macro-chart"></div>
+                    </div>
+                    <p id="term-structure-note" class="macro-chart-note macro-chart-note--inflation">Snapshot curve: Today vs 1 year ago (not affected by period selector).</p>
                 </div>
 
                 <!-- 6. 10Y-2Y Spread -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">10Y-2Y Yield Spread Inversion</h3>
-                        <button onclick="toggleModal('modal-inversion')" class="text-gray-400 hover:text-indigo-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-inversion')" class="macro-info-btn text-gray-400 hover:text-indigo-500 transition" aria-label="About 10Y-2Y Yield Spread Inversion">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-yield-spread" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-yield-spread" class="macro-chart"></div>
+                    </div>
+                    <p id="yield-spread-freshness" class="macro-chart-note macro-chart-note--inflation">Below 0% signals an inverted 10Y-2Y curve.</p>
                 </div>
             </div>
         </div>
@@ -481,64 +723,72 @@
         <!-- PILLAR 3: GDP & ECONOMIC SECTORS -->
         <!-- ========================================== -->
         <div id="gdp-output" class="scroll-mt-24 max-w-7xl mx-auto mb-9 pt-5 border-t border-gray-200">
-            <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">GDP & Output</h2>
+            <div class="macro-pillar-header">
+                <h2 class="macro-pillar-title text-xl xl:text-2xl font-black uppercase tracking-tight">GDP &amp; Output</h2>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
                     <div class="flex items-center justify-between mb-1">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
-                        <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h3>
+                        <button type="button" onclick="toggleModal('modal-ai-disclaimer')" class="macro-info-btn text-blue-500 hover:text-blue-700 transition" aria-label="AI disclaimer and methodology">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
                     <div id="ai-gdp" class="text-sm text-gray-700 font-medium leading-relaxed macro-insight-preview">
                         <div class="flex items-center gap-2 text-gray-500 animate-pulse">
-                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                            Awaiting gdp analysis...
+                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            Awaiting GDP analysis...
                         </div>
                     </div>
-                    <button type="button" aria-expanded="false" aria-controls="ai-gdp" onclick="toggleMacroInsight('ai-gdp', this)" class="mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">Read more</button>
+                    <button type="button" aria-expanded="false" aria-controls="ai-gdp" data-section-label="GDP &amp; Output" aria-label="Read more about GDP &amp; Output" onclick="toggleMacroInsight('ai-gdp', this)" class="macro-insight-toggle mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 rounded">Read more</button>
                 </div>
             </div>
-            
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">Global Real GDP Growth</h3>
-                        <button onclick="toggleModal('modal-gdp')" class="text-gray-400 hover:text-blue-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-gdp')" class="macro-info-btn text-gray-400 hover:text-blue-600 transition" aria-label="About Global Real GDP Growth">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-gdp" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-gdp" class="macro-chart"></div>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Industrial Production (YoY)</h3>
-                        <button onclick="toggleModal('modal-indpro')" class="text-gray-400 hover:text-gray-800 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-indpro')" class="macro-info-btn text-gray-400 hover:text-gray-800 transition" aria-label="About US Industrial Production">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-indpro" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-indpro" class="macro-chart"></div>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Retail Sales Growth (YoY)</h3>
-                        <button onclick="toggleModal('modal-retail')" class="text-gray-400 hover:text-emerald-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-retail')" class="macro-info-btn text-gray-400 hover:text-emerald-500 transition" aria-label="About US Retail Sales Growth">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-retail" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-retail" class="macro-chart"></div>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US Consumer Sentiment (UMich)</h3>
-                        <button onclick="toggleModal('modal-sentiment')" class="text-gray-400 hover:text-amber-500 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-sentiment')" class="macro-info-btn text-gray-400 hover:text-amber-500 transition" aria-label="About US Consumer Sentiment">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-sentiment" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-sentiment" class="macro-chart"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -547,41 +797,49 @@
         <!-- PILLAR 4: CURRENCIES & FX -->
         <!-- ========================================== -->
         <div id="currencies" class="scroll-mt-24 max-w-7xl mx-auto mb-9 pt-5 border-t border-gray-200">
-            <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Currencies & FX</h2>
+            <div class="macro-pillar-header">
+                <h2 class="macro-pillar-title text-xl xl:text-2xl font-black uppercase tracking-tight">Currencies &amp; FX</h2>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
                     <div class="flex items-center justify-between mb-1">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
-                        <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h3>
+                        <button type="button" onclick="toggleModal('modal-ai-disclaimer')" class="macro-info-btn text-blue-500 hover:text-blue-700 transition" aria-label="AI disclaimer and methodology">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
                     <div id="ai-fx" class="text-sm text-gray-700 font-medium leading-relaxed macro-insight-preview">
                         <div class="flex items-center gap-2 text-gray-500 animate-pulse">
-                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                             Awaiting currency regime analysis...
                         </div>
                     </div>
-                    <button type="button" aria-expanded="false" aria-controls="ai-fx" onclick="toggleMacroInsight('ai-fx', this)" class="mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">Read more</button>
+                    <button type="button" aria-expanded="false" aria-controls="ai-fx" data-section-label="Currencies &amp; FX" aria-label="Read more about Currencies &amp; FX" onclick="toggleMacroInsight('ai-fx', this)" class="macro-insight-toggle mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 rounded">Read more</button>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
-                    <h3 class="text-sm font-bold text-gray-500 mb-2">Broad USD Index</h3>
-                    <div id="chart-dxy" class="macro-mini-chart"></div>
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
+                    <h3 class="text-sm font-bold text-gray-700 mb-1">Broad USD Index</h3>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-dxy" class="macro-mini-chart"></div>
+                    </div>
                 </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
-                    <h3 class="text-sm font-bold text-gray-500 mb-2">GBP/USD (Cable)</h3>
-                    <div id="chart-gbp" class="macro-mini-chart"></div>
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
+                    <h3 class="text-sm font-bold text-gray-700 mb-1">GBP/USD (Cable)</h3>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-gbp" class="macro-mini-chart"></div>
+                    </div>
                 </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
-                    <h3 class="text-sm font-bold text-gray-500 mb-2">EUR/USD (Fiber)</h3>
-                    <div id="chart-eur" class="macro-mini-chart"></div>
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
+                    <h3 class="text-sm font-bold text-gray-700 mb-1">EUR/USD (Fiber)</h3>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-eur" class="macro-mini-chart"></div>
+                    </div>
                 </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-purple-200 p-3 relative overflow-hidden">
-                    <h3 class="text-sm font-bold text-gray-500 mb-2">USD/JPY (Yen)</h3>
-                    <div id="chart-jpy" class="macro-mini-chart"></div>
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-3 relative overflow-hidden">
+                    <h3 class="text-sm font-bold text-gray-700 mb-1">USD/JPY (Yen)</h3>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-jpy" class="macro-mini-chart"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -590,58 +848,64 @@
         <!-- PILLAR 5: COMMODITIES & CREDIT RISK        -->
         <!-- ========================================== -->
         <div id="pillar-commodities" class="scroll-mt-24 w-full max-w-[1600px] mx-auto mb-9 pt-5 border-t border-gray-200">
-            <div class="flex flex-col lg:flex-row lg:items-start justify-between mb-4 gap-3">
-                <h2 class="text-xl xl:text-2xl font-black text-gray-900 uppercase tracking-tight shrink-0">Commodities & Credit Risk</h2>
+            <div class="macro-pillar-header">
+                <h2 class="macro-pillar-title text-xl xl:text-2xl font-black uppercase tracking-tight">Commodities &amp; Credit Risk</h2>
                 <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-3 shadow-sm flex-1 min-w-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h4>
-                        <button onclick="toggleModal('modal-ai-disclaimer')" class="text-blue-500 hover:text-blue-700 transition cursor-pointer" title="AI Disclaimer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider">AI Sector Synthesis</h3>
+                        <button type="button" onclick="toggleModal('modal-ai-disclaimer')" class="macro-info-btn text-blue-500 hover:text-blue-700 transition" aria-label="AI disclaimer and methodology">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
                     <div id="ai-commodities" class="text-sm text-gray-700 font-medium leading-relaxed macro-insight-preview">
                         <div class="flex items-center gap-2 text-gray-500 animate-pulse">
-                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <svg class="animate-spin h-3.5 w-3.5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                             Awaiting commodities and credit analysis...
                         </div>
                     </div>
-                    <button type="button" aria-expanded="false" aria-controls="ai-commodities" onclick="toggleMacroInsight('ai-commodities', this)" class="mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">Read more</button>
+                    <button type="button" aria-expanded="false" aria-controls="ai-commodities" data-section-label="Commodities &amp; Credit Risk" aria-label="Read more about Commodities &amp; Credit Risk" onclick="toggleMacroInsight('ai-commodities', this)" class="macro-insight-toggle mt-1 text-xs font-bold text-blue-700 hover:text-blue-900 rounded">Read more</button>
                 </div>
             </div>
 
             <!-- 3-COLUMN BALANCED GRID -->
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <!-- 1. WTI Crude Oil -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">WTI Crude Oil ($/bbl)</h3>
-                        <button onclick="toggleModal('modal-oil')" class="text-gray-400 hover:text-blue-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-oil')" class="macro-info-btn text-gray-400 hover:text-blue-600 transition" aria-label="About WTI Crude Oil">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-oil" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-oil" class="macro-chart"></div>
+                    </div>
                 </div>
 
                 <!-- 2. Gold Fixing -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">Gold (USD / Troy Oz)</h3>
-                        <button onclick="toggleModal('modal-gold')" class="text-gray-400 hover:text-amber-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-gold')" class="macro-info-btn text-gray-400 hover:text-amber-600 transition" aria-label="About Gold">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-gold" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-gold" class="macro-chart"></div>
+                    </div>
                 </div>
 
                 <!-- 3. High-Yield OAS -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
-                    <div class="flex justify-between items-center mb-4">
+                <div class="macro-chart-card bg-white rounded-2xl shadow-sm border border-gray-200 p-4 xl:p-5">
+                    <div class="macro-chart-card__head">
                         <h3 class="text-md font-bold text-gray-800">US High-Yield OAS Spread</h3>
-                        <button onclick="toggleModal('modal-credit')" class="text-gray-400 hover:text-red-600 transition cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <button type="button" onclick="toggleModal('modal-credit')" class="macro-info-btn text-gray-400 hover:text-red-600 transition" aria-label="About US High-Yield OAS Spread">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <div id="chart-credit" class="macro-chart"></div>
+                    <div class="macro-chart-plot-wrap">
+                        <div id="chart-credit" class="macro-chart"></div>
+                    </div>
                 </div>
             </div>
 
@@ -974,18 +1238,36 @@
         // ==========================================
         // UI INTERACTION: MODAL TOGGLE ENGINE
         // ==========================================
+        let __activeMacroModal = null;
+        let __lastMacroModalTrigger = null;
+
         function toggleModal(modalID) {
             const modal = document.getElementById(modalID);
-            if (modal) {
-                if (modal.classList.contains('hidden')) {
-                    modal.classList.remove('hidden');
-                } else {
-                    modal.classList.add('hidden');
-                }
-            } else {
+            if (!modal) {
                 console.error("Modal ID not found: " + modalID);
+                return;
+            }
+            const willOpen = modal.classList.contains('hidden');
+            if (willOpen) {
+                __lastMacroModalTrigger = document.activeElement || null;
+                __activeMacroModal = modal;
+                modal.classList.remove('hidden');
+                const closeBtn = modal.querySelector('button');
+                if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
+            } else {
+                modal.classList.add('hidden');
+                if (__activeMacroModal === modal) __activeMacroModal = null;
+                const trigger = __lastMacroModalTrigger;
+                __lastMacroModalTrigger = null;
+                if (trigger && typeof trigger.focus === 'function') trigger.focus();
             }
         }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && __activeMacroModal && !__activeMacroModal.classList.contains('hidden')) {
+                toggleModal(__activeMacroModal.id);
+            }
+        });
 
         // Reveal the rest of a sector's AI explanation only on request.
         function toggleMacroInsight(id, button) {
@@ -994,7 +1276,10 @@
             const expanding = panel.classList.contains("macro-insight-preview");
             panel.classList.toggle("macro-insight-preview", !expanding);
             button.setAttribute("aria-expanded", String(expanding));
-            button.textContent = expanding ? "Show less" : "Read more";
+            const labelText = expanding ? "Show less" : "Read more";
+            button.textContent = labelText;
+            const sectionLabel = button.dataset?.sectionLabel;
+            if (sectionLabel) button.setAttribute("aria-label", `${labelText} about ${sectionLabel}`);
         }
 
         const API_BASE = "https://sethimacro.sethiway.com/api";
@@ -1024,6 +1309,8 @@
             return `${Math.floor(hours / 24)}d ago`;
         }
 
+        window.__macroSnapshotTimestamp = null;
+
         function setMacroDataStatus(mode, timestamp = null, detail = "") {
             const chip = document.getElementById("macro-data-status");
             if (!chip) return;
@@ -1034,10 +1321,14 @@
                 "bg-emerald-50", "text-emerald-700", "border-emerald-200",
                 "bg-gray-50", "text-gray-600", "border-gray-200"
             );
+            const ts = timestamp || window.__macroSnapshotTimestamp;
+            const age = formatMacroAge(ts);
             const spinner = '<span class="w-2.5 h-2.5 rounded-full border border-current border-t-transparent animate-spin" aria-hidden="true"></span>';
             if (mode === "cached") {
-                const age = formatMacroAge(timestamp);
                 chip.innerHTML = `${spinner}<span>Cached${age ? " · " + age : ""} · updating</span>`;
+                chip.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
+            } else if (mode === "cached_offline") {
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span><span>Cached${age ? " · " + age : ""} · live refresh unavailable</span>`;
                 chip.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
             } else if (mode === "refreshing") {
                 chip.innerHTML = `${spinner}<span>${detail || "Refreshing live macro data"}</span>`;
@@ -1046,7 +1337,11 @@
                 chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Live data</span>';
                 chip.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
             } else if (mode === "partial") {
-                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400" aria-hidden="true"></span><span>Partial data. Some figures are cached.</span>';
+                const ageNote = age ? ` (cached ${age})` : "";
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span><span>Partial data. Some figures are cached${ageNote}.</span>`;
+                chip.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
+            } else if (mode === "unavailable") {
+                chip.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400" aria-hidden="true"></span><span>Macro data temporarily unavailable</span>';
                 chip.classList.add("bg-gray-50", "text-gray-600", "border-gray-200");
             } else {
                 chip.classList.add("hidden");
@@ -1097,6 +1392,7 @@
                 window.__macroSnapshotRows = rows;
                 const timestamps = rows.map(r => Date.parse(r.generated_at || r.updated_at)).filter(Number.isFinite);
                 const oldest = timestamps.length ? new Date(Math.min(...timestamps)).toISOString() : null;
+                window.__macroSnapshotTimestamp = oldest;
                 renderMacroData(data, "cached", oldest);
                 return data;
             } catch (_) {
@@ -1137,13 +1433,44 @@
             }
         }, 1500);
 
+        const PLOTLY_CONFIG = { displayModeBar: false, responsive: true };
         const layoutBase = {
-            paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#4b5563' },
+            autosize: true,
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#4b5563', size: 11 },
             xaxis: { gridcolor: '#f3f4f6', showline: true, linecolor: '#e5e7eb', type: 'date' },
             yaxis: { gridcolor: '#f3f4f6', showline: true, linecolor: '#e5e7eb' },
-            margin: { t: 10, r: 10, l: 40, b: 40 }, showlegend: true, legend: { orientation: 'h', y: 1.1 }
+            margin: { t: 38, r: 18, l: 48, b: 38 },
+            showlegend: true,
+            legend: {
+                orientation: 'h',
+                x: 0.5,
+                xanchor: 'center',
+                y: 1.02,
+                yanchor: 'bottom',
+                bgcolor: 'rgba(0,0,0,0)',
+                font: { size: 11, color: '#374151' }
+            }
         };
-        const layoutMini = { ...layoutBase, margin: { t: 5, r: 5, l: 30, b: 20 }, showlegend: false };
+        const layoutInflation = {
+            ...layoutBase,
+            margin: { t: 48, r: 18, l: 54, b: 38 }
+        };
+        const layoutCommodities = {
+            ...layoutBase,
+            margin: { t: 38, r: 18, l: 56, b: 38 }
+        };
+        const layoutMini = {
+            ...layoutBase,
+            font: { color: '#4b5563', size: 10 },
+            margin: { t: 10, r: 12, l: 44, b: 26 },
+            showlegend: false
+        };
+
+        window.__macroPeriods = { jobs: 'ALL', inflation: 'ALL' };
+        window.__macroLastSource = 'live';
+        window.__macroLastTimestamp = null;
 
         function sortedMacroSeries(rows) {
             if (!Array.isArray(rows)) return [];
@@ -1151,6 +1478,90 @@
                 .filter(row => row?.date && Number.isFinite(Number(row?.value)))
                 .map(row => ({ date: String(row.date), value: Number(row.value) }))
                 .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function subtractYearsUtc(isoDate, years) {
+            const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return null;
+            const y = Number(m[1]) - years;
+            const month = Number(m[2]) - 1;
+            const day = Number(m[3]);
+            const maxDay = new Date(Date.UTC(y, month + 1, 0)).getUTCDate();
+            return Date.UTC(y, month, Math.min(day, maxDay));
+        }
+
+        function sliceSeriesByPeriod(rows, period = 'ALL', anchorDate = null) {
+            const clean = sortedMacroSeries(rows);
+            if (!clean.length || !period || period === 'ALL') return clean;
+            const years = period === '1Y' ? 1 : period === '3Y' ? 3 : period === '5Y' ? 5 : 0;
+            if (!years) return clean;
+            const refDate = anchorDate || clean[clean.length - 1].date;
+            const cutoffMs = subtractYearsUtc(refDate, years);
+            if (!Number.isFinite(cutoffMs)) return clean;
+            const filtered = clean.filter(row => {
+                const ms = Date.parse(`${String(row.date).slice(0, 10)}T00:00:00Z`);
+                return Number.isFinite(ms) && ms >= cutoffMs;
+            });
+            return filtered.length ? filtered : clean.slice(-1);
+        }
+
+        function formatMonthYear(dateStr) {
+            if (!dateStr) return '';
+            const short = String(dateStr).slice(0, 10);
+            const normalized = short.length === 7 ? `${short}-01` : short;
+            const ms = Date.parse(`${normalized}T00:00:00Z`);
+            if (!Number.isFinite(ms)) return '';
+            return new Date(ms).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+        }
+
+        function setChartNote(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+
+        function formatSeriesWindow(rows, label = 'Shown') {
+            if (!Array.isArray(rows) || !rows.length) return '';
+            const first = formatMonthYear(rows[0].date);
+            const last = formatMonthYear(rows[rows.length - 1].date);
+            if (!first || !last) return '';
+            return first === last ? `${label}: ${last}.` : `${label}: ${first}–${last}.`;
+        }
+
+        function renderChartEmpty(chartId, message = 'Data unavailable for this indicator.') {
+            const el = document.getElementById(chartId);
+            if (!el) return;
+            try { window.Plotly?.purge?.(el); } catch (_) {}
+            el.innerHTML = `<div class="macro-chart-empty" role="status">${message}</div>`;
+        }
+
+        function updatePeriodButtons(group, period) {
+            document.querySelectorAll(`[data-period-group="${group}"]`).forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.period === period));
+            });
+        }
+
+        function setMacroPeriod(group, period) {
+            if (!['jobs', 'inflation'].includes(group)) return;
+            if (!['1Y', '3Y', '5Y', 'ALL'].includes(period)) return;
+            window.__macroPeriods[group] = period;
+            updatePeriodButtons(group, period);
+            if (window.__macroSnapshotData && Object.keys(window.__macroSnapshotData).length) {
+                renderMacroData(window.__macroSnapshotData, window.__macroLastSource || 'cached', window.__macroLastTimestamp);
+            }
+        }
+
+        let __macroResizeTimer = null;
+        if (typeof window.addEventListener === 'function') {
+            window.addEventListener('resize', () => {
+                clearTimeout(__macroResizeTimer);
+                __macroResizeTimer = setTimeout(() => {
+                    document.querySelectorAll('.macro-chart, .macro-mini-chart').forEach(el => {
+                        if (el.querySelector && el.querySelector('svg')) {
+                            try { window.Plotly?.Plots?.resize?.(el); } catch (_) {}
+                        }
+                    });
+                }, 150);
+            });
         }
 
         function macroSeriesStats(rows, lookback = 1) {
@@ -1415,22 +1826,30 @@
 
         function upsertMetricStrip(chartId, items) {
             const chart = document.getElementById(chartId);
-            if (!chart || !Array.isArray(items) || !items.length) return;
+            if (!chart) return;
             const id = `${chartId}-metric-strip`;
+            const validItems = Array.isArray(items) ? items.filter(Boolean) : [];
             let strip = document.getElementById(id);
+            if (!validItems.length) {
+                if (strip) strip.innerHTML = "";
+                return;
+            }
             if (!strip) {
                 strip = document.createElement("div");
                 strip.id = id;
-                strip.className = "flex flex-wrap gap-2 mb-3";
-                chart.insertAdjacentElement("beforebegin", strip);
+                strip.className = "macro-metric-summary";
+                const anchor = (typeof chart.closest === "function" && chart.closest(".macro-chart-plot-wrap")) || chart;
+                anchor.insertAdjacentElement("beforebegin", strip);
+            } else {
+                strip.className = "macro-metric-summary";
             }
 
-            strip.innerHTML = items.filter(Boolean).map(item => `
-                <div class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5">
-                    <span class="text-[9px] font-black uppercase tracking-wider text-gray-400">${item.label}</span>
-                    <span class="text-[11px] font-black text-gray-800">${item.value}</span>
-                    ${item.change ? `<span class="text-[10px] font-bold text-gray-500">${item.change}</span>` : ""}
-                </div>
+            strip.innerHTML = validItems.map(item => `
+                <span class="macro-metric-item">
+                    ${item.label ? `<span class="macro-metric-label">${item.label}</span>` : ""}
+                    <span class="macro-metric-value">${item.value}</span>
+                    ${item.change ? `<span class="macro-metric-change">${item.change}</span>` : ""}
+                </span>
             `).join("");
         }
 
@@ -1468,16 +1887,16 @@
             const ukU = commonUnemploymentStat(unemploymentMaps[1]);
             const deU = commonUnemploymentStat(unemploymentMaps[2]);
             upsertMetricStrip("chart-unemp", [
-                usU && { label: "US · aligned", value: levelText(usU.latest, 1, "", "%"), change: `${pp(usU)} · 3M` },
-                ukU && { label: "UK · aligned", value: levelText(ukU.latest, 1, "", "%"), change: `${pp(ukU)} · 3M` },
-                deU && { label: "Germany · aligned", value: levelText(deU.latest, 1, "", "%"), change: `${pp(deU)} · 3M` }
+                usU && { label: "US", value: levelText(usU.latest, 1, "", "%"), change: `${pp(usU)} · 3M` },
+                ukU && { label: "UK", value: levelText(ukU.latest, 1, "", "%"), change: `${pp(ukU)} · 3M` },
+                deU && { label: "Germany", value: levelText(deU.latest, 1, "", "%"), change: `${pp(deU)} · 3M` }
             ]);
 
             const wages = stat(jobs.US_Wages, 3);
-            upsertMetricStrip("chart-wages", [wages && { label: "Wages", value: levelText(wages.latest, 2, "", "%"), change: `${pp(wages, 2)} · 3M` }]);
+            upsertMetricStrip("chart-wages", [wages && { label: "Latest", value: levelText(wages.latest, 2, "", "%"), change: `${pp(wages, 2)} · 3M` }]);
 
             const jolts = stat(jobs.US_JOLTS, 3);
-            upsertMetricStrip("chart-jolts", [jolts && { label: "Openings", value: levelText(jolts.latest / 1000, 2, "", "m"), change: `${pct(jolts)} · 3M` }]);
+            upsertMetricStrip("chart-jolts", [jolts && { label: "Latest", value: levelText(jolts.latest / 1000, 2, "", "m"), change: `${pct(jolts)} · 3M` }]);
 
             const nfpClean = sortedMacroSeries(jobs.US_NFP);
             const nfpLatest = nfpClean.length ? nfpClean[nfpClean.length - 1].value : null;
@@ -1514,7 +1933,7 @@
             ]);
 
             const spread = stat(yieldCurve.Inversion_Spread, 3);
-            upsertMetricStrip("chart-yield-spread", [spread && { label: "10Y–2Y", value: levelText(spread.latest, 2, "", "%"), change: `${bp(spread)} · 3M` }]);
+            upsertMetricStrip("chart-yield-spread", [spread && { label: "Latest", value: levelText(spread.latest, 2, "", "%"), change: `${bp(spread)} · 3M` }]);
 
             const term = yieldCurve.Term_Structure || {};
             const term2 = stat(term["2Y"], 1), term10 = stat(term["10Y"], 1), term30 = stat(term["30Y"], 1);
@@ -1532,27 +1951,29 @@
             ]);
 
             const indpro = stat(gdp.IndPro, 3), retail = stat(gdp.Retail_Sales, 3), sentiment = stat(gdp.Sentiment, 3);
-            upsertMetricStrip("chart-indpro", [indpro && { label: "YoY", value: levelText(indpro.latest, 2, "", "%"), change: `${pp(indpro, 2)} · 3M` }]);
-            upsertMetricStrip("chart-retail", [retail && { label: "YoY", value: levelText(retail.latest, 2, "", "%"), change: `${pp(retail, 2)} · 3M` }]);
-            upsertMetricStrip("chart-sentiment", [sentiment && { label: "Index", value: levelText(sentiment.latest, 1), change: `${signedText(sentiment.delta, 1)} · 3M` }]);
+            upsertMetricStrip("chart-indpro", [indpro && { label: "Latest", value: levelText(indpro.latest, 2, "", "%"), change: `${pp(indpro, 2)} · 3M` }]);
+            upsertMetricStrip("chart-retail", [retail && { label: "Latest", value: levelText(retail.latest, 2, "", "%"), change: `${pp(retail, 2)} · 3M` }]);
+            upsertMetricStrip("chart-sentiment", [sentiment && { label: "Latest", value: levelText(sentiment.latest, 1), change: `${signedText(sentiment.delta, 1)} · 3M` }]);
 
             [
-                ["chart-dxy", "Broad USD", fx.broad_usd || fx.dxy, 1],
-                ["chart-gbp", "GBP/USD", fx.gbp_usd, 3],
-                ["chart-eur", "EUR/USD", fx.eur_usd, 3],
-                ["chart-jpy", "USD/JPY", fx.usd_jpy, 2]
-            ].forEach(([id, label, rows, decimals]) => {
+                ["chart-dxy", fx.broad_usd || fx.dxy, 1],
+                ["chart-gbp", fx.gbp_usd, 3],
+                ["chart-eur", fx.eur_usd, 3],
+                ["chart-jpy", fx.usd_jpy, 2]
+            ].forEach(([id, rows, decimals]) => {
                 const s = stat(rows, 1);
-                upsertMetricStrip(id, [s && { label, value: levelText(s.latest, decimals), change: `${pct(s)} · 1M` }]);
+                upsertMetricStrip(id, [s && { label: "Latest", value: levelText(s.latest, decimals), change: `${pct(s)} · 1M` }]);
             });
 
             const oil = stat(comm.Oil, 1), gold = stat(comm.Gold, 1), credit = stat(comm.Credit_Spread, 1);
-            upsertMetricStrip("chart-oil", [oil && { label: "WTI", value: levelText(oil.latest, 1, "$"), change: `${pct(oil)} · 1M` }]);
-            upsertMetricStrip("chart-gold", [gold && { label: "Gold", value: levelText(gold.latest, 0, "$"), change: `${pct(gold)} · 1M` }]);
-            upsertMetricStrip("chart-credit", [credit && { label: "HY OAS", value: levelText(credit.latest, 2, "", "%"), change: `${bp(credit)} · 1M` }]);
+            upsertMetricStrip("chart-oil", [oil && { label: "Latest", value: levelText(oil.latest, 1, "$"), change: `${pct(oil)} · 1M` }]);
+            upsertMetricStrip("chart-gold", [gold && { label: "Latest", value: levelText(gold.latest, 0, "$"), change: `${pct(gold)} · 1M` }]);
+            upsertMetricStrip("chart-credit", [credit && { label: "Latest", value: levelText(credit.latest, 2, "", "%"), change: `${bp(credit)} · 1M` }]);
         }
 
         function renderMacroData(data = {}, source = "live", timestamp = null) {
+            window.__macroLastSource = source;
+            window.__macroLastTimestamp = timestamp || window.__macroSnapshotTimestamp;
             const jobs = data.jobs || {};
             const rates = data.rates || {};
             const gdp = data.gdp || {};
@@ -1658,6 +2079,11 @@
             document.getElementById('timeline-future').innerHTML = cal.future.map((e, i) => renderTimelineNode(e, i, false)).join('');
 
             // 3. PILLAR 1: JOBS
+            const jobsPeriod = window.__macroPeriods?.jobs || 'ALL';
+            const inflationPeriod = window.__macroPeriods?.inflation || 'ALL';
+            updatePeriodButtons('jobs', jobsPeriod);
+            updatePeriodButtons('inflation', inflationPeriod);
+
             if(jobs.US_Unemp?.length && jobs.UK_Unemp?.length && (jobs.DE_Unemp?.length || jobs.EU_Unemp?.length)) {
                 const usRaw = jobs.US_Unemp;
                 const ukRaw = jobs.UK_Unemp;
@@ -1667,194 +2093,279 @@
                 // This prevents one line visually starting earlier or ending later simply because
                 // its statistical agency has published more recent observations.
                 const toMonthMap = (rows) => new Map(
-                    rows
-                        .filter(d => d?.date && Number.isFinite(Number(d?.value)))
-                        .map(d => [String(d.date).slice(0, 7), Number(d.value)])
+                    sortedMacroSeries(rows)
+                        .map(d => [String(d.date).slice(0, 7), d.value])
                 );
 
                 const usMap = toMonthMap(usRaw);
                 const ukMap = toMonthMap(ukRaw);
                 const deMap = toMonthMap(deRaw);
 
-                const commonMonths = [...usMap.keys()]
+                const allCommonMonths = [...usMap.keys()]
                     .filter(month => ukMap.has(month) && deMap.has(month))
                     .sort();
+                const commonMonths = sliceSeriesByPeriod(
+                    allCommonMonths.map(month => ({ date: `${month}-01`, value: 0 })),
+                    jobsPeriod
+                ).map(row => row.date.slice(0, 7));
 
-                const xAligned = commonMonths.map(month => `${month}-01`);
-                const usAligned = commonMonths.map(month => usMap.get(month));
-                const ukAligned = commonMonths.map(month => ukMap.get(month));
-                const deAligned = commonMonths.map(month => deMap.get(month));
+                if (commonMonths.length) {
+                    const xAligned = commonMonths.map(month => `${month}-01`);
+                    const usAligned = commonMonths.map(month => usMap.get(month));
+                    const ukAligned = commonMonths.map(month => ukMap.get(month));
+                    const deAligned = commonMonths.map(month => deMap.get(month));
 
-                Plotly.newPlot('chart-unemp', [
-                    {x: xAligned, y: usAligned, name: 'US', line: {color: '#2563eb'}},
-                    {x: xAligned, y: ukAligned, name: 'UK', line: {color: '#dc2626'}},
-                    {x: xAligned, y: deAligned, name: 'Germany', line: {color: '#10b981'}}
-                ], layoutBase, {displayModeBar: false});
+                    Plotly.newPlot('chart-unemp', [
+                        {x: xAligned, y: usAligned, name: 'US', line: {color: '#2563eb', width: 2}},
+                        {x: xAligned, y: ukAligned, name: 'UK', line: {color: '#dc2626', width: 2}},
+                        {x: xAligned, y: deAligned, name: 'Germany', line: {color: '#10b981', width: 2}}
+                    ], layoutBase, PLOTLY_CONFIG);
 
-                const meta = jobs.Unemployment_Metadata || {};
-                const freshness = document.getElementById('unemp-freshness');
-                if (freshness) {
+                    const meta = jobs.Unemployment_Metadata || {};
                     const parts = ['US', 'UK', 'DE'].map(k => {
                         const row = meta[k];
-                        return row?.latest_date ? `${row.label || k}: ${new Date(row.latest_date + 'T00:00:00Z').toLocaleDateString('en-GB', {month:'short', year:'numeric'})}` : null;
+                        const formatted = row?.latest_date ? formatMonthYear(row.latest_date) : '';
+                        return formatted ? `${row.label || k}: ${formatted}` : null;
                     }).filter(Boolean);
 
-                    const firstCommon = commonMonths[0];
-                    const lastCommon = commonMonths[commonMonths.length - 1];
-                    const formatMonth = (month) => month
-                        ? new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', {month:'short', year:'numeric'})
-                        : null;
+                    const firstCommon = formatMonthYear(commonMonths[0]);
+                    const lastCommon = formatMonthYear(commonMonths[commonMonths.length - 1]);
                     const commonWindow = firstCommon && lastCommon
-                        ? `Aligned comparison window: ${formatMonth(firstCommon)}–${formatMonth(lastCommon)}.`
+                        ? `Aligned window: ${firstCommon}–${lastCommon}.`
                         : '';
 
-                    freshness.innerText = parts.length
-                        ? `${commonWindow} Latest available — ${parts.join(' · ')}. Publication lags differ by country.`
-                        : `${commonWindow} Monthly seasonally adjusted data; publication dates vary by country.`;
+                    setChartNote(
+                        'unemp-freshness',
+                        parts.length
+                            ? `${commonWindow} Latest available: ${parts.join(' · ')}. Publication lags differ by country.`
+                            : `${commonWindow} Monthly seasonally adjusted data; publication dates vary by country.`
+                    );
+                } else {
+                    renderChartEmpty('chart-unemp', 'No overlapping unemployment months available.');
+                    setChartNote('unemp-freshness', 'Aligned comparison requires overlapping US, UK and Germany months.');
                 }
-            }
-            
-            if(jobs.US_NFP?.length && jobs.US_JOLTS?.length) {
-                const nfp = [...jobs.US_NFP].reverse(), jolts = [...jobs.US_JOLTS].reverse();
-                
-                // JOLTS Chart (Line with shaded area)
-                Plotly.newPlot('chart-jolts', [
-                    {x: jolts.map(d=>d.date), y: jolts.map(d=>Number(d.value) / 1000), name: 'Job Openings (M)', type: 'scatter', line: {color: '#8b5cf6', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(139, 92, 246, 0.1)'}
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false});
-
-                // NFP Chart (Color-coded Bars)
-                const nfpColors = nfp.map(d => d.value >= 0 ? '#3b82f6' : '#ef4444');
-                Plotly.newPlot('chart-nfp', [
-                    {x: nfp.map(d=>d.date), y: nfp.map(d=>d.value), name: 'NFP Added (K)', type: 'bar', marker: {color: nfpColors}}
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false});
+            } else {
+                renderChartEmpty('chart-unemp', 'Data unavailable — requires US, UK and Germany series.');
+                setChartNote('unemp-freshness', 'Aligned comparison unavailable until all three country series load.');
             }
 
             if(jobs.US_Wages?.length) {
-                const wages = [...jobs.US_Wages].reverse();
-                Plotly.newPlot('chart-wages', [
-                    {
-                        x: wages.map(d=>d.date), 
-                        y: wages.map(d=>d.value), 
-                        name: 'Wage Growth', 
-                        type: 'scatter', 
-                        line: {color: '#f59e0b', width: 2}, 
-                        fill: 'tozeroy', 
-                        fillcolor: 'rgba(245, 158, 11, 0.1)'
-                    }
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 20, l: 40, b: 40 } }, {displayModeBar: false});
+                const wages = sliceSeriesByPeriod(jobs.US_Wages, jobsPeriod);
+                if (wages.length) {
+                    Plotly.newPlot('chart-wages', [
+                        {
+                            x: wages.map(d=>d.date),
+                            y: wages.map(d=>d.value),
+                            name: 'US wage growth (YoY %)',
+                            type: 'scatter',
+                            line: {color: '#f59e0b', width: 2},
+                            fill: 'tozeroy',
+                            fillcolor: 'rgba(245, 158, 11, 0.1)'
+                        }
+                    ], layoutBase, PLOTLY_CONFIG);
+                    setChartNote('wages-freshness', formatSeriesWindow(wages, 'Shown') || 'Monthly US average hourly earnings.');
+                } else {
+                    renderChartEmpty('chart-wages', 'Data unavailable for selected period.');
+                }
+            } else {
+                renderChartEmpty('chart-wages', 'Data unavailable for US Wage Growth.');
+                setChartNote('wages-freshness', 'Monthly US average hourly earnings unavailable.');
+            }
+
+            if(jobs.US_JOLTS?.length) {
+                const jolts = sliceSeriesByPeriod(jobs.US_JOLTS, jobsPeriod);
+                if (jolts.length) {
+                    // JOLTS Chart (Line with shaded area)
+                    Plotly.newPlot('chart-jolts', [
+                        {x: jolts.map(d=>d.date), y: jolts.map(d=>Number(d.value) / 1000), name: 'Job openings (m)', type: 'scatter', line: {color: '#8b5cf6', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(139, 92, 246, 0.1)'}
+                    ], layoutBase, PLOTLY_CONFIG);
+                    setChartNote('jolts-freshness', formatSeriesWindow(jolts, 'Shown') || 'Unfilled US job openings (millions).');
+                } else {
+                    renderChartEmpty('chart-jolts', 'Data unavailable for selected period.');
+                }
+            } else {
+                renderChartEmpty('chart-jolts', 'Data unavailable for US Job Openings (JOLTS).');
+                setChartNote('jolts-freshness', 'US job openings series unavailable.');
+            }
+
+            if(jobs.US_NFP?.length) {
+                const nfp = sliceSeriesByPeriod(jobs.US_NFP, jobsPeriod);
+                if (nfp.length) {
+                    // NFP Chart (Colour-coded Bars)
+                    const nfpColors = nfp.map(d => d.value >= 0 ? '#3b82f6' : '#ef4444');
+                    Plotly.newPlot('chart-nfp', [
+                        {x: nfp.map(d=>d.date), y: nfp.map(d=>d.value), name: 'Payroll change (k)', type: 'bar', marker: {color: nfpColors}}
+                    ], layoutBase, PLOTLY_CONFIG);
+                    setChartNote('nfp-freshness', formatSeriesWindow(nfp, 'Shown') || 'Monthly US payroll additions (thousands).');
+                } else {
+                    renderChartEmpty('chart-nfp', 'Data unavailable for selected period.');
+                }
+            } else {
+                renderChartEmpty('chart-nfp', 'Data unavailable for US Nonfarm Payrolls.');
+                setChartNote('nfp-freshness', 'US payroll series unavailable.');
             }
 
             // 4. PILLAR 2: RATES
             if(rates.Fed_Funds?.length && rates.ECB_Rate?.length) {
-                let fed = [...rates.Fed_Funds].reverse();
-                let ecb = [...rates.ECB_Rate].reverse();
-                
-                // QUANT TRICK 1: Perfect Timeline Synchronization
-                // Creates a mathematical intersection of dates that exist in BOTH datasets
-                const fedDates = new Set(fed.map(d => d.date));
+                let fed = sortedMacroSeries(rates.Fed_Funds);
+                let ecb = sortedMacroSeries(rates.ECB_Rate);
+
+                // Synchronise on exact dates that exist in both datasets.
                 const ecbDates = new Set(ecb.map(d => d.date));
+                const fedDates = new Set(fed.map(d => d.date));
                 fed = fed.filter(d => ecbDates.has(d.date));
                 ecb = ecb.filter(d => fedDates.has(d.date));
+                const anchor = fed.length ? fed[fed.length - 1].date : null;
+                fed = sliceSeriesByPeriod(fed, inflationPeriod, anchor);
+                ecb = sliceSeriesByPeriod(ecb, inflationPeriod, anchor);
 
-                Plotly.newPlot('chart-cb-rates', [
-                    {x: fed.map(d=>d.date), y: fed.map(d=>d.value), name: 'Fed Funds', line: {shape: 'hv', color: '#059669', width: 2}},
-                    {x: ecb.map(d=>d.date), y: ecb.map(d=>d.value), name: 'ECB Rate', line: {shape: 'hv', color: '#2563eb', width: 2}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                if (fed.length && ecb.length) {
+                    Plotly.newPlot('chart-cb-rates', [
+                        {x: fed.map(d=>d.date), y: fed.map(d=>d.value), name: 'Fed Funds', line: {shape: 'hv', color: '#059669', width: 2}},
+                        {x: ecb.map(d=>d.date), y: ecb.map(d=>d.value), name: 'ECB Rate', line: {shape: 'hv', color: '#2563eb', width: 2}}
+                    ], layoutInflation, PLOTLY_CONFIG);
+                    setChartNote('cb-rates-freshness', `${formatSeriesWindow(fed, 'Shown')} Matched Fed and ECB dates.`);
+                } else {
+                    renderChartEmpty('chart-cb-rates', 'No overlapping Fed and ECB policy rate dates.');
+                }
+            } else {
+                renderChartEmpty('chart-cb-rates', 'Data unavailable for Global Central Bank Rates.');
             }
-            
-            if(rates.US_10Y?.length && rates.UK_10Y?.length && rates.GER_10Y?.length) {
-                let us = [...rates.US_10Y].reverse();
-                let uk = [...rates.UK_10Y].reverse();
-                let ger = [...rates.GER_10Y].reverse();
 
-                // QUANT TRICK 2: 3-Way Date Intersection
-                // Forces all 3 global sovereign bonds to start and end on the exact same month
-                const usDates = new Set(us.map(d => d.date));
+            if(rates.US_10Y?.length && rates.UK_10Y?.length && rates.GER_10Y?.length) {
+                let us = sortedMacroSeries(rates.US_10Y);
+                let uk = sortedMacroSeries(rates.UK_10Y);
+                let ger = sortedMacroSeries(rates.GER_10Y);
+
+                // 3-way date intersection across sovereign 10Y yields.
                 const ukDates = new Set(uk.map(d => d.date));
                 const gerDates = new Set(ger.map(d => d.date));
-                
-                const commonDates = new Set([...usDates].filter(d => ukDates.has(d) && gerDates.has(d)));
-                
+                const commonDates = new Set(us.map(d => d.date).filter(d => ukDates.has(d) && gerDates.has(d)));
+
                 us = us.filter(d => commonDates.has(d.date));
                 uk = uk.filter(d => commonDates.has(d.date));
                 ger = ger.filter(d => commonDates.has(d.date));
+                const anchor = us.length ? us[us.length - 1].date : null;
+                us = sliceSeriesByPeriod(us, inflationPeriod, anchor);
+                uk = sliceSeriesByPeriod(uk, inflationPeriod, anchor);
+                ger = sliceSeriesByPeriod(ger, inflationPeriod, anchor);
 
-                Plotly.newPlot('chart-spreads', [
-                    {x: us.map(d=>d.date), y: us.map(d=>d.value), name: 'US 10Y', line: {color: '#1f2937', width: 2}},
-                    {x: uk.map(d=>d.date), y: uk.map(d=>d.value), name: 'UK Gilt 10Y', line: {color: '#dc2626', width: 2}},
-                    {x: ger.map(d=>d.date), y: ger.map(d=>d.value), name: 'GER Bund 10Y', line: {color: '#d97706', width: 2}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                if (us.length && uk.length && ger.length) {
+                    Plotly.newPlot('chart-spreads', [
+                        {x: us.map(d=>d.date), y: us.map(d=>d.value), name: 'US 10Y', line: {color: '#1f2937', width: 2}},
+                        {x: uk.map(d=>d.date), y: uk.map(d=>d.value), name: 'UK 10Y', line: {color: '#dc2626', width: 2}},
+                        {x: ger.map(d=>d.date), y: ger.map(d=>d.value), name: 'Germany 10Y', line: {color: '#d97706', width: 2}}
+                    ], layoutInflation, PLOTLY_CONFIG);
+                    setChartNote('spreads-freshness', `${formatSeriesWindow(us, 'Shown')} Matched US, UK and Germany dates.`);
+                } else {
+                    renderChartEmpty('chart-spreads', 'No overlapping 10Y sovereign yield dates.');
+                }
+            } else {
+                renderChartEmpty('chart-spreads', 'Data unavailable for Global 10Y Sovereign Spreads.');
             }
 
             if(rates.CPI?.length && rates.PCE?.length && rates.PPI?.length) {
-                const cpi = [...rates.CPI].reverse();
-                const pce = [...rates.PCE].reverse();
-                const ppi = [...rates.PPI].reverse();
+                const cpiAll = sortedMacroSeries(rates.CPI);
+                const pceAll = sortedMacroSeries(rates.PCE);
+                const ppiAll = sortedMacroSeries(rates.PPI);
+                const maxDates = [cpiAll.at(-1)?.date, pceAll.at(-1)?.date, ppiAll.at(-1)?.date].filter(Boolean).sort();
+                const anchor = maxDates.at(-1) || null;
+                const cpi = sliceSeriesByPeriod(cpiAll, inflationPeriod, anchor);
+                const pce = sliceSeriesByPeriod(pceAll, inflationPeriod, anchor);
+                const ppi = sliceSeriesByPeriod(ppiAll, inflationPeriod, anchor);
 
-                const fedTarget = { x: [cpi[0].date, cpi[cpi.length-1].date], y: [2, 2], name: 'Fed Target (2%)', type: 'scatter', hoverinfo: 'none', line: {color: '#9ca3af', width: 2, dash: 'dash'} };
+                if (cpi.length) {
+                    const fedTarget = { x: [cpi[0].date, anchor || cpi[cpi.length-1].date], y: [2, 2], name: 'Fed Target (2%)', type: 'scatter', hoverinfo: 'none', line: {color: '#9ca3af', width: 2, dash: 'dash'} };
 
-                Plotly.newPlot('chart-inflation', [
-                    {x: cpi.map(d=>d.date), y: cpi.map(d=>d.value), name: 'Headline CPI', line: {color: '#dc2626', width: 2}},
-                    {x: pce.map(d=>d.date), y: pce.map(d=>d.value), name: 'Core PCE', line: {color: '#2563eb', width: 2}},
-                    {x: ppi.map(d=>d.date), y: ppi.map(d=>d.value), name: 'PPI (Wholesale)', line: {color: '#f59e0b', width: 2, dash: 'dot'}},
-                    fedTarget
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                    Plotly.newPlot('chart-inflation', [
+                        {x: cpi.map(d=>d.date), y: cpi.map(d=>d.value), name: 'CPI', line: {color: '#dc2626', width: 2}},
+                        {x: pce.map(d=>d.date), y: pce.map(d=>d.value), name: 'Core PCE', line: {color: '#2563eb', width: 2}},
+                        {x: ppi.map(d=>d.date), y: ppi.map(d=>d.value), name: 'PPI', line: {color: '#f59e0b', width: 2, dash: 'dot'}},
+                        fedTarget
+                    ], layoutInflation, PLOTLY_CONFIG);
+                    setChartNote('inflation-freshness', `${formatSeriesWindow(cpi, 'Shown')} Monthly YoY vs 2% target.`);
+                } else {
+                    renderChartEmpty('chart-inflation', 'Data unavailable for selected period.');
+                }
+            } else {
+                renderChartEmpty('chart-inflation', 'Data unavailable for US Inflation vs Fed Target.');
             }
 
-            // New Real Yields vs Expectations
+            // Real Yields vs Expectations
             if(rates.Breakeven?.length && rates.Real_Yield?.length) {
-                const breakeven = [...rates.Breakeven].reverse();
-                const realYield = [...rates.Real_Yield].reverse();
+                const breakevenAll = sortedMacroSeries(rates.Breakeven);
+                const realAll = sortedMacroSeries(rates.Real_Yield);
+                const anchor = [breakevenAll.at(-1)?.date, realAll.at(-1)?.date].filter(Boolean).sort().at(-1) || null;
+                const breakeven = sliceSeriesByPeriod(breakevenAll, inflationPeriod, anchor);
+                const realYield = sliceSeriesByPeriod(realAll, inflationPeriod, anchor);
 
-                Plotly.newPlot('chart-real-yields', [
-                    {x: breakeven.map(d=>d.date), y: breakeven.map(d=>d.value), name: '10Y Breakeven (Inflation Exp.)', fill: 'tozeroy', fillcolor: 'rgba(239, 68, 68, 0.1)', line: {color: '#ef4444', width: 2}},
-                    {x: realYield.map(d=>d.date), y: realYield.map(d=>d.value), name: '10Y Real Yield', fill: 'tozeroy', fillcolor: 'rgba(59, 130, 246, 0.1)', line: {color: '#3b82f6', width: 2}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                if (breakeven.length && realYield.length) {
+                    Plotly.newPlot('chart-real-yields', [
+                        {x: breakeven.map(d=>d.date), y: breakeven.map(d=>d.value), name: '10Y Breakeven', fill: 'tozeroy', fillcolor: 'rgba(239, 68, 68, 0.1)', line: {color: '#ef4444', width: 2}},
+                        {x: realYield.map(d=>d.date), y: realYield.map(d=>d.value), name: '10Y Real Yield', fill: 'tozeroy', fillcolor: 'rgba(59, 130, 246, 0.1)', line: {color: '#3b82f6', width: 2}}
+                    ], layoutInflation, PLOTLY_CONFIG);
+                    setChartNote('real-yields-freshness', `${formatSeriesWindow(realYield, 'Shown')} 10Y TIPS and breakeven.`);
+                } else {
+                    renderChartEmpty('chart-real-yields', 'Data unavailable for selected period.');
+                }
+            } else {
+                renderChartEmpty('chart-real-yields', 'Data unavailable for 10Y Real Yield vs Breakeven.');
             }
 
-            if(yieldCurveData && yieldCurveData.Term_Structure) {
-                const ts = yieldCurveData.Term_Structure;
-                const maturities = ["3M", "2Y", "5Y", "10Y", "30Y"];
-                
+            const ts = yieldCurveData && yieldCurveData.Term_Structure;
+            const maturities = ["3M", "2Y", "5Y", "10Y", "30Y"];
+            const hasTermSeries = ts && maturities.some(m => Array.isArray(ts[m]) && ts[m].length > 0);
+            if(hasTermSeries) {
                 // Safely extract the current value (index 0) and 1 year ago (index ~250)
-                const getVal = (arr, idx) => arr && arr.length > idx ? arr[idx].value : null;
+                const getVal = (arr, idx) => Array.isArray(arr) && arr.length > idx && arr[idx] ? arr[idx].value : null;
                 const todayYields = maturities.map(m => getVal(ts[m], 0));
-                const oneYearAgoYields = maturities.map(m => getVal(ts[m], ts[m].length > 250 ? 250 : ts[m].length - 1));
+                const oneYearAgoYields = maturities.map(m => {
+                    const arr = ts[m];
+                    return Array.isArray(arr) && arr.length ? getVal(arr, arr.length > 250 ? 250 : arr.length - 1) : null;
+                });
 
                 Plotly.newPlot('chart-term-structure', [
                     {x: maturities, y: todayYields, name: 'Today', type: 'scatter', mode: 'lines+markers', line: {color: '#2563eb', width: 3, shape: 'spline'}, marker: {size: 8}},
                     {x: maturities, y: oneYearAgoYields, name: '1 Year Ago', type: 'scatter', mode: 'lines+markers', line: {color: '#9ca3af', width: 2, dash: 'dash', shape: 'spline'}}
-                ], { 
-                    ...layoutBase, 
-                    xaxis: { ...layoutBase.xaxis, type: 'category' }, // <-- THE FIX: Forces categorical text, disables date-guessing!
-                    yaxis: { ...layoutBase.yaxis, title: 'Yield (%)' },
-                    margin: { t: 10, r: 30, l: 40, b: 40 }
-                }, {displayModeBar: false});
+                ], {
+                    ...layoutInflation,
+                    xaxis: { ...layoutInflation.xaxis, type: 'category' },
+                    yaxis: { ...layoutInflation.yaxis, title: 'Yield (%)' }
+                }, PLOTLY_CONFIG);
+                setChartNote('term-structure-note', 'Snapshot curve: Today vs 1 year ago (not affected by period selector).');
+            } else {
+                renderChartEmpty('chart-term-structure', 'Data unavailable for US Yield Curve Term Structure.');
+                setChartNote('term-structure-note', 'Term structure curve unavailable.');
             }
 
             if(yieldCurveData?.Inversion_Spread?.length) {
-                const spread = [...yieldCurveData.Inversion_Spread].reverse();
-                const zeroLine = { x: [spread[0].date, spread[spread.length-1].date], y: [0, 0], name: 'Zero Line', type: 'scatter', mode: 'lines', line: {color: '#ef4444', width: 2, dash: 'dot'}, hoverinfo: 'none'};
+                const spread = sliceSeriesByPeriod(yieldCurveData.Inversion_Spread, inflationPeriod);
+                if (spread.length) {
+                    const zeroLine = { x: [spread[0].date, spread[spread.length-1].date], y: [0, 0], name: 'Zero line', type: 'scatter', mode: 'lines', line: {color: '#ef4444', width: 2, dash: 'dot'}, hoverinfo: 'none'};
 
-                Plotly.newPlot('chart-yield-spread', [
-                    {x: spread.map(d=>d.date), y: spread.map(d=>d.value), name: '10Y-2Y Spread', type: 'scatter', mode: 'lines', line: {color: '#8b5cf6', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(139, 92, 246, 0.1)'},
-                    zeroLine
-                ], { ...layoutBase, showlegend: false, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
+                    Plotly.newPlot('chart-yield-spread', [
+                        {x: spread.map(d=>d.date), y: spread.map(d=>d.value), name: '10Y–2Y spread', type: 'scatter', mode: 'lines', line: {color: '#8b5cf6', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(139, 92, 246, 0.1)'},
+                        zeroLine
+                    ], layoutInflation, PLOTLY_CONFIG);
+                    setChartNote('yield-spread-freshness', `${formatSeriesWindow(spread, 'Shown')} Below 0% is inverted.`);
+                } else {
+                    renderChartEmpty('chart-yield-spread', 'Data unavailable for selected period.');
+                }
+            } else {
+                renderChartEmpty('chart-yield-spread', 'Data unavailable for 10Y-2Y Yield Spread.');
             }
 
             // 5. PILLAR 3: GDP
             if(gdp.US_GDP?.length && gdp.UK_GDP?.length && gdp.EU_GDP?.length) {
-                let usG = [...gdp.US_GDP].reverse();
-                let ukG = [...gdp.UK_GDP].reverse();
-                let euG = [...gdp.EU_GDP].reverse();
+                let usG = sortedMacroSeries(gdp.US_GDP);
+                let ukG = sortedMacroSeries(gdp.UK_GDP);
+                let euG = sortedMacroSeries(gdp.EU_GDP);
 
-                // QUANT DATE INTERSECTION: Match common quarters across US, UK, and EU
-                const usDates = new Set(usG.map(d => d.date));
+                // Match common quarters across US, UK, and EU.
                 const ukDates = new Set(ukG.map(d => d.date));
                 const euDates = new Set(euG.map(d => d.date));
-                
-                const commonDates = new Set([...usDates].filter(d => ukDates.has(d) && euDates.has(d)));
-                
+                const commonDates = new Set(usG.map(d => d.date).filter(d => ukDates.has(d) && euDates.has(d)));
+
                 if (commonDates.size > 0) {
                     usG = usG.filter(d => commonDates.has(d.date));
                     ukG = ukG.filter(d => commonDates.has(d.date));
@@ -1862,88 +2373,102 @@
                 }
 
                 Plotly.newPlot('chart-gdp', [
-                    {x: usG.map(d=>d.date), y: usG.map(d=>d.value), name: 'US GDP (YoY %)', line: {color: '#2563eb', width: 2}},
-                    {x: ukG.map(d=>d.date), y: ukG.map(d=>d.value), name: 'UK GDP (YoY %)', line: {color: '#dc2626', width: 2}},
-                    {x: euG.map(d=>d.date), y: euG.map(d=>d.value), name: 'EU GDP (YoY %)', line: {color: '#10b981', width: 2}}
+                    {x: usG.map(d=>d.date), y: usG.map(d=>d.value), name: 'US GDP', line: {color: '#2563eb', width: 2}},
+                    {x: ukG.map(d=>d.date), y: ukG.map(d=>d.value), name: 'UK GDP', line: {color: '#dc2626', width: 2}},
+                    {x: euG.map(d=>d.date), y: euG.map(d=>d.value), name: 'EU GDP', line: {color: '#10b981', width: 2}}
                 ], {
                     ...layoutBase,
-                    yaxis: { ...layoutBase.yaxis, zeroline: true, zerolinecolor: '#9ca3af', zerolinewidth: 1.5 },
-                    margin: { t: 10, r: 30, l: 40, b: 40 }
-                }, {displayModeBar: false});
+                    yaxis: { ...layoutBase.yaxis, zeroline: true, zerolinecolor: '#9ca3af', zerolinewidth: 1.5 }
+                }, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-gdp', 'Data unavailable for Global Real GDP Growth.');
             }
 
-            // THE FIX: Explicitly draw the Industrial Production Chart
             if(gdp.IndPro?.length) {
-                const indpro = [...gdp.IndPro].reverse();
+                const indpro = sortedMacroSeries(gdp.IndPro);
                 const indColors = indpro.map(d => d.value >= 0 ? '#1f2937' : '#ef4444');
                 Plotly.newPlot('chart-indpro', [
-                    {x: indpro.map(d=>d.date), y: indpro.map(d=>d.value), name: 'Industrial Production', type: 'bar', marker: {color: indColors}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false});
+                    {x: indpro.map(d=>d.date), y: indpro.map(d=>d.value), name: 'Industrial production', type: 'bar', marker: {color: indColors}}
+                ], layoutBase, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-indpro', 'Data unavailable for US Industrial Production.');
             }
 
             if(gdp.Retail_Sales?.length) {
-                const retail = [...gdp.Retail_Sales].reverse();
+                const retail = sortedMacroSeries(gdp.Retail_Sales);
                 const retailColors = retail.map(d => d.value >= 0 ? '#10b981' : '#ef4444');
                 Plotly.newPlot('chart-retail', [
-                    {x: retail.map(d=>d.date), y: retail.map(d=>d.value), name: 'Retail Sales Growth', type: 'bar', marker: {color: retailColors}}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false});
+                    {x: retail.map(d=>d.date), y: retail.map(d=>d.value), name: 'Retail sales', type: 'bar', marker: {color: retailColors}}
+                ], layoutBase, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-retail', 'Data unavailable for US Retail Sales.');
             }
 
             if(gdp.Sentiment?.length) {
-                const sentiment = [...gdp.Sentiment].reverse();
+                const sentiment = sortedMacroSeries(gdp.Sentiment);
                 Plotly.newPlot('chart-sentiment', [
-                    {x: sentiment.map(d=>d.date), y: sentiment.map(d=>d.value), name: 'Consumer Sentiment', type: 'scatter', line: {color: '#f59e0b', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(245, 158, 11, 0.1)'}
-                ], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 }, showlegend: false }, {displayModeBar: false});
+                    {x: sentiment.map(d=>d.date), y: sentiment.map(d=>d.value), name: 'Consumer sentiment', type: 'scatter', line: {color: '#f59e0b', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(245, 158, 11, 0.1)'}
+                ], layoutBase, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-sentiment', 'Data unavailable for Consumer Sentiment.');
             }
 
             // 6. PILLAR 4: FX
-            const renderFX = (id, dataArr, color) => {
-                if(!dataArr) return;
-                const clean = [...dataArr].reverse();
-                Plotly.newPlot(id, [{x: clean.map(d=>d.date), y: clean.map(d=>d.value), line: {color: color}}], layoutMini, {displayModeBar: false});
+            const renderFX = (id, dataArr, color, label) => {
+                if(!dataArr?.length) {
+                    renderChartEmpty(id, `Data unavailable for ${label}.`);
+                    return;
+                }
+                const clean = sortedMacroSeries(dataArr);
+                Plotly.newPlot(id, [{x: clean.map(d=>d.date), y: clean.map(d=>d.value), name: label, line: {color: color, width: 2}}], layoutMini, PLOTLY_CONFIG);
             };
-            renderFX('chart-dxy', fx.broad_usd || fx.dxy, '#1f2937');
-            renderFX('chart-gbp', fx.gbp_usd, '#dc2626');
-            renderFX('chart-eur', fx.eur_usd, '#2563eb');
-            renderFX('chart-jpy', fx.usd_jpy, '#9333ea');
+            renderFX('chart-dxy', fx.broad_usd || fx.dxy, '#1f2937', 'Broad USD Index');
+            renderFX('chart-gbp', fx.gbp_usd, '#dc2626', 'GBP/USD');
+            renderFX('chart-eur', fx.eur_usd, '#2563eb', 'EUR/USD');
+            renderFX('chart-jpy', fx.usd_jpy, '#9333ea', 'USD/JPY');
 
             // The first useful snapshot/pillar unlocks the dashboard; live refresh continues quietly.
             clearInterval(loadingInterval);
             unlockMacroDashboard();
 
             // 7. COMMODITIES & CREDIT SPREADS
-            if(commData) {
-                if(commData.Oil && commData.Oil.length > 0 && document.getElementById('chart-oil')) {
-                    const oil = [...commData.Oil].reverse();
-                    Plotly.newPlot('chart-oil', [{
-                        x: oil.map(d=>d.date), y: oil.map(d=>d.value), name: 'WTI Oil',
-                        type: 'scatter', mode: 'lines', line: {color: '#0284c7', width: 2},
-                        fill: 'tozeroy', fillcolor: 'rgba(2, 132, 199, 0.08)'
-                    }], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
-                }
-
-                if(commData.Gold && commData.Gold.length > 0 && document.getElementById('chart-gold')) {
-                    const gold = [...commData.Gold].reverse();
-                    Plotly.newPlot('chart-gold', [{
-                        x: gold.map(d=>d.date), y: gold.map(d=>d.value), name: 'Gold',
-                        type: 'scatter', mode: 'lines', line: {color: '#d97706', width: 2},
-                        fill: 'tozeroy', fillcolor: 'rgba(217, 119, 6, 0.08)'
-                    }], { ...layoutBase, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
-                }
-
-                if(commData.Credit_Spread && commData.Credit_Spread.length > 0 && document.getElementById('chart-credit')) {
-                    const credit = [...commData.Credit_Spread].reverse();
-                    Plotly.newPlot('chart-credit', [{
-                        x: credit.map(d=>d.date), y: credit.map(d=>d.value), name: 'HY Spread',
-                        type: 'scatter', mode: 'lines', line: {color: '#dc2626', width: 2},
-                        fill: 'tozeroy', fillcolor: 'rgba(220, 38, 38, 0.08)'
-                    }], { ...layoutBase, yaxis: { ...layoutBase.yaxis, title: 'Spread (%)' }, margin: { t: 10, r: 30, l: 40, b: 40 } }, {displayModeBar: false});
-                }
+            if(commData?.Oil?.length && document.getElementById('chart-oil')) {
+                const oil = sortedMacroSeries(commData.Oil);
+                Plotly.newPlot('chart-oil', [{
+                    x: oil.map(d=>d.date), y: oil.map(d=>d.value), name: 'WTI Oil ($/bbl)',
+                    type: 'scatter', mode: 'lines', line: {color: '#0284c7', width: 2},
+                    fill: 'tozeroy', fillcolor: 'rgba(2, 132, 199, 0.08)'
+                }], layoutCommodities, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-oil', 'Data unavailable for WTI Crude Oil.');
             }
 
+            if(commData?.Gold?.length && document.getElementById('chart-gold')) {
+                const gold = sortedMacroSeries(commData.Gold);
+                Plotly.newPlot('chart-gold', [{
+                    x: gold.map(d=>d.date), y: gold.map(d=>d.value), name: 'Gold ($/oz)',
+                    type: 'scatter', mode: 'lines', line: {color: '#d97706', width: 2},
+                    fill: 'tozeroy', fillcolor: 'rgba(217, 119, 6, 0.08)'
+                }], layoutCommodities, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-gold', 'Data unavailable for Gold.');
+            }
+
+            if(commData?.Credit_Spread?.length && document.getElementById('chart-credit')) {
+                const credit = sortedMacroSeries(commData.Credit_Spread);
+                Plotly.newPlot('chart-credit', [{
+                    x: credit.map(d=>d.date), y: credit.map(d=>d.value), name: 'HY OAS (%)',
+                    type: 'scatter', mode: 'lines', line: {color: '#dc2626', width: 2},
+                    fill: 'tozeroy', fillcolor: 'rgba(220, 38, 38, 0.08)'
+                }], { ...layoutCommodities, yaxis: { ...layoutCommodities.yaxis, title: 'Spread (%)' } }, PLOTLY_CONFIG);
+            } else {
+                renderChartEmpty('chart-credit', 'Data unavailable for US High-Yield OAS.');
+            }
 
             if (source === "cached") setMacroDataStatus("cached", timestamp);
-            else if (source === "partial") setMacroDataStatus("partial");
+            else if (source === "cached_offline") setMacroDataStatus("cached_offline", timestamp);
+            else if (source === "partial") setMacroDataStatus("partial", timestamp);
+            else if (source === "unavailable") setMacroDataStatus("unavailable");
             else setMacroDataStatus("live");
         }
 
@@ -1969,7 +2494,11 @@
                 progContainer?.classList.remove("opacity-0");
                 if (progBar) progBar.style.width = "15%";
             }
-            setMacroDataStatus("refreshing", null, "Refreshing live macro data");
+            if (window.__macroSnapshotTimestamp && Object.keys(window.__macroSnapshotData || {}).length) {
+                setMacroDataStatus("cached", window.__macroSnapshotTimestamp);
+            } else {
+                setMacroDataStatus("refreshing", null, "Refreshing live macro data");
+            }
 
             const merged = { ...(window.__macroSnapshotData || {}) };
             const coreDefs = [
@@ -1997,9 +2526,18 @@
                 }
             });
 
+            const resolveSource = () => {
+                if (liveSuccesses === coreDefs.length) return "live";
+                if (liveSuccesses > 0) return "partial";
+                return window.__macroSnapshotTimestamp ? "cached_offline" : "unavailable";
+            };
+            const currentSource = resolveSource();
+
             if (Object.keys(merged).length) {
-                renderMacroData(merged, liveSuccesses ? "live" : "partial");
                 window.__macroSnapshotData = merged;
+                renderMacroData(merged, currentSource, window.__macroSnapshotTimestamp);
+            } else {
+                renderMacroData({}, "unavailable", null);
             }
 
             // The calendar is intentionally independent because it is the slowest endpoint.
@@ -2008,11 +2546,11 @@
                 if (cal && typeof cal === "object") {
                     merged.cal = cal;
                     window.__macroSnapshotData = merged;
-                    renderMacroData(merged, liveSuccesses ? "live" : "partial");
+                    renderMacroData(merged, currentSource, window.__macroSnapshotTimestamp);
                 }
             } catch (error) {
                 console.warn("Macro calendar refresh failed:", error);
-                if (!liveSuccesses) setMacroDataStatus("partial");
+                if (!liveSuccesses) setMacroDataStatus(currentSource, window.__macroSnapshotTimestamp);
             }
 
             return merged;
@@ -2074,6 +2612,12 @@
                 if (execBox && execBox.querySelector(".animate-pulse")) {
                     execBox.innerText = "AI synthesis is temporarily unavailable; quantitative macro data remains available.";
                 }
+                ["ai-jobs", "ai-inflation", "ai-gdp", "ai-fx", "ai-commodities"].forEach(id => {
+                    const box = document.getElementById(id);
+                    if (box && box.querySelector(".animate-pulse")) {
+                        box.innerText = "Sector synthesis temporarily unavailable.";
+                    }
+                });
             }
         }
 

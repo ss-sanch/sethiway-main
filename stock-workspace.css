@@ -23,7 +23,7 @@
     align-items:center; gap:clamp(16px,2vw,30px)
 }
 .stock-toolbar h1 { font-size:28px; line-height:1.1; font-weight:760; letter-spacing:-.052em }
-.stock-toolbar h1 span { color:var(--blue) }
+.stock-toolbar h1 span { color:var(--tool-stock-text,#007a61) }
 #search-form {
     width:100%; display:flex; align-items:center; position:relative; gap:10px;
     border-radius:12px; padding:5px 5px 5px 14px; background:white; border:1px solid var(--line);

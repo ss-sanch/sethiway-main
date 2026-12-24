@@ -1,3 +1,23 @@
+:root {
+    --tool-macro: #c81e1e;
+    --tool-macro-text: #c81e1e;
+    --tool-macro-tint: #fef2f2;
+    --tool-stock: #00876c;
+    --tool-stock-text: #007a61;
+    --tool-stock-tint: #dbf7ee;
+    --tool-portfolio: #9a5b00;
+    --tool-portfolio-text: #9a5b00;
+    --tool-portfolio-tint: #fef3c7;
+    --tool-quant: #2563eb;
+    --tool-quant-text: #2563eb;
+    --tool-quant-tint: #e9f2ff;
+    --tool-games: #7c3aed;
+    --tool-games-text: #7c3aed;
+    --tool-games-tint: #f3e8ff;
+    --tool-games-on-dark: #c4b5fd;
+    --tool-games-dot-on-dark: #a78bfa;
+}
+
 .site-header {
     --header-width: 1600px;
     --header-height: 64px;
@@ -216,8 +236,26 @@
     line-height: 1.2;
     color: #101928;
 }
-.tool-title h1 span { color: #2563eb }
-.tool-title h1 .portfolio-name-accent { color: #ac6500 }
+.tool-title h1 span { color: var(--tool-quant-text) }
+.tool-title--macro h1 span { color: var(--tool-macro-text) }
+.tool-title--stock h1 span { color: var(--tool-stock-text) }
+.tool-title--portfolio h1 span,
+.tool-title h1 .portfolio-name-accent { color: var(--tool-portfolio-text) }
+.tool-title--quant h1 span { color: var(--tool-quant-text) }
+.tool-title--games h1 span { color: var(--tool-games-text) }
+
+.site-header__panel .site-header__tool-link[href="sethimacro.html"] { --menu-tool-accent: var(--tool-macro); --menu-tool-text: var(--tool-macro-text); }
+.site-header__panel .site-header__tool-link[href="sethistock.html"] { --menu-tool-accent: var(--tool-stock); --menu-tool-text: var(--tool-stock-text); }
+.site-header__panel .site-header__tool-link[href="sethiportfolio.html"] { --menu-tool-accent: var(--tool-portfolio); --menu-tool-text: var(--tool-portfolio-text); }
+.site-header__panel .site-header__tool-link[href="sethiquant.html"] { --menu-tool-accent: var(--tool-quant); --menu-tool-text: var(--tool-quant-text); }
+.site-header__panel .site-header__tool-link[href="sethigames.html"] { --menu-tool-accent: var(--tool-games); --menu-tool-text: var(--tool-games-text); }
+.site-header__panel .site-header__tool-link { color: #101d31; }
+.site-header__panel .site-header__tool-link span { color: var(--menu-tool-text, var(--tool-quant-text)); }
+.site-header__panel .site-header__tool-link:hover,
+.site-header__panel .site-header__tool-link:focus-visible {
+    color: var(--menu-tool-text, #1d4ed8);
+    box-shadow: inset 3px 0 0 var(--menu-tool-accent, #2563eb);
+}
 .tool-title #macro-data-status { font-size: 13px; font-weight: 600; line-height: 1.4 }
 .tool-guide { margin: 0 auto 14px; max-width: 900px }
 .tool-guide summary {

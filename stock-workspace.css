@@ -42,6 +42,28 @@
 #watchlist-container>span { color:var(--quiet); font-size:13px; font-style:normal; white-space:normal }
 #watchlist-container button { flex-shrink:0; font-size:12px; color:var(--blue-deep); border:1px solid #cde1ff; background:#eff6ff; border-radius:7px; font-weight:630; line-height:1.5; padding:5px 10px; margin:0 }
 #watchlist-container button:hover { background:#dceaff }
+#search-form,#ticker-input,#stock-nav-hint { scroll-margin-top:84px }
+.stock-nav-hint {
+    display:inline-flex; align-items:center; gap:6px; width:fit-content; max-width:100%;
+    padding:5px 10px; border:1px solid #bfdbfe; border-radius:8px;
+    background:#eff6ff; color:var(--blue-deep); font-size:13px; font-weight:600; line-height:1.35;
+}
+.stock-nav-hint::before {
+    content:""; width:6px; height:6px; border-radius:999px; background:var(--blue); flex-shrink:0;
+}
+.stock-nav-hint:empty {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; border:0;
+    overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+.stock-nav-hint:empty::before { content:none }
+@media(min-width:768px) {
+    .stock-toolbar:has(.stock-nav-hint:not(:empty)) { row-gap:6px }
+    .stock-toolbar:has(.stock-nav-hint:not(:empty))>:is(h1,#search-form,#watchlist-ribbon) { grid-row:1 }
+    .stock-toolbar>.stock-nav-hint:not(:empty) { grid-column:2; grid-row:2; justify-self:start }
+}
+@media(max-width:767px) {
+    .stock-toolbar>.stock-nav-hint:not(:empty) { grid-column:1/-1; grid-row:3; justify-self:start }
+}
 .stock-launch #error-banner { max-width:100%; padding:13px 18px }
 .stock-launch #loading-bubble:not(.hidden) { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:16px }
 #loading-bubble svg { width:17px; height:17px }

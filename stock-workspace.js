@@ -47,3 +47,108 @@
     });
     observer.observe(chart);
 })();
+
+// Guard section links until a stock dashboard is visible so empty pages do not dead-jump.
+(() => {
+    const header = document.querySelector('.site-header');
+    const dashboard = document.getElementById('dashboard');
+    const searchForm = document.getElementById('search-form');
+    const input = document.getElementById('ticker-input');
+    const hint = document.getElementById('stock-nav-hint');
+    if (!header || !dashboard || !searchForm || !input || !hint) return;
+
+    const SECTION_HASHES = new Set(['#key-metrics', '#comparisons', '#valuation', '#extra']);
+    const HINT_MESSAGE = 'Choose a stock first';
+    const sectionLinks = Array.from(header.querySelectorAll('a[href]')).filter(
+        link => SECTION_HASHES.has(link.getAttribute('href'))
+    );
+    if (!sectionLinks.length) return;
+
+    const mobileMenu = document.getElementById('site-header-menu');
+
+    function isSectionAvailable(link) {
+        const targetId = link.getAttribute('href').slice(1);
+        const target = document.getElementById(targetId);
+        if (!target) return false;
+        if (dashboard.hidden || dashboard.classList.contains('hidden')) return false;
+        return target.getClientRects().length > 0;
+    }
+
+    function showHint() {
+        if (hint.textContent !== HINT_MESSAGE) hint.textContent = HINT_MESSAGE;
+    }
+
+    function clearHint() {
+        if (hint.textContent !== '') hint.textContent = '';
+    }
+
+    function syncSectionLinks() {
+        let anyAvailable = false;
+        for (const link of sectionLinks) {
+            if (isSectionAvailable(link)) {
+                link.removeAttribute('data-stock-required');
+                anyAvailable = true;
+            } else {
+                link.setAttribute('data-stock-required', 'true');
+            }
+        }
+        if (anyAvailable) clearHint();
+    }
+
+    function focusSearch(fromPopover) {
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const headerBottom = header.getBoundingClientRect().bottom;
+        const formRect = searchForm.getBoundingClientRect();
+        const hintRect = hint.getBoundingClientRect();
+        const bottomEdge = Math.max(formRect.bottom, hintRect.bottom);
+        if (formRect.top < headerBottom + 8 || bottomEdge > window.innerHeight - 8) {
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
+        input.focus({ preventScroll: true });
+        if (fromPopover) {
+            // Re-assert focus if popover dismissal restores it to the Menu trigger asynchronously.
+            setTimeout(() => {
+                const active = document.activeElement;
+                if (!active || active === document.body || active.getAttribute?.('popovertarget') === mobileMenu?.id) {
+                    input.focus({ preventScroll: true });
+                }
+            }, 0);
+        }
+    }
+
+    header.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest?.('a[href]');
+        if (!link || !sectionLinks.includes(link)) return;
+        if (isSectionAvailable(link)) {
+            clearHint();
+            return;
+        }
+        event.preventDefault();
+        showHint();
+        focusSearch(Boolean(mobileMenu?.contains(link)));
+    });
+
+    for (const button of header.querySelectorAll('.site-header__secondary, .site-header__mobile-extra')) {
+        button.addEventListener('click', clearHint);
+    }
+    input.addEventListener('input', clearHint);
+    searchForm.addEventListener('submit', clearHint);
+
+    if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncSectionLinks).observe(dashboard, {
+            attributes: true,
+            attributeFilter: ['class', 'hidden']
+        });
+    }
+    for (const name of [
+        'sethistock:analysis-start',
+        'sethistock:snapshot-ready',
+        'sethistock:quote-ready',
+        'sethistock:analysis-partial',
+        'sethistock:analysis-ready'
+    ]) {
+        window.addEventListener(name, syncSectionLinks);
+    }
+    syncSectionLinks();
+})();

@@ -101,3 +101,16 @@ All four Antigravity handovers say SUBMITTED and are ahead of the recorded base 
 | SW-55 | Antigravity | 5d3761bdfdf259be455f392393411d67220e1569 | PENDING · Macro calendar HTML and tests. Check sparse events and year rollover. |
 
 Only PROGRESS.md is shared across these submissions. Main also changed sethistock.html (SW-36, also touched by SW-24/25) and sethimacro.html (SW-55). Reconcile both pages and check navigation and appearance before release. No release approved.
+
+## 25 December 2026 · Management check
+
+Antigravity marked all four SUBMITTED. Each head is ahead of its assigned base a3079e0196cfd2ca05afdd69acc8982d3f4608f9. Checked handovers and changed paths only. Agent results remain unverified. Design, fixture and integration checks deferred.
+
+| ID | Owner | SHA | Decision and file overlap |
+| --- | --- | --- | --- |
+| SW-32 | Antigravity | 2c2c20aed776fe075fb54baa13c62229ce085b1e | PENDING · Macro chart layout shares sethimacro.html with SW-38 and SW-55. |
+| SW-37 | Antigravity | 873145a87c53f3ad50834e76cc2f676753f736df | PENDING · Portfolio loading shares sethiportfolio.html with SW-28 and SW-38. |
+| SW-38 | Antigravity | 0f4785f19ee1e3dc06761c0601dc641c157353e1 | PENDING · Tool colours touch the hub and five tool pages, including Games (SW-58) and Quant (SW-27). Preserve the released navigation and themes. |
+| SW-39 | Antigravity | c2df02ebd92ae6ac0977783e964126d48af4a516 | PENDING · Stock start screen shares sethistock.html with SW-36 and SW-38 and stock-workspace.css with SW-38. |
+
+Main also changed all six HTML pages since the base. These are file overlaps, not confirmed conflicts. Reconcile before release and preserve separate PROGRESS.md entries. No release approved.

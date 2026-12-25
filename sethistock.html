@@ -111,7 +111,7 @@
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <link rel="stylesheet" href="research.css">
-    <link rel="stylesheet" href="stock-workspace.css?v=compact1">
+    <link rel="stylesheet" href="stock-workspace.css?v=compact2">
     <script src="stock-workspace.js" defer></script>
     <script src="sethiway-members.js" defer></script>
     <script defer src="tool-navigation.js"></script>
@@ -168,9 +168,17 @@
                 <button type="submit" id="search-btn">Analyse</button>
                 <ul id="search-suggestions" class="hidden"></ul>
             </form>
-            <div id="watchlist-ribbon">
-                <span>Watchlist</span>
-                <div id="watchlist-container"></div>
+            <div id="watchlist-ribbon" role="region" aria-label="Saved watchlist">
+                <span class="watchlist-label" id="watchlist-label">Watchlist</span>
+                <div id="watchlist-container" role="group" aria-labelledby="watchlist-label"></div>
+                <button type="button" id="watchlist-toggle-btn" class="watchlist-toggle" hidden aria-expanded="false" aria-controls="watchlist-drawer"></button>
+                <div id="watchlist-drawer" class="watchlist-drawer" hidden role="region" aria-labelledby="watchlist-drawer-title">
+                    <div class="watchlist-drawer__head">
+                        <h2 id="watchlist-drawer-title">Saved watchlist <span id="watchlist-drawer-count"></span></h2>
+                        <button type="button" id="watchlist-drawer-close" class="watchlist-drawer__close">Close</button>
+                    </div>
+                    <ul id="watchlist-drawer-list" class="watchlist-drawer__list"></ul>
+                </div>
             </div>
         </div>
         <section class="stock-start" aria-labelledby="start-heading">
@@ -900,6 +908,9 @@
         const SNAPSHOT_API_KEY = "sb_publishable_zjKjFfN1wTq9ocpje09Z1A_xgLe0UiK";
         let state = { ticker: "", period: "1y", interval: "1d", type: "line", fcf: 0, shares: 0, price: 0, stats: null, chartData: null };
         let watchlist = [];
+        let watchlistLayoutRaf = 0;
+        let lastWatchlistRibbonWidth = -1;
+        let watchlistResizeObserver = null;
         function refreshStockWatchlist() {
             watchlist = window.SethiWayMembers.readWatchlist();
             renderWatchlist();
@@ -1869,13 +1880,268 @@
             }
         }
 
-        function renderWatchlist() {
+        function createWatchlistSrText(text) {
+            const sr = document.createElement('span');
+            sr.className = 'watchlist-sr-only';
+            sr.textContent = text;
+            return sr;
+        }
+
+        function setWatchlistToggleLabel(btn, total, expanded) {
+            if (!btn) return;
+            if (expanded) {
+                btn.replaceChildren('Hide', createWatchlistSrText(' saved tickers'));
+            } else {
+                btn.replaceChildren(`Show all (${total})`, createWatchlistSrText(' saved tickers'));
+            }
+        }
+
+        function closeWatchlistDrawer(options = {}) {
+            const drawer = document.getElementById('watchlist-drawer');
+            const toggleBtn = document.getElementById('watchlist-toggle-btn');
+            if (!drawer || !toggleBtn) return;
+            const wasOpen = !drawer.hidden;
+            const focusInsideDrawer = drawer.contains(document.activeElement);
+            drawer.hidden = true;
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            setWatchlistToggleLabel(toggleBtn, Array.isArray(watchlist) ? watchlist.length : 0, false);
+            if (options.restoreFocus && wasOpen) {
+                if (!toggleBtn.hidden) {
+                    toggleBtn.focus();
+                } else if (focusInsideDrawer) {
+                    document.getElementById('ticker-input')?.focus();
+                }
+            }
+        }
+
+        function openWatchlistDrawer() {
+            const drawer = document.getElementById('watchlist-drawer');
+            const toggleBtn = document.getElementById('watchlist-toggle-btn');
+            if (!drawer || !toggleBtn || toggleBtn.hidden) return;
+            document.getElementById('search-suggestions')?.classList.add('hidden');
+            drawer.hidden = false;
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            setWatchlistToggleLabel(toggleBtn, Array.isArray(watchlist) ? watchlist.length : 0, true);
+        }
+
+        function layoutWatchlistRow() {
+            const ribbon = document.getElementById('watchlist-ribbon');
             const container = document.getElementById('watchlist-container');
-            if(watchlist.length === 0) {
-                container.innerHTML = '<span class="text-sm text-gray-400 italic">Save a ticker to pin it here.</span>';
+            const label = document.getElementById('watchlist-label');
+            const toggleBtn = document.getElementById('watchlist-toggle-btn');
+            const drawer = document.getElementById('watchlist-drawer');
+            if (!ribbon || !container || !toggleBtn || !drawer) return;
+
+            const items = Array.isArray(watchlist) ? watchlist : [];
+            ribbon.dataset.totalCount = String(items.length);
+
+            if (items.length === 0) {
+                ribbon.classList.add('is-empty');
+                ribbon.dataset.visibleCount = '0';
+                ribbon.dataset.overflowCount = '0';
+                container.hidden = false;
+                toggleBtn.hidden = true;
+                toggleBtn.style.minWidth = '';
+                closeWatchlistDrawer({ restoreFocus: false });
                 return;
             }
-            container.innerHTML = watchlist.map(t => `<button onclick="loadTicker('${t}')" class="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm">${t}</button>`).join('');
+
+            ribbon.classList.remove('is-empty');
+            ribbon.classList.remove('is-compact');
+            const isDrawerOpen = !drawer.hidden;
+            const chips = Array.from(container.querySelectorAll('button.watchlist-chip'));
+            if (chips.length === 0) return;
+
+            container.hidden = false;
+            chips.forEach((chip) => { chip.hidden = false; });
+
+            const ribbonStyle = getComputedStyle(ribbon);
+            const ribbonGap = parseFloat(ribbonStyle.columnGap || ribbonStyle.gap) || 0;
+            const ribbonWidth = ribbon.clientWidth;
+            const scale = ribbonWidth > 0 ? (ribbon.getBoundingClientRect().width / ribbonWidth) : 1;
+            const cssWidth = (el) => (el.getBoundingClientRect().width / (scale || 1));
+
+            let labelVisible = Boolean(label && getComputedStyle(label).display !== 'none');
+            let labelWidth = labelVisible ? cssWidth(label) : 0;
+            const containerStyle = getComputedStyle(container);
+            const chipGap = parseFloat(containerStyle.columnGap || containerStyle.gap) || 0;
+            const containerPadX =
+                (parseFloat(containerStyle.paddingLeft) || 0) +
+                (parseFloat(containerStyle.paddingRight) || 0) +
+                (parseFloat(containerStyle.borderLeftWidth) || 0) +
+                (parseFloat(containerStyle.borderRightWidth) || 0);
+            lastWatchlistRibbonWidth = Math.round(ribbonWidth);
+
+            let labelAllowance = labelVisible ? labelWidth + ribbonGap : 0;
+            const availableForChips = ribbonWidth - labelAllowance - containerPadX - 1;
+            const chipWidths = chips.map((chip) => cssWidth(chip));
+            const allChipsWidth = chipWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, chipWidths.length - 1) * chipGap;
+
+            if (allChipsWidth <= availableForChips) {
+                toggleBtn.hidden = true;
+                toggleBtn.style.minWidth = '';
+                ribbon.dataset.visibleCount = String(chips.length);
+                ribbon.dataset.overflowCount = '0';
+                if (isDrawerOpen) {
+                    closeWatchlistDrawer({ restoreFocus: drawer.contains(document.activeElement) });
+                }
+                return;
+            }
+
+            // Measure toggle using the widest collapsed label so expanding does not shift the row.
+            toggleBtn.hidden = false;
+            toggleBtn.style.minWidth = '';
+            setWatchlistToggleLabel(toggleBtn, items.length, false);
+            const toggleWidth = Math.ceil(cssWidth(toggleBtn));
+            toggleBtn.style.minWidth = `${toggleWidth}px`;
+            if (isDrawerOpen) {
+                setWatchlistToggleLabel(toggleBtn, items.length, true);
+                toggleBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                toggleBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            if (labelVisible && labelWidth + ribbonGap + toggleWidth > ribbonWidth) {
+                ribbon.classList.add('is-compact');
+                labelVisible = false;
+                labelWidth = 0;
+                labelAllowance = 0;
+            }
+
+            const rowBudget = ribbonWidth - labelAllowance - toggleWidth - ribbonGap - containerPadX - 1;
+            let used = 0;
+            let shownCount = 0;
+            let overflowing = false;
+
+            for (let i = 0; i < chips.length; i += 1) {
+                const needed = shownCount === 0 ? chipWidths[i] : used + chipGap + chipWidths[i];
+                if (!overflowing && needed <= rowBudget) {
+                    chips[i].hidden = false;
+                    used = needed;
+                    shownCount += 1;
+                } else {
+                    overflowing = true;
+                    chips[i].hidden = true;
+                }
+            }
+
+            container.hidden = shownCount === 0;
+            ribbon.dataset.visibleCount = String(shownCount);
+            ribbon.dataset.overflowCount = String(chips.length - shownCount);
+        }
+
+        function scheduleWatchlistLayout() {
+            if (watchlistLayoutRaf) cancelAnimationFrame(watchlistLayoutRaf);
+            watchlistLayoutRaf = requestAnimationFrame(() => {
+                watchlistLayoutRaf = 0;
+                layoutWatchlistRow();
+            });
+        }
+
+        function ensureWatchlistControls() {
+            const ribbon = document.getElementById('watchlist-ribbon');
+            const toggleBtn = document.getElementById('watchlist-toggle-btn');
+            const closeBtn = document.getElementById('watchlist-drawer-close');
+            if (!ribbon || ribbon.dataset.sw40Bound === 'true') return;
+            ribbon.dataset.sw40Bound = 'true';
+
+            toggleBtn?.addEventListener('click', () => {
+                const drawer = document.getElementById('watchlist-drawer');
+                if (drawer?.hidden) openWatchlistDrawer();
+                else closeWatchlistDrawer({ restoreFocus: false });
+            });
+
+            closeBtn?.addEventListener('click', () => {
+                closeWatchlistDrawer({ restoreFocus: true });
+            });
+
+            ribbon.addEventListener('keydown', (event) => {
+                const drawer = document.getElementById('watchlist-drawer');
+                if (event.key === 'Escape' && drawer && !drawer.hidden) {
+                    event.preventDefault();
+                    closeWatchlistDrawer({ restoreFocus: true });
+                }
+            });
+
+            document.addEventListener('click', (event) => {
+                const drawer = document.getElementById('watchlist-drawer');
+                if (drawer && !drawer.hidden && !ribbon.contains(event.target)) {
+                    closeWatchlistDrawer({ restoreFocus: false });
+                }
+            });
+
+            document.addEventListener('focusin', (event) => {
+                const drawer = document.getElementById('watchlist-drawer');
+                if (drawer && !drawer.hidden && !ribbon.contains(event.target)) {
+                    closeWatchlistDrawer({ restoreFocus: false });
+                }
+            });
+
+            if (typeof ResizeObserver === 'function') {
+                watchlistResizeObserver = new ResizeObserver((entries) => {
+                    const nextWidth = Math.round(entries[0]?.contentRect?.width ?? ribbon.getBoundingClientRect().width);
+                    if (nextWidth !== lastWatchlistRibbonWidth) {
+                        scheduleWatchlistLayout();
+                    }
+                });
+                watchlistResizeObserver.observe(ribbon);
+            }
+            window.addEventListener('resize', scheduleWatchlistLayout);
+            document.fonts?.ready?.then(scheduleWatchlistLayout);
+        }
+
+        function renderWatchlist() {
+            const container = document.getElementById('watchlist-container');
+            const drawerList = document.getElementById('watchlist-drawer-list');
+            const drawerCount = document.getElementById('watchlist-drawer-count');
+            if (!container) return;
+            ensureWatchlistControls();
+
+            const items = Array.isArray(watchlist) ? watchlist : [];
+            if (items.length === 0) {
+                const emptyNote = document.createElement('span');
+                emptyNote.className = 'watchlist-empty';
+                emptyNote.textContent = 'Save a ticker to pin it here.';
+                container.replaceChildren(emptyNote);
+                if (drawerList) drawerList.replaceChildren();
+                if (drawerCount) drawerCount.textContent = '';
+                layoutWatchlistRow();
+                return;
+            }
+
+            const rowButtons = items.map((ticker) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'watchlist-chip';
+                btn.textContent = ticker;
+                btn.setAttribute('aria-label', `Load ${ticker}`);
+                btn.addEventListener('click', () => loadTicker(ticker));
+                return btn;
+            });
+            container.replaceChildren(...rowButtons);
+
+            if (drawerList) {
+                const listItems = items.map((ticker) => {
+                    const li = document.createElement('li');
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'watchlist-drawer__chip';
+                    btn.textContent = ticker;
+                    btn.setAttribute('aria-label', `Load ${ticker}`);
+                    btn.addEventListener('click', () => {
+                        closeWatchlistDrawer({ restoreFocus: false });
+                        loadTicker(ticker);
+                    });
+                    li.appendChild(btn);
+                    return li;
+                });
+                drawerList.replaceChildren(...listItems);
+            }
+            if (drawerCount) {
+                drawerCount.textContent = `(${items.length})`;
+            }
+
+            layoutWatchlistRow();
         }
 
         function loadTicker(t) {

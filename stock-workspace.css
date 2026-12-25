@@ -19,6 +19,7 @@
 .stock-page #progress-bar { background:var(--blue) }
 .stock-launch { padding-block:15px }
 .stock-toolbar {
+    position:relative;
     display:grid; grid-template-columns:auto minmax(355px, min(46%,560px)) minmax(0,1fr);
     align-items:center; gap:clamp(16px,2vw,30px)
 }
@@ -36,12 +37,32 @@
 #search-suggestions { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:35; background:white; padding:4px; border-radius:12px; list-style:none; box-shadow:0 10px 26px #06152524; border:1px solid var(--line) }
 #search-suggestions li { display:flex; padding:12px; gap:12px; align-items:center; cursor:pointer; font-size:13px; overflow-wrap:anywhere }
 #search-suggestions li:hover { background:#eff6ff }
-#watchlist-ribbon { min-height:40px; display:flex; align-items:center; gap:12px; min-width:0; justify-content:flex-end; white-space:nowrap }
-#watchlist-ribbon>span { font-size:13px; font-weight:650 }
-#watchlist-container { display:flex; height:40px; align-items:center; gap:6px; overflow-x:auto; min-width:0; padding:4px; scrollbar-width:thin }
-#watchlist-container>span { color:var(--quiet); font-size:13px; font-style:normal; white-space:normal }
-#watchlist-container button { flex-shrink:0; font-size:12px; color:var(--blue-deep); border:1px solid #cde1ff; background:#eff6ff; border-radius:7px; font-weight:630; line-height:1.5; padding:5px 10px; margin:0 }
-#watchlist-container button:hover { background:#dceaff }
+#watchlist-ribbon { min-height:40px; height:40px; display:flex; align-items:center; gap:8px; min-width:0; justify-content:flex-end; white-space:nowrap }
+#watchlist-ribbon .watchlist-label { font-size:13px; font-weight:650; flex-shrink:0; color:var(--ink) }
+#watchlist-ribbon.is-compact .watchlist-label { display:none }
+#watchlist-container { display:flex; height:40px; align-items:center; gap:6px; overflow:hidden; min-width:0; padding:4px 5px }
+#watchlist-container .watchlist-empty { color:var(--quiet); font-size:13px; font-style:normal; white-space:normal }
+#watchlist-container button.watchlist-chip { flex-shrink:0; font-size:12px; color:var(--blue-deep); border:1px solid #cde1ff; background:#eff6ff; border-radius:7px; font-weight:630; line-height:1.4; min-height:30px; padding:4px 10px; margin:0; white-space:nowrap }
+#watchlist-container button.watchlist-chip:hover { background:#dceaff }
+#watchlist-container button.watchlist-chip:focus-visible { outline:2px solid var(--blue-deep); outline-offset:1px }
+#watchlist-toggle-btn { flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:650; line-height:1.4; min-height:30px; padding:4px 10px; border-radius:7px; border:1px solid #93b9f5; background:white; color:var(--blue-deep); white-space:nowrap }
+#watchlist-toggle-btn:hover { background:#eff6ff; border-color:var(--blue) }
+#watchlist-toggle-btn[aria-expanded="true"] { background:var(--blue); border-color:var(--blue); color:white }
+#watchlist-toggle-btn:focus-visible { outline:2px solid var(--blue-deep); outline-offset:2px }
+#watchlist-drawer { position:absolute; top:calc(100% + 8px); right:0; width:min(440px,100%); max-height:min(60vh,360px); z-index:40; display:flex; flex-direction:column; overflow:hidden; background:white; border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 30px #06152524; white-space:normal }
+.watchlist-drawer__head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-bottom:1px solid #edf0f4; flex-shrink:0 }
+#watchlist-drawer-title { font-size:14px; font-weight:660; color:var(--ink); letter-spacing:-.015em; line-height:1.3 }
+#watchlist-drawer-count { font-weight:500; color:var(--quiet) }
+.watchlist-drawer__close { flex-shrink:0; font-size:12px; font-weight:640; color:var(--quiet); border:1px solid var(--line); background:white; border-radius:7px; padding:5px 10px; min-height:32px; line-height:1.3 }
+.watchlist-drawer__close:hover { background:var(--wash); color:var(--ink) }
+.watchlist-drawer__close:focus-visible { outline:2px solid var(--blue-deep); outline-offset:2px }
+.watchlist-drawer__list { list-style:none; margin:0; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; overflow-y:auto; overscroll-behavior:contain; align-content:flex-start }
+.watchlist-drawer__list li { max-width:100%; margin:0; padding:0 }
+.watchlist-drawer__chip { display:inline-flex; align-items:center; justify-content:center; max-width:100%; min-height:36px; padding:6px 12px; font-size:13px; font-weight:630; line-height:1.35; color:var(--blue-deep); border:1px solid #cde1ff; background:#eff6ff; border-radius:8px; white-space:normal; overflow-wrap:anywhere; text-align:left }
+.watchlist-drawer__chip:hover { background:#dceaff; border-color:#93b9f5 }
+.watchlist-drawer__chip:focus-visible { outline:2px solid var(--blue-deep); outline-offset:2px }
+.watchlist-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
+.stock-page :is(#watchlist-container,#watchlist-toggle-btn,#watchlist-drawer,#watchlist-container .watchlist-chip)[hidden] { display:none !important }
 .stock-launch #error-banner { max-width:100%; padding:13px 18px }
 .stock-launch #loading-bubble:not(.hidden) { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:16px }
 #loading-bubble svg { width:17px; height:17px }
@@ -133,7 +154,7 @@
 @media(max-width:1250px) {
     .quote-panel,.stock-insights { padding:15px }
     .chart-toolbar button { padding-inline:8px }
-    #watchlist-container>span { white-space:normal; font-size:12px }
+    #watchlist-container .watchlist-empty { white-space:normal; font-size:12px }
 }
 @media(max-width:1020px) {
     .stock-grid { grid-template-columns:minmax(0,1fr) }
@@ -152,17 +173,18 @@
     .stock-launch h1 { font-size:23px }
     .stock-toolbar { grid-template-columns:auto minmax(0,1fr); gap:8px 14px }
     .stock-toolbar #search-form { grid-column:1/-1; grid-row:2 }
-    .stock-toolbar #watchlist-ribbon { min-height:35px; justify-content:flex-end }
-    #watchlist-container { height:35px }
-    #watchlist-container:has(>span:only-child) { display:none }
-    #watchlist-ribbon:has(#watchlist-container>span:only-child) { visibility:hidden }
-    #watchlist-ribbon>span { display:none }
+    .stock-toolbar #watchlist-ribbon { min-height:38px; height:38px; gap:6px; justify-content:flex-end }
+    #watchlist-container { height:38px; padding:3px 4px }
+    #watchlist-ribbon.is-empty { visibility:hidden }
+    #watchlist-ribbon .watchlist-label { display:none }
+    #watchlist-container button.watchlist-chip,#watchlist-toggle-btn { min-height:32px; padding:4px 9px }
+    #watchlist-drawer { left:0; right:0; width:auto; max-height:min(62vh,380px) }
+    .watchlist-drawer__close { min-height:38px; padding:6px 12px }
+    .watchlist-drawer__chip { min-height:44px; padding:8px 12px }
     #search-form { padding-left:10px; gap:7px }
     #ticker-input { font-size:16px }
     #ticker-input::placeholder { font-size:13px }
     #search-btn { padding:9px 12px }
-    #watchlist-ribbon { gap:6px; justify-content:center }
-    #watchlist-ribbon>span { font-size:12px }
     .stock-grid { gap:14px }
     .quote-panel,.stock-insights { padding:15px; border-radius:14px }
     .stock-insights { display:block }

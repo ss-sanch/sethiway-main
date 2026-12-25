@@ -111,8 +111,8 @@
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <link rel="stylesheet" href="research.css">
-    <link rel="stylesheet" href="stock-workspace.css?v=compact1">
-    <script src="stock-workspace.js" defer></script>
+    <link rel="stylesheet" href="stock-workspace.css?v=sw39">
+    <script src="stock-workspace.js?v=sw39" defer></script>
     <script src="sethiway-members.js" defer></script>
     <script defer src="tool-navigation.js"></script>
 </head>
@@ -168,20 +168,43 @@
                 <button type="submit" id="search-btn">Analyse</button>
                 <ul id="search-suggestions" class="hidden"></ul>
             </form>
-            <div id="watchlist-ribbon">
+            <div id="watchlist-ribbon" role="region" aria-label="Saved watchlist">
                 <span>Watchlist</span>
-                <div id="watchlist-container"></div>
+                <div id="watchlist-container" role="group" aria-label="Saved tickers"></div>
             </div>
         </div>
-        <section class="stock-start" aria-labelledby="start-heading">
-            <h2 id="start-heading">Which company are you researching?</h2>
-            <p>Search above or start with a company below to explore its share price, financial history and valuation.</p>
-            <div>
-                <a href="sethistock.html?ticker=MSFT">Microsoft <small>MSFT ↗</small></a>
-                <a href="sethistock.html?ticker=AAPL">Apple <small>AAPL ↗</small></a>
-                <a href="sethistock.html?ticker=NVDA">Nvidia <small>NVDA ↗</small></a>
-                <a href="sethistock.html?ticker=AMZN">Amazon <small>AMZN ↗</small></a>
+        <section class="stock-start" id="stock-start" aria-labelledby="start-heading" data-state="empty">
+            <div class="stock-start__head">
+                <h2 id="start-heading">Start researching</h2>
+                <button type="button" id="start-clear-recent" class="stock-start__text-action" hidden>Clear recent</button>
             </div>
+            <p class="stock-start__lead" id="start-lead">Search above for a share price, financials and valuation, or open an example.</p>
+            <div class="stock-start__groups">
+                <div class="stock-start__group" id="start-recent-group" hidden>
+                    <h3 class="stock-start__label">Recent</h3>
+                    <ul class="stock-start__list" id="start-recent-list"></ul>
+                </div>
+                <div class="stock-start__group" id="start-saved-group" hidden>
+                    <h3 class="stock-start__label">Saved</h3>
+                    <div class="stock-start__saved-bar">
+                        <span id="start-saved-summary" class="stock-start__summary"></span>
+                        <div class="stock-start__saved-actions">
+                            <button type="button" id="start-focus-watchlist" class="stock-start__shortcut" hidden>Go to watchlist</button>
+                            <a href="account.html" id="start-account-link" class="stock-start__link">Sign in to sync <span aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="stock-start__group" id="start-examples-group">
+                    <h3 class="stock-start__label" id="start-examples-label">Examples</h3>
+                    <ul class="stock-start__examples" id="start-examples-list">
+                        <li><a href="sethistock.html?ticker=MSFT"><span>Microsoft</span><small>MSFT <span aria-hidden="true">→</span></small></a></li>
+                        <li><a href="sethistock.html?ticker=AAPL"><span>Apple</span><small>AAPL <span aria-hidden="true">→</span></small></a></li>
+                        <li><a href="sethistock.html?ticker=NVDA"><span>Nvidia</span><small>NVDA <span aria-hidden="true">→</span></small></a></li>
+                        <li><a href="sethistock.html?ticker=AMZN"><span>Amazon</span><small>AMZN <span aria-hidden="true">→</span></small></a></li>
+                    </ul>
+                </div>
+            </div>
+            <p class="stock-start__note" id="start-empty-note">Save a company after searching to pin it to your watchlist.</p>
         </section>
         <div id="error-banner" role="alert" aria-live="assertive" class="hidden mt-4 w-full max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left shadow-sm">
             <div class="sw-error-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -904,6 +927,7 @@
             watchlist = window.SethiWayMembers.readWatchlist();
             renderWatchlist();
             updateWatchlistBtn();
+            window.SethiStockStart?.refresh?.();
         }
         window.addEventListener('sethiway:member-change', refreshStockWatchlist);
         document.addEventListener('DOMContentLoaded', refreshStockWatchlist);
@@ -1871,11 +1895,23 @@
 
         function renderWatchlist() {
             const container = document.getElementById('watchlist-container');
-            if(watchlist.length === 0) {
-                container.innerHTML = '<span class="text-sm text-gray-400 italic">Save a ticker to pin it here.</span>';
+            if (watchlist.length === 0) {
+                const empty = document.createElement('span');
+                empty.className = 'text-sm text-gray-500';
+                empty.textContent = 'Save a ticker to pin it here.';
+                container.replaceChildren(empty);
                 return;
             }
-            container.innerHTML = watchlist.map(t => `<button onclick="loadTicker('${t}')" class="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm">${t}</button>`).join('');
+            const buttons = watchlist.map(ticker => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm';
+                btn.setAttribute('aria-label', `Analyse ${ticker}`);
+                btn.textContent = ticker;
+                btn.addEventListener('click', () => loadTicker(ticker));
+                return btn;
+            });
+            container.replaceChildren(...buttons);
         }
 
         function loadTicker(t) {
@@ -3599,6 +3635,7 @@
 
     </script>
     <script src="sethistock-financial-history.js?v=compact1"></script>
+    <script>try { window.__sethiStockPriorDestination = JSON.parse(localStorage.getItem('sethiwayLastDestination') || 'null'); } catch { window.__sethiStockPriorDestination = null; }</script>
     <script src="sethiway-history.js?v=stock4h5"></script>
 </body>
 </html>

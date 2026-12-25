@@ -1,0 +1,75 @@
+{
+  "mode": "baseline",
+  "base": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+  "empty": {
+    "320": {
+      "overflowX": 0,
+      "toolbarH": 91,
+      "startTop": 197,
+      "startH": 373,
+      "startBottom": 570,
+      "h2Text": "Which company are you researching?",
+      "h2FontSize": "28px",
+      "h2H": 64,
+      "linkH": [
+        62,
+        62,
+        62,
+        62
+      ],
+      "linkArrows": [
+        "Microsoft MSFT \u2197",
+        "Apple AAPL \u2197",
+        "Nvidia NVDA \u2197",
+        "Amazon AMZN \u2197"
+      ],
+      "externalRequests": 3
+    },
+    "390": {
+      "overflowX": 0,
+      "toolbarH": 91,
+      "startTop": 197,
+      "startH": 369,
+      "startBottom": 566,
+      "h2Text": "Which company are you researching?",
+      "h2FontSize": "28px",
+      "h2H": 64,
+      "linkH": [
+        62,
+        62,
+        62,
+        62
+      ],
+      "linkArrows": [
+        "Microsoft MSFT \u2197",
+        "Apple AAPL \u2197",
+        "Nvidia NVDA \u2197",
+        "Amazon AMZN \u2197"
+      ],
+      "externalRequests": 3
+    },
+    "1440": {
+      "overflowX": 0,
+      "toolbarH": 48,
+      "startTop": 155,
+      "startH": 422,
+      "startBottom": 577,
+      "h2Text": "Which company are you researching?",
+      "h2FontSize": "50px",
+      "h2H": 115,
+      "linkH": [
+        78,
+        78,
+        78,
+        78
+      ],
+      "linkArrows": [
+        "Microsoft MSFT \u2197",
+        "Apple AAPL \u2197",
+        "Nvidia NVDA \u2197",
+        "Amazon AMZN \u2197"
+      ],
+      "externalRequests": 3
+    }
+  }
+}

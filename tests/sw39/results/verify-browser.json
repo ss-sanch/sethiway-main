@@ -1,0 +1,1116 @@
+{
+  "mode": "verify",
+  "passed": 71,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "empty-320-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "empty-320-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "empty-320-no-quote-requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "empty-320-compact-height",
+      "ok": true,
+      "detail": "startH=258"
+    },
+    {
+      "name": "empty-320-four-examples-internal-arrow",
+      "ok": true,
+      "detail": "[{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}]"
+    },
+    {
+      "name": "empty-320-blue-title-preserved",
+      "ok": true,
+      "detail": "rgb(37, 99, 235)"
+    },
+    {
+      "name": "empty-320-watchlist-region-label",
+      "ok": true,
+      "detail": "{'overflowX': 0, 'scrollW': 320, 'innerW': 320, 'toolbarH': 91, 'searchH': 48, 'startVisible': True, 'startState': 'empty', 'startTop': 184, 'startH': 258, 'startBottom': 442, 'h2Text': 'Start researching', 'h2FontSize': '16px', 'h2H': 21, 'links': [{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}], 'wlRole': 'region', 'wlLabel': 'Saved watchlist', 'wlGroupLabel': 'Saved tickers', 'wlButtons': [], 'recentTickers': [], 'recentMeta': [], 'exampleTickers': ['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN'], 'savedSummary': '', 'savedVisible': False, 'clearVisible': False, 'focusWlVisible': False, 'emptyNoteVisible': True, 'accountLabel': 'Sign in to sync \u2192', 'h1SpanColor': 'rgb(37, 99, 235)'}"
+    },
+    {
+      "name": "empty-320-touch-target-height",
+      "ok": true,
+      "detail": "[{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}]"
+    },
+    {
+      "name": "empty-390-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "empty-390-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "empty-390-no-quote-requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "empty-390-compact-height",
+      "ok": true,
+      "detail": "startH=243"
+    },
+    {
+      "name": "empty-390-four-examples-internal-arrow",
+      "ok": true,
+      "detail": "[{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}]"
+    },
+    {
+      "name": "empty-390-blue-title-preserved",
+      "ok": true,
+      "detail": "rgb(37, 99, 235)"
+    },
+    {
+      "name": "empty-390-watchlist-region-label",
+      "ok": true,
+      "detail": "{'overflowX': 0, 'scrollW': 390, 'innerW': 390, 'toolbarH': 91, 'searchH': 48, 'startVisible': True, 'startState': 'empty', 'startTop': 184, 'startH': 243, 'startBottom': 427, 'h2Text': 'Start researching', 'h2FontSize': '16px', 'h2H': 21, 'links': [{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}], 'wlRole': 'region', 'wlLabel': 'Saved watchlist', 'wlGroupLabel': 'Saved tickers', 'wlButtons': [], 'recentTickers': [], 'recentMeta': [], 'exampleTickers': ['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN'], 'savedSummary': '', 'savedVisible': False, 'clearVisible': False, 'focusWlVisible': False, 'emptyNoteVisible': True, 'accountLabel': 'Sign in to sync \u2192', 'h1SpanColor': 'rgb(37, 99, 235)'}"
+    },
+    {
+      "name": "empty-390-touch-target-height",
+      "ok": true,
+      "detail": "[{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}]"
+    },
+    {
+      "name": "empty-1440-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "empty-1440-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "empty-1440-no-quote-requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "empty-1440-compact-height",
+      "ok": true,
+      "detail": "startH=151"
+    },
+    {
+      "name": "empty-1440-four-examples-internal-arrow",
+      "ok": true,
+      "detail": "[{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 42}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 42}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 42}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 42}]"
+    },
+    {
+      "name": "empty-1440-blue-title-preserved",
+      "ok": true,
+      "detail": "rgb(37, 99, 235)"
+    },
+    {
+      "name": "empty-1440-watchlist-region-label",
+      "ok": true,
+      "detail": "{'overflowX': 0, 'scrollW': 1440, 'innerW': 1440, 'toolbarH': 48, 'searchH': 48, 'startVisible': True, 'startState': 'empty', 'startTop': 144, 'startH': 151, 'startBottom': 295, 'h2Text': 'Start researching', 'h2FontSize': '16px', 'h2H': 21, 'links': [{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 42}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 42}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 42}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 42}], 'wlRole': 'region', 'wlLabel': 'Saved watchlist', 'wlGroupLabel': 'Saved tickers', 'wlButtons': [], 'recentTickers': [], 'recentMeta': [], 'exampleTickers': ['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN'], 'savedSummary': '', 'savedVisible': False, 'clearVisible': False, 'focusWlVisible': False, 'emptyNoteVisible': True, 'accountLabel': 'Sign in to sync \u2192', 'h1SpanColor': 'rgb(37, 99, 235)'}"
+    },
+    {
+      "name": "empty-1440-touch-target-height",
+      "ok": true,
+      "detail": "[{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 42}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 42}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 42}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 42}]"
+    },
+    {
+      "name": "returning-320-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "returning-320-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "returning-320-no-quote-requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "returning-320-deduped-recent",
+      "ok": true,
+      "detail": "['MSFT', 'GOOGL']"
+    },
+    {
+      "name": "returning-320-no-duplicate-watchlist-list",
+      "ok": true,
+      "detail": "['sethistock.html?ticker=AAPL', 'sethistock.html?ticker=AMZN']"
+    },
+    {
+      "name": "returning-320-saved-summary",
+      "ok": true,
+      "detail": "2 tickers saved on this device | Sign in to sync \u2192"
+    },
+    {
+      "name": "returning-320-msft-marked-saved",
+      "ok": true,
+      "detail": "['Saved \u00b7 Visited 23 Dec', 'Visited 21 Dec']"
+    },
+    {
+      "name": "returning-320-watchlist-buttons-accessible",
+      "ok": true,
+      "detail": "[{'text': 'MSFT', 'type': 'button', 'ariaLabel': 'Analyse MSFT'}, {'text': 'NVDA', 'type': 'button', 'ariaLabel': 'Analyse NVDA'}]"
+    },
+    {
+      "name": "returning-390-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "returning-390-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "returning-390-no-quote-requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "returning-390-deduped-recent",
+      "ok": true,
+      "detail": "['MSFT', 'GOOGL']"
+    },
+    {
+      "name": "returning-390-no-duplicate-watchlist-list",
+      "ok": true,
+      "detail": "['sethistock.html?ticker=AAPL', 'sethistock.html?ticker=AMZN']"
+    },
+    {
+      "name": "returning-390-saved-summary",
+      "ok": true,
+      "detail": "2 tickers saved on this device | Sign in to sync \u2192"
+    },
+    {
+      "name": "returning-390-msft-marked-saved",
+      "ok": true,
+      "detail": "['Saved \u00b7 Visited 23 Dec', 'Visited 21 Dec']"
+    },
+    {
+      "name": "returning-390-watchlist-buttons-accessible",
+      "ok": true,
+      "detail": "[{'text': 'MSFT', 'type': 'button', 'ariaLabel': 'Analyse MSFT'}, {'text': 'NVDA', 'type': 'button', 'ariaLabel': 'Analyse NVDA'}]"
+    },
+    {
+      "name": "returning-1440-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "returning-1440-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "returning-1440-no-quote-requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "returning-1440-deduped-recent",
+      "ok": true,
+      "detail": "['MSFT', 'GOOGL']"
+    },
+    {
+      "name": "returning-1440-no-duplicate-watchlist-list",
+      "ok": true,
+      "detail": "['sethistock.html?ticker=AAPL', 'sethistock.html?ticker=AMZN']"
+    },
+    {
+      "name": "returning-1440-saved-summary",
+      "ok": true,
+      "detail": "2 tickers saved on this device | Sign in to sync \u2192"
+    },
+    {
+      "name": "returning-1440-msft-marked-saved",
+      "ok": true,
+      "detail": "['Saved \u00b7 Visited 23 Dec', 'Visited 21 Dec']"
+    },
+    {
+      "name": "returning-1440-watchlist-buttons-accessible",
+      "ok": true,
+      "detail": "[{'text': 'MSFT', 'type': 'button', 'ariaLabel': 'Analyse MSFT'}, {'text': 'NVDA', 'type': 'button', 'ariaLabel': 'Analyse NVDA'}]"
+    },
+    {
+      "name": "watchlist-only-390-no-recent-no-clear",
+      "ok": true,
+      "detail": "{'overflowX': 0, 'scrollW': 390, 'innerW': 390, 'toolbarH': 91, 'searchH': 48, 'startVisible': True, 'startState': 'returning', 'startTop': 184, 'startH': 270, 'startBottom': 454, 'h2Text': 'Start researching', 'h2FontSize': '16px', 'h2H': 21, 'links': [{'text': 'Sign in to sync \u2192', 'href': 'account.html', 'h': 40}, {'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 36}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 36}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 36}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 36}], 'wlRole': 'region', 'wlLabel': 'Saved watchlist', 'wlGroupLabel': 'Saved tickers', 'wlButtons': [{'text': 'TSLA', 'type': 'button', 'ariaLabel': 'Analyse TSLA'}, {'text': 'META', 'type': 'button', 'ariaLabel': 'Analyse META'}], 'recentTickers': [], 'recentMeta': [], 'exampleTickers': ['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN'], 'savedSummary': '2 tickers saved on this device', 'savedVisible': True, 'clearVisible': False, 'focusWlVisible': True, 'emptyNoteVisible': False, 'accountLabel': 'Sign in to sync \u2192', 'h1SpanColor': 'rgb(37, 99, 235)'}"
+    },
+    {
+      "name": "watchlist-only-390-all-four-examples-preserved",
+      "ok": true,
+      "detail": "['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN']"
+    },
+    {
+      "name": "watchlist-only-390-focus-shortcut",
+      "ok": true,
+      "detail": "focused=TSLA"
+    },
+    {
+      "name": "watchlist-only-1440-no-recent-no-clear",
+      "ok": true,
+      "detail": "{'overflowX': 0, 'scrollW': 1440, 'innerW': 1440, 'toolbarH': 48, 'searchH': 48, 'startVisible': True, 'startState': 'returning', 'startTop': 144, 'startH': 157, 'startBottom': 301, 'h2Text': 'Start researching', 'h2FontSize': '16px', 'h2H': 21, 'links': [{'text': 'Sign in to sync \u2192', 'href': 'account.html', 'h': 34}, {'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 36}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 36}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 36}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 36}], 'wlRole': 'region', 'wlLabel': 'Saved watchlist', 'wlGroupLabel': 'Saved tickers', 'wlButtons': [{'text': 'TSLA', 'type': 'button', 'ariaLabel': 'Analyse TSLA'}, {'text': 'META', 'type': 'button', 'ariaLabel': 'Analyse META'}], 'recentTickers': [], 'recentMeta': [], 'exampleTickers': ['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN'], 'savedSummary': '2 tickers saved on this device', 'savedVisible': True, 'clearVisible': False, 'focusWlVisible': True, 'emptyNoteVisible': False, 'accountLabel': 'Sign in to sync \u2192', 'h1SpanColor': 'rgb(37, 99, 235)'}"
+    },
+    {
+      "name": "watchlist-only-1440-all-four-examples-preserved",
+      "ok": true,
+      "detail": "['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN']"
+    },
+    {
+      "name": "watchlist-only-1440-focus-shortcut",
+      "ok": true,
+      "detail": "focused=TSLA"
+    },
+    {
+      "name": "keyboard-clear-recent-focus-and-state",
+      "ok": true,
+      "detail": "{'activeId': 'ticker-input', 'recentKey': None, 'lastDest': '{\"href\":\"sethistock.html\",\"label\":\"SethiStock\",\"updatedAt\":1798164401473}', 'state': 'empty', 'heading': 'Start researching'}"
+    },
+    {
+      "name": "prior-destination-survives-reload",
+      "ok": true,
+      "detail": "['MSFT']"
+    },
+    {
+      "name": "long-corrupt-320-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "long-corrupt-320-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "long-corrupt-320-future-rejected",
+      "ok": true,
+      "detail": "['VERYLONGTICKER.LON']"
+    },
+    {
+      "name": "long-corrupt-390-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "long-corrupt-390-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "long-corrupt-390-future-rejected",
+      "ok": true,
+      "detail": "['VERYLONGTICKER.LON']"
+    },
+    {
+      "name": "long-corrupt-1440-no-overflow",
+      "ok": true,
+      "detail": "overflowX=0"
+    },
+    {
+      "name": "long-corrupt-1440-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "long-corrupt-1440-future-rejected",
+      "ok": true,
+      "detail": "['VERYLONGTICKER.LON']"
+    },
+    {
+      "name": "blocked-storage-empty-state-works",
+      "ok": true,
+      "detail": "{'overflowX': 0, 'scrollW': 390, 'innerW': 390, 'toolbarH': 91, 'searchH': 48, 'startVisible': True, 'startState': 'empty', 'startTop': 184, 'startH': 243, 'startBottom': 427, 'h2Text': 'Start researching', 'h2FontSize': '16px', 'h2H': 21, 'links': [{'text': 'Microsoft MSFT \u2192', 'href': 'sethistock.html?ticker=MSFT', 'h': 54}, {'text': 'Apple AAPL \u2192', 'href': 'sethistock.html?ticker=AAPL', 'h': 54}, {'text': 'Nvidia NVDA \u2192', 'href': 'sethistock.html?ticker=NVDA', 'h': 54}, {'text': 'Amazon AMZN \u2192', 'href': 'sethistock.html?ticker=AMZN', 'h': 54}], 'wlRole': 'region', 'wlLabel': 'Saved watchlist', 'wlGroupLabel': 'Saved tickers', 'wlButtons': [], 'recentTickers': [], 'recentMeta': [], 'exampleTickers': ['sethistock.html?ticker=MSFT', 'sethistock.html?ticker=AAPL', 'sethistock.html?ticker=NVDA', 'sethistock.html?ticker=AMZN'], 'savedSummary': '', 'savedVisible': False, 'clearVisible': False, 'focusWlVisible': False, 'emptyNoteVisible': True, 'accountLabel': 'Sign in to sync \u2192', 'h1SpanColor': 'rgb(37, 99, 235)'}"
+    },
+    {
+      "name": "blocked-storage-no-pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "failed-start-not-recorded",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "confirmed-ready-recorded",
+      "ok": true,
+      "detail": "['AAPL']"
+    },
+    {
+      "name": "simulated-signed-in-empty",
+      "ok": true,
+      "detail": "{'summary': 'No saved tickers in your account yet.', 'account': 'My Workspace \u2192', 'focusHidden': True}"
+    },
+    {
+      "name": "simulated-signed-in-error",
+      "ok": true,
+      "detail": "{'summary': 'Your saved tickers are temporarily unavailable.', 'mode': 'error'}"
+    }
+  ],
+  "measurements": {
+    "empty": {
+      "320": {
+        "overflowX": 0,
+        "scrollW": 320,
+        "innerW": 320,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "empty",
+        "startTop": 184,
+        "startH": 258,
+        "startBottom": 442,
+        "h2Text": "Start researching",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 54
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 54
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 54
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 54
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [],
+        "recentTickers": [],
+        "recentMeta": [],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "",
+        "savedVisible": false,
+        "clearVisible": false,
+        "focusWlVisible": false,
+        "emptyNoteVisible": true,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)",
+        "quoteRequests": 0,
+        "externalRequests": 3
+      },
+      "390": {
+        "overflowX": 0,
+        "scrollW": 390,
+        "innerW": 390,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "empty",
+        "startTop": 184,
+        "startH": 243,
+        "startBottom": 427,
+        "h2Text": "Start researching",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 54
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 54
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 54
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 54
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [],
+        "recentTickers": [],
+        "recentMeta": [],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "",
+        "savedVisible": false,
+        "clearVisible": false,
+        "focusWlVisible": false,
+        "emptyNoteVisible": true,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)",
+        "quoteRequests": 0,
+        "externalRequests": 3
+      },
+      "1440": {
+        "overflowX": 0,
+        "scrollW": 1440,
+        "innerW": 1440,
+        "toolbarH": 48,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "empty",
+        "startTop": 144,
+        "startH": 151,
+        "startBottom": 295,
+        "h2Text": "Start researching",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 42
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 42
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 42
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 42
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [],
+        "recentTickers": [],
+        "recentMeta": [],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "",
+        "savedVisible": false,
+        "clearVisible": false,
+        "focusWlVisible": false,
+        "emptyNoteVisible": true,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)",
+        "quoteRequests": 0,
+        "externalRequests": 3
+      }
+    },
+    "returning": {
+      "320": {
+        "overflowX": 0,
+        "scrollW": 320,
+        "innerW": 320,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 184,
+        "startH": 369,
+        "startBottom": 554,
+        "h2Text": "Recent research",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "MSFT Microsoft Saved \u00b7 Visited 23 Dec \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 52
+          },
+          {
+            "text": "GOOGL Visited 21 Dec \u2192",
+            "href": "sethistock.html?ticker=GOOGL",
+            "h": 40
+          },
+          {
+            "text": "Sign in to sync \u2192",
+            "href": "account.html",
+            "h": 40
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [
+          {
+            "text": "MSFT",
+            "type": "button",
+            "ariaLabel": "Analyse MSFT"
+          },
+          {
+            "text": "NVDA",
+            "type": "button",
+            "ariaLabel": "Analyse NVDA"
+          }
+        ],
+        "recentTickers": [
+          "MSFT",
+          "GOOGL"
+        ],
+        "recentMeta": [
+          "Saved \u00b7 Visited 23 Dec",
+          "Visited 21 Dec"
+        ],
+        "exampleTickers": [
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "2 tickers saved on this device",
+        "savedVisible": true,
+        "clearVisible": true,
+        "focusWlVisible": true,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)",
+        "quoteRequests": 0
+      },
+      "390": {
+        "overflowX": 0,
+        "scrollW": 390,
+        "innerW": 390,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 184,
+        "startH": 358,
+        "startBottom": 542,
+        "h2Text": "Recent research",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "MSFT Microsoft Saved \u00b7 Visited 23 Dec \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 40
+          },
+          {
+            "text": "GOOGL Visited 21 Dec \u2192",
+            "href": "sethistock.html?ticker=GOOGL",
+            "h": 40
+          },
+          {
+            "text": "Sign in to sync \u2192",
+            "href": "account.html",
+            "h": 40
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [
+          {
+            "text": "MSFT",
+            "type": "button",
+            "ariaLabel": "Analyse MSFT"
+          },
+          {
+            "text": "NVDA",
+            "type": "button",
+            "ariaLabel": "Analyse NVDA"
+          }
+        ],
+        "recentTickers": [
+          "MSFT",
+          "GOOGL"
+        ],
+        "recentMeta": [
+          "Saved \u00b7 Visited 23 Dec",
+          "Visited 21 Dec"
+        ],
+        "exampleTickers": [
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "2 tickers saved on this device",
+        "savedVisible": true,
+        "clearVisible": true,
+        "focusWlVisible": true,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)",
+        "quoteRequests": 0
+      },
+      "1440": {
+        "overflowX": 0,
+        "scrollW": 1440,
+        "innerW": 1440,
+        "toolbarH": 48,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 144,
+        "startH": 214,
+        "startBottom": 358,
+        "h2Text": "Recent research",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "MSFT Microsoft Saved \u00b7 Visited 23 Dec \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 36
+          },
+          {
+            "text": "GOOGL Visited 21 Dec \u2192",
+            "href": "sethistock.html?ticker=GOOGL",
+            "h": 36
+          },
+          {
+            "text": "Sign in to sync \u2192",
+            "href": "account.html",
+            "h": 34
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [
+          {
+            "text": "MSFT",
+            "type": "button",
+            "ariaLabel": "Analyse MSFT"
+          },
+          {
+            "text": "NVDA",
+            "type": "button",
+            "ariaLabel": "Analyse NVDA"
+          }
+        ],
+        "recentTickers": [
+          "MSFT",
+          "GOOGL"
+        ],
+        "recentMeta": [
+          "Saved \u00b7 Visited 23 Dec",
+          "Visited 21 Dec"
+        ],
+        "exampleTickers": [
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "2 tickers saved on this device",
+        "savedVisible": true,
+        "clearVisible": true,
+        "focusWlVisible": true,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)",
+        "quoteRequests": 0
+      }
+    },
+    "watchlistOnly": {
+      "390": {
+        "overflowX": 0,
+        "scrollW": 390,
+        "innerW": 390,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 184,
+        "startH": 270,
+        "startBottom": 454,
+        "h2Text": "Start researching",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "Sign in to sync \u2192",
+            "href": "account.html",
+            "h": 40
+          },
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 36
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [
+          {
+            "text": "TSLA",
+            "type": "button",
+            "ariaLabel": "Analyse TSLA"
+          },
+          {
+            "text": "META",
+            "type": "button",
+            "ariaLabel": "Analyse META"
+          }
+        ],
+        "recentTickers": [],
+        "recentMeta": [],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "2 tickers saved on this device",
+        "savedVisible": true,
+        "clearVisible": false,
+        "focusWlVisible": true,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)"
+      },
+      "1440": {
+        "overflowX": 0,
+        "scrollW": 1440,
+        "innerW": 1440,
+        "toolbarH": 48,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 144,
+        "startH": 157,
+        "startBottom": 301,
+        "h2Text": "Start researching",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "Sign in to sync \u2192",
+            "href": "account.html",
+            "h": 34
+          },
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 36
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [
+          {
+            "text": "TSLA",
+            "type": "button",
+            "ariaLabel": "Analyse TSLA"
+          },
+          {
+            "text": "META",
+            "type": "button",
+            "ariaLabel": "Analyse META"
+          }
+        ],
+        "recentTickers": [],
+        "recentMeta": [],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "2 tickers saved on this device",
+        "savedVisible": true,
+        "clearVisible": false,
+        "focusWlVisible": true,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)"
+      }
+    },
+    "longTicker": {
+      "320": {
+        "overflowX": 0,
+        "scrollW": 320,
+        "innerW": 320,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 184,
+        "startH": 254,
+        "startBottom": 438,
+        "h2Text": "Recent research",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "VERYLONGTICKER.LON Visited 25 Dec \u2192",
+            "href": "sethistock.html?ticker=VERYLONGTICKER.LON",
+            "h": 52
+          },
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 36
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [],
+        "recentTickers": [
+          "VERYLONGTICKER.LON"
+        ],
+        "recentMeta": [
+          "Visited 25 Dec"
+        ],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "",
+        "savedVisible": false,
+        "clearVisible": true,
+        "focusWlVisible": false,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)"
+      },
+      "390": {
+        "overflowX": 0,
+        "scrollW": 390,
+        "innerW": 390,
+        "toolbarH": 91,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 184,
+        "startH": 242,
+        "startBottom": 427,
+        "h2Text": "Recent research",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "VERYLONGTICKER.LON Visited 25 Dec \u2192",
+            "href": "sethistock.html?ticker=VERYLONGTICKER.LON",
+            "h": 40
+          },
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 36
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [],
+        "recentTickers": [
+          "VERYLONGTICKER.LON"
+        ],
+        "recentMeta": [
+          "Visited 25 Dec"
+        ],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "",
+        "savedVisible": false,
+        "clearVisible": true,
+        "focusWlVisible": false,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)"
+      },
+      "1440": {
+        "overflowX": 0,
+        "scrollW": 1440,
+        "innerW": 1440,
+        "toolbarH": 48,
+        "searchH": 48,
+        "startVisible": true,
+        "startState": "returning",
+        "startTop": 144,
+        "startH": 154,
+        "startBottom": 298,
+        "h2Text": "Recent research",
+        "h2FontSize": "16px",
+        "h2H": 21,
+        "links": [
+          {
+            "text": "VERYLONGTICKER.LON Visited 25 Dec \u2192",
+            "href": "sethistock.html?ticker=VERYLONGTICKER.LON",
+            "h": 36
+          },
+          {
+            "text": "Microsoft MSFT \u2192",
+            "href": "sethistock.html?ticker=MSFT",
+            "h": 36
+          },
+          {
+            "text": "Apple AAPL \u2192",
+            "href": "sethistock.html?ticker=AAPL",
+            "h": 36
+          },
+          {
+            "text": "Nvidia NVDA \u2192",
+            "href": "sethistock.html?ticker=NVDA",
+            "h": 36
+          },
+          {
+            "text": "Amazon AMZN \u2192",
+            "href": "sethistock.html?ticker=AMZN",
+            "h": 36
+          }
+        ],
+        "wlRole": "region",
+        "wlLabel": "Saved watchlist",
+        "wlGroupLabel": "Saved tickers",
+        "wlButtons": [],
+        "recentTickers": [
+          "VERYLONGTICKER.LON"
+        ],
+        "recentMeta": [
+          "Visited 25 Dec"
+        ],
+        "exampleTickers": [
+          "sethistock.html?ticker=MSFT",
+          "sethistock.html?ticker=AAPL",
+          "sethistock.html?ticker=NVDA",
+          "sethistock.html?ticker=AMZN"
+        ],
+        "savedSummary": "",
+        "savedVisible": false,
+        "clearVisible": true,
+        "focusWlVisible": false,
+        "emptyNoteVisible": false,
+        "accountLabel": "Sign in to sync \u2192",
+        "h1SpanColor": "rgb(37, 99, 235)"
+      }
+    }
+  }
+}

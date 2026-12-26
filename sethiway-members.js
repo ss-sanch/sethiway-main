@@ -160,23 +160,48 @@
         await refreshWatchlist();
     }
 
-    async function readMarketSnapshots(tickers) {
+    async function readMarketSnapshots(tickers, signal) {
+        if (signal?.aborted) throw new DOMException('Snapshot request cancelled.', 'AbortError');
         const client = await connect();
+        if (signal?.aborted) throw new DOMException('Snapshot request cancelled.', 'AbortError');
         const quotes = new Map();
+        const failedTickers = [];
+        let succeededChunks = 0;
+        let lastError = null;
         for (let offset = 0; offset < tickers.length; offset += 30) {
-            const { data, error } = await client.from('sethistock_public_snapshots')
-                .select('ticker,quote_payload,quote_updated_at,analysis_updated_at,valuation:analysis_payload->stats->>pe')
-                .in('ticker', tickers.slice(offset, offset + 30)).abortSignal(AbortSignal.timeout(5000));
-            if (error) throw error;
-            for (const row of data) {
-                const quote = row.quote_payload;
-                if (!Number.isFinite(quote?.current_price) || quote.current_price <= 0) continue;
-                const pe = typeof row.valuation === 'string' ? Number.parseFloat(row.valuation) : NaN;
-                quotes.set(row.ticker, {
-                    price: quote.current_price, change: quote.pct_change, pe: Number.isFinite(pe) ? pe : null,
-                    updatedAt: row.quote_updated_at
-                });
+            if (signal?.aborted) throw new DOMException('Snapshot request cancelled.', 'AbortError');
+            const chunk = tickers.slice(offset, offset + 30);
+            const timeout = AbortSignal.timeout(10000);
+            const chunkSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+            try {
+                const { data, error } = await client.from('sethistock_public_snapshots')
+                    .select('ticker,quote_payload,quote_updated_at,analysis_updated_at,valuation:analysis_payload->stats->>pe')
+                    .in('ticker', chunk).abortSignal(chunkSignal);
+                if (error) throw error;
+                succeededChunks++;
+                for (const row of (Array.isArray(data) ? data : [])) {
+                    const quote = row.quote_payload;
+                    if (!Number.isFinite(quote?.current_price) || quote.current_price <= 0) continue;
+                    const pe = typeof row.valuation === 'string' ? Number.parseFloat(row.valuation) : NaN;
+                    quotes.set(row.ticker, {
+                        price: quote.current_price,
+                        change: Number.isFinite(quote.pct_change) ? quote.pct_change : null,
+                        pe: Number.isFinite(pe) ? pe : null,
+                        updatedAt: row.quote_updated_at
+                    });
+                }
+            } catch (error) {
+                if (signal?.aborted) throw error;
+                lastError = error;
+                failedTickers.push(...chunk);
             }
+        }
+        if (tickers.length && !succeededChunks && lastError) throw lastError;
+        if (failedTickers.length) {
+            Object.defineProperties(quotes, {
+                partialFailure: { value: true, configurable: true },
+                failedTickers: { value: failedTickers, configurable: true }
+            });
         }
         return quotes;
     }

@@ -21,14 +21,14 @@
             border-top: 0;
         }
     </style>
-    <script src="sethiway-members.js" defer></script>
-    <script src="portfolio-preview.js?v=home-42" defer></script>
+    <script src="sethiway-members.js?v=sw62" defer></script>
+    <script src="portfolio-preview.js?v=sw62" defer></script>
     <script src="workspace-preview.js?v=home-42" defer></script>
     <link rel="stylesheet" href="home-nav.css?v=57">
     <script src="home-nav.js" defer></script>
-    <link rel="stylesheet" href="home.css">
-    <script src="home.js?v=57" defer></script>
-    <script src="sethiway-account.js?v=home-42" defer></script>
+    <link rel="stylesheet" href="home.css?v=sw62">
+    <script src="home.js?v=sw62" defer></script>
+    <script src="sethiway-account.js?v=sw62" defer></script>
     <link rel="stylesheet" href="appearance.css">
 </head>
 <body class="home-page bg-gray-50 text-gray-900 font-sans antialiased">
@@ -184,6 +184,10 @@
                                 <div>
                                     <h2 class="text-lg font-black">Watchlist</h2>
                                     <p id="watchlist-description" class="mt-1 text-xs text-slate-600">Sample quotes · local currency · forward P/E</p>
+                                    <div id="watchlist-health">
+                                        <p id="watchlist-status" role="status"></p>
+                                        <button id="watchlist-retry" type="button" hidden>Retry snapshots</button>
+                                    </div>
                                 </div>
                                 <button id="import-watchlist" hidden type="button" class="rounded-lg border border-blue-200 px-3 py-2 text-sm font-bold text-blue-700">Import tickers from this browser</button>
                             </div>

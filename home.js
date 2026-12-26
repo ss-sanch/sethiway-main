@@ -25,55 +25,202 @@
         return svg;
     }
     spark.count = 0;
-    // Leave room for the portfolio requests. Share cached closes with the comparison chart.
-    let lanes = [];
-    let nextLane = 0;
-    function historyFor(symbol) {
-        if (trends.has(symbol)) return trends.get(symbol);
-        const signal = controller.signal;
-        const lane = nextLane++ % lanes.length;
-        const result = lanes[lane].then(() => signal.aborted ? null : window.homeCloses(symbol,signal)).catch(() => null);
-        trends.set(symbol, result);
-        lanes[lane] = result;
-        return result;
+    const getDateUtils = () => window.SethiWayDateUtils || {
+        parseIsoDay: v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null),
+        utcToday: (nowMs = Date.now()) => new Date(nowMs).toISOString().slice(0, 10),
+        isStaleDay: () => false
+    };
+    const validSeries = rows => {
+        if (!Array.isArray(rows) || rows.length < 2) return false;
+        const { parseIsoDay, utcToday } = getDateUtils();
+        const today = utcToday();
+        const prev = rows.at(-2), last = rows.at(-1);
+        if (!Array.isArray(prev) || !Array.isArray(last)) return false;
+        const prevDay = parseIsoDay(prev[0]), lastDay = parseIsoDay(last[0]);
+        return Boolean(prevDay && lastDay && lastDay <= today &&
+            Number.isFinite(prev[1]) && prev[1] > 0 &&
+            Number.isFinite(last[1]) && last[1] > 0);
+    };
+    const CACHE_TTL_MS = 300000;
+    const STALE_CACHE_TTL_MS = 30000;
+    const MAX_CONCURRENT = 3;
+    let sessionId = 0;
+    let activePool = { id: 0, active: 0, queue: [] };
+
+    function pumpQueue(pool = activePool) {
+        while (pool.id === sessionId && pool.active < MAX_CONCURRENT && pool.queue.length) {
+            const job = pool.queue.shift();
+            if (job.session !== sessionId || job.signal.aborted) {
+                job.resolve(null);
+                continue;
+            }
+            pool.active++;
+            Promise.resolve()
+                .then(() => job.signal.aborted ? null : window.homeCloses(job.symbol, job.signal, job.force ? { force: true } : undefined))
+                .catch(() => null)
+                .then(rows => job.resolve(rows))
+                .finally(() => {
+                    pool.active = Math.max(0, pool.active - 1);
+                    if (pool.id === sessionId) pumpQueue(pool);
+                });
+        }
     }
+
+    function drainQueue() {
+        const pending = activePool.queue;
+        activePool = { id: sessionId, active: 0, queue: [] };
+        for (const job of pending) job.resolve(null);
+    }
+
+    function historyFor(symbol, options = {}) {
+        const force = Boolean(options && options.force);
+        if (!controller || controller.signal.aborted) return Promise.resolve(null);
+        const mySession = sessionId;
+        const pool = activePool;
+        const signal = controller.signal;
+        const { utcToday, isStaleDay } = getDateUtils();
+        const today = utcToday();
+        const cached = trends.get(symbol);
+        if (!force && cached) {
+            if (cached.pending) return cached.promise;
+            if (cached.today === today && Date.now() >= cached.fetchedAt && Date.now() < cached.expires) {
+                return cached.promise;
+            }
+            trends.delete(symbol);
+        }
+        const entry = { pending: true, promise: null, today, fetchedAt: 0, expires: 0 };
+        const promise = new Promise(resolve => {
+            const job = { symbol, session: mySession, signal, force, resolve };
+            if (force) pool.queue.unshift(job);
+            else pool.queue.push(job);
+            pumpQueue(pool);
+        }).then(rows => {
+            const ok = mySession === sessionId && !signal.aborted && validSeries(rows);
+            if (!ok) {
+                if (mySession === sessionId && trends.get(symbol) === entry) trends.delete(symbol);
+                return null;
+            }
+            const nowMs = Date.now();
+            const stale = isStaleDay(rows.at(-1)[0], nowMs);
+            entry.pending = false;
+            entry.today = utcToday(nowMs);
+            entry.fetchedAt = nowMs;
+            entry.expires = nowMs + (stale ? STALE_CACHE_TTL_MS : CACHE_TTL_MS);
+            return rows;
+        });
+        entry.promise = promise;
+        trends.set(symbol, entry);
+        return promise;
+    }
+
     window.homeSpark = async (symbol, row, preview) => {
         await Promise.resolve();
         if (preview || !row.isConnected || !controller || !/^[A-Z0-9.^-]{1,20}$/.test(symbol) ||
             [...row.parentNode.children].indexOf(row) >= 7) return;
         if (navigator.connection?.saveData) return;
         // Quotes and portfolio history take priority over decorative trends.
-        const session = controller;
+        const mySession = sessionId;
+        const myController = controller;
         await new Promise(resolve => setTimeout(resolve, 350));
-        if (!row.isConnected || session.signal.aborted) return;
+        if (mySession !== sessionId || !row.isConnected || myController.signal.aborted || row.querySelector('svg')) return;
         const data = await historyFor(symbol);
-        if (!data || !row.isConnected) return;
+        if (mySession !== sessionId || !validSeries(data) || !row.isConnected || myController.signal.aborted || row.querySelector('svg')) return;
         const trend = spark(data);
-        row.title = 'Trend · up to 22 sessions ending ' + short(data.at(-1)[0]);
-        trend.style.color = row.querySelector('.text-red-700') ? 'var(--down)' : 'var(--up)';
+        const endDate = data.at(-1)[0];
+        const stale = getDateUtils().isStaleDay(endDate);
+        row.title = (stale ? 'Stale trend · ' : 'Trend · ') + 'up to 22 sessions ending ' + short(endDate);
+        if (row.querySelector('.text-red-700')) trend.style.color = 'var(--down)';
+        else if (row.querySelector('.text-emerald-700')) trend.style.color = 'var(--up)';
         row.lastElementChild.before(trend);
     };
+
     function marketStrip() {
         const strip = el('markets');
         strip.replaceChildren();
-        indices.forEach(async ([symbol,label]) => {
-            const card = make('article','');
-            const value = make('strong','—');
-            card.append(make('b',label),value,make('small','Loading closes…'));
+        indices.forEach(([symbol, label]) => {
+            const card = make('article', '');
+            card.dataset.symbol = symbol;
+            card.dataset.state = 'loading';
+            const heading = make('b', label);
+            const value = make('strong', '—');
+            const status = make('small', 'Loading closes…');
+            const change = make('span', '');
+            change.hidden = true;
+            const retryBtn = make('button', 'Retry');
+            retryBtn.type = 'button';
+            retryBtn.className = 'market-retry';
+            retryBtn.hidden = true;
+            retryBtn.setAttribute('aria-label', 'Retry ' + label + ' closes');
+            card.append(heading, value, status, change, retryBtn);
             strip.append(card);
-            const rows = await historyFor(symbol);
-            if (!card.isConnected) return;
-            if (!rows) { card.lastChild.textContent = 'Closes unavailable'; return; }
-            const [date,price] = rows.at(-1);
-            const move = (price/rows.at(-2)[1]-1)*100;
-            value.textContent = fmt.format(price);
-            const change = make('span',(move>0?'+':'') + move.toFixed(2)+'%');
-            change.className = move < 0 ? 'fall' : 'rise';
-            card.lastChild.textContent = 'Close · ' + short(date);
-            const line = spark(rows);
-            line.style.color = move < 0 ? 'var(--down)' : 'var(--up)';
-            card.append(change,line);
-            card.title = 'Daily change at last available close · up to 22 sessions';
+
+            const state = { symbol, label, card, value, status, change, retryBtn, sparkEl: null, lastGood: null, inFlight: false };
+            const load = async (force = false, fromUser = false) => {
+                if (state.inFlight || !controller) return;
+                const mySession = sessionId;
+                const myController = controller;
+                state.inFlight = true;
+                card.setAttribute('aria-busy', 'true');
+                retryBtn.hidden = true;
+                if (state.lastGood) {
+                    status.textContent = 'Refreshing… · Close ' + short(state.lastGood.date);
+                } else {
+                    card.dataset.state = 'loading';
+                    value.textContent = '—';
+                    change.hidden = true;
+                    status.textContent = 'Loading closes…';
+                }
+                const rows = await historyFor(symbol, { force });
+                if (mySession !== sessionId || myController.signal.aborted || !card.isConnected) return;
+                state.inFlight = false;
+                card.removeAttribute('aria-busy');
+                if (!validSeries(rows)) {
+                    if (state.lastGood) {
+                        card.dataset.state = 'stale';
+                        status.textContent = 'Refresh failed · Close ' + short(state.lastGood.date);
+                        card.title = 'Refresh failed. Showing last valid close from ' + short(state.lastGood.date) + '.';
+                    } else {
+                        card.dataset.state = 'error';
+                        value.textContent = '—';
+                        change.hidden = true;
+                        if (state.sparkEl) {
+                            state.sparkEl.remove();
+                            state.sparkEl = null;
+                        }
+                        status.textContent = 'Closes unavailable';
+                        card.title = label + ' closes could not be loaded.';
+                    }
+                    retryBtn.hidden = false;
+                    if (fromUser) retryBtn.focus();
+                    return;
+                }
+                const [date, price] = rows.at(-1);
+                const move = (price / rows.at(-2)[1] - 1) * 100;
+                const stale = getDateUtils().isStaleDay(date);
+                state.lastGood = { date, price, move };
+                value.textContent = fmt.format(price);
+                change.textContent = (move > 0 ? '+' : '') + move.toFixed(2) + '%';
+                change.className = move < 0 ? 'fall' : 'rise';
+                change.hidden = false;
+                const line = spark(rows);
+                line.style.color = move < 0 ? 'var(--down)' : 'var(--up)';
+                if (state.sparkEl) state.sparkEl.replaceWith(line);
+                else retryBtn.before(line);
+                state.sparkEl = line;
+                if (stale) {
+                    card.dataset.state = 'stale';
+                    status.textContent = 'Stale close · ' + short(date);
+                    card.title = 'Older than expected daily close · last available ' + short(date) + ' · up to 22 sessions';
+                    retryBtn.hidden = false;
+                } else {
+                    card.dataset.state = 'ready';
+                    status.textContent = 'Close · ' + short(date);
+                    card.title = 'Daily change at last available close (' + short(date) + ') · up to 22 sessions';
+                    retryBtn.hidden = true;
+                }
+            };
+            retryBtn.addEventListener('click', () => load(true, true));
+            load(false, false);
         });
     }
     const releases = {
@@ -157,9 +304,11 @@
         el('profile-trigger').hidden = true;
         el('profile-email').textContent = '';
         el('welcome').hidden = true;
+        sessionId++;
         controller?.abort();
         calendarRequest?.abort();
         trends.clear();
+        drainQueue();
         el('recent').replaceChildren();
         el('markets').replaceChildren();
         el('positions').open = false;
@@ -185,8 +334,11 @@
         if (event.target.hash === location.hash && location.hash) openShortcut();
     });
     window.startHome = user => {
+        sessionId++;
+        controller?.abort();
+        trends.clear();
+        drainQueue();
         controller = new AbortController();
-        lanes = [Promise.resolve(),Promise.resolve(),Promise.resolve()];
         const now = new Date();
         const name = String(user?.user_metadata?.first_name || user?.user_metadata?.full_name || user?.user_metadata?.name || '').trim().split(/\s+/)[0];
         const greeting = now.getHours()<12 ? 'Good morning' : now.getHours()<18 ? 'Good afternoon' : 'Good evening';

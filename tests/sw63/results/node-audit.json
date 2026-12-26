@@ -1,0 +1,209 @@
+{
+  "suite": "SW-63 independent Node audit of SW-36",
+  "synthetic": true,
+  "fixed_clock_utc": "2026-12-26T14:00:00Z",
+  "sw36_sha": "d8c605dfcfa6859db9e18ec3a4e01db0f81af0bd",
+  "sw36_base_sha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+  "main_sha": "fdabe2de594db3ba6095fb84b1d073258c5cca7e",
+  "summary": {
+    "verified_passes": 6,
+    "confirmed_gaps": 9,
+    "total_checks": 15
+  },
+  "records": [
+    {
+      "id": "four_ticker_cache_regex_and_exact_clear",
+      "classification": "VERIFIED_PASS",
+      "evidence": {
+        "tickers": [
+          "MSFT",
+          "AAPL",
+          "NVDA",
+          "AZN.L"
+        ],
+        "calls_after_initial": 4,
+        "calls_after_prefix_clear": 4,
+        "calls_after_aznl_clear": 5
+      }
+    },
+    {
+      "id": "repeat_cache_replay_lacks_cached_marker",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P1",
+      "owner": "client (sethistock-ui-stability.js)",
+      "route": "/api/stock/{ticker}",
+      "evidence": {
+        "ttl_ms": 120000,
+        "network_hits_for_3_reads": 2,
+        "replayed_price": 248.6,
+        "fresh_price_on_no_store": 251.1,
+        "isCachedOrStalePayload_on_replay": false,
+        "client_cache_header_present": false
+      }
+    },
+    {
+      "id": "cached_flag_detection_explicit_booleans",
+      "classification": "VERIFIED_PASS",
+      "evidence": {
+        "detected": [
+          "is_cached",
+          "_meta.served_from_cache",
+          "_meta.source=snapshot"
+        ]
+      }
+    },
+    {
+      "id": "isCachedOrStalePayload_misses_stale_fallback_delayed_and_old_ts",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P1",
+      "owner": "client (sethistock.html & sethistock-ui-stability.js)",
+      "route": "/api/quote/{ticker}, /api/stock/{ticker}",
+      "evidence": {
+        "fixed_clock_utc": "2026-12-26T14:00:00Z",
+        "missed_cases": [
+          {
+            "label": "source=stale",
+            "detected": false
+          },
+          {
+            "label": "source=fallback",
+            "detected": false
+          },
+          {
+            "label": "delayed=true",
+            "detected": false
+          },
+          {
+            "label": "8d_old_unflagged_ts",
+            "detected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "snapshot_does_not_substitute_analysis_or_chart_timestamp_for_quote",
+      "classification": "VERIFIED_PASS",
+      "evidence": {
+        "extracted_quote_timestamp": null
+      }
+    },
+    {
+      "id": "clock_guards_missing_future_and_invalid_calendar_dates",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P1",
+      "owner": "client (SW-36 base lacks SW-25 clock guards)",
+      "route": "/api/quote/{ticker}, /api/stock/{ticker}, supabase snapshot",
+      "evidence": {
+        "future_input": "2099-01-01T00:00:00Z",
+        "isValidTimestampValue_future": true,
+        "rendered_live_chip_future": "<span class=\"w-1.5 h-1.5 rounded-full bg-emerald-500\" aria-hidden=\"true\"></span><span>Live · 01 Jan 2099, 00:00 UTC</span>",
+        "invalid_date_input": "2026-02-31T10:00:00Z",
+        "isValidTimestampValue_invalid": true,
+        "rolled_over_output": "03 Mar 2026, 10:00 UTC"
+      }
+    },
+    {
+      "id": "resolveAnalysisMarketState_preserves_earlier_live_quote",
+      "classification": "VERIFIED_PASS",
+      "evidence": {
+        "mode": "price-live-partial",
+        "price": 432.1,
+        "usedCachedAnalysisWithLiveQuote": true
+      }
+    },
+    {
+      "id": "older_cached_analysis_overwrites_newer_cached_snapshot",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P1",
+      "owner": "client (sethistock.html resolveAnalysisMarketState)",
+      "route": "/api/stock/{ticker} vs supabase snapshot",
+      "evidence": {
+        "newer_snapshot_price": 142.3,
+        "newer_snapshot_ts": "2026-12-24T21:00:00Z",
+        "returned_price": 136.4,
+        "returned_ts": "2026-12-18T16:30:00Z"
+      }
+    },
+    {
+      "id": "non_finite_change_coerced_to_zero_and_styled_positive",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P2",
+      "owner": "client (sethistock.html resolveAnalysisMarketState & price display)",
+      "route": "/api/quote/{ticker}, /api/stock/{ticker}",
+      "evidence": {
+        "input_change": "N/A",
+        "input_pct_change": "N/A",
+        "resolved_change": 0,
+        "resolved_pctChange": 0,
+        "resolved_mode": "live"
+      }
+    },
+    {
+      "id": "fetchChart_marks_cached_and_historical_charts_as_live_and_drops_alias",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P1",
+      "owner": "client (sethistock.html fetchChart)",
+      "route": "/api/chart/{ticker}?period=1y&interval=1d",
+      "evidence": {
+        "always_sets_isLive_true": true,
+        "inspects_raw_cache_or_meta_flags": false,
+        "drops_chart_if_state_ticker_canonicalised": true
+      }
+    },
+    {
+      "id": "quote_hydration_discards_live_quote_after_faster_cached_analysis",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P1",
+      "owner": "client (sethistock.html quoteHydrationPromise)",
+      "route": "/api/quote/{ticker} vs /api/stock/{ticker}",
+      "evidence": {
+        "has_early_return_on_fullAnalysisReady": true,
+        "impact": "If cached /api/stock settles before live /api/quote, the live quote is ignored."
+      }
+    },
+    {
+      "id": "uk_ticker_currency_hardcoded_usd_ignores_gbp_pence",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P0",
+      "owner": "client + backend contract (sethistock.html + API)",
+      "route": "/api/quote/AZN.L, /api/stock/AZN.L, /api/peers",
+      "evidence": {
+        "hardcoded_usd_format_sites": 6,
+        "references_currency_or_gbp_field": false
+      }
+    },
+    {
+      "id": "financial_history_deduplicates_active_period_request",
+      "classification": "VERIFIED_PASS",
+      "evidence": {
+        "activeRequestKey_present": true
+      }
+    },
+    {
+      "id": "wrapper_stacking_timeout_copy_wake_probe_and_research_cache",
+      "classification": "CONFIRMED_GAP",
+      "severity": "P2",
+      "owner": "client (sethistock.html & sethiway-history.js)",
+      "route": "/api/quote/*, /api/stock/*, /api/runtime/status, /api/research/*",
+      "evidence": {
+        "quote_timeout_error_message": "Detailed analytics exceeded the 1-second budget.",
+        "sethiway_history_50s_stock_wrapper_present": true,
+        "unconditional_page_open_runtime_status_probe": true,
+        "research_promise_cache_cleared_on_retry": false
+      }
+    },
+    {
+      "id": "integration_baseline_confirmed_main_lacks_sw36",
+      "classification": "VERIFIED_PASS",
+      "evidence": {
+        "base_sha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
+        "sw36_sha": "d8c605dfcfa6859db9e18ec3a4e01db0f81af0bd",
+        "main_sha": "fdabe2de594db3ba6095fb84b1d073258c5cca7e",
+        "main_has_serial_wake_gate": true,
+        "sw36_has_serial_wake_gate": false,
+        "main_has_appearance_and_home_nav": true,
+        "sw36_has_appearance": false
+      }
+    }
+  ]
+}

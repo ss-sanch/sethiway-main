@@ -1,0 +1,582 @@
+{
+  "meta": {
+    "description": "Synthetic offline fixtures for SW-63 independent verification of SW-36 (SethiStock quote reliability, freshness, historical charts, cached analysis and UK ticker handling).",
+    "synthetic": true,
+    "fixed_clock_utc": "2026-12-26T14:00:00Z",
+    "latest_trading_day": "2026-12-24",
+    "holiday_note": "Saturday 26 December 2026 is Boxing Day following Christmas Day (Friday 25 December 2026); Thursday 24 December 2026 is the latest completed US/UK trading session.",
+    "fresh_quote_timestamp": "2026-12-26T13:59:00Z",
+    "snapshot_timestamp": "2026-12-24T21:00:00Z",
+    "stale_timestamp": "2026-12-18T16:30:00Z",
+    "future_timestamp": "2099-01-01T00:00:00Z",
+    "invalid_calendar_timestamp": "2026-02-31T10:00:00Z"
+  },
+  "runtime_status_warm": {
+    "status": "ok",
+    "process_uptime_seconds": 5400
+  },
+  "pillar_rates": {
+    "risk_free_rate": 0.0425,
+    "equity_risk_premium": 0.048,
+    "updated_at": "2026-12-24T17:00:00Z"
+  },
+  "tickers": {
+    "MSFT": {
+      "snapshot": {
+        "ticker": "MSFT",
+        "quote_updated_at": "2026-12-20T10:30:00Z",
+        "analysis_updated_at": "2026-12-20T10:30:00Z",
+        "chart_updated_at": "2026-12-20T10:30:00Z",
+        "updated_at": "2026-12-20T10:30:00Z",
+        "quote_payload": {
+          "ticker": "MSFT",
+          "current_price": 408.5,
+          "change": -2.1,
+          "pct_change": -0.51,
+          "currency": "USD",
+          "market_cap": "$3.04T",
+          "quote_updated_at": "2026-12-20T10:30:00Z"
+        },
+        "chart_payload": {
+          "dates": ["2025-12-22", "2026-04-20", "2026-08-20", "2026-12-20"],
+          "opens": [380.0, 392.0, 401.0, 410.0],
+          "highs": [384.0, 396.0, 405.0, 412.0],
+          "lows": [378.0, 389.0, 398.0, 406.0],
+          "closes": [381.0, 393.0, 402.0, 408.5]
+        },
+        "analysis_payload": {
+          "ticker": "MSFT",
+          "current_price": 408.5,
+          "change": -2.1,
+          "pct_change": -0.51,
+          "currency": "USD",
+          "summary": "Synthetic cached MSFT snapshot (20 Dec 2026) for SW-63.",
+          "fcf": 71000000000,
+          "shares": 7430000000,
+          "peers": ["AAPL", "NVDA"],
+          "insiders": [],
+          "stats": {
+            "mkt_cap": "$3.04T",
+            "pe": "31.20",
+            "eps": "13.09",
+            "forward_eps": "14.40",
+            "ev_ebitda": "22.1",
+            "roe": "35.4%",
+            "fcf_yield": "2.3%",
+            "rsi_14": "49.1",
+            "stoch_k": "52.0",
+            "sma_200_pct": "+3.2%",
+            "dist_52w_high": "-5.1%",
+            "beta": "0.91",
+            "short_interest": "0.7%",
+            "div_yield": "0.8%",
+            "next_earnings": "2027-01-28",
+            "next_dividend": "2027-02-18",
+            "sethi_score": 82
+          },
+          "financials": {
+            "years": ["2023", "2024", "2025"],
+            "dates": ["2023-06-30", "2024-06-30", "2025-06-30"],
+            "revenue": [211915000000, 245122000000, 281724000000],
+            "net": [72361000000, 88136000000, 101832000000],
+            "ebitda": [102000000000, 129000000000, 152000000000],
+            "gross_margin": [68.9, 69.8, 70.1],
+            "op_margin": [41.8, 44.6, 45.6],
+            "net_margin": [34.1, 36.0, 36.1],
+            "fcf": [59475000000, 74071000000, 71000000000],
+            "ocf": [87582000000, 118548000000, 128000000000],
+            "capex": [28107000000, 44477000000, 57000000000],
+            "cash": [111262000000, 75543000000, 80000000000],
+            "debt": [59965000000, 51621000000, 49000000000],
+            "shares": [7469000000, 7431000000, 7430000000]
+          }
+        }
+      },
+      "live_quote": {
+        "ticker": "MSFT",
+        "current_price": 432.1,
+        "change": 3.4,
+        "pct_change": 0.79,
+        "currency": "USD",
+        "market_cap": "$3.21T",
+        "quote_updated_at": "2026-12-26T13:59:00Z",
+        "_meta": {
+          "served_from_cache": false,
+          "source": "live"
+        }
+      },
+      "live_analysis": {
+        "ticker": "MSFT",
+        "current_price": 432.1,
+        "change": 3.4,
+        "pct_change": 0.79,
+        "currency": "USD",
+        "summary": "Synthetic live MSFT analysis for SW-63.",
+        "fcf": 74000000000,
+        "shares": 7430000000,
+        "peers": ["AAPL", "NVDA"],
+        "insiders": [],
+        "quote_updated_at": "2026-12-26T13:59:00Z",
+        "stats": {
+          "mkt_cap": "$3.21T",
+          "pe": "33.01",
+          "eps": "13.09",
+          "forward_eps": "14.40",
+          "ev_ebitda": "23.2",
+          "roe": "36.1%",
+          "fcf_yield": "2.4%",
+          "rsi_14": "56.4",
+          "stoch_k": "64.0",
+          "sma_200_pct": "+7.8%",
+          "dist_52w_high": "-1.2%",
+          "beta": "0.91",
+          "short_interest": "0.7%",
+          "div_yield": "0.8%",
+          "next_earnings": "2027-01-28",
+          "next_dividend": "2027-02-18",
+          "sethi_score": 84
+        },
+        "financials": {
+          "years": ["2023", "2024", "2025"],
+          "dates": ["2023-06-30", "2024-06-30", "2025-06-30"],
+          "revenue": [211915000000, 245122000000, 281724000000],
+          "net": [72361000000, 88136000000, 101832000000],
+          "ebitda": [102000000000, 129000000000, 152000000000],
+          "gross_margin": [68.9, 69.8, 70.1],
+          "op_margin": [41.8, 44.6, 45.6],
+          "net_margin": [34.1, 36.0, 36.1],
+          "fcf": [59475000000, 74071000000, 74000000000],
+          "ocf": [87582000000, 118548000000, 128000000000],
+          "capex": [28107000000, 44477000000, 54000000000],
+          "cash": [111262000000, 75543000000, 80000000000],
+          "debt": [59965000000, 51621000000, 49000000000],
+          "shares": [7469000000, 7431000000, 7430000000]
+        },
+        "_meta": {
+          "served_from_cache": false,
+          "analysis_degraded": false,
+          "source": "live"
+        }
+      },
+      "cached_analysis": {
+        "ticker": "MSFT",
+        "current_price": 408.5,
+        "change": -2.1,
+        "pct_change": -0.51,
+        "currency": "USD",
+        "summary": "Synthetic cached MSFT analysis (20 Dec 2026).",
+        "fcf": 71000000000,
+        "shares": 7430000000,
+        "peers": ["AAPL", "NVDA"],
+        "insiders": [],
+        "is_cached": true,
+        "quote_updated_at": "2026-12-20T10:30:00Z",
+        "stats": {
+          "mkt_cap": "$3.04T",
+          "pe": "31.20",
+          "eps": "13.09",
+          "forward_eps": "14.40",
+          "sethi_score": 82
+        },
+        "financials": {
+          "years": ["2023", "2024", "2025"],
+          "dates": ["2023-06-30", "2024-06-30", "2025-06-30"],
+          "revenue": [211915000000, 245122000000, 281724000000],
+          "net": [72361000000, 88136000000, 101832000000],
+          "ebitda": [102000000000, 129000000000, 152000000000],
+          "gross_margin": [68.9, 69.8, 70.1],
+          "op_margin": [41.8, 44.6, 45.6],
+          "net_margin": [34.1, 36.0, 36.1],
+          "fcf": [59475000000, 74071000000, 71000000000],
+          "ocf": [87582000000, 118548000000, 128000000000],
+          "capex": [28107000000, 44477000000, 57000000000],
+          "cash": [111262000000, 75543000000, 80000000000],
+          "debt": [59965000000, 51621000000, 49000000000],
+          "shares": [7469000000, 7431000000, 7430000000]
+        },
+        "_meta": {
+          "served_from_cache": true,
+          "analysis_degraded": false,
+          "source": "cache"
+        }
+      },
+      "historical_chart": {
+        "dates": ["2025-12-24", "2026-04-24", "2026-08-24", "2026-12-24"],
+        "opens": [381.0, 396.0, 412.0, 428.0],
+        "highs": [385.0, 401.0, 418.0, 431.4],
+        "lows": [379.0, 393.0, 409.0, 426.2],
+        "closes": [382.0, 398.5, 415.0, 430.5]
+      },
+      "research": {
+        "ticker": "MSFT",
+        "pe_history": [],
+        "earnings_surprise": []
+      }
+    },
+    "AAPL": {
+      "live_quote_v1": {
+        "ticker": "AAPL",
+        "current_price": 248.6,
+        "change": 1.45,
+        "pct_change": 0.59,
+        "currency": "USD",
+        "market_cap": "$3.76T",
+        "quote_updated_at": "2026-12-26T13:58:00Z",
+        "_meta": { "served_from_cache": false, "source": "live" }
+      },
+      "live_analysis_v1": {
+        "ticker": "AAPL",
+        "current_price": 248.6,
+        "change": 1.45,
+        "pct_change": 0.59,
+        "currency": "USD",
+        "summary": "Synthetic live AAPL analysis v1.",
+        "fcf": 108000000000,
+        "shares": 15100000000,
+        "peers": ["MSFT"],
+        "insiders": [],
+        "quote_updated_at": "2026-12-26T13:58:00Z",
+        "stats": { "mkt_cap": "$3.76T", "pe": "34.10", "eps": "7.29", "forward_eps": "8.10", "sethi_score": 81 },
+        "financials": {
+          "years": ["2024", "2025"],
+          "dates": ["2024-09-30", "2025-09-30"],
+          "revenue": [391000000000, 415000000000],
+          "net": [93700000000, 102000000000],
+          "ebitda": [134000000000, 146000000000],
+          "gross_margin": [46.2, 46.8],
+          "op_margin": [31.5, 32.1],
+          "net_margin": [24.0, 24.6],
+          "fcf": [101000000000, 108000000000],
+          "ocf": [118000000000, 125000000000],
+          "capex": [9500000000, 10200000000],
+          "cash": [65000000000, 70000000000],
+          "debt": [96000000000, 91000000000],
+          "shares": [15200000000, 15100000000]
+        },
+        "_meta": { "served_from_cache": false, "analysis_degraded": false, "source": "live" }
+      },
+      "live_analysis_v2": {
+        "ticker": "AAPL",
+        "current_price": 251.1,
+        "change": 3.95,
+        "pct_change": 1.6,
+        "currency": "USD",
+        "summary": "Synthetic live AAPL analysis v2 after market move.",
+        "fcf": 108000000000,
+        "shares": 15100000000,
+        "peers": ["MSFT"],
+        "insiders": [],
+        "quote_updated_at": "2026-12-26T14:00:00Z",
+        "stats": { "mkt_cap": "$3.79T", "pe": "34.44", "eps": "7.29", "forward_eps": "8.10", "sethi_score": 81 },
+        "financials": {
+          "years": ["2024", "2025"],
+          "dates": ["2024-09-30", "2025-09-30"],
+          "revenue": [391000000000, 415000000000],
+          "net": [93700000000, 102000000000],
+          "ebitda": [134000000000, 146000000000],
+          "gross_margin": [46.2, 46.8],
+          "op_margin": [31.5, 32.1],
+          "net_margin": [24.0, 24.6],
+          "fcf": [101000000000, 108000000000],
+          "ocf": [118000000000, 125000000000],
+          "capex": [9500000000, 10200000000],
+          "cash": [65000000000, 70000000000],
+          "debt": [96000000000, 91000000000],
+          "shares": [15200000000, 15100000000]
+        },
+        "_meta": { "served_from_cache": false, "analysis_degraded": false, "source": "live" }
+      },
+      "historical_chart": {
+        "dates": ["2025-12-24", "2026-06-24", "2026-12-24"],
+        "opens": [228.0, 238.0, 247.0],
+        "highs": [231.0, 241.0, 249.5],
+        "lows": [226.0, 236.5, 246.2],
+        "closes": [229.4, 239.2, 248.1]
+      }
+    },
+    "NVDA": {
+      "snapshot_newer": {
+        "ticker": "NVDA",
+        "quote_updated_at": "2026-12-24T21:00:00Z",
+        "analysis_updated_at": "2026-12-24T21:00:00Z",
+        "chart_updated_at": "2026-12-24T21:00:00Z",
+        "updated_at": "2026-12-24T21:00:00Z",
+        "quote_payload": {
+          "ticker": "NVDA",
+          "current_price": 142.3,
+          "change": 2.4,
+          "pct_change": 1.72,
+          "currency": "USD",
+          "market_cap": "$3.49T",
+          "quote_updated_at": "2026-12-24T21:00:00Z"
+        },
+        "chart_payload": {
+          "dates": ["2025-12-24", "2026-06-24", "2026-12-24"],
+          "opens": [110.0, 126.0, 140.0],
+          "highs": [112.0, 129.0, 143.0],
+          "lows": [108.0, 124.0, 139.0],
+          "closes": [111.5, 127.4, 142.3]
+        },
+        "analysis_payload": {
+          "ticker": "NVDA",
+          "current_price": 142.3,
+          "change": 2.4,
+          "pct_change": 1.72,
+          "currency": "USD",
+          "summary": "Synthetic newer NVDA snapshot (24 Dec 2026).",
+          "fcf": 61000000000,
+          "shares": 24500000000,
+          "peers": ["MSFT"],
+          "insiders": [],
+          "stats": { "mkt_cap": "$3.49T", "pe": "48.10", "eps": "2.96", "forward_eps": "3.85", "sethi_score": 86 },
+          "financials": {
+            "years": ["2024", "2025"],
+            "dates": ["2024-01-31", "2025-01-31"],
+            "revenue": [60900000000, 118000000000],
+            "net": [29800000000, 64000000000],
+            "ebitda": [34500000000, 74000000000],
+            "gross_margin": [72.7, 74.8],
+            "op_margin": [54.1, 61.5],
+            "net_margin": [48.9, 54.2],
+            "fcf": [27000000000, 61000000000],
+            "ocf": [28100000000, 63500000000],
+            "capex": [1100000000, 2500000000],
+            "cash": [26000000000, 38000000000],
+            "debt": [9700000000, 8500000000],
+            "shares": [24600000000, 24500000000]
+          }
+        }
+      },
+      "older_cached_analysis": {
+        "ticker": "NVDA",
+        "current_price": 136.4,
+        "change": -1.8,
+        "pct_change": -1.3,
+        "currency": "USD",
+        "summary": "Synthetic older cached NVDA analysis (18 Dec 2026).",
+        "fcf": 61000000000,
+        "shares": 24500000000,
+        "peers": ["MSFT"],
+        "insiders": [],
+        "is_cached": true,
+        "quote_updated_at": "2026-12-18T16:30:00Z",
+        "stats": { "mkt_cap": "$3.34T", "pe": "46.08", "eps": "2.96", "forward_eps": "3.85", "sethi_score": 85 },
+        "financials": {
+          "years": ["2024", "2025"],
+          "dates": ["2024-01-31", "2025-01-31"],
+          "revenue": [60900000000, 118000000000],
+          "net": [29800000000, 64000000000],
+          "ebitda": [34500000000, 74000000000],
+          "gross_margin": [72.7, 74.8],
+          "op_margin": [54.1, 61.5],
+          "net_margin": [48.9, 54.2],
+          "fcf": [27000000000, 61000000000],
+          "ocf": [28100000000, 63500000000],
+          "capex": [1100000000, 2500000000],
+          "cash": [26000000000, 38000000000],
+          "debt": [9700000000, 8500000000],
+          "shares": [24600000000, 24500000000]
+        },
+        "_meta": { "served_from_cache": true, "analysis_degraded": false, "source": "cache" }
+      },
+      "unflagged_stale_source_analysis": {
+        "ticker": "NVDA",
+        "current_price": 138.0,
+        "change": "N/A",
+        "pct_change": "N/A",
+        "currency": "USD",
+        "summary": "Synthetic NVDA analysis marked source=stale with non-numeric change.",
+        "fcf": 61000000000,
+        "shares": 24500000000,
+        "peers": ["MSFT"],
+        "insiders": [],
+        "source": "stale",
+        "quote_updated_at": "2026-12-18T16:30:00Z",
+        "stats": { "mkt_cap": "$3.38T", "pe": "46.62", "eps": "2.96", "forward_eps": "3.85", "sethi_score": 85 },
+        "financials": {
+          "years": ["2024", "2025"],
+          "dates": ["2024-01-31", "2025-01-31"],
+          "revenue": [60900000000, 118000000000],
+          "net": [29800000000, 64000000000],
+          "ebitda": [34500000000, 74000000000],
+          "gross_margin": [72.7, 74.8],
+          "op_margin": [54.1, 61.5],
+          "net_margin": [48.9, 54.2],
+          "fcf": [27000000000, 61000000000],
+          "ocf": [28100000000, 63500000000],
+          "capex": [1100000000, 2500000000],
+          "cash": [26000000000, 38000000000],
+          "debt": [9700000000, 8500000000],
+          "shares": [24600000000, 24500000000]
+        },
+        "_meta": { "source": "stale" }
+      },
+      "cached_chart": {
+        "dates": ["2025-12-18", "2026-06-18", "2026-12-18"],
+        "opens": [109.0, 125.0, 136.0],
+        "highs": [111.0, 127.0, 139.0],
+        "lows": [107.0, 123.0, 135.0],
+        "closes": [110.2, 126.1, 138.0],
+        "_meta": {
+          "served_from_cache": true,
+          "as_of": "2026-12-18T16:30:00Z",
+          "source": "cache"
+        }
+      },
+      "future_quote": {
+        "ticker": "NVDA",
+        "current_price": 145.0,
+        "change": 2.7,
+        "pct_change": 1.9,
+        "currency": "USD",
+        "market_cap": "$3.55T",
+        "quote_updated_at": "2099-01-01T00:00:00Z"
+      },
+      "invalid_date_analysis": {
+        "ticker": "NVDA",
+        "current_price": 145.0,
+        "change": 2.7,
+        "pct_change": 1.9,
+        "currency": "USD",
+        "summary": "Synthetic NVDA analysis with impossible calendar date 2026-02-31.",
+        "fcf": 61000000000,
+        "shares": 24500000000,
+        "peers": [],
+        "insiders": [],
+        "quote_updated_at": "2026-02-31T10:00:00Z",
+        "stats": { "mkt_cap": "$3.55T", "pe": "48.99", "eps": "2.96", "forward_eps": "3.85", "sethi_score": 86 },
+        "financials": { "years": ["2025"], "dates": ["2025-01-31"], "revenue": [118000000000], "net": [64000000000], "ebitda": [74000000000], "gross_margin": [74.8], "op_margin": [61.5], "net_margin": [54.2], "fcf": [61000000000], "ocf": [63500000000], "capex": [2500000000], "cash": [38000000000], "debt": [8500000000], "shares": [24500000000] },
+        "_meta": { "served_from_cache": false, "source": "live" }
+      },
+      "historical_chart": {
+        "dates": ["2025-12-24", "2026-06-24", "2026-12-24"],
+        "opens": [110.0, 126.0, 140.0],
+        "highs": [112.0, 129.0, 143.0],
+        "lows": [108.0, 124.0, 139.0],
+        "closes": [111.5, 127.4, 142.3]
+      }
+    },
+    "AZN.L": {
+      "live_quote_gbp_pence": {
+        "ticker": "AZN.L",
+        "current_price": 11420.0,
+        "change": 180.0,
+        "pct_change": 1.6,
+        "currency": "GBp",
+        "exchange": "LSE",
+        "market_cap": "£177.0B",
+        "quote_updated_at": "2026-12-24T16:35:00Z",
+        "_meta": { "served_from_cache": false, "source": "delayed" }
+      },
+      "live_analysis_gbp_pence": {
+        "ticker": "AZN.L",
+        "current_price": 11420.0,
+        "change": 180.0,
+        "pct_change": 1.6,
+        "currency": "GBp",
+        "exchange": "LSE",
+        "summary": "Synthetic UK LSE ticker AZN.L quoted in GBp (pence) with latest session close 24 Dec 2026.",
+        "fcf": 8200000000,
+        "shares": 1550000000,
+        "peers": ["HSBA.L"],
+        "insiders": [],
+        "quote_updated_at": "2026-12-24T16:35:00Z",
+        "stats": {
+          "mkt_cap": "£177.0B",
+          "pe": "24.80",
+          "eps": "4.60",
+          "forward_eps": "5.10",
+          "ev_ebitda": "14.2",
+          "roe": "18.9%",
+          "fcf_yield": "4.6%",
+          "rsi_14": "54.2",
+          "stoch_k": "58.1",
+          "sma_200_pct": "+4.1%",
+          "dist_52w_high": "-6.4%",
+          "beta": "0.42",
+          "short_interest": "0.3%",
+          "div_yield": "2.1%",
+          "next_earnings": "2027-02-06",
+          "next_dividend": "2027-02-20",
+          "sethi_score": 76
+        },
+        "financials": {
+          "years": ["2024", "2025"],
+          "dates": ["2024-12-31", "2025-12-31"],
+          "revenue": [54000000000, 58200000000],
+          "net": [7100000000, 8400000000],
+          "ebitda": [15200000000, 17400000000],
+          "gross_margin": [82.1, 82.6],
+          "op_margin": [21.3, 22.8],
+          "net_margin": [13.1, 14.4],
+          "fcf": [7400000000, 8200000000],
+          "ocf": [10100000000, 11200000000],
+          "capex": [2700000000, 3000000000],
+          "cash": [6400000000, 7200000000],
+          "debt": [26800000000, 25400000000],
+          "shares": [1550000000, 1550000000]
+        },
+        "_meta": { "served_from_cache": false, "analysis_degraded": false, "source": "delayed" }
+      },
+      "historical_chart_gbp_pence": {
+        "dates": ["2025-12-24", "2026-06-24", "2026-12-24"],
+        "opens": [10120.0, 10850.0, 11280.0],
+        "highs": [10240.0, 10940.0, 11460.0],
+        "lows": [10050.0, 10720.0, 11210.0],
+        "closes": [10180.0, 10890.0, 11420.0]
+      },
+      "peers": {
+        "results": [
+          {
+            "ticker": "HSBA.L",
+            "current_price": 745.2,
+            "currency": "GBp",
+            "stats": {
+              "mkt_cap": "£138.0B",
+              "pe": "7.90",
+              "pb": "0.95",
+              "eps": "0.94",
+              "div_yield": "6.3%",
+              "fcf_yield": "N/A"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "canonical_alias": {
+    "requested": "GOOG",
+    "quote": {
+      "ticker": "GOOGL",
+      "current_price": 191.5,
+      "change": 1.1,
+      "pct_change": 0.58,
+      "currency": "USD",
+      "market_cap": "$2.34T",
+      "quote_updated_at": "2026-12-26T13:59:00Z"
+    },
+    "analysis": {
+      "ticker": "GOOGL",
+      "current_price": 191.5,
+      "change": 1.1,
+      "pct_change": 0.58,
+      "currency": "USD",
+      "summary": "Synthetic GOOG->GOOGL canonical alias analysis.",
+      "fcf": 68000000000,
+      "shares": 12200000000,
+      "peers": [],
+      "insiders": [],
+      "quote_updated_at": "2026-12-26T13:59:00Z",
+      "stats": { "mkt_cap": "$2.34T", "pe": "24.10", "eps": "7.95", "forward_eps": "8.70", "sethi_score": 83 },
+      "financials": { "years": ["2025"], "dates": ["2025-12-31"], "revenue": [350000000000], "net": [95000000000], "ebitda": [125000000000], "gross_margin": [58.0], "op_margin": [32.0], "net_margin": [27.1], "fcf": [68000000000], "ocf": [108000000000], "capex": [40000000000], "cash": [95000000000], "debt": [28000000000], "shares": [12200000000] },
+      "_meta": { "served_from_cache": false, "analysis_degraded": false, "source": "live" }
+    },
+    "chart": {
+      "dates": ["2025-12-24", "2026-06-24", "2026-12-24"],
+      "opens": [172.0, 181.0, 190.0],
+      "highs": [174.0, 184.0, 192.2],
+      "lows": [170.5, 179.5, 189.1],
+      "closes": [173.4, 182.0, 191.5]
+    }
+  }
+}

@@ -167,7 +167,7 @@
         function loadValuationLboPolish() {
             if (window.SethiStockValuationV2LboPolish || document.querySelector('script[data-sethistock-valuation-v2-lbo-polish]')) return;
             const lboScript = document.createElement('script');
-            lboScript.src = 'sethistock-valuation-v2-lbo-polish.js?v=4d16';
+            lboScript.src = 'sethistock-valuation-v2-lbo-polish.js?v=sw31';
             lboScript.dataset.sethistockValuationV2LboPolish = '1';
             lboScript.addEventListener('error', error => console.warn('Advanced Valuation LBO polish failed to load:', error), { once: true });
             document.body.appendChild(lboScript);
@@ -184,7 +184,7 @@
                 return;
             }
             const infoScript = document.createElement('script');
-            infoScript.src = 'sethistock-valuation-v2-info-fix.js?v=4d9';
+            infoScript.src = 'sethistock-valuation-v2-info-fix.js?v=sw31';
             infoScript.dataset.sethistockValuationV2InfoFix = '1';
             infoScript.addEventListener('load', loadValuationLboPolish, { once: true });
             infoScript.addEventListener('error', error => console.warn('Advanced Valuation info modal fix failed to load:', error), { once: true });
@@ -202,7 +202,7 @@
                 return;
             }
             const visualScript = document.createElement('script');
-            visualScript.src = 'sethistock-valuation-v2-visual-polish.js?v=4d19';
+            visualScript.src = 'sethistock-valuation-v2-visual-polish.js?v=sw31';
             visualScript.dataset.sethistockValuationV2VisualPolish = '1';
             visualScript.addEventListener('load', loadValuationInfoFix, { once: true });
             visualScript.addEventListener('error', error => console.warn('Advanced Valuation visual polish failed to load:', error), { once: true });
@@ -220,7 +220,7 @@
                 return;
             }
             const polishScript = document.createElement('script');
-            polishScript.src = 'sethistock-valuation-v2-polish.js?v=4d18';
+            polishScript.src = 'sethistock-valuation-v2-polish.js?v=sw31';
             polishScript.dataset.sethistockValuationV2Polish = '1';
             polishScript.addEventListener('load', loadValuationVisualPolish, { once: true });
             polishScript.addEventListener('error', error => console.warn('Advanced Valuation 2.0 polish failed to load:', error), { once: true });
@@ -229,7 +229,7 @@
 
         if (!document.querySelector('script[data-sethistock-valuation-v2]')) {
             const valuationScript = document.createElement('script');
-            valuationScript.src = 'sethistock-valuation-v2.js?v=4d1';
+            valuationScript.src = 'sethistock-valuation-v2.js?v=sw31';
             valuationScript.dataset.sethistockValuationV2 = '1';
             valuationScript.addEventListener('load', loadValuationPolish, { once: true });
             valuationScript.addEventListener('error', error => console.warn('Advanced Valuation 2.0 failed to load:', error), { once: true });

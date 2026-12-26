@@ -112,8 +112,10 @@
     }
 
     function apply() {
-        compactStandardRightColumn();
-        balanceTopCards();
+        if (!root()?.dataset?.sw31) {
+            compactStandardRightColumn();
+            balanceTopCards();
+        }
         normaliseRealYieldDisplay();
         liftSmallTypography();
     }

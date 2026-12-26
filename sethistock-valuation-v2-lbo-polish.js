@@ -36,9 +36,7 @@
             <div data-lbo-fields class="grid gap-3"></div>
         `;
         const grid = card.querySelector('[data-lbo-fields]');
-        grid.style.gridTemplateColumns = columns === 3
-            ? 'repeat(3, minmax(0, 1fr))'
-            : 'repeat(2, minmax(0, 1fr))';
+        grid.classList.add(columns === 3 ? 'sw31-lbo-fields-3' : 'sw31-lbo-fields-2');
 
         ids.forEach(id => {
             const field = fieldById(id);
@@ -51,19 +49,19 @@
         if (!container || container.dataset.lboOutputPolished === VERSION) return;
         container.dataset.lboOutputPolished = VERSION;
 
-        const irrCard = document.querySelector('#lbo-irr')?.closest('div.rounded-xl');
-        const momCard = document.querySelector('#lbo-mom')?.closest('div.rounded-xl');
-        const exitDebtCard = document.querySelector('#lbo-exit-debt')?.closest('div.rounded-lg');
-        const debtPaidCard = document.querySelector('#lbo-debt-paid')?.closest('div.rounded-lg');
+        const irrCard = document.querySelector('#lbo-irr')?.closest('.sw31-target-card, div.rounded-xl');
+        const momCard = document.querySelector('#lbo-mom')?.closest('.sw31-target-card, div.rounded-xl');
+        const exitDebtCard = document.querySelector('#lbo-exit-debt')?.closest('.sw31-mini-stat, div.rounded-lg');
+        const debtPaidCard = document.querySelector('#lbo-debt-paid')?.closest('.sw31-mini-stat, div.rounded-lg');
 
-        container.className = 'lbo-output-card rounded-xl border border-gray-200 bg-white p-4';
+        container.className = 'lbo-output-card sw31-subcard';
         container.innerHTML = `
             <div class="mb-3">
-                <p class="text-sm font-black text-gray-900">Sponsor returns</p>
-                <p class="text-[11px] text-gray-500 mt-0.5">Headline equity-return outputs from the assumptions on the left.</p>
+                <p class="sw31-eyebrow">Sponsor returns</p>
+                <p class="sw31-note">Headline equity-return outputs from the assumptions alongside.</p>
             </div>
-            <div data-lbo-primary class="grid grid-cols-2 gap-3"></div>
-            <div data-lbo-secondary class="grid grid-cols-2 gap-3 mt-3"></div>
+            <div data-lbo-primary class="sw31-target-grid"></div>
+            <div data-lbo-secondary class="sw31-target-grid sw31-lbo-secondary"></div>
         `;
 
         const primary = container.querySelector('[data-lbo-primary]');
@@ -71,12 +69,12 @@
 
         [irrCard, momCard].forEach(card => {
             if (!card) return;
-            card.className = 'rounded-xl border border-gray-200 bg-gray-50 px-3 py-4 text-center';
+            card.className = 'sw31-target-card';
             primary.appendChild(card);
         });
         [exitDebtCard, debtPaidCard].forEach(card => {
             if (!card) return;
-            card.className = 'rounded-lg border border-gray-100 bg-gray-50 p-3';
+            card.className = 'sw31-mini-stat';
             secondary.appendChild(card);
         });
     }
@@ -91,7 +89,7 @@
 
         if (body && oldGrid && oldInputs && oldOutputs) {
             const left = document.createElement('div');
-            left.className = 'space-y-4';
+            left.className = 'sw31-lbo-modal-inputs';
             left.appendChild(makeInputGroup(
                 'Deal structure',
                 'Set valuation, leverage and the investment horizon.',
@@ -105,8 +103,8 @@
                 3
             ));
 
-            body.className = 'p-5 md:p-6';
-            oldGrid.className = 'grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(290px,.85fr)] gap-5';
+            body.className = 'sw31-lbo-modal-body';
+            oldGrid.className = 'sw31-lbo-modal-grid';
             oldGrid.innerHTML = '';
             oldGrid.appendChild(left);
             oldGrid.appendChild(oldOutputs);
@@ -114,14 +112,14 @@
 
             const note = body.querySelector('#lbo-baseline-note');
             if (note) {
-                note.className = 'mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-[11px] font-semibold leading-relaxed text-amber-800';
+                note.className = 'sw31-lbo-note';
             }
         }
 
         const summary = details.querySelector(':scope > summary');
         if (summary) summary.style.display = 'none';
 
-        details.className = 'bg-white';
+        details.className = 'sw31-lbo-modal-details';
         details.open = true;
         details.dataset.lboModalPolished = VERSION;
     }
@@ -142,7 +140,7 @@
                 'z-index:2147482900',
                 'align-items:center',
                 'justify-content:center',
-                'padding:24px',
+                'padding:16px',
                 'background:rgba(15,23,42,.62)',
                 'backdrop-filter:blur(4px)',
                 '-webkit-backdrop-filter:blur(4px)'
@@ -150,15 +148,12 @@
 
             modal.innerHTML = `
                 <div data-lbo-modal-card style="background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 25px 60px rgba(15,23,42,.28);max-width:1080px;width:100%;max-height:90vh;overflow-y:auto;">
-                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:20px 24px 16px;border-bottom:1px solid #f3f4f6;">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px 20px 14px;border-bottom:1px solid #f3f4f6;">
                         <div>
-                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <span style="padding:4px 8px;border-radius:6px;border:1px solid #e0e7ff;background:#eef2ff;color:#4338ca;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;">LBO tool</span>
-                                <h2 id="valuation-lbo-title" style="font-size:22px;line-height:1.2;font-weight:900;color:#111827;margin:0;">LBO Lab</h2>
-                            </div>
-                            <p style="font-size:13px;line-height:1.5;color:#6b7280;margin:6px 0 0;">Sponsor-return model using leverage, operating assumptions and exit multiples.</p>
+                            <h2 id="valuation-lbo-title" style="font-size:20px;line-height:1.2;font-weight:700;color:#101d31;margin:0;">LBO Lab</h2>
+                            <p style="font-size:13px;line-height:1.45;color:#536478;margin:4px 0 0;">Sponsor-return model using leverage, operating assumptions and exit multiples.</p>
                         </div>
-                        <button type="button" id="valuation-lbo-close" aria-label="Close LBO Lab" style="border:0;background:transparent;color:#9ca3af;font-size:32px;line-height:1;cursor:pointer;padding:0 4px;">&times;</button>
+                        <button type="button" id="valuation-lbo-close" aria-label="Close LBO Lab" style="border:0;background:transparent;color:#536478;font-size:30px;line-height:1;cursor:pointer;padding:2px 6px;min-width:40px;min-height:40px;">&times;</button>
                     </div>
                     <div data-lbo-modal-mount></div>
                 </div>
@@ -171,7 +166,9 @@
         return modal;
     }
 
-    function ensureRightStack() {
+    function ensureLauncherSlot() {
+        const slot = valuationRoot()?.querySelector('.sw31-lbo-slot');
+        if (slot) return slot;
         const scenario = findScenarioSection();
         if (!scenario) return null;
 
@@ -189,39 +186,34 @@
     }
 
     function ensureLauncher() {
-        const stack = ensureRightStack();
-        if (!stack) return null;
+        const host = ensureLauncherSlot();
+        if (!host) return null;
 
-        let launcher = stack.querySelector('[data-lbo-launcher]');
+        let launcher = host.querySelector('[data-lbo-launcher]');
         if (!launcher) {
             launcher = document.createElement('section');
             launcher.dataset.lboLauncher = '1';
-            launcher.className = 'rounded-2xl border border-gray-200 bg-white shadow-sm p-4';
+            launcher.className = 'sw31-card sw31-lbo-launcher';
             launcher.innerHTML = `
-                <div data-lbo-launcher-inner class="h-full flex flex-col justify-between gap-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-[10px] font-black text-indigo-700 uppercase tracking-widest">LBO tool</span>
-                                <h4 class="text-base font-black text-gray-900">LBO Lab <span class="text-blue-600">→</span></h4>
-                            </div>
-                            <p class="text-[11px] leading-relaxed text-gray-500 mt-1">Sponsor-return lens using entry/exit multiples, leverage and cash-sweep debt paydown.</p>
-                        </div>
-                        <button type="button" data-open-lbo-modal class="shrink-0 px-3 py-2 rounded-lg border border-blue-100 bg-blue-50 text-[11px] font-black uppercase tracking-widest text-blue-700 hover:bg-blue-100 transition">Open Lab</button>
+                <div data-lbo-launcher-inner class="sw31-lbo-launcher-inner">
+                    <div class="sw31-lbo-launcher-copy">
+                        <h4>LBO Lab &rarr;</h4>
+                        <p class="sw31-note">Sponsor-return lens using entry/exit multiples, leverage and cash-sweep debt paydown.</p>
                     </div>
-                    <div data-lbo-launcher-metrics class="grid grid-cols-2 gap-2">
-                        <div class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-center">
-                            <p class="text-[9px] font-black uppercase tracking-widest text-gray-400">Implied IRR</p>
-                            <p data-lbo-preview-irr class="text-base font-black text-gray-900 mt-0.5">--</p>
+                    <div data-lbo-launcher-metrics class="sw31-lbo-launcher-metrics">
+                        <div class="sw31-mini-stat">
+                            <p class="sw31-eyebrow">Implied IRR</p>
+                            <p data-lbo-preview-irr class="sw31-mini-val">--</p>
                         </div>
-                        <div class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-center">
-                            <p class="text-[9px] font-black uppercase tracking-widest text-gray-400">Multiple on Money</p>
-                            <p data-lbo-preview-mom class="text-base font-black text-gray-900 mt-0.5">--</p>
+                        <div class="sw31-mini-stat">
+                            <p class="sw31-eyebrow">Multiple on Money</p>
+                            <p data-lbo-preview-mom class="sw31-mini-val">--</p>
                         </div>
                     </div>
+                    <button type="button" data-open-lbo-modal class="sw31-reset-btn sw31-lbo-open-btn">Open Lab</button>
                 </div>
             `;
-            stack.appendChild(launcher);
+            host.appendChild(launcher);
         }
         return launcher;
     }

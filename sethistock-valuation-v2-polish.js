@@ -63,7 +63,7 @@
         const badge = [...valuation.querySelectorAll('span')].find(node => /Model v2|DCF Model/i.test(node.textContent.trim()));
         if (badge) badge.textContent = 'DCF Model';
 
-        const header = heading.parentElement?.parentElement?.parentElement;
+        const header = heading.closest('.sw31-header') || heading.parentElement?.parentElement?.parentElement;
         if (!header) return;
 
         document.querySelectorAll('#valuation-view-toggle').forEach(toggle => {
@@ -74,19 +74,19 @@
         if (!controls) {
             controls = document.createElement('div');
             controls.dataset.valuationHeaderControls = '1';
-            controls.className = 'flex flex-col items-start lg:items-end gap-2 shrink-0';
+            controls.className = 'sw31-header-controls';
             controls.innerHTML = `
-                <div id="valuation-view-toggle" class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 shadow-sm" aria-label="Valuation view">
-                    <button type="button" data-valuation-view="standard" class="px-4 py-2 rounded-md text-xs font-black transition">Standard</button>
-                    <button type="button" data-valuation-view="advanced" class="px-4 py-2 rounded-md text-xs font-black transition">Advanced</button>
+                <div id="valuation-view-toggle" class="sw31-segmented" role="group" aria-label="Valuation view">
+                    <button type="button" data-valuation-view="standard" class="sw31-seg-btn">Standard</button>
+                    <button type="button" data-valuation-view="advanced" class="sw31-seg-btn">Advanced</button>
                 </div>
-                <div id="valuation-data-note" class="text-[9px] font-black text-emerald-700 uppercase tracking-widest">Uses loaded data · zero extra requests</div>`;
+                <p id="valuation-data-note" class="sw31-data-note">Loaded data &middot; no extra requests</p>`;
         }
 
         [...header.children].forEach(child => {
             if (child === controls || child.contains(heading)) return;
             const text = child.textContent.trim();
-            if (/Client-side|Uses loaded data/i.test(text)) child.remove();
+            if (/Client-side|Uses loaded data|Loaded data/i.test(text)) child.remove();
         });
         if (controls.parentElement !== header) header.appendChild(controls);
     }
@@ -96,8 +96,7 @@
         const workbench = findSection(/DCF Workbench|DCF Calculator/);
         if (!valuation || !workbench) return;
 
-        const coreLabel = [...workbench.querySelectorAll('p')].find(node => node.textContent.trim().toLowerCase() === 'core assumptions');
-        const assumptions = coreLabel?.nextElementSibling;
+        const assumptions = workbench.querySelector('.sw31-core-card .sw31-input-grid');
         if (!assumptions) return;
 
         document.querySelectorAll('#val-standard-rate-wrap').forEach(node => {
@@ -109,8 +108,8 @@
 
         wrap = document.createElement('label');
         wrap.id = 'val-standard-rate-wrap';
-        wrap.className = 'block';
-        wrap.innerHTML = `<span class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1.5">Discount Rate</span><div class="relative"><input id="val-standard-rate" type="number" min="3" max="30" step="0.1" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 pr-10 text-sm font-black text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-gray-400">%</span></div>`;
+        wrap.className = 'sw31-field';
+        wrap.innerHTML = `<span class="sw31-field-label">Discount Rate</span><div class="sw31-input-wrap"><input id="val-standard-rate" type="number" min="3" max="30" step="0.1" class="sw31-input"><span class="sw31-input-unit">%</span></div>`;
 
         const growthWrap = valuation.querySelector('#val-growth-field');
         if (growthWrap?.parentElement === assumptions) growthWrap.insertAdjacentElement('afterend', wrap);
@@ -130,8 +129,7 @@
     }
 
     function terminalMethodWrap() {
-        const label = [...root()?.querySelectorAll('p') || []].find(node => node.textContent.trim().toLowerCase() === 'terminal method');
-        return label?.parentElement || null;
+        return root()?.querySelector('.sw31-terminal-wrap') || null;
     }
 
     function setSnapshotLayout(standard) {
@@ -166,8 +164,7 @@
         const scenarios = findSection(/^Scenario Valuation$/);
         const sensitivity = findSection(/^Sensitivity Analysis$/);
         const fairRange = findSection(/^Fair Value Range$/);
-        const discountEngine = [...workbench?.querySelectorAll('p') || []].find(node => node.textContent.trim().toLowerCase() === 'discount-rate engine')?.closest('.rounded-xl');
-        const innerGrid = discountEngine?.parentElement;
+        const discountEngine = workbench?.querySelector('.sw31-rate-card') || null;
         const modeToggle = valuation.querySelector('[data-valuation-mode]')?.parentElement;
         const sensitivityToggle = sensitivity?.querySelector('[data-sensitivity]')?.parentElement;
 
@@ -180,21 +177,16 @@
         setDisplay(terminalMethodWrap(), false);
         setDisplay(valuation.querySelector('#val-standard-rate-wrap'), true);
 
-        if (innerGrid) innerGrid.style.gridTemplateColumns = '1fr';
         if (workbench) {
-            workbench.classList.remove('xl:col-span-5');
-            workbench.classList.add('xl:col-span-3');
             const title = workbench.querySelector('h4');
             if (title) title.textContent = 'DCF Calculator';
         }
         if (scenarios) {
-            if (scenarios.closest('[data-lbo-right-stack]')) scenarios.classList.remove('xl:col-span-2');
-            else scenarios.classList.add('xl:col-span-2');
-            const copy = scenarios.querySelector('p.text-xs');
+            const copy = scenarios.querySelector('p.sw31-note');
             if (copy) copy.textContent = 'A quick Bear, Base and Bull range around the assumptions you have set.';
         }
-        setTextSafe('valuation-mode-copy', 'Set the core assumptions; the scenario panel shows how the result moves under a simple bear/base/bull range.');
-        const topCopy = valuation.firstElementChild?.querySelector('p.text-sm');
+        setTextSafe('valuation-mode-copy', 'Set the core assumptions; the results panel updates beside them.');
+        const topCopy = valuation.querySelector('.sw31-subtitle');
         if (topCopy) topCopy.textContent = 'A clear DCF view by default, with the full valuation workbench one click away.';
         setSnapshotLayout(true);
     }
@@ -207,28 +199,23 @@
         const scenarios = findSection(/^Scenario Valuation$/);
         const sensitivity = findSection(/^Sensitivity Analysis$/);
         const fairRange = findSection(/^Fair Value Range$/);
-        const discountEngine = [...workbench?.querySelectorAll('p') || []].find(node => node.textContent.trim().toLowerCase() === 'discount-rate engine')?.closest('.rounded-xl');
-        const innerGrid = discountEngine?.parentElement;
+        const discountEngine = workbench?.querySelector('.sw31-rate-card') || null;
         const modeToggle = valuation.querySelector('[data-valuation-mode]')?.parentElement;
         const sensitivityToggle = sensitivity?.querySelector('[data-sensitivity]')?.parentElement;
 
         [scenarios, sensitivity, fairRange, discountEngine, modeToggle, sensitivityToggle, terminalMethodWrap()].forEach(node => setDisplay(node, true));
         setDisplay(valuation.querySelector('#val-standard-rate-wrap'), false);
 
-        if (innerGrid) innerGrid.style.gridTemplateColumns = '';
         if (workbench) {
-            workbench.classList.remove('xl:col-span-5');
-            workbench.classList.add('xl:col-span-3');
             const title = workbench.querySelector('h4');
             if (title) title.textContent = 'DCF Workbench';
         }
         if (scenarios) {
-            if (scenarios.closest('[data-lbo-right-stack]')) scenarios.classList.remove('xl:col-span-2');
-            const copy = scenarios.querySelector('p.text-xs');
+            const copy = scenarios.querySelector('p.sw31-note');
             if (copy) copy.textContent = 'Bear, Base and Bull flex growth, discount rate and terminal assumptions coherently.';
         }
         setTextSafe('valuation-mode-copy', isReverseMode() ? `Solve the FCF growth rate today's share price requires.` : 'Project your own FCF growth assumption into an implied fair value.');
-        const topCopy = valuation.firstElementChild?.querySelector('p.text-sm');
+        const topCopy = valuation.querySelector('.sw31-subtitle');
         if (topCopy) topCopy.textContent = 'What is priced in, what could the business be worth, and which assumptions matter?';
         setSnapshotLayout(false);
     }
@@ -236,7 +223,8 @@
     function syncViewButtons() {
         root()?.querySelectorAll('[data-valuation-view]').forEach(button => {
             const active = button.dataset.valuationView === view;
-            button.className = `px-4 py-2 rounded-md text-xs font-black transition ${active ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-500 hover:text-blue-700'}`;
+            button.className = `sw31-seg-btn ${active ? 'bg-blue-600 text-white is-active' : 'bg-white text-gray-500'}`;
+            button.setAttribute('aria-pressed', String(active));
         });
     }
 

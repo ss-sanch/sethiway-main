@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 25 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 26 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -10,7 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | Eligible gemini/ outputs only. SW-36 and SW-53–55 submitted, pending review. SW-32 and SW-37–39 submitted, pending review. SW-40 remains eligible on its isolated base. SW-52 and SW-58 submitted at 3f341ed and d51418d, review pending. | SW-27 and SW-28 were marked SUBMITTED at 9185087 and 813281f on 22 December. Check REVIEW.md and the branch before deciding what is next. |
+| Gemini via Antigravity | SW-33 and SW-34 remain eligible on isolated bases. Keep SW-45 and SW-49 on HOLD. | Submitted for review · SW-27/28, SW-31/32, SW-36–41, SW-44, SW-52–55 and SW-58. See REVIEW.md for heads and decisions. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Submitted at 5c92757. Tests and progress only. Execution pending independent verification. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |

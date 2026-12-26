@@ -10,7 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-33 and SW-34 remain eligible on isolated bases. Keep SW-45 and SW-49 on HOLD. | Submitted for review · SW-27/28, SW-31/32, SW-36–41, SW-44, SW-52–55 and SW-58. See REVIEW.md for heads and decisions. |
+| Gemini via Antigravity | SW-33 submitted. Prioritise SW-62 to SW-68 below, then SW-34. Keep SW-45 and SW-49 on HOLD. | Submitted for review · SW-27/28, SW-31/32, SW-36–41, SW-44, SW-52–55 and SW-58. See REVIEW.md for heads and decisions. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Submitted at 5c92757. Tests and progress only. Execution pending independent verification. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -19,11 +19,55 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
 | ChatGPT | Build paused to conserve weekly usage. Management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
 | Gemini Chat | 23 Dec quiz validator received | Static review only. See REVIEW.md. Delivery method unverified. No branch or live data. Pilot brief below. |
-| ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. No automatic releases. |
+| ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. Minor updates and backend fixes follow the coordinator release policy. |
 
 Each run reads the current AGENTS.md and DESIGN.md from this management branch. Use the branch prefix to determine the sole owner. Skip any item marked HOLD, including its original pinned base, until the coordinator records a reviewed replacement base and removes the hold. A suggestion or a reserved branch does not indicate a running agent. Review results supersede dated snapshots above.
 
+[Release log](CHANGELOG.md)
+
+Owner decision 26 December 2026. Only the ChatGPT release coordinator may publish reviewed backend fixes and minor UI updates without a separate owner preview. Major public UI changes (new experiences, substantial redesigns, changed navigation or onboarding) need visual approval before publication. Workers never deploy. Verify actual diffs, provenance, scope, targeted tests and current main compatibility. Preserve authentication, permissions, user data, freshness labels and financial calculations. Never ship untested changes, secrets, destructive migrations or unrelated work. Escalate technical blockers, not routine approvals. Integrate clean patches only, omit handover files, use expected main SHA, no force. Verify deployment and affected public behaviour, roll back a confirmed regression safely. Record every release and rollback in CHANGELOG.md on this management branch with UK date, IDs, what changed, source and production SHAs, checks, status and rollback base. Log submitted work separately in REVIEW.md.
+
 ## Antigravity queue · gemini/ outputs only
+
+### 26 December priorities
+
+After pending corrections, take the first eligible item in this list before older unstarted items. One per run. SW-33 is submitted at 38961969. SW-36 and SW-38 remain separate review priorities. Existing SW-45 stays on hold. Use 320, 390 and 1440 px where relevant. Record checks and blockers in PROGRESS.md. Starter at base means unstarted.
+
+SW-62 | output gemini/sw-62-home-closes | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P0 Home data. Fix missing S&P 500, Nasdaq Composite, FTSE 100 and Dow Jones closes and stale watchlist snapshots. Trace home.js historyFor caching failed promises, the 8s limit in portfolio-preview.js and snapshot age. S&P and MSFT chart responses returned 24 Dec data on 26 Dec. Test cold start, partial outage, retry without reload, weekends, stale dates, cancellation and account switch. No fabricated prices or permanent loading shimmer. Keep dated last good data only where valid. Check SW-37 overlap.
+
+SW-63 | output gemini/sw-63-stock-freshness | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P0 Quote reliability. Independently test submitted SW-36 against MSFT, AAPL, NVDA and one UK ticker. Distinguish live quotes, historical charts and cached analysis. Add offline regression cases and record gaps with route, timing and provider evidence. No duplicate SW-36 implementation. Scope tests/sw63 and progress only. Flag backend follow-up separately.
+
+SW-68 | output gemini/sw-68-footer-year | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+Quick fix before 1 January. Update copyright years automatically in every public footer using UK year, consistent SethiWay spelling. Test 31 Dec 2026 and 1 Jan 2027. Leave financial years, legal effective dates and historical data unchanged. Keep patch isolated from unrelated HTML changes.
+
+SW-64 | output gemini/sw-64-headers | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P1 Align logo visual size, header width, depth, gutters and selected button contrast across landing, Home and five tools. Scope shared header CSS only. Check mobile menu, keyboard, theme switching, active and hover states in both themes. Preserve SW-38 colour work and recent Home navigation.
+
+SW-65 | output gemini/sw-65-dark-contrast | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P1 Dark theme pass. Use scoped appearance.css and tests. Raise contrast of Sethi prefixes, cards, controls, charts, tables and SethiScore. Prioritise Stock start, Quant and Macro. Keep blue-slate layered surfaces and restrained edges. Compare with SW-38 accents (Macro red, Stock green, Portfolio gold, Quant blue, Games violet). Avoid duplicating SW-38 or header controls. Verify light mode unchanged. Preview major restyling.
+
+SW-66 | output gemini/sw-66-sign-in | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P1 Google and Microsoft (including Outlook.com) sign-in on the first account screen alongside email. Preview with mocked Supabase provider flows. Preserve existing member identity, saved data, sign-out and recovery. Test cancellation, redirect allowlist, duplicates, new and existing users. Document required provider registrations and secure configuration. No client secrets, live changes or enabled buttons before provider verification. Preview new sign-in UI.
+
+SW-67 | output gemini/sw-67-stock-rotation | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P2 Public homepage. Rotate MSFT, AAPL, NVDA and another well-covered company slowly in the existing example. Use sourced, accurately dated figures and matching chart, logo, ticker and links per slide. Keep live and historical data distinct. Pause on focus, hover or hidden tab, provide pause and manual controls, respect reduced motion and avoid layout shifts. Preview for owner.
+
+SW-69 | Later strategy only · HOLD until reliability and learning improvements have settled. Research target audience (students, early investors and independent researchers), acquisition experiments, retention and optional monetisation. No outreach, paywall, tracking or pricing changes now.
+
+SW-70 | Coordinator · www DNS and HTTPS. Keep apex CNAME file. Verify www CNAME directly to ss-sanch.github.io and certificate coverage plus secure redirect after DNS access.
+
+Gemini Chat before 29 Dec 07:30 UK · advisory queue only. Prioritise independent triage of stale prices and Home, dark theme contrast review, then verification of lesson maths and worked examples. Public or synthetic inputs only. Return findings, reproduction steps and acceptance tests. No repository edits. Assignment is not proof of delivery.
+
+
 
 SW-58 on gemini/sw-58-foundations is submitted. Skip pending submissions unless a revision is requested. See SethiGames below for the pinned base and full brief.
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.

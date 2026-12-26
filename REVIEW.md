@@ -114,3 +114,16 @@ Antigravity marked all four SUBMITTED. Each head is ahead of its assigned base a
 | SW-39 | Antigravity | c2df02ebd92ae6ac0977783e964126d48af4a516 | PENDING · Stock start screen shares sethistock.html with SW-36 and SW-38 and stock-workspace.css with SW-38. |
 
 Main also changed all six HTML pages since the base. These are file overlaps, not confirmed conflicts. Reconcile before release and preserve separate PROGRESS.md entries. No release approved.
+
+## 26 December 2026 · Management check
+
+All four handovers say SUBMITTED. Heads are ahead of a3079e0196cfd2ca05afdd69acc8982d3f4608f9. Checked paths and status only. Independent testing and design review deferred. No release approved.
+
+| ID | Owner | SHA | Decision and evidence |
+| --- | --- | --- | --- |
+| SW-31 | Antigravity | d0de208720665b554aa4a6a43f798e598ae24479 | PENDING · Valuation layout. Check shared sethiway-history.js change against scope and compare calculations with base. |
+| SW-40 | Antigravity | 9f5ec13bc5efa5346ad0128f18e3b3a4baf7f90f | PENDING · Watchlist overflow. Check keyboard and touch access to hidden tickers. |
+| SW-41 | Antigravity | 985b0d1ae68825af2385fa6245b4151e9cddc8e2 | PENDING · Empty stock navigation. stock-workspace.js also changed in SW-39. Check focus and announcements. |
+| SW-44 | Antigravity | 2afa9e6a280f17a1a3d24f553f369b0ac3b6fc51 | PENDING · Privacy and terms inventory only. SW-49 remains on HOLD pending review and compatible base. |
+
+SW-31, SW-40 and SW-41 all edit sethistock.html and stock-workspace.css alongside SW-38/39. Reconcile with main and SW-36 before release. Preserve separate PROGRESS.md entries.

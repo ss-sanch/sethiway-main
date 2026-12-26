@@ -41,6 +41,21 @@
         .portfolio-identity { text-align: center; background: linear-gradient(180deg, #fffbeb 0, #fff 10rem); border-top: 3px solid #d4a02c; }
         .portfolio-identity select { text-align: center; text-align-last: center; }
         .portfolio-identity .identity-label { font-size: .6875rem; letter-spacing: .08em; color: #64748b; }
+        .holdings-sort-button { display: inline-flex; align-items: center; justify-content: flex-end; gap: .25rem; min-height: 36px; margin: 0 -.35rem 0 0; padding: .25rem .35rem; border: 0; border-radius: .375rem; background: transparent; color: #475569; font: inherit; font-weight: 800; text-transform: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; transition: color .15s ease, background-color .15s ease; }
+        .holdings-sort-button:hover:not(:disabled) { color: #0f172a; background: #e2e8f0; }
+        .holdings-sort-button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+        .holdings-sort-button:disabled { color: #94a3b8; cursor: not-allowed; opacity: .7; }
+        th[aria-sort="ascending"] .holdings-sort-button, th[aria-sort="descending"] .holdings-sort-button { color: #1d4ed8; }
+        .holdings-sort-indicator { display: inline-flex; align-items: center; width: 12px; height: 12px; flex-shrink: 0; opacity: .55; }
+        th[aria-sort="ascending"] .holdings-sort-indicator, th[aria-sort="descending"] .holdings-sort-indicator { opacity: 1; }
+        .holdings-sort-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .25rem; font-size: .75rem; line-height: 1.4; color: #475569; }
+        .holdings-sort-reset { border: 1px solid #cbd5e1; border-radius: .375rem; background: #fff; color: #1d4ed8; font-size: .75rem; font-weight: 700; line-height: 1.25; padding: .1875rem .5rem; cursor: pointer; }
+        .holdings-sort-reset:hover { background: #eff6ff; border-color: #93c5fd; }
+        .holdings-sort-reset:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .holdings-table-scroll { position: relative; }
+        .holdings-unavailable { position: relative; display: inline-block; }
+        .holdings-sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+        @media (max-width: 639px), (pointer: coarse) { .holdings-sort-button { min-height: 44px; } }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
@@ -335,6 +350,11 @@
                         <div>
                             <h3 class="text-xl font-black">Open positions</h3>
                             <p id="holding-count" class="text-sm text-gray-600" role="status" hidden></p>
+                            <div id="holdings-sort-meta" class="holdings-sort-meta" hidden>
+                                <span id="holdings-sort-label"></span>
+                                <button type="button" id="holdings-sort-reset" class="holdings-sort-reset">Reset order</button>
+                            </div>
+                            <p id="holdings-sort-status" class="holdings-sr-only" role="status" aria-live="polite"></p>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 sm:justify-end">
                             <input id="holding-search" type="search" placeholder="Company or ticker" aria-label="Filter holdings by company or ticker" aria-controls="holdings-table" autocomplete="off" hidden>
@@ -347,10 +367,17 @@
                         <div id="portfolio-watchlist" class="flex flex-wrap gap-2 flex-1"></div>
                         <a href="sethistock.html?source=portfolio-watchlist" class="text-[11px] font-black text-blue-700 hover:text-blue-900 shrink-0">Open SethiStock →</a>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto holdings-table-scroll">
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 text-gray-400 uppercase tracking-wider text-[10px]">
-                                <tr><th class="text-left px-5 py-3">Holding</th><th class="text-right px-4 py-3">Weight</th><th class="text-right px-4 py-3">Avg Cost</th><th class="text-right px-4 py-3">Current</th><th class="text-right px-4 py-3">Return</th><th class="text-right px-5 py-3">Unrealised P&amp;L</th></tr>
+                                <tr>
+                                    <th scope="col" class="text-left px-5 py-3">Holding</th>
+                                    <th scope="col" class="text-right px-4 py-1.5" data-sort-col="weight" aria-sort="none"><button type="button" class="holdings-sort-button" data-sort-key="weight" aria-controls="holdings-table" title="Sort by weight (high to low)" disabled><span>Weight</span><span class="holdings-sort-indicator" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.75 6 2.25l2.5 2.5"/><path d="M3.5 7.25 6 9.75l2.5-2.5"/></svg></span></button></th>
+                                    <th scope="col" class="text-right px-4 py-3">Avg Cost</th>
+                                    <th scope="col" class="text-right px-4 py-3">Current</th>
+                                    <th scope="col" class="text-right px-4 py-1.5" data-sort-col="return" aria-sort="none"><button type="button" class="holdings-sort-button" data-sort-key="return" aria-controls="holdings-table" title="Sort by return (high to low)" disabled><span>Return</span><span class="holdings-sort-indicator" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.75 6 2.25l2.5 2.5"/><path d="M3.5 7.25 6 9.75l2.5-2.5"/></svg></span></button></th>
+                                    <th scope="col" class="text-right px-5 py-3">Unrealised P&amp;L</th>
+                                </tr>
                             </thead>
                             <tbody id="holdings-table"></tbody>
                         </table>
@@ -1440,7 +1467,168 @@
     }
     holdingSearch.addEventListener('input', filterHoldings);
 
+    const HOLDINGS_SORT_ICONS = {
+        none: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.75 6 2.25l2.5 2.5"/><path d="M3.5 7.25 6 9.75l2.5-2.5"/></svg>',
+        asc: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5v-7"/><path d="M3.25 5.25 6 2.5l2.75 2.75"/></svg>',
+        desc: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v7"/><path d="M3.25 6.75 6 9.5l2.75-2.75"/></svg>'
+    };
+    const holdingsSortButtons = Array.from(document.querySelectorAll('.holdings-sort-button'));
+    const holdingsSortMeta = document.getElementById('holdings-sort-meta');
+    const holdingsSortLabel = document.getElementById('holdings-sort-label');
+    const holdingsSortReset = document.getElementById('holdings-sort-reset');
+    const holdingsSortStatus = document.getElementById('holdings-sort-status');
+    let holdingsSortState = { key: null, direction: null };
+    let holdingsTableSnapshot = null;
+
+    function finiteHoldingNumber(value) {
+        if (typeof value !== 'number' && typeof value !== 'string') return null;
+        if (typeof value === 'string' && value.trim() === '') return null;
+        const number = Number(value);
+        return Number.isFinite(number) ? number : null;
+    }
+
+    function escapeHoldingHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
+    function unavailableHoldingHtml() {
+        return '<span class="holdings-unavailable"><span aria-hidden="true">—</span><span class="holdings-sr-only">Unavailable</span></span>';
+    }
+
+    function getHoldingSortValue(holding, key) {
+        if (key === 'weight') return finiteHoldingNumber(holding?.weight_pct);
+        if (key === 'return') return finiteHoldingNumber(holding?.unrealised_return_pct);
+        return null;
+    }
+
+    function compareHoldingEntries(a, b, key, direction) {
+        if (!key || !direction) return a.index - b.index;
+        const valA = getHoldingSortValue(a.holding, key);
+        const valB = getHoldingSortValue(b.holding, key);
+        const aMissing = valA === null;
+        const bMissing = valB === null;
+        if (aMissing && bMissing) return a.index - b.index;
+        if (aMissing) return 1;
+        if (bMissing) return -1;
+        if (valA !== valB) return direction === 'asc' ? valA - valB : valB - valA;
+        return a.index - b.index;
+    }
+
+    function updateHoldingsSortUI(holdings, announce = false) {
+        const hasHoldings = Array.isArray(holdings) && holdings.length > 0;
+        holdingsSortButtons.forEach(button => {
+            const key = button.dataset.sortKey;
+            const header = button.closest('th');
+            const isActive = hasHoldings && holdingsSortState.key === key && Boolean(holdingsSortState.direction);
+            const direction = isActive ? holdingsSortState.direction : null;
+            const ariaSort = direction === 'asc' ? 'ascending' : (direction === 'desc' ? 'descending' : 'none');
+            if (header) header.setAttribute('aria-sort', ariaSort);
+            button.disabled = !hasHoldings;
+            const indicator = button.querySelector('.holdings-sort-indicator');
+            if (indicator) indicator.innerHTML = HOLDINGS_SORT_ICONS[direction || 'none'];
+            button.title = ariaSort === 'none'
+                ? `Sort by ${key} (high to low)`
+                : (ariaSort === 'descending' ? `Sort by ${key} (low to high)` : 'Restore default order');
+        });
+        if (hasHoldings && holdingsSortState.key && holdingsSortState.direction) {
+            const directionText = holdingsSortState.direction === 'asc' ? 'low to high' : 'high to low';
+            const hasMissing = holdings.some(h => getHoldingSortValue(h, holdingsSortState.key) === null);
+            holdingsSortLabel.textContent = `Sorted by ${holdingsSortState.key}, ${directionText}${hasMissing ? ' (unavailable last)' : ''}`;
+            holdingsSortMeta.hidden = false;
+            if (announce) {
+                holdingsSortStatus.textContent = `Open positions sorted by ${holdingsSortState.key}, ${directionText}.${hasMissing ? ' Unavailable values appear last.' : ''}`;
+            }
+        } else {
+            holdingsSortMeta.hidden = true;
+            holdingsSortLabel.textContent = '';
+            if (announce) holdingsSortStatus.textContent = 'Open positions restored to default order.';
+        }
+    }
+
+    function setHoldingsSortUnavailable() {
+        holdingsTableSnapshot = null;
+        updateHoldingsSortUI([], false);
+    }
+
+    function renderHoldingsRows(announce = false) {
+        const snapshot = holdingsTableSnapshot;
+        const holdings = Array.isArray(snapshot?.holdings) ? snapshot.holdings : [];
+        const tableBody = document.getElementById('holdings-table');
+        if (!holdings.length) {
+            tableBody.innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
+            holdingSearch.hidden = true;
+            holdingSearch.value = '';
+            updateHoldingsSortUI(holdings, announce);
+            filterHoldings();
+            return;
+        }
+        // Sort a shallow index-paired copy so source holdings stay in their original order.
+        const entries = holdings.map((holding, index) => ({ holding, index }));
+        if (holdingsSortState.key && holdingsSortState.direction) {
+            entries.sort((a, b) => compareHoldingEntries(a, b, holdingsSortState.key, holdingsSortState.direction));
+        }
+        const baseCurrency = snapshot.base_currency || undefined;
+        tableBody.innerHTML = entries.map(({ holding: h }) => {
+            const symbol = h?.symbol ?? '';
+            const name = h?.name ?? '';
+            const escapedSymbol = escapeHoldingHtml(symbol);
+            const escapedName = escapeHoldingHtml(name);
+            const quantity = finiteHoldingNumber(h?.quantity);
+            const weightPct = finiteHoldingNumber(h?.weight_pct);
+            const avgCost = finiteHoldingNumber(h?.average_cost);
+            const currentPrice = finiteHoldingNumber(h?.current_price);
+            const returnPct = finiteHoldingNumber(h?.unrealised_return_pct);
+            const unrealisedPnl = finiteHoldingNumber(h?.unrealised_pnl);
+            const holdingCurrency = h?.currency || undefined;
+            const returnClass = returnPct === null ? 'text-gray-500' : (returnPct >= 0 ? 'text-emerald-600' : 'text-red-600');
+            const pnlClass = unrealisedPnl === null ? 'text-gray-500' : (unrealisedPnl >= 0 ? 'text-emerald-600' : 'text-red-600');
+            const quantityText = quantity === null ? `${unavailableHoldingHtml()} units` : `${quantity.toLocaleString('en-GB')} units`;
+            return `
+            <tr class="border-t border-gray-100 hover:bg-gray-50/60 transition">
+                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(symbol)}&source=portfolio" class="group inline-block" title="Analyse ${escapedSymbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${escapedName} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-xs font-medium text-gray-500 group-hover:text-blue-600 transition">${escapedSymbol} · ${quantityText}</div></a></td>
+                <td class="px-4 py-4 text-right font-black">${weightPct === null ? unavailableHoldingHtml() : `${weightPct.toFixed(2)}%`}</td>
+                <td class="px-4 py-4 text-right text-gray-500">${avgCost === null ? unavailableHoldingHtml() : fmtMoney(avgCost, holdingCurrency)}</td>
+                <td class="px-4 py-4 text-right text-gray-500">${currentPrice === null ? unavailableHoldingHtml() : fmtMoney(currentPrice, holdingCurrency)}</td>
+                <td class="px-4 py-4 text-right font-black ${returnClass}">${returnPct === null ? unavailableHoldingHtml() : fmtPct(returnPct)}</td>
+                <td class="px-5 py-4 text-right font-black ${pnlClass}">${unrealisedPnl === null ? unavailableHoldingHtml() : fmtMoney(unrealisedPnl, baseCurrency)}</td>
+            </tr>`;
+        }).join('');
+        holdingSearch.hidden = false;
+        const rows = tableBody.rows;
+        entries.forEach(({ holding }, i) => {
+            rows[i].dataset.holding = ((holding?.symbol || '') + ' ' + (holding?.name || '')).toLowerCase();
+        });
+        updateHoldingsSortUI(holdings, announce);
+        filterHoldings();
+    }
+
+    function toggleHoldingsSort(key) {
+        if (!holdingsTableSnapshot?.holdings?.length) return;
+        if (holdingsSortState.key !== key) {
+            holdingsSortState = { key, direction: 'desc' };
+        } else if (holdingsSortState.direction === 'desc') {
+            holdingsSortState = { key, direction: 'asc' };
+        } else {
+            holdingsSortState = { key: null, direction: null };
+        }
+        renderHoldingsRows(true);
+    }
+
+    holdingsSortButtons.forEach(button => {
+        button.addEventListener('click', () => toggleHoldingsSort(button.dataset.sortKey));
+    });
+    holdingsSortReset.addEventListener('click', () => {
+        const previousKey = holdingsSortState.key;
+        holdingsSortState = { key: null, direction: null };
+        renderHoldingsRows(true);
+        const targetButton = holdingsSortButtons.find(btn => btn.dataset.sortKey === previousKey) || holdingsSortButtons[0];
+        if (targetButton && !targetButton.disabled) targetButton.focus();
+    });
+
     function renderHoldings(snapshot) {
+        holdingsTableSnapshot = snapshot;
         const holdings = snapshot.holdings || [];
         const chartLabels = holdings.map(h => h.symbol);
         const chartValues = holdings.map(h => h.weight_pct);
@@ -1453,22 +1641,7 @@
         const largest = holdings[0];
         document.getElementById('largest-position').textContent = largest ? `${largest.symbol} · ${largest.weight_pct.toFixed(2)}%` : 'Cash';
         document.getElementById('holdings-count').textContent = `${holdings.length} position${holdings.length === 1 ? '' : 's'}`;
-        document.getElementById('holdings-table').innerHTML = holdings.length ? holdings.map(h => `
-            <tr class="border-t border-gray-100 hover:bg-gray-50/60 transition">
-                <td class="px-5 py-4"><a href="sethistock.html?ticker=${encodeURIComponent(h.symbol)}&source=portfolio" class="group inline-block" title="Analyse ${h.symbol} in SethiStock"><div class="font-black text-gray-900 group-hover:text-blue-700 transition">${h.name} <span class="text-blue-600 opacity-0 group-hover:opacity-100 transition">↗</span></div><div class="text-xs font-medium text-gray-500 group-hover:text-blue-600 transition">${h.symbol} · ${h.quantity.toLocaleString('en-GB')} units</div></a></td>
-                <td class="px-4 py-4 text-right font-black">${h.weight_pct.toFixed(2)}%</td>
-                <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.average_cost, h.currency)}</td>
-                <td class="px-4 py-4 text-right text-gray-500">${fmtMoney(h.current_price, h.currency)}</td>
-                <td class="px-4 py-4 text-right font-black ${h.unrealised_return_pct>=0?'text-emerald-600':'text-red-600'}">${fmtPct(h.unrealised_return_pct)}</td>
-                <td class="px-5 py-4 text-right font-black ${h.unrealised_pnl>=0?'text-emerald-600':'text-red-600'}">${fmtMoney(h.unrealised_pnl, snapshot.base_currency)}</td>
-            </tr>`).join('') : '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No open holdings.</td></tr>';
-        holdingSearch.hidden = !holdings.length;
-        const rows = document.getElementById('holdings-table').rows;
-        holdings.forEach((holding, i) => {
-            rows[i].dataset.holding = ((holding.symbol || '') + ' ' + (holding.name || '')).toLowerCase();
-        });
-        if (!holdings.length) holdingSearch.value = '';
-        filterHoldings();
+        renderHoldingsRows(false);
     }
 
 
@@ -2576,6 +2749,7 @@
                 holdingSearch.hidden = true;
                 document.getElementById('holding-count').hidden = true;
                 document.getElementById('holdings-table-toggle').hidden = true;
+                setHoldingsSortUnavailable();
                 document.getElementById('holdings-table').innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Unable to load holdings.</td></tr>';
             }
         } finally {

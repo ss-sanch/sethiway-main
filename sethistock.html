@@ -959,11 +959,15 @@
         const SERVER_WAKE_TIMEOUT_MS = 8000;
         const QUOTE_TIMEOUT_MS = 16000;
 
-        // A row write or a chart refresh cannot establish the age of a quote.
-        function stockPrice(price,ticker) {
-            return (/\.[A-Z]{1,3}$/.test(ticker) && !/^(BRK|BF)\.[AB]$/.test(ticker) ? '' : '$') + Number(price).toFixed(2);
+        function stockSymbol(ticker) {
+            return (/\.[A-Z]{1,3}$/.test(ticker) && !/^(BRK|BF)\.[AB]$/.test(ticker) ? '' : '$');
         }
 
+        function stockPrice(price,ticker) {
+            return stockSymbol(ticker) + Number(price).toFixed(2);
+        }
+
+        // A row write or a chart refresh cannot establish the age of a quote.
         function recentMarketDate(value) {
             const date = Date.parse(value || '');
             return date >= Date.now() - 7 * 86400000 && date <= Date.now() + 300000;
@@ -1589,7 +1593,7 @@
             const changeEl = document.getElementById('display-change');
             const pctEl = document.getElementById('display-pct');
             if (changeEl && pctEl) {
-                changeEl.innerText = formatPriceChange(change, '$');
+                changeEl.innerText = formatPriceChange(change, stockSymbol(ticker));
                 pctEl.innerText = change > 0 ? `+${pct.toFixed(2)}%` : `${pct.toFixed(2)}%`;
                 changeEl.className = change >= 0 ? 'text-xl font-semibold text-green-600' : 'text-xl font-semibold text-red-600';
                 pctEl.className = change >= 0 ? 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500' : 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
@@ -2243,6 +2247,15 @@
             };
 
             try {
+                // Begin both requests immediately, even if the independent snapshot store is slow.
+                const analysisRequest = fetchJsonWithDeadline(
+                    `${API_URL}/api/stock/${encodeURIComponent(requestedTicker)}`,
+                    {signal:analysisController.signal}, FULL_ANALYSIS_TIMEOUT_MS, 1
+                ).then(data => ({data}), error => ({error}));
+                const quoteRequest = fetchJsonWithDeadline(
+                    `${API_URL}/api/quote/${encodeURIComponent(requestedTicker)}`,
+                    {signal:analysisController.signal}, QUOTE_TIMEOUT_MS
+                ).catch(() => null);
                 const cachedSnapshot = await cachedSnapshotPromise;
                 if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 if (cachedSnapshot) {
@@ -2275,28 +2288,19 @@
                 armAnalysisWatchdog();
 
                 const chartPromise = fetchChart({ signal: analysisController.signal, sequence: analysisSequence }).catch(() => null);
-                const fullDataPromise = fetchJsonWithDeadline(
-                    `${API_URL}/api/stock/${encodeURIComponent(requestedTicker)}`,
-                    { signal: analysisController.signal },
-                    FULL_ANALYSIS_TIMEOUT_MS, 1
-                );
-                const quoteHydrationPromise = fetchJsonWithDeadline(
-                    `${API_URL}/api/quote/${encodeURIComponent(requestedTicker)}`,
-                    { signal: analysisController.signal },
-                    QUOTE_TIMEOUT_MS
-                )
+                const quoteHydrationPromise = quoteRequest
                     .then((quoteData) => {
                         if (!quoteData || analysisSequence !== window.__sethiStockAnalysisSequence) return;
                         if (fullAnalysisReady || analysisController.signal.aborted || !currentMarketPayload(quoteData,requestedTicker)) return;
                         const qPrice = parsePositivePrice(quoteData.current_price);
                         if (qPrice === null) return;
 
-                        state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
-                        state.price = qPrice;
                         quoteIsCached = isCachedOrStalePayload(quoteData);
                         quoteTimestamp = extractPayloadTimestamp(quoteData);
                         if (displayedQuote?.timestamp && quoteTimestamp && Date.parse(quoteTimestamp) < Date.parse(displayedQuote.timestamp)) return;
-                        const quoteUnknownTime = !quoteTimestamp && (quoteIsCached || hasNonQuoteTimestamp(quoteData));
+                        state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
+                        state.price = qPrice;
+                        const quoteUnknownTime = !quoteTimestamp;
                         const quoteChange = Number(quoteData.change || 0);
                         const quotePct = Number(quoteData.pct_change || 0);
                         displayedQuote = {
@@ -2319,7 +2323,7 @@
 
                         const changeEl = document.getElementById('display-change');
                         const pctEl = document.getElementById('display-pct');
-                        changeEl.innerText = formatPriceChange(quoteChange, '$');
+                        changeEl.innerText = formatPriceChange(quoteChange, stockSymbol(requestedTicker));
                         pctEl.innerText = quoteChange > 0 ? `+${quotePct.toFixed(2)}%` : `${quotePct.toFixed(2)}%`;
                         changeEl.className = quoteChange >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
                         pctEl.className = quoteChange >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
@@ -2371,10 +2375,11 @@
                         if (analysisSequence === window.__sethiStockAnalysisSequence) drawPriceChart();
                     });
                 }
-                const data = await fullDataPromise.catch(async error => {
+                const {data, error} = await analysisRequest;
+                if (error) {
                     await recoverClose();
                     throw error;
-                });
+                }
                 if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 if (!currentMarketPayload(data,requestedTicker)) {
                     await recoverClose();
@@ -2447,8 +2452,7 @@
 
                 const changeEl = document.getElementById('display-change');
                 const pctEl = document.getElementById('display-pct');
-                const displayedPriceText = document.getElementById('display-price').innerText;
-                const quoteCurrencySymbol = (displayedPriceText.match(/^[^\d+\-.,\s]+/) || ['$'])[0];
+                const quoteCurrencySymbol = stockSymbol(state.ticker);
                 const changeNum = Number(resolvedMarketState.change) || 0;
                 const pctNum = Number(resolvedMarketState.pctChange) || 0;
                 changeEl.innerText = formatPriceChange(changeNum, quoteCurrencySymbol);
@@ -2965,9 +2969,12 @@
                 upstreamSignal.addEventListener('abort', relayAbort, { once: true });
             }
 
-            const cached = chartMemoryCache.get(key);
-            if (cached && interval==='1d' && !recentMarketDate(chartDay(cached.data))) chartMemoryCache.delete(key);
-            if (cached && chartMemoryCache.has(key)) {
+            let cached = chartMemoryCache.get(key);
+            if (cached && interval === '1d' && !recentMarketDate(chartDay(cached.data))) {
+                chartMemoryCache.delete(key);
+                cached = null;
+            }
+            if (cached) {
                 state.chartData = cached.data;
                 renderPeriodReturn();
                 drawPriceChart();

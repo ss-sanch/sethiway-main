@@ -265,6 +265,25 @@
 
     const toggle = document.querySelector('#member-toggle');
     const popup = document.querySelector('#member-pop');
+    // The dashboard independently authorises every request. Only offer its shortcut
+    // after the server has confirmed ownership for the current session.
+    let menuUser;
+    let menuVersion = 0;
+    function updateOwnerLink(user) {
+        if (menuUser === user) return;
+        menuUser = user;
+        const version = ++menuVersion;
+        popup.querySelector('[data-owner-dashboard]')?.remove();
+        if (!user) return;
+        connect().then(client => client.rpc('sethiway_is_owner')).then(({ data, error }) => {
+            if (version !== menuVersion || session?.user.id !== user.id || error || data !== true) return;
+            const link = document.createElement('a');
+            link.dataset.ownerDashboard = '';
+            link.href = 'admin.html';
+            link.textContent = 'Admin dashboard';
+            popup.querySelector('#member-exit').before(link);
+        }).catch(() => {}); // The other account links remain usable offline.
+    }
     function updateAccountLinks() {
         if (!toggle) return;
         const user = session?.user;
@@ -273,6 +292,7 @@
         const label = user?.user_metadata?.full_name || user?.email || '';
         toggle.querySelector('span').textContent = String(label || 'S').trim().charAt(0).toUpperCase();
         document.getElementById('member-label').textContent = label;
+        updateOwnerLink(user);
         if (!user) popup.hidePopover?.();
     }
     if (toggle) {

@@ -1,5 +1,5 @@
 """Run from the project root with python tests/test_stock_v3.py /path/to/chromium.
-All data is synthetic. No requests leave the browser.
+For the standalone data fix, append --prices-only. All data is synthetic. No requests leave the browser.
 """
 from pathlib import Path
 from urllib.parse import urlparse
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OLD, NOW = '2026-09-20', '2026-12-24'
 CHART = dict(dates=['2026-12-23', NOW], opens=[99, 100], closes=[100, 101],
              lows=[98, 99], highs=[101, 102])
-research = False  # Standalone reliability release, before research UI approval.
+research = '--prices-only' not in sys.argv
 MODE = 'recovery'
 calls = []
 

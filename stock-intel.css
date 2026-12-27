@@ -1,0 +1,79 @@
+#intel {margin:22px auto;scroll-margin-top:90px;background:var(--sw-card);border:1px solid var(--sw-line);border-radius:18px;box-shadow:var(--sw-shadow);color:var(--sw-fg);font:500 14px/1.55 var(--type);font-variant-numeric:tabular-nums;overflow:hidden}
+#intel[hidden]{display:none!important}
+#intel *{box-sizing:border-box}
+#intel :is(h2,h3,p){margin:0}
+#intel h2,#intel h3{color:var(--sw-fg);font-size:20px;font-weight:750;line-height:1.25;letter-spacing:-.035em}
+#intel h3{font-size:18px;margin-bottom:6px}
+#intel p,#intel .ix-foot,#intel .ix-tile{color:var(--sw-secondary)}
+#intel :is(.ix-head,.ix-row,.ix-tabs,.ix-actions){display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#intel .ix-head,#intel .ix-row{justify-content:space-between;gap:12px}
+#intel .ix-head{border-bottom:1px solid var(--sw-line);padding:15px 24px}
+#intel .ix-body{padding:23px 24px}
+#intel .ix-foot{padding:11px 24px;font-size:12px;border-top:1px solid var(--sw-line);background:var(--sw-inset);white-space:pre-wrap}
+#intel :is(button,input,summary){cursor:pointer;font:650 14px/1.4 var(--type);border-radius:8px;transition:background .15s;color:inherit}
+#intel button{background:transparent;border:1px solid var(--sw-line);padding:8px 13px;color:var(--sw-link,var(--quant))}
+#intel .ix-tabs button{border-color:transparent;color:var(--sw-secondary)}
+#intel :is(button:hover,button[aria-pressed=true]){background:var(--sw-high);color:var(--sw-link,var(--quant))}
+#intel .ix-tabs button[aria-pressed=true]{color:var(--stock);background:color-mix(in srgb,var(--stock) 11%,transparent)}
+#intel :focus-visible{outline:3px solid var(--quant);outline-offset:1px}
+#intel :is(.ix-split,.ix-score){display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:40px}
+#intel .ix-note{border-left:3px solid var(--stock);padding:1px 0 1px 16px}
+#intel .ix-note+.ix-note{border-color:var(--portfolio);margin-top:22px}
+#intel .ix-note b{font-size:15px;font-weight:730}
+#intel .ix-note p{margin-top:3px}
+#intel .ix-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#intel .ix-tile{border-radius:10px;padding:12px 16px;background:var(--sw-inset);font-size:13px;overflow-wrap:anywhere}
+#intel .ix-tile strong{display:block;color:var(--sw-fg);font-size:clamp(16px,1.5vw,21px);letter-spacing:-.025em}
+#intel .ix-drivers{margin-top:17px}
+#intel a,#intel summary{color:var(--sw-link,var(--quant));text-decoration:none}
+#intel details{margin-top:8px}
+#intel .ix-actions{margin-bottom:14px}
+#intel input{cursor:text;min-width:0;max-width:100%;padding:9px 12px;background:var(--sw-inset);border:1px solid var(--sw-line)}
+#intel .ix-scroll{overflow:auto;margin:14px 0}
+#intel table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap;color:var(--sw-fg)}
+#intel :is(td,th){padding:10px 14px;border-bottom:1px solid var(--sw-line)}
+#intel th{font-weight:680}
+#intel th:first-child{text-align:left;color:var(--sw-secondary)}
+#intel thead{background:var(--sw-inset)}
+#intel #ix-compare+div+div :is(td,th):nth-child(2){color:var(--stock);font-weight:700}
+#intel .ix-score{grid-template-columns:1fr 3fr;max-width:870px;margin:auto}
+#intel .ix-score>div:first-child{text-align:center}
+#intel .ix-ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:radial-gradient(closest-side,var(--sw-card) 83%,transparent 85%),conic-gradient(var(--stock) var(--score),var(--sw-line) 0)}
+#intel .ix-ring strong{font-size:34px;letter-spacing:-1.6px}
+#intel .ix-ring small{font-size:15px;color:var(--sw-secondary);letter-spacing:0}
+#intel .ix-score summary{color:var(--sw-fg);padding:8px 0}
+#intel .ix-score summary span{float:right;font-weight:500;color:var(--sw-secondary)}
+#intel progress{display:block;accent-color:var(--stock);width:100%;height:8px;margin-top:5px}
+#intel .ix-chart{padding:18px 0}
+#intel .ix-bars{display:flex;gap:6px;overflow:auto;border-radius:10px;margin-top:16px;padding:10px;background:var(--sw-inset)}
+#intel .ix-bars button{display:grid;grid-template-rows:25px 136px 24px;gap:7px;min-width:83px;flex:1;padding:8px;border:0;color:var(--sw-fg);font-size:13px}
+#intel .ix-bars span{position:relative}
+#intel .ix-bars span:before{content:"";position:absolute;inset:var(--zero) -10px auto;height:1px;background:var(--sw-line)}
+#intel .ix-bars i{position:absolute;left:22%;width:56%;border-radius:5px;background:linear-gradient(160deg,var(--stock),color-mix(in srgb,var(--stock) 64%,var(--quant)))}
+#intel .ix-bars button:is(:hover,:focus) i{background:var(--quant)}
+#intel dialog{width:min(93%,980px);max-height:90vh;border:1px solid var(--sw-line);background:var(--sw-card);color:var(--sw-fg);border-radius:16px;margin:auto;padding:10px 25px;overflow:auto}
+#intel dialog::backdrop{background:#060f22aa}
+#intel dialog .ix-bars button{grid-template-rows:25px 30vh 24px}
+@media(max-width:900px){
+ #intel :is(.ix-score,.ix-split){grid-template-columns:1fr;gap:20px}
+ #intel :is(.ix-head,.ix-body,.ix-foot){padding:16px}
+ #intel .ix-tile{padding:10px}
+}
+@media(max-width:600px){
+ #intel .ix-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:3px}
+ #intel .ix-tabs button{padding:9px 2px;font-size:13px}
+ #intel .ix-tiles{grid-template-columns:1fr;gap:5px}
+ #intel .ix-tile{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+ #intel input{flex:1;width:140px}
+ #intel .ix-bars button{min-width:67px;padding:3px;font-size:11px}
+ #intel .ix-foot{line-height:1.8}
+ #intel dialog{padding:0 12px}
+}
+#intel progress{appearance:none;border:0;border-radius:9px;overflow:hidden;background:var(--sw-line)}
+#intel progress::-webkit-progress-bar{background:var(--sw-line)}
+#intel progress::-webkit-progress-value{background:var(--stock);border-radius:9px}
+#intel progress::-moz-progress-bar{background:var(--stock)}
+.stock-page .ix-links:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--sw-line);padding-top:10px}
+.stock-page .ix-links button{color:var(--sw-link,var(--quant));font-size:14px;font-weight:650;cursor:pointer}
+.stock-page .ix-links button:hover{text-decoration:underline}
+.stock-page .company-note[hidden],.stock-page .ix-links[hidden]{display:none!important}

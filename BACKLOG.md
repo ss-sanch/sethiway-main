@@ -10,7 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-36 revision on faa8ee1 per midday review. Check SW-38 separately against its requested SHA. SW-66 and SW-34 remain independent. Skip SW-64/65/67. SW-45/49 HOLD. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | SW-72 → SW-73 → SW-74 preview first. SW-36 revision 2 awaiting review. Then SW-38 and SW-66. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -34,6 +34,22 @@ SW-71 | output chatgpt/sw-71-visual-preview | base main at a4c0721830bb68387bad0
 ChatGPT interactive owns the combined visual preview only. Consolidates SW-64/65/67, taking design inputs from SW-38/39/32. Antigravity and scheduled review skip SW-64/65/67. Keep overlapping UI releases on hold for visual approval. Preserve independent data and auth work. No main changes for SW-71 until owner approval.
 
 ## Antigravity queue · gemini/ outputs only
+
+### Preview priority · 27 December afternoon
+
+Owner requests Gemini via Antigravity do most preview work before the 29 December reset. Take the first unstarted SW-72, SW-73 or SW-74 ahead of older revisions, one per run. Check actual output SHA before starting. Skip submitted or active work. SW-36 revision 2 submitted at c689ba38e0907677466d4cd52c3ec21960717b70, await review. Resume pending SW-38 revision and SW-66 after these tasks. Work only on the matching gemini/ branch. Never modify review/site-preview, SW-71, main, hosting, DNS, credentials or real accounts. All three tasks are independent. Record tests, files, limitations and SUBMITTED or BLOCKED in PROGRESS.md. Coordinator integrates into review/site-preview only, after review.
+
+SW-72 | output gemini/sw-72-preview-build | base review/site-preview at 320a382b2734c2a5c9f1df113f2883ee725d904c
+
+Implement a repeatable static preview build in review/build.py and tests/test_sw72_build.py. Make clean reruns safe, only publish required site assets, exclude internal files and admin, prevent indexing, verify relative links and missing assets, remove preview-only dead links, block real feedback and telemetry, keep production unchanged. Exercise the built output over a local HTTP server and report the exact Render build command and publish directory. No paid services.
+
+SW-73 | output gemini/sw-73-preview-journeys | base review/site-preview at 320a382b2734c2a5c9f1df113f2883ee725d904c
+
+Implement offline Playwright regression tests in tests/sw73/ for the built preview at 320, 390 and 1440 px, both themes. Cover Home demo, menu and keyboard access, stock search and history, carousel, Quant allocation, Macro, Portfolio and Games navigation. Intercept external services using synthetic fixtures. Report real failures with reproducible steps and propose precise fixes, no shared UI writes.
+
+SW-74 | output gemini/sw-74-preview-data | base review/site-preview at 320a382b2734c2a5c9f1df113f2883ee725d904c
+
+Implement a preview-only data adapter and tests in review/data-preview.js and tests/sw74/ for public tools. Audit expected cross-origin requests from preview.sethiway.com and Render using code and offline fixtures. Handle unavailable or blocked requests with clear status and retry, preserve actual data provenance, no disguised mock or stale data, no proxy, no loosening origin or auth controls. Document script inclusion for coordinator in PROGRESS.md. Do not edit the build script or production files.
 
 ### 27 December priorities
 

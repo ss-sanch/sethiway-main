@@ -21,6 +21,15 @@ const HTML = fs.readFileSync(path.join(ROOT, 'sethistock.html'), 'utf8');
 const STABILITY_JS = fs.readFileSync(path.join(ROOT, 'sethistock-ui-stability.js'), 'utf8');
 const FIXTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'msft_fixtures.json'), 'utf8'));
 const IS_BASELINE = process.argv.includes('--baseline');
+const FIXED_NOW_MS = Date.parse('2026-12-24T01:56:00Z');
+
+class FixedDate extends Date {
+  constructor(...args) {
+    if (args.length === 0) super(FIXED_NOW_MS);
+    else super(...args);
+  }
+  static now() { return FIXED_NOW_MS; }
+}
 
 function extractMainScript(html) {
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -55,7 +64,7 @@ function loadHelpers() {
   ['_originalGetElementById'].forEach(() => {});
   const sandbox = {
     console,
-    Date,
+    Date: FixedDate,
     Math,
     Number,
     String,
@@ -133,7 +142,7 @@ function loadStabilityWithMockFetch(mockFetchImpl) {
   };
   const sandbox = {
     console,
-    Date,
+    Date: FixedDate,
     Math,
     Number,
     String,

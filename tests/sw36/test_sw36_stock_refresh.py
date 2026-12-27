@@ -298,6 +298,23 @@ async def read_ui_state(page: Page) -> dict[str, Any]:
 
 async def new_context_and_page(browser: Any, width: int, height: int, harness: MockHarness) -> tuple[Any, Page, list[str], list[str]]:
     context = await browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    # Anchor browser clock to msft_fixtures.json live_timestamp (2026-12-24T01:55:00Z + 1 min) so fixture checks remain deterministic.
+    await context.add_init_script("""
+(() => {
+  const fixedNow = Date.parse('2026-12-24T01:56:00Z');
+  const RealDate = Date;
+  class MockDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(fixedNow);
+      else super(...args);
+    }
+    static now() { return fixedNow; }
+  }
+  MockDate.parse = RealDate.parse.bind(RealDate);
+  MockDate.UTC = RealDate.UTC.bind(RealDate);
+  window.Date = MockDate;
+})();
+""")
     page = await context.new_page()
     page_errors: list[str] = []
     console_errors: list[str] = []

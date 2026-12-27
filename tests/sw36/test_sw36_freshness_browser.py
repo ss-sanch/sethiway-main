@@ -26,8 +26,11 @@ from playwright.async_api import Page, Route, async_playwright
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURES_PATH = Path(__file__).resolve().parent / "fixtures" / "sw63_stock_freshness_fixtures.json"
+MIDDAY_FIXTURES_PATH = Path(__file__).resolve().parent / "fixtures" / "sw36_midday_freshness_fixtures.json"
 FIXTURES = json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))
+MIDDAY_FIXTURES = json.loads(MIDDAY_FIXTURES_PATH.read_text(encoding="utf-8"))
 FIXED_NOW_MS = 1798293600000  # 2026-12-26T14:00:00Z
+MIDDAY_NOW_MS = 1798372800000  # 2026-12-27T12:00:00Z
 
 TAILWIND_STUB_CSS = """
 .hidden { display: none !important; }
@@ -142,9 +145,10 @@ window.Plotly = {
 };
 """
 
-FIXED_CLOCK_INIT_JS = f"""
+def make_clock_init_js(now_ms: int) -> str:
+    return f"""
 (() => {{
-  const fixedNow = {FIXED_NOW_MS};
+  const fixedNow = {now_ms};
   const RealDate = Date;
   class MockDate extends RealDate {{
     constructor(...args) {{
@@ -158,6 +162,9 @@ FIXED_CLOCK_INIT_JS = f"""
   window.Date = MockDate;
 }})();
 """
+
+
+FIXED_CLOCK_INIT_JS = make_clock_init_js(FIXED_NOW_MS)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -221,9 +228,15 @@ async def fulfill_common(route: Route, host: str, path: str) -> bool:
     return False
 
 
-async def new_page(browser: Any, width: int, height: int, custom_handler: Callable[[Route, str, str, list[dict[str, Any]]], Awaitable[bool]]):
+async def new_page(
+    browser: Any,
+    width: int,
+    height: int,
+    custom_handler: Callable[[Route, str, str, list[dict[str, Any]]], Awaitable[bool]],
+    now_ms: int = FIXED_NOW_MS,
+):
     context = await browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
-    await context.add_init_script(FIXED_CLOCK_INIT_JS)
+    await context.add_init_script(make_clock_init_js(now_ms))
     reqs: list[dict[str, Any]] = []
     page_errs: list[str] = []
     cons_errs: list[str] = []
@@ -730,6 +743,176 @@ async def scenario_alias_switch_and_retry(browser: Any, base_url: str, shot_dir:
         await ctx.close()
 
 
+async def run_midday_pair(
+    browser: Any,
+    base_url: str,
+    width: int,
+    height: int,
+    quote_payload: dict[str, Any] | None,
+    analysis_payload: dict[str, Any] | None,
+    quote_delay_ms: int,
+    analysis_delay_ms: int,
+    wait_expr: str,
+    shot_path: Path | None = None,
+) -> tuple[dict[str, Any], list[str]]:
+    async def handle(route: Route, host: str, path: str, reqs: list[dict[str, Any]]) -> bool:
+        if host == "gqqftksplktxfrilltsx.supabase.co" and "sethistock_public_snapshots" in path:
+            await delayed_fulfill(route, 20, 200, [])
+            return True
+        if host == "sethistock-api.onrender.com":
+            if "/api/runtime/status" in path:
+                await delayed_fulfill(route, 20, 200, MIDDAY_FIXTURES["runtime_status_warm"])
+                return True
+            if "/api/quote/MSFT" in path:
+                if quote_payload is None:
+                    await delayed_fulfill(route, quote_delay_ms, 503, {"detail": "down"})
+                else:
+                    await delayed_fulfill(route, quote_delay_ms, 200, quote_payload)
+                return True
+            if "/api/stock/MSFT" in path:
+                if analysis_payload is None:
+                    await delayed_fulfill(route, analysis_delay_ms, 503, {"detail": "down"})
+                else:
+                    await delayed_fulfill(route, analysis_delay_ms, 200, analysis_payload)
+                return True
+            if "/api/chart/MSFT" in path:
+                await delayed_fulfill(route, 120, 200, MIDDAY_FIXTURES["msft"]["historical_chart"])
+                return True
+        return False
+
+    ctx, page, reqs, page_errs, cons_errs = await new_page(browser, width, height, handle, now_ms=MIDDAY_NOW_MS)
+    try:
+        await page.goto(f"{base_url}/sethistock.html?ticker=MSFT", wait_until="domcontentloaded")
+        await wait_js(page, wait_expr, 8000)
+        await asyncio.sleep(0.35)
+        ui = await read_ui(page)
+        if shot_path:
+            await page.screenshot(path=str(shot_path))
+        return ui, page_errs
+    finally:
+        await ctx.close()
+
+
+async def scenario_midday_holiday_close_both_orders(browser: Any, base_url: str, shot_dir: Path | None) -> dict[str, Any]:
+    msft = MIDDAY_FIXTURES["msft"]
+    wait_expr = "document.getElementById('display-price')?.textContent?.trim() === '$432.10' && document.getElementById('market-data-status')?.dataset?.statusMode === 'last-close' && document.getElementById('market-data-status')?.textContent?.toLowerCase().includes('analytics cached')"
+    ui_fwd, err_fwd = await run_midday_pair(
+        browser, base_url, 1440, 900, msft["holiday_close_quote"], msft["cached_analysis_older"], 120, 480, wait_expr,
+        shot_dir / "midday_holiday_close_fwd_1440.png" if shot_dir else None,
+    )
+    ui_inv, err_inv = await run_midday_pair(
+        browser, base_url, 390, 844, msft["holiday_close_quote"], msft["cached_analysis_older"], 520, 120, wait_expr,
+        shot_dir / "midday_holiday_close_inv_390.png" if shot_dir else None,
+    )
+    check = lambda ui: (
+        ui["price"] == "$432.10"
+        and ui["statusMode"] == "last-close"
+        and ui["label"] == "Last Close"
+        and "live" not in ui["statusText"].lower()
+        and "24 Dec 2026, 16:00 UTC" in ui["statusText"]
+        and "analytics cached" in ui["statusText"].lower()
+        and ui["bannerHidden"] is False
+        and "last close" in ui["bannerText"].lower()
+        and ui["retryVisible"] is True
+        and "24 Dec 2026" in ui["chartAsOfText"]
+    )
+    passed = check(ui_fwd) and check(ui_inv) and not err_fwd and not err_inv
+    return {"name": "midday_holiday_close_both_orders_1440_390", "passed": passed, "ui_fwd": ui_fwd, "ui_inv": ui_inv, "page_errors": err_fwd + err_inv}
+
+
+async def scenario_midday_missing_blank_time_both_orders(browser: Any, base_url: str, shot_dir: Path | None) -> dict[str, Any]:
+    msft = MIDDAY_FIXTURES["msft"]
+    # Quote missing/blank time + analysis blank time (320 px)
+    wait_unverified = "document.getElementById('market-data-status')?.dataset?.statusMode === 'unverified' && document.getElementById('display-price')?.textContent?.trim() !== ''"
+    ui_unv_fwd, e1 = await run_midday_pair(
+        browser, base_url, 320, 700, msft["missing_time_quote"], msft["blank_time_analysis"], 100, 400, wait_unverified,
+        shot_dir / "midday_blank_time_320.png" if shot_dir else None,
+    )
+    ui_unv_inv, e2 = await run_midday_pair(
+        browser, base_url, 320, 700, msft["missing_time_quote"], msft["blank_time_analysis"], 400, 100, wait_unverified,
+    )
+    # Fresh live quote + blank-time analysis in both orders (1440 & 390)
+    wait_live_unknown = "document.getElementById('display-price')?.textContent?.trim() === '$435.50' && document.getElementById('market-data-status')?.dataset?.statusMode === 'price-live-partial' && document.getElementById('market-data-status')?.textContent?.toLowerCase().includes('analytics time unknown')"
+    ui_live_fwd, e3 = await run_midday_pair(
+        browser, base_url, 1440, 900, msft["fresh_live_quote"], msft["blank_time_analysis"], 100, 420, wait_live_unknown,
+    )
+    ui_live_inv, e4 = await run_midday_pair(
+        browser, base_url, 390, 844, msft["fresh_live_quote"], msft["blank_time_analysis"], 420, 100, wait_live_unknown,
+    )
+    passed = (
+        ui_unv_fwd["statusMode"] == "unverified"
+        and ui_unv_inv["statusMode"] == "unverified"
+        and "live" not in ui_unv_fwd["statusText"].lower()
+        and "live" not in ui_unv_inv["statusText"].lower()
+        and "quote time unknown" in ui_unv_fwd["statusText"].lower()
+        and "quote time unknown" in ui_unv_inv["statusText"].lower()
+        and ui_unv_fwd["statusTimestamp"] == ""
+        and ui_unv_inv["statusTimestamp"] == ""
+        and ui_live_fwd["price"] == "$435.50"
+        and ui_live_inv["price"] == "$435.50"
+        and "27 Dec 2026, 11:58 UTC" in ui_live_fwd["statusText"]
+        and "27 Dec 2026, 11:58 UTC" in ui_live_inv["statusText"]
+        and "analytics time unknown" in ui_live_fwd["statusText"].lower()
+        and "analytics time unknown" in ui_live_inv["statusText"].lower()
+        and not (e1 + e2 + e3 + e4)
+    )
+    return {
+        "name": "midday_missing_blank_time_and_live_vs_blank_both_orders",
+        "passed": passed,
+        "ui_unv_fwd": ui_unv_fwd,
+        "ui_unv_inv": ui_unv_inv,
+        "ui_live_fwd": ui_live_fwd,
+        "ui_live_inv": ui_live_inv,
+        "page_errors": e1 + e2 + e3 + e4,
+    }
+
+
+async def scenario_midday_delayed_stale_and_fresh_both_orders(browser: Any, base_url: str, shot_dir: Path | None) -> dict[str, Any]:
+    msft = MIDDAY_FIXTURES["msft"]
+    wait_delayed = "document.getElementById('display-price')?.textContent?.trim() === '$433.25' && document.getElementById('market-data-status')?.dataset?.statusMode === 'delayed' && document.getElementById('market-data-status')?.textContent?.toLowerCase().includes('analytics cached')"
+    ui_del_fwd, e1 = await run_midday_pair(
+        browser, base_url, 1440, 900, msft["delayed_fresh_quote"], msft["cached_analysis_older"], 100, 420, wait_delayed,
+    )
+    ui_del_inv, e2 = await run_midday_pair(
+        browser, base_url, 390, 844, msft["delayed_fresh_quote"], msft["cached_analysis_older"], 420, 100, wait_delayed,
+    )
+    wait_stale = "document.getElementById('market-data-status')?.dataset?.statusMode === 'stale'"
+    ui_stale, e3 = await run_midday_pair(
+        browser, base_url, 390, 844, None, msft["old_stale_analysis"], 80, 120, wait_stale,
+    )
+    wait_fresh = "document.getElementById('market-data-status')?.dataset?.statusMode === 'live' && document.getElementById('display-price')?.textContent?.trim() === '$435.50'"
+    ui_fresh, e4 = await run_midday_pair(
+        browser, base_url, 1440, 900, msft["fresh_live_quote"], msft["fresh_live_analysis"], 100, 320, wait_fresh,
+        shot_dir / "midday_fresh_live_1440.png" if shot_dir else None,
+    )
+    passed = (
+        ui_del_fwd["price"] == "$433.25"
+        and ui_del_inv["price"] == "$433.25"
+        and ui_del_fwd["statusMode"] == "delayed"
+        and ui_del_inv["statusMode"] == "delayed"
+        and "live" not in ui_del_fwd["statusText"].lower()
+        and "live" not in ui_del_inv["statusText"].lower()
+        and "analytics cached" in ui_del_fwd["statusText"].lower()
+        and "analytics cached" in ui_del_inv["statusText"].lower()
+        and ui_stale["statusMode"] == "stale"
+        and "live" not in ui_stale["statusText"].lower()
+        and "18 Dec 2026" in ui_stale["statusText"]
+        and ui_fresh["statusMode"] == "live"
+        and "Live · 27 Dec 2026, 11:59 UTC" in ui_fresh["statusText"]
+        and ui_fresh["bannerHidden"] is True
+        and not (e1 + e2 + e3 + e4)
+    )
+    return {
+        "name": "midday_delayed_both_orders_stale_and_fresh_live",
+        "passed": passed,
+        "ui_del_fwd": ui_del_fwd,
+        "ui_del_inv": ui_del_inv,
+        "ui_stale": ui_stale,
+        "ui_fresh": ui_fresh,
+        "page_errors": e1 + e2 + e3 + e4,
+    }
+
+
 async def run_all(executable_path: str, json_out: Path | None, shot_dir: Path | None) -> int:
     if shot_dir:
         shot_dir.mkdir(parents=True, exist_ok=True)
@@ -748,6 +931,9 @@ async def run_all(executable_path: str, json_out: Path | None, shot_dir: Path | 
                     await scenario_uk_azn_l(browser, base_url, 1440, 900, shot_dir),
                     await scenario_uk_pounds_and_unconfirmed(browser, base_url),
                     await scenario_alias_switch_and_retry(browser, base_url, shot_dir),
+                    await scenario_midday_holiday_close_both_orders(browser, base_url, shot_dir),
+                    await scenario_midday_missing_blank_time_both_orders(browser, base_url, shot_dir),
+                    await scenario_midday_delayed_stale_and_fresh_both_orders(browser, base_url, shot_dir),
                 ]
             finally:
                 await browser.close()

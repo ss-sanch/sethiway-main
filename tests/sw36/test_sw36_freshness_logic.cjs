@@ -17,7 +17,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'sethistock.html'), 'utf8');
 const STABILITY_JS = fs.readFileSync(path.join(ROOT, 'sethistock-ui-stability.js'), 'utf8');
 const FIXTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'sw63_stock_freshness_fixtures.json'), 'utf8'));
+const MIDDAY_FIXTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'sw36_midday_freshness_fixtures.json'), 'utf8'));
 const FIXED_NOW_MS = Date.parse('2026-12-26T14:00:00Z');
+const MIDDAY_NOW_MS = Date.parse(MIDDAY_FIXTURES.meta.midday_clock_utc);
 
 function extractBetween(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
@@ -205,11 +207,17 @@ async function test(id, fn) {
       assert.equal(ctx.isCachedOrStalePayload(item.p), true, `Expected non-live for ${item.label}`);
     }
     assert.equal(ctx.isCachedOrStalePayload(FIXTURES.tickers.MSFT.live_quote), false, 'Fresh MSFT quote must be live');
+    const holidayCloseKind = ctx.getPayloadFreshnessKind({
+      current_price: 100,
+      quote_updated_at: '2026-12-24T16:35:00Z',
+      _meta: { source: 'live', served_from_cache: false }
+    });
+    assert.equal(holidayCloseKind, 'last_close', 'Holiday weekend close (45h old) must be last_close, never live');
     assert.equal(ctx.isCachedOrStalePayload({
       current_price: 100,
       quote_updated_at: '2026-12-24T16:35:00Z',
       _meta: { source: 'live', served_from_cache: false }
-    }), false, 'Holiday weekend close (45h old) marked live must remain live');
+    }), true, 'Holiday weekend close (45h old) must not be treated as live');
   });
 
   await test('sw25_clock_guards_reject_future_skew_rollover_and_numeric_dates', () => {
@@ -254,7 +262,22 @@ async function test(id, fn) {
     assert.ok(!/live/i.test(chip.textContent + chip.innerHTML), `Future rendered Live: ${chip.textContent}`);
     assert.ok(!/2099/.test(chip.textContent + chip.innerHTML), 'Future year 2099 must not appear');
     assert.equal(chip.dataset.timestamp, undefined, 'Future must clear data-timestamp');
-    assert.equal(label.textContent, 'Market Data');
+    assert.equal(chip.dataset.statusMode, 'unverified');
+    assert.equal(label.textContent, 'Unverified Data');
+
+    ctx.setMarketDataStatus('live', null);
+    assert.ok(!/live/i.test(chip.textContent + chip.innerHTML), 'null timestamp must never render Live');
+    assert.equal(chip.dataset.statusMode, 'unverified');
+    assert.equal(chip.textContent, 'Quote time unknown');
+
+    ctx.setMarketDataStatus('live', '   ');
+    assert.ok(!/live/i.test(chip.textContent + chip.innerHTML), 'blank timestamp must never render Live');
+    assert.equal(chip.dataset.statusMode, 'unverified');
+
+    ctx.setMarketDataStatus('live', '2026-12-24T16:00:00Z');
+    assert.ok(!/live/i.test(chip.textContent + chip.innerHTML), 'Holiday close must never render Live');
+    assert.equal(chip.dataset.statusMode, 'last-close');
+    assert.ok(/Last close · 24 Dec 2026, 16:00 UTC/.test(chip.textContent));
 
     ctx.setMarketDataStatus('live', FIXTURES.meta.invalid_calendar_timestamp);
     assert.ok(!/live/i.test(chip.textContent + chip.innerHTML), 'Impossible date rendered Live');
@@ -482,6 +505,143 @@ async function test(id, fn) {
     await expectMsg('https://sethistock-api.onrender.com/api/quote/MSFT', 'Live quote request');
     await expectMsg('https://sethistock-api.onrender.com/api/chart/MSFT', 'Price chart request');
     await expectMsg('https://sethistock-api.onrender.com/api/stock/MSFT', 'Detailed analytics');
+  });
+
+  await test('midday_positive_freshness_evidence_and_fail_closed_classifier', async () => {
+    const ctx = buildStockContext(MIDDAY_NOW_MS);
+    const stability = buildStabilityContext(async () => { throw new Error('unexpected fetch'); }, MIDDAY_NOW_MS);
+    const c = MIDDAY_FIXTURES.classifier_cases;
+
+    // Null and non-object inputs must fail closed.
+    for (const bad of [null, undefined, 'live', 100, []]) {
+      assert.equal(ctx.getPayloadFreshnessKind(bad, MIDDAY_NOW_MS), 'unverified', `Expected unverified for ${String(bad)}`);
+      assert.equal(ctx.isCachedOrStalePayload(bad, MIDDAY_NOW_MS), true);
+    }
+
+    // Missing, blank, whitespace, null time, fetch/cache-only time, unknown source and missing positive evidence.
+    const unverifiedCases = [
+      'bare_price_only',
+      'blank_time',
+      'whitespace_time',
+      'null_time',
+      'live_claim_missing_time',
+      'fresh_time_without_positive_evidence',
+      'fresh_time_unknown_source',
+      'fetched_at_only_live_claim'
+    ];
+    for (const key of unverifiedCases) {
+      assert.equal(ctx.getPayloadFreshnessKind(c[key], MIDDAY_NOW_MS), 'unverified', `Expected unverified for ${key}`);
+      assert.equal(ctx.isCachedOrStalePayload(c[key], MIDDAY_NOW_MS), true, `Expected non-live for ${key}`);
+    }
+    assert.equal(ctx.getPayloadFreshnessKind(c.cached_at_only_live_claim, MIDDAY_NOW_MS), 'cached');
+    assert.equal(ctx.getPayloadFreshnessKind(c.delayed_bool_overrides_live, MIDDAY_NOW_MS), 'delayed');
+    assert.equal(ctx.getPayloadFreshnessKind(c.delayed_string_overrides_live, MIDDAY_NOW_MS), 'delayed');
+
+    // Holiday/weekend previous close (24 Dec 16:00 UTC as of 27 Dec 12:00 UTC), market shut, and just past 15m live window.
+    for (const key of ['holiday_close_flagged_live', 'holiday_close_unflagged', 'market_open_false_recent', 'market_status_holiday_recent', 'just_past_live_window']) {
+      assert.equal(ctx.getPayloadFreshnessKind(c[key], MIDDAY_NOW_MS), 'last_close', `Expected last_close for ${key}`);
+      assert.equal(ctx.isCachedOrStalePayload(c[key], MIDDAY_NOW_MS), true, `Expected non-live for ${key}`);
+    }
+    assert.equal(ctx.getPayloadFreshnessKind(c.stale_8d_old, MIDDAY_NOW_MS), 'stale');
+
+    // Positive freshness evidence within the 15-minute window (+5m skew tolerance).
+    for (const key of ['live_boundary_15m', 'fresh_live_quote', 'fresh_live_served_not_cached', 'fresh_skew_allowed']) {
+      assert.equal(ctx.getPayloadFreshnessKind(c[key], MIDDAY_NOW_MS), 'live', `Expected live for ${key}`);
+      assert.equal(ctx.isCachedOrStalePayload(c[key], MIDDAY_NOW_MS), false, `Expected live flag false for ${key}`);
+    }
+    assert.equal(ctx.formatSnapshotAge(MIDDAY_FIXTURES.meta.skew_allowed_timestamp), '', '+3m skew must never say just now');
+    assert.equal(ctx.getPayloadFreshnessKind({
+      current_price: 435.5,
+      quote_updated_at: MIDDAY_FIXTURES.meta.skew_rejected_timestamp,
+      _meta: { source: 'live', served_from_cache: false }
+    }, MIDDAY_NOW_MS), 'unverified');
+
+    // Verify sethistock-ui-stability.js cache gate matches fail-closed rules (never caches unverified, holiday close, delayed, or stale).
+    for (const nonLiveKey of [...unverifiedCases, 'cached_at_only_live_claim', 'delayed_bool_overrides_live', 'delayed_string_overrides_live', 'holiday_close_flagged_live', 'holiday_close_unflagged', 'market_open_false_recent', 'just_past_live_window', 'stale_8d_old']) {
+      let calls = 0;
+      const stCtx = buildStabilityContext(async () => {
+        calls += 1;
+        return new Response(JSON.stringify(c[nonLiveKey]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }, MIDDAY_NOW_MS);
+      await stCtx.window.fetch('https://sethistock-api.onrender.com/api/stock/MSFT');
+      await stCtx.window.fetch('https://sethistock-api.onrender.com/api/stock/MSFT');
+      assert.equal(calls, 2, `Stability cache must reject non-live payload: ${nonLiveKey}`);
+    }
+    // Fresh live payload IS cached on repeat read.
+    let liveCalls = 0;
+    const liveStCtx = buildStabilityContext(async () => {
+      liveCalls += 1;
+      return new Response(JSON.stringify(c.fresh_live_quote), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }, MIDDAY_NOW_MS);
+    await liveStCtx.window.fetch('https://sethistock-api.onrender.com/api/stock/MSFT');
+    await liveStCtx.window.fetch('https://sethistock-api.onrender.com/api/stock/MSFT');
+    assert.equal(liveCalls, 1, 'Fresh live payload should be served from repeat cache on second read');
+  });
+
+  await test('midday_dual_order_resolution_and_historical_chart_never_live', () => {
+    const ctx = buildStockContext(MIDDAY_NOW_MS);
+    assert.ok(!/isLive\s*:\s*!chartIsCached/.test(HTML), 'fetchChart must never set chart isLive:true');
+    assert.ok(!/isLive\s*:\s*true/.test(HTML), 'No historical chart metadata should set isLive:true');
+
+    // Holiday last close (24 Dec 16:00) over cached analysis (20 Dec 10:30)
+    const lastCloseWins = ctx.resolveAnalysisMarketState({
+      analysisPayload: MIDDAY_FIXTURES.msft.cached_analysis_older,
+      priorQuoteState: {
+        price: 432.1,
+        change: 3.4,
+        pctChange: 0.79,
+        isCached: true,
+        freshnessKind: 'last_close',
+        timestamp: '2026-12-24T16:00:00Z',
+        unknownQuoteTime: false
+      },
+      nowMs: MIDDAY_NOW_MS
+    });
+    assert.equal(lastCloseWins.price, 432.1);
+    assert.equal(lastCloseWins.mode, 'last-close');
+    assert.equal(lastCloseWins.timestamp, '2026-12-24T16:00:00Z');
+    assert.equal(lastCloseWins.analyticsNote, 'analytics cached');
+
+    // Live quote + blank-time analysis
+    const liveOverBlank = ctx.resolveAnalysisMarketState({
+      analysisPayload: MIDDAY_FIXTURES.msft.blank_time_analysis,
+      priorQuoteState: {
+        price: 435.5,
+        change: 6.8,
+        pctChange: 1.59,
+        isCached: false,
+        freshnessKind: 'live',
+        timestamp: '2026-12-27T11:58:00Z',
+        unknownQuoteTime: false
+      },
+      nowMs: MIDDAY_NOW_MS
+    });
+    assert.equal(liveOverBlank.price, 435.5);
+    assert.equal(liveOverBlank.mode, 'price-live-partial');
+    assert.equal(liveOverBlank.analyticsNote, 'analytics time unknown');
+
+    // Standalone blank-time analysis must be unverified, never live.
+    const blankOnly = ctx.resolveAnalysisMarketState({
+      analysisPayload: MIDDAY_FIXTURES.msft.blank_time_analysis,
+      priorQuoteState: null,
+      nowMs: MIDDAY_NOW_MS
+    });
+    assert.equal(blankOnly.mode, 'unverified');
+    assert.equal(blankOnly.isCached, true);
+    assert.equal(blankOnly.timestamp, null);
+    assert.equal(blankOnly.unknownQuoteTime, true);
+
+    // Chip text for last-close with cached analytics must preserve date and never mention Live.
+    const chip = ctx.__elements.get('market-data-status');
+    const label = ctx.__elements.get('market-data-label');
+    ctx.setMarketDataStatus(lastCloseWins.mode, lastCloseWins.timestamp, {
+      analyticsNote: lastCloseWins.analyticsNote,
+      nowMs: MIDDAY_NOW_MS
+    });
+    assert.equal(label.textContent, 'Last Close');
+    assert.ok(!/live/i.test(chip.textContent + chip.innerHTML));
+    assert.ok(/Last close · 24 Dec 2026, 16:00 UTC/.test(chip.textContent));
+    assert.ok(/analytics cached/i.test(chip.textContent));
   });
 
   const passed = checks.filter(c => c.passed).length;

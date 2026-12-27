@@ -266,9 +266,18 @@
     window.SethiStockClearResponseCache = clearResponseCache;
 
     const QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
-    const QUOTE_MAX_UNFLAGGED_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+    const QUOTE_MAX_LIVE_AGE_MS = 15 * 60 * 1000;
+    const QUOTE_MAX_LAST_CLOSE_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+    const QUOTE_MAX_UNFLAGGED_AGE_MS = QUOTE_MAX_LAST_CLOSE_AGE_MS;
     const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):?(\d{2}))?)?$/i;
-    const NON_LIVE_SOURCE_VALUES = new Set(['cache', 'cached', 'snapshot', 'stale', 'fallback', 'delayed', 'historical', 'offline', 'static']);
+    const LIVE_SOURCE_VALUES = new Set(['live', 'realtime', 'real-time', 'real_time']);
+    const LAST_CLOSE_SOURCE_VALUES = new Set(['close', 'last_close', 'last-close', 'previous_close', 'previous-close', 'eod']);
+    const MARKET_SHUT_STATUS_VALUES = new Set(['closed', 'holiday', 'weekend', 'after_hours', 'after-hours', 'pre_market', 'pre-market', 'market_closed']);
+    const NON_LIVE_SOURCE_VALUES = new Set(['cache', 'cached', 'snapshot', 'stale', 'fallback', 'delayed', 'historical', 'offline', 'static', ...LAST_CLOSE_SOURCE_VALUES]);
+
+    function isTruthyFlag(value) {
+        return value === true || value === 1 || (typeof value === 'string' && value.trim().toLowerCase() === 'true');
+    }
 
     function hasProvidedTimestamp(value) {
         return value !== null && value !== undefined && !(typeof value === 'string' && value.trim() === '');
@@ -308,33 +317,46 @@
     }
 
     function isCachedOrStalePayload(parsed, nowMs = Date.now()) {
-        if (!parsed || typeof parsed !== 'object') return false;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return true;
         const meta = parsed._meta && typeof parsed._meta === 'object' ? parsed._meta : {};
         const sources = [
             String(meta.source || '').trim().toLowerCase(),
             String(parsed.source || '').trim().toLowerCase()
         ].filter(Boolean);
+        const marketStatuses = [
+            String(meta.market_status || '').trim().toLowerCase(),
+            String(meta.market_state || '').trim().toLowerCase(),
+            String(parsed.market_status || '').trim().toLowerCase(),
+            String(parsed.market_state || '').trim().toLowerCase()
+        ].filter(Boolean);
         if (
-            parsed.cached ||
-            parsed.is_cached ||
-            parsed.served_from_cache ||
-            parsed.client_cache ||
-            parsed.stale ||
-            parsed.is_stale ||
-            parsed.delayed ||
-            parsed.is_delayed ||
-            parsed.is_fallback ||
-            parsed.fallback === true ||
-            meta.served_from_cache ||
-            meta.cached ||
-            meta.is_cached ||
-            meta.client_cache ||
-            meta.stale ||
-            meta.is_stale ||
-            meta.delayed ||
-            meta.is_delayed ||
-            meta.is_fallback ||
-            meta.fallback === true ||
+            isTruthyFlag(parsed.cached) ||
+            isTruthyFlag(parsed.is_cached) ||
+            isTruthyFlag(parsed.served_from_cache) ||
+            isTruthyFlag(parsed.client_cache) ||
+            isTruthyFlag(parsed.stale) ||
+            isTruthyFlag(parsed.is_stale) ||
+            isTruthyFlag(parsed.delayed) ||
+            isTruthyFlag(parsed.is_delayed) ||
+            isTruthyFlag(parsed.is_fallback) ||
+            isTruthyFlag(parsed.fallback) ||
+            isTruthyFlag(meta.served_from_cache) ||
+            isTruthyFlag(meta.cached) ||
+            isTruthyFlag(meta.is_cached) ||
+            isTruthyFlag(meta.client_cache) ||
+            isTruthyFlag(meta.stale) ||
+            isTruthyFlag(meta.is_stale) ||
+            isTruthyFlag(meta.delayed) ||
+            isTruthyFlag(meta.is_delayed) ||
+            isTruthyFlag(meta.is_fallback) ||
+            isTruthyFlag(meta.fallback) ||
+            parsed.market_open === false ||
+            parsed.is_market_open === false ||
+            meta.market_open === false ||
+            meta.is_market_open === false ||
+            hasProvidedTimestamp(parsed.cached_at) ||
+            hasProvidedTimestamp(meta.cached_at) ||
+            marketStatuses.some(st => MARKET_SHUT_STATUS_VALUES.has(st)) ||
             sources.some(src => NON_LIVE_SOURCE_VALUES.has(src))
         ) {
             return true;
@@ -351,22 +373,24 @@
             parsed.updated_at,
             meta.updated_at,
             parsed.timestamp,
-            meta.timestamp,
-            parsed.fetched_at,
-            meta.fetched_at,
-            parsed.cached_at,
-            meta.cached_at
+            meta.timestamp
         ];
+        let checkedTimestamp = false;
         for (const candidate of candidates) {
             if (!hasProvidedTimestamp(candidate)) continue;
+            checkedTimestamp = true;
             if (!isValidTimestampValue(candidate)) return true;
             const ts = Date.parse(candidate.trim());
             if (!Number.isFinite(ts) || !Number.isFinite(nowMs)) return true;
             if (ts > nowMs + QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS) return true;
-            if ((nowMs - ts) > QUOTE_MAX_UNFLAGGED_AGE_MS) return true;
-            return false;
+            if ((nowMs - ts) > QUOTE_MAX_LIVE_AGE_MS) return true;
+            break;
         }
-        return false;
+        if (!checkedTimestamp) return true;
+        const hasExplicitLiveSource = sources.some(src => LIVE_SOURCE_VALUES.has(src));
+        const hasUnknownSource = sources.some(src => !LIVE_SOURCE_VALUES.has(src) && !NON_LIVE_SOURCE_VALUES.has(src));
+        const explicitNotCached = parsed.served_from_cache === false || meta.served_from_cache === false;
+        return hasUnknownSource || (!hasExplicitLiveSource && !explicitNotCached);
     }
 
     function installRepeatAnalysisCache() {

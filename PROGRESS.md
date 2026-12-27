@@ -162,3 +162,64 @@ These gaps reside outside static client code and require backend verification/ti
    - `python3 tests/sw36/test_sw36_stock_refresh.py --mode verify --executable-path /usr/bin/google-chrome` (expect `10/10 passed, 0 failed`)
    - `python3 tests/sw36/test_sw36_freshness_browser.py --executable-path /usr/bin/google-chrome` (expect `9/9 passed, 0 failed`)
 3. Notes: `tests/sw36/test_sw36_freshness_browser.py` requires waiting for `window.__sethiStockRepeatCacheInstalled === true` before the initial `AAPL` submit because `sethistock-ui-stability.js` is injected dynamically by `sethiway-history.js`.
+
+## SW-36 · Revision 2 · SUBMITTED · 27 December 2026
+
+- **Task ID**: `SW-36` (midday release check revision requested in `REVIEW.md`, 27 December 2026)
+- **Owner**: Gemini via Antigravity
+- **Status**: **SUBMITTED**
+- **Output branch**: `gemini/sw-36-stock-refresh`
+- **Revision base SHA**: `faa8ee159b604cab5ef8e5815723b79a4b8a031b` (Revision 1 `d8c605dfcfa6859db9e18ec3a4e01db0f81af0bd`; original comparison base `a3079e0196cfd2ca05afdd69acc8982d3f4608f9`)
+- **Queue selection note**: Fetched `origin/overnight/sethiway-pilot` (`af4423096b1e9a8e3edad4b8a5d90c3264ff431a`: `AGENTS.md`, `BACKLOG.md`, `REVIEW.md`, `DESIGN.md`). `SW-36` on `faa8ee159b604cab5ef8e5815723b79a4b8a031b` is the first requested revision ahead of `SW-38` and unstarted work. Skipped `SW-38` (one item per run), `SW-62`/`SW-63`/`SW-68`, `SW-64`/`SW-65`/`SW-67`, `SW-45`/`SW-49`, and `SW-59`–`SW-61` per queue rules. No duplicate branch work performed.
+
+### Changed Paths (Relative to `faa8ee159b604cab5ef8e5815723b79a4b8a031b`)
+
+- `sethistock.html`:
+  - **Fail-closed `getPayloadFreshnessKind`**: Non-objects (`null`, `undefined`, arrays, primitives), missing/blank/whitespace/null timestamps, `fetched_at`-only payloads, unknown `source` values, and recent timestamps lacking positive freshness evidence (`source`/`_meta.source` in `live`/`realtime`/`real-time`/`real_time`, or explicit `served_from_cache: false`) now return `'unverified'`, never `'live'`. Payloads with `cached_at` return `'cached'`. `isTruthyFlag` handles boolean `true`, `1`, and string `'true'` for `stale`/`fallback`/`delayed`/`cached` flags so `delayed` always overrides `live`.
+  - **15-minute live window & dated last close**: Added `QUOTE_MAX_LIVE_AGE_MS` (`15 min`) separate from `QUOTE_MAX_LAST_CLOSE_AGE_MS` (`5 days`, covers long holiday weekends). Quotes older than 15 min (e.g. `24 Dec 2026, 16:00 UTC` viewed `27 Dec 2026, 12:00 UTC`), or with `market_open: false` / closed/holiday/weekend/after-hours/pre-market `market_status`, return `'last_close'` rather than `'live'`, preserving the dated timestamp (`Last close · 24 Dec 2026, 16:00 UTC`). Quotes older than 5 days return `'stale'`.
+  - **Strict `setMarketDataStatus` & dual-order parity**: `live`, `price-live`, and `price-live-partial` now downgrade to `'unverified'` (`Unverified Data` / `Quote time unknown`) if timestamp is missing/blank/invalid/future, `'stale'` if > 5 days, or `'last-close'` if > 15 min; bare `'Live'` and `'Live · quote time unknown'` can no longer render. Added CSS styling for `last-close` and `unverified` chips alongside `cached`/`delayed`/`stale`. Added `analyticsNoteForFreshnessKind` (`'analytics cached'` vs `'analytics time unknown'`) and `lateQuoteUpgradedCachedAnalysis` so forward and inverse response orders produce matching rendered price, status chip, analytics note, and warning banner (including `last_close` and `delayed` quotes arriving after cached/unverified analysis, and `settleFailureOrPartialUI` outages).
+  - **Historical charts never marked `isLive: true`**: Separated server historical chart freshness (`isFreshResponse`) from live quote freshness (`isLive: false`) in `rememberChart`, `hydrateCachedSnapshot`, `chart_preview`, and `fetchChart`. Unflagged historical bars (`dates`/`opens`/`highs`/`lows`/`closes`) remain dated (`Historical bars · last close 24 Dec 2026`) rather than falsely labelled `cached` or `live`.
+  - **Preserved SW-25 guards & no unrelated file changes**: Did not alter navigation, themes, or automatic footer year (those live on `main` at `a4c0721830bb68387bad06f1fff9ad9aa0cc0df6` and must be preserved during coordinator integration).
+- `sethistock-ui-stability.js` — mirrored fail-closed `isCachedOrStalePayload` (`15 min` live window, `isTruthyFlag`, `market_open: false`/shut statuses, `cached_at`, non-objects, missing/blank/invalid/future timestamps, `fetched_at` excluded, and positive freshness evidence required before caching in memory).
+- `tests/sw36/fixtures/sw36_midday_freshness_fixtures.json` — new synthetic offline fixtures anchored to `2026-12-27T12:00:00Z` covering `null`, missing/blank/whitespace/null time, missing positive evidence, `fetched_at`/`cached_at`-only, unknown source, `delayed` bool/string flags, holiday/weekend last close (`24 Dec 16:00 UTC`), `market_open: false`, `market_status: 'holiday'`, 15m01s / 15m00s boundaries, `+3m` / `+5m01s` skew, old stale, fresh live, and dual-order `MSFT` payloads. Kept `tests/sw36/fixtures/sw63_stock_freshness_fixtures.json` intact.
+- `tests/sw36/fixtures/msft_fixtures.json` — added explicit `_meta: { served_from_cache: false, source: 'live' }` on `msft_quote_live` and `aapl_quote_live` to satisfy positive freshness evidence checks.
+- `tests/sw36/test_sw36_refresh_logic.cjs` & `tests/sw36/test_sw36_stock_refresh.py` — anchored deterministic mock clock to `2026-12-24T01:56:00Z` matching `msft_fixtures.json` live timestamp (`2026-12-24T01:55:00Z`) so fixture freshness never rots across calendar days.
+- `tests/sw36/test_sw36_freshness_logic.cjs` — updated obsolete 45h-old-must-be-live and `Market Data` label assertions; added `midday_positive_freshness_evidence_and_fail_closed_classifier` and `midday_dual_order_resolution_and_historical_chart_never_live` tests (`10/10` total).
+- `tests/sw36/test_sw36_freshness_browser.py` — parameterised mock clock helper and added three dual-order midday browser scenarios (`midday_holiday_close_both_orders_1440_390`, `midday_missing_blank_time_and_live_vs_blank_both_orders`, `midday_delayed_both_orders_stale_and_fresh_live`) across `320×700`, `390×844`, and `1440×900` CSS pixels while keeping all 9 SW-63 scenarios (`12/12` total).
+- `tests/sw36/results/verify-browser.json` & `tests/sw36/results/revision-browser.json` — recorded latest verification outputs.
+- `PROGRESS.md` — this Revision 2 handover entry.
+
+### Checks Run & Actual Results
+
+All tests ran offline with local synthetic fixtures and intercepted routes only (zero live requests, zero real accounts, zero secrets):
+
+1. Syntax checks (`node --check sethistock-ui-stability.js`, `node --check sethistock-financial-history.js`, `node` VM parse of both inline `<script>` blocks in `sethistock.html`, `python3 -m py_compile tests/sw36/test_sw36_freshness_browser.py tests/sw36/test_sw36_stock_refresh.py`): **PASS** (exit `0`).
+2. `node tests/sw36/test_sw36_refresh_logic.cjs`: **12/12 PASS, 0 failed** (exit `0`).
+3. `node tests/sw36/test_sw36_freshness_logic.cjs`: **10/10 PASS, 0 failed** (exit `0`).
+4. `node tests/test-sethistock-company-drivers.cjs`: **PASS** (`Phase 3E Company Drivers regression checks passed.`).
+5. `python3 tests/sw36/test_sw36_stock_refresh.py --mode verify --executable-path /usr/bin/google-chrome --json-out tests/sw36/results/verify-browser.json`: **10/10 PASS, 0 failed** (exit `0`). Simulated timings: cold waterfall `first_usable = 515 ms`, `fresh_quote = 522 ms`, `full = 963 ms`, `q_disp = 188 ms`, `chart_calls = 1`, `pillar_calls = 1`, `sec_calls = 1`; warm `first_usable = 242 ms`, `fresh_quote = 290 ms`, `full = 539 ms`; Retry `retry_fresh_quote = 323 ms`, `retry_full = 732 ms`.
+6. `python3 tests/sw36/test_sw36_freshness_browser.py --executable-path /usr/bin/google-chrome --json-out tests/sw36/results/revision-browser.json --screenshots <private-dir>`: **12/12 PASS, 0 failed** (exit `0`, zero `page_errors`), covering all 9 SW-63 scenarios (`2026-12-26T14:00:00Z`) plus 3 midday dual-order suites (`2026-12-27T12:00:00Z`):
+   - `midday_holiday_close_both_orders_1440_390` (`docOverflowPx = 6` at `1440` and `390`)
+   - `midday_missing_blank_time_and_live_vs_blank_both_orders` (`docOverflowPx = 32` at `320`, `6` at `390`/`1440`)
+   - `midday_delayed_both_orders_stale_and_fresh_live` (`docOverflowPx = 6` at `390`/`1440`)
+7. Visually inspected private screenshots saved outside the repository (`midday_holiday_close_fwd_1440.png`, `midday_holiday_close_inv_390.png`, `midday_blank_time_320.png`, `midday_fresh_live_1440.png`): confirmed dated amber `LAST CLOSE · 24 DEC 2026, 16:00 UTC (2D AGO) · ANALYTICS CACHED` with matching warning banner in both orders, `QUOTE TIME UNKNOWN` with no `Live` text at `320 px`, green `LIVE · 27 DEC 2026, 11:59 UTC` for fresh positive evidence with separate `Historical bars · last close 24 Dec 2026` caption.
+
+### Limitations & Untested Behaviour
+
+- **Offline asset substitutes**: `cdn.tailwindcss.com`, `cdn.plot.ly/plotly-2.27.0.min.js`, Google Fonts, `cdn.jsdelivr.net`, Supabase REST, `sethistock-api.onrender.com`, and `sethimacro.onrender.com` were intercepted locally. Real Tailwind CSS layout, webfonts, native Plotly `2.27.0`, and live backend payloads remain **unverified** (`SW-06`/`SW-14`).
+- **Stub-CSS overflow & pre-existing observations**: `docOverflowPx` under Tailwind stub CSS remained `6 px` at `390`/`1440 px` and `29 px`–`32 px` at `320 px` (`AZN.L`, `GOOG`, blank-time `MSFT`), outside SW-36 scope (`SW-22`/`SW-45`). The `#loading-bubble` element still waits for its existing `500 ms` dismissal timer after analysis settles (visible in screenshots taken `+350 ms` post-settle). In the forward `MSFT` order (`live_quote` before `cached_analysis`), `Market cap` stayed at cached `$3.04T` while `Forward P/E` used `$432.10` (`30.01`).
+- **Integration with `main`**: This isolated revision stays on `gemini/sw-36-stock-refresh` from `faa8ee159b604cab5ef8e5815723b79a4b8a031b` (origin base `a3079e0`). Current `main` (`a4c0721830bb68387bad06f1fff9ad9aa0cc0df6`) includes `SW-42`/`SW-43`/`SW-46–48`/`SW-57`/`SW-62`/`SW-68` (`appearance.*`, `home-nav.*`, `footer-year.js` UK automatic year). Reconcile `sethistock.html` cleanly on integration without replacing `main` navigation, themes, or automatic footer year.
+- **Live provider contract dependency**: Real `sethistock-api.onrender.com` must supply `quote_updated_at` and positive freshness metadata (`_meta.source: 'live'` or `_meta.served_from_cache: false`) for genuinely live quotes; otherwise this fail-closed client intentionally shows `Quote time unknown` or dated `Last close` rather than risking a false `Live` badge.
+- **Untested**: Real Safari/iOS, Firefox, authenticated member sessions, blocked `localStorage` (`SW-18`), real Render cold starts, and live `GBp`/`GBP` production responses.
+- **Preview only**: No merge to `main`, no deployment, no paid spend.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+
+1. Check out `gemini/sw-36-stock-refresh` and inspect `git diff faa8ee159b604cab5ef8e5815723b79a4b8a031b..HEAD --stat`.
+2. Run:
+   - `node --check sethistock-ui-stability.js && node --check sethistock-financial-history.js`
+   - `node tests/sw36/test_sw36_refresh_logic.cjs` (expect `12/12 passed, 0 failed`)
+   - `node tests/sw36/test_sw36_freshness_logic.cjs` (expect `10/10 passed, 0 failed`)
+   - `node tests/test-sethistock-company-drivers.cjs` (expect `Phase 3E Company Drivers regression checks passed.`)
+   - `python3 tests/sw36/test_sw36_stock_refresh.py --mode verify --executable-path /usr/bin/google-chrome` (expect `10/10 passed, 0 failed`)
+   - `python3 tests/sw36/test_sw36_freshness_browser.py --executable-path /usr/bin/google-chrome` (expect `12/12 passed, 0 failed`)

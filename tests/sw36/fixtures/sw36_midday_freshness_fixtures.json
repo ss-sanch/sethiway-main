@@ -1,0 +1,385 @@
+{
+  "meta": {
+    "description": "Synthetic offline fixtures for SW-36 midday release check revision (27 Dec 2026): missing/blank timestamps, positive freshness evidence, holiday/weekend last close, delayed flags, old stale quotes and fresh live quotes.",
+    "synthetic": true,
+    "midday_clock_utc": "2026-12-27T12:00:00Z",
+    "boxing_day_clock_utc": "2026-12-26T14:00:00Z",
+    "holiday_close_timestamp": "2026-12-24T16:00:00Z",
+    "fresh_quote_timestamp": "2026-12-27T11:58:00Z",
+    "fresh_analysis_timestamp": "2026-12-27T11:59:00Z",
+    "live_boundary_timestamp": "2026-12-27T11:45:00Z",
+    "just_past_live_timestamp": "2026-12-27T11:44:59Z",
+    "skew_allowed_timestamp": "2026-12-27T12:03:00Z",
+    "skew_rejected_timestamp": "2026-12-27T12:05:01Z",
+    "stale_timestamp": "2026-12-18T16:30:00Z"
+  },
+  "runtime_status_warm": {
+    "status": "ok",
+    "process_uptime_seconds": 5400
+  },
+  "pillar_rates": {
+    "risk_free_rate": 0.0425,
+    "equity_risk_premium": 0.048,
+    "updated_at": "2026-12-24T17:00:00Z"
+  },
+  "classifier_cases": {
+    "bare_price_only": {
+      "current_price": 100
+    },
+    "blank_time": {
+      "current_price": 100,
+      "quote_updated_at": ""
+    },
+    "whitespace_time": {
+      "current_price": 100,
+      "quote_updated_at": "   "
+    },
+    "null_time": {
+      "current_price": 100,
+      "quote_updated_at": null
+    },
+    "live_claim_missing_time": {
+      "current_price": 100,
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "fresh_time_without_positive_evidence": {
+      "current_price": 100,
+      "quote_updated_at": "2026-12-27T11:58:00Z"
+    },
+    "fresh_time_unknown_source": {
+      "current_price": 100,
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "third_party_unknown"
+      }
+    },
+    "fetched_at_only_live_claim": {
+      "current_price": 100,
+      "fetched_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live"
+      }
+    },
+    "cached_at_only_live_claim": {
+      "current_price": 100,
+      "cached_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live"
+      }
+    },
+    "delayed_bool_overrides_live": {
+      "current_price": 100,
+      "delayed": true,
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "delayed_string_overrides_live": {
+      "current_price": 100,
+      "delayed": "true",
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "holiday_close_flagged_live": {
+      "current_price": 432.1,
+      "quote_updated_at": "2026-12-24T16:00:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "holiday_close_unflagged": {
+      "current_price": 432.1,
+      "quote_updated_at": "2026-12-24T16:00:00Z"
+    },
+    "market_open_false_recent": {
+      "current_price": 432.1,
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false,
+        "market_open": false
+      }
+    },
+    "market_status_holiday_recent": {
+      "current_price": 432.1,
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live",
+        "market_status": "holiday"
+      }
+    },
+    "just_past_live_window": {
+      "current_price": 432.1,
+      "quote_updated_at": "2026-12-27T11:44:59Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "live_boundary_15m": {
+      "current_price": 432.1,
+      "quote_updated_at": "2026-12-27T11:45:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "fresh_live_quote": {
+      "current_price": 435.5,
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "fresh_live_served_not_cached": {
+      "current_price": 435.5,
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "served_from_cache": false
+      }
+    },
+    "fresh_skew_allowed": {
+      "current_price": 435.5,
+      "quote_updated_at": "2026-12-27T12:03:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "stale_8d_old": {
+      "current_price": 401.0,
+      "quote_updated_at": "2026-12-18T16:30:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    }
+  },
+  "msft": {
+    "holiday_close_quote": {
+      "ticker": "MSFT",
+      "current_price": 432.1,
+      "change": 3.4,
+      "pct_change": 0.79,
+      "currency": "USD",
+      "market_cap": "$3.21T",
+      "quote_updated_at": "2026-12-24T16:00:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "missing_time_quote": {
+      "ticker": "MSFT",
+      "current_price": 415.0,
+      "change": 1.0,
+      "pct_change": 0.24,
+      "currency": "USD",
+      "market_cap": "$3.08T",
+      "quote_updated_at": ""
+    },
+    "delayed_fresh_quote": {
+      "ticker": "MSFT",
+      "current_price": 433.25,
+      "change": 4.55,
+      "pct_change": 1.06,
+      "currency": "USD",
+      "market_cap": "$3.22T",
+      "delayed": true,
+      "quote_updated_at": "2026-12-27T11:59:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "fresh_live_quote": {
+      "ticker": "MSFT",
+      "current_price": 435.5,
+      "change": 6.8,
+      "pct_change": 1.59,
+      "currency": "USD",
+      "market_cap": "$3.24T",
+      "quote_updated_at": "2026-12-27T11:58:00Z",
+      "_meta": {
+        "source": "live",
+        "served_from_cache": false
+      }
+    },
+    "cached_analysis_older": {
+      "ticker": "MSFT",
+      "current_price": 408.5,
+      "change": -2.1,
+      "pct_change": -0.51,
+      "currency": "USD",
+      "summary": "Synthetic cached MSFT analysis dated 20 Dec 2026.",
+      "fcf": 71000000000,
+      "shares": 7430000000,
+      "peers": [],
+      "insiders": [],
+      "is_cached": true,
+      "quote_updated_at": "2026-12-20T10:30:00Z",
+      "stats": {
+        "mkt_cap": "$3.04T",
+        "pe": "31.20",
+        "eps": "13.09",
+        "forward_eps": "14.40",
+        "sethi_score": 82
+      },
+      "financials": {
+        "years": ["2024", "2025"],
+        "dates": ["2024-06-30", "2025-06-30"],
+        "revenue": [245122000000, 281724000000],
+        "net": [88136000000, 101832000000],
+        "ebitda": [129000000000, 152000000000],
+        "gross_margin": [69.8, 70.1],
+        "op_margin": [44.6, 45.6],
+        "net_margin": [36.0, 36.1],
+        "fcf": [74071000000, 71000000000],
+        "ocf": [118548000000, 128000000000],
+        "capex": [44477000000, 57000000000],
+        "cash": [75543000000, 80000000000],
+        "debt": [51621000000, 49000000000],
+        "shares": [7431000000, 7430000000]
+      },
+      "_meta": {
+        "served_from_cache": true,
+        "analysis_degraded": false,
+        "source": "cache"
+      }
+    },
+    "blank_time_analysis": {
+      "ticker": "MSFT",
+      "current_price": 408.5,
+      "change": -2.1,
+      "pct_change": -0.51,
+      "currency": "USD",
+      "summary": "Synthetic MSFT analysis with blank quote timestamp.",
+      "fcf": 71000000000,
+      "shares": 7430000000,
+      "peers": [],
+      "insiders": [],
+      "quote_updated_at": "   ",
+      "stats": {
+        "mkt_cap": "$3.04T",
+        "pe": "31.20",
+        "eps": "13.09",
+        "forward_eps": "14.40",
+        "sethi_score": 82
+      },
+      "financials": {
+        "years": ["2024", "2025"],
+        "dates": ["2024-06-30", "2025-06-30"],
+        "revenue": [245122000000, 281724000000],
+        "net": [88136000000, 101832000000],
+        "ebitda": [129000000000, 152000000000],
+        "gross_margin": [69.8, 70.1],
+        "op_margin": [44.6, 45.6],
+        "net_margin": [36.0, 36.1],
+        "fcf": [74071000000, 71000000000],
+        "ocf": [118548000000, 128000000000],
+        "capex": [44477000000, 57000000000],
+        "cash": [75543000000, 80000000000],
+        "debt": [51621000000, 49000000000],
+        "shares": [7431000000, 7430000000]
+      }
+    },
+    "fresh_live_analysis": {
+      "ticker": "MSFT",
+      "current_price": 435.5,
+      "change": 6.8,
+      "pct_change": 1.59,
+      "currency": "USD",
+      "summary": "Synthetic fresh live MSFT analysis (27 Dec 2026).",
+      "fcf": 74000000000,
+      "shares": 7430000000,
+      "peers": [],
+      "insiders": [],
+      "quote_updated_at": "2026-12-27T11:59:00Z",
+      "stats": {
+        "mkt_cap": "$3.24T",
+        "pe": "33.27",
+        "eps": "13.09",
+        "forward_eps": "14.40",
+        "sethi_score": 84
+      },
+      "financials": {
+        "years": ["2024", "2025"],
+        "dates": ["2024-06-30", "2025-06-30"],
+        "revenue": [245122000000, 281724000000],
+        "net": [88136000000, 101832000000],
+        "ebitda": [129000000000, 152000000000],
+        "gross_margin": [69.8, 70.1],
+        "op_margin": [44.6, 45.6],
+        "net_margin": [36.0, 36.1],
+        "fcf": [74071000000, 74000000000],
+        "ocf": [118548000000, 128000000000],
+        "capex": [44477000000, 54000000000],
+        "cash": [75543000000, 80000000000],
+        "debt": [51621000000, 49000000000],
+        "shares": [7431000000, 7430000000]
+      },
+      "_meta": {
+        "served_from_cache": false,
+        "analysis_degraded": false,
+        "source": "live"
+      }
+    },
+    "old_stale_analysis": {
+      "ticker": "MSFT",
+      "current_price": 401.0,
+      "change": -1.5,
+      "pct_change": -0.37,
+      "currency": "USD",
+      "summary": "Synthetic 9-day-old stale MSFT analysis (18 Dec 2026).",
+      "fcf": 71000000000,
+      "shares": 7430000000,
+      "peers": [],
+      "insiders": [],
+      "quote_updated_at": "2026-12-18T16:30:00Z",
+      "stats": {
+        "mkt_cap": "$2.98T",
+        "pe": "30.63",
+        "eps": "13.09",
+        "forward_eps": "14.40",
+        "sethi_score": 80
+      },
+      "financials": {
+        "years": ["2024", "2025"],
+        "dates": ["2024-06-30", "2025-06-30"],
+        "revenue": [245122000000, 281724000000],
+        "net": [88136000000, 101832000000],
+        "ebitda": [129000000000, 152000000000],
+        "gross_margin": [69.8, 70.1],
+        "op_margin": [44.6, 45.6],
+        "net_margin": [36.0, 36.1],
+        "fcf": [74071000000, 71000000000],
+        "ocf": [118548000000, 128000000000],
+        "capex": [44477000000, 57000000000],
+        "cash": [75543000000, 80000000000],
+        "debt": [51621000000, 49000000000],
+        "shares": [7431000000, 7430000000]
+      },
+      "_meta": {
+        "served_from_cache": false,
+        "source": "live"
+      }
+    },
+    "historical_chart": {
+      "dates": ["2025-12-24", "2026-04-24", "2026-08-24", "2026-12-24"],
+      "opens": [381.0, 396.0, 412.0, 428.0],
+      "highs": [385.0, 401.0, 418.0, 431.4],
+      "lows": [379.0, 393.0, 409.0, 426.2],
+      "closes": [382.0, 398.5, 415.0, 430.5]
+    }
+  }
+}

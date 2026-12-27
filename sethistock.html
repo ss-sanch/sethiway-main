@@ -73,7 +73,9 @@
         }
         #market-data-status[data-status-mode^="cached"],
         #market-data-status[data-status-mode="delayed"],
-        #market-data-status[data-status-mode="stale"] {
+        #market-data-status[data-status-mode="stale"],
+        #market-data-status[data-status-mode="last-close"],
+        #market-data-status[data-status-mode="unverified"] {
             border: 1px solid #fde68a;
             background-color: #fffbeb;
             color: #b45309;
@@ -926,10 +928,20 @@
 
         // Allow minor clock drift without presenting implausible future timestamps as current.
         const QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
-        // Covers multi-day holiday weekends while ensuring week-old unflagged quotes never render Live.
-        const QUOTE_MAX_UNFLAGGED_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+        // Quotes older than 15 minutes are dated prior/last-close prices, never Live.
+        const QUOTE_MAX_LIVE_AGE_MS = 15 * 60 * 1000;
+        // Covers multi-day holiday weekends for dated last close before downgrading to stale.
+        const QUOTE_MAX_LAST_CLOSE_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+        const QUOTE_MAX_UNFLAGGED_AGE_MS = QUOTE_MAX_LAST_CLOSE_AGE_MS;
         const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):?(\d{2}))?)?$/i;
-        const NON_LIVE_SOURCE_VALUES = new Set(['cache', 'cached', 'snapshot', 'stale', 'fallback', 'delayed', 'historical', 'offline', 'static']);
+        const LIVE_SOURCE_VALUES = new Set(['live', 'realtime', 'real-time', 'real_time']);
+        const LAST_CLOSE_SOURCE_VALUES = new Set(['close', 'last_close', 'last-close', 'previous_close', 'previous-close', 'eod']);
+        const MARKET_SHUT_STATUS_VALUES = new Set(['closed', 'holiday', 'weekend', 'after_hours', 'after-hours', 'pre_market', 'pre-market', 'market_closed']);
+        const NON_LIVE_SOURCE_VALUES = new Set(['cache', 'cached', 'snapshot', 'stale', 'fallback', 'delayed', 'historical', 'offline', 'static', ...LAST_CLOSE_SOURCE_VALUES]);
+
+        function isTruthyFlag(value) {
+            return value === true || value === 1 || (typeof value === 'string' && value.trim().toLowerCase() === 'true');
+        }
 
         function hasProvidedTimestamp(value) {
             return value !== null && value !== undefined && !(typeof value === 'string' && value.trim() === '');
@@ -947,10 +959,16 @@
             return parsePlausibleQuoteTimestampMs(value, nowMs) !== null;
         }
 
+        function isTimestampOutsideLiveWindow(rawTimestamp, nowMs = Date.now()) {
+            const ts = parsePlausibleQuoteTimestampMs(rawTimestamp, nowMs);
+            if (ts === null) return false;
+            return (nowMs - ts) > QUOTE_MAX_LIVE_AGE_MS;
+        }
+
         function isTimestampStale(rawTimestamp, nowMs = Date.now()) {
             const ts = parsePlausibleQuoteTimestampMs(rawTimestamp, nowMs);
             if (ts === null) return false;
-            return (nowMs - ts) > QUOTE_MAX_UNFLAGGED_AGE_MS;
+            return (nowMs - ts) > QUOTE_MAX_LAST_CLOSE_AGE_MS;
         }
 
         function formatSnapshotAge(rawTimestamp) {
@@ -1242,51 +1260,109 @@
             return [];
         }
 
+        function getLiveQuoteTimestampCandidates(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+            const explicitQuoteCandidates = [
+                p?.quote_updated_at,
+                meta.quote_updated_at,
+                p?.quote_timestamp,
+                meta.quote_timestamp,
+                p?.price_updated_at,
+                meta.price_updated_at,
+                s?.quote_updated_at
+            ];
+            if (explicitQuoteCandidates.some(hasProvidedTimestamp)) {
+                return explicitQuoteCandidates;
+            }
+            const looksLikeSnapshotRow = looksLikeSnapshotRowPayload(p);
+            if (p && !looksLikeSnapshotRow) {
+                const payloadCandidates = [
+                    p.as_of,
+                    meta.as_of,
+                    p.updated_at,
+                    meta.updated_at,
+                    p.timestamp,
+                    meta.timestamp
+                ];
+                if (payloadCandidates.some(hasProvidedTimestamp)) {
+                    return payloadCandidates;
+                }
+            }
+            return [];
+        }
+
         function getPayloadTimestampIssue(payload, nowMs = Date.now()) {
-            const candidates = getPrimaryQuoteTimestampCandidates(payload);
-            if (!candidates.length) return null;
+            const candidates = getLiveQuoteTimestampCandidates(payload);
+            if (!candidates.length) return 'missing_time';
             for (const candidate of candidates) {
                 if (!hasProvidedTimestamp(candidate)) continue;
                 if (!isPlausibleQuoteTimestamp(candidate, nowMs)) return 'invalid_time';
                 if (isTimestampStale(candidate, nowMs)) return 'stale_time';
+                if (isTimestampOutsideLiveWindow(candidate, nowMs)) return 'last_close_time';
                 return null;
             }
-            return null;
+            return 'missing_time';
         }
 
         function getPayloadFreshnessKind(payload, nowMs = Date.now()) {
-            if (!payload || typeof payload !== 'object') return 'live';
+            if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return 'unverified';
             const meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
             const sources = [
                 String(meta.source || '').trim().toLowerCase(),
                 String(payload.source || '').trim().toLowerCase()
             ].filter(Boolean);
+            const marketStatuses = [
+                String(meta.market_status || '').trim().toLowerCase(),
+                String(meta.market_state || '').trim().toLowerCase(),
+                String(payload.market_status || '').trim().toLowerCase(),
+                String(payload.market_state || '').trim().toLowerCase()
+            ].filter(Boolean);
 
-            if (payload.stale || payload.is_stale || meta.stale || meta.is_stale || sources.includes('stale')) {
+            if (isTruthyFlag(payload.stale) || isTruthyFlag(payload.is_stale) || isTruthyFlag(meta.stale) || isTruthyFlag(meta.is_stale) || sources.includes('stale')) {
                 return 'stale';
             }
-            if (payload.is_fallback || meta.is_fallback || payload.fallback === true || meta.fallback === true || sources.includes('fallback')) {
+            if (isTruthyFlag(payload.is_fallback) || isTruthyFlag(meta.is_fallback) || isTruthyFlag(payload.fallback) || isTruthyFlag(meta.fallback) || sources.includes('fallback')) {
                 return 'fallback';
             }
-            if (payload.delayed || payload.is_delayed || meta.delayed || meta.is_delayed || sources.includes('delayed')) {
+            if (isTruthyFlag(payload.delayed) || isTruthyFlag(payload.is_delayed) || isTruthyFlag(meta.delayed) || isTruthyFlag(meta.is_delayed) || sources.includes('delayed')) {
                 return 'delayed';
             }
             if (
-                payload.cached ||
-                payload.is_cached ||
-                payload.served_from_cache ||
-                payload.client_cache ||
-                meta.served_from_cache ||
-                meta.cached ||
-                meta.is_cached ||
-                meta.client_cache ||
-                sources.some(src => NON_LIVE_SOURCE_VALUES.has(src))
+                isTruthyFlag(payload.cached) ||
+                isTruthyFlag(payload.is_cached) ||
+                isTruthyFlag(payload.served_from_cache) ||
+                isTruthyFlag(payload.client_cache) ||
+                isTruthyFlag(meta.served_from_cache) ||
+                isTruthyFlag(meta.cached) ||
+                isTruthyFlag(meta.is_cached) ||
+                isTruthyFlag(meta.client_cache) ||
+                sources.some(src => ['cache', 'cached', 'snapshot', 'historical', 'offline', 'static'].includes(src))
             ) {
                 return 'cached';
             }
+            if (hasProvidedTimestamp(payload.cached_at) || hasProvidedTimestamp(meta.cached_at)) return 'cached';
+            const marketShut = (
+                payload.market_open === false ||
+                payload.is_market_open === false ||
+                meta.market_open === false ||
+                meta.is_market_open === false ||
+                marketStatuses.some(st => MARKET_SHUT_STATUS_VALUES.has(st)) ||
+                sources.some(src => LAST_CLOSE_SOURCE_VALUES.has(src))
+            );
             const tsIssue = getPayloadTimestampIssue(payload, nowMs);
-            if (tsIssue === 'invalid_time') return 'unverified';
             if (tsIssue === 'stale_time') return 'stale';
+            if (tsIssue === 'last_close_time') return 'last_close';
+            if (tsIssue === 'invalid_time' || tsIssue === 'missing_time') return 'unverified';
+            if (marketShut) return 'last_close';
+
+            const hasExplicitLiveSource = sources.some(src => LIVE_SOURCE_VALUES.has(src));
+            const hasUnknownSource = sources.some(src => !LIVE_SOURCE_VALUES.has(src) && !NON_LIVE_SOURCE_VALUES.has(src));
+            const explicitNotCached = payload.served_from_cache === false || meta.served_from_cache === false;
+            if (hasUnknownSource || (!hasExplicitLiveSource && !explicitNotCached)) {
+                return 'unverified';
+            }
             return 'live';
         }
 
@@ -1321,18 +1397,26 @@
         function resolveFreshnessStatusMode(freshnessKind, isDegraded = false) {
             if (freshnessKind === 'delayed') return 'delayed';
             if (freshnessKind === 'stale') return 'stale';
+            if (freshnessKind === 'last_close') return 'last-close';
+            if (freshnessKind === 'unverified') return 'unverified';
             if (freshnessKind !== 'live') return isDegraded ? 'cached-fallback' : 'cached-complete';
             return isDegraded ? 'price-live-partial' : 'live';
         }
 
-        function resolveAnalysisMarketState({ analysisPayload, priorQuoteState = null } = {}) {
-            const analysis = analysisPayload && typeof analysisPayload === 'object' ? analysisPayload : {};
+        function analyticsNoteForFreshnessKind(kind) {
+            if (kind === 'unverified') return 'analytics time unknown';
+            if (kind === 'live') return '';
+            return 'analytics cached';
+        }
+
+        function resolveAnalysisMarketState({ analysisPayload, priorQuoteState = null, nowMs = Date.now() } = {}) {
+            const analysis = analysisPayload && typeof analysisPayload === 'object' && !Array.isArray(analysisPayload) ? analysisPayload : {};
             const meta = analysis._meta && typeof analysis._meta === 'object' ? analysis._meta : {};
             const isDegraded = Boolean(meta.analysis_degraded);
             const analysisPrice = parsePositivePrice(analysis.current_price);
-            const analysisFreshnessKind = getPayloadFreshnessKind(analysis);
+            const analysisFreshnessKind = getPayloadFreshnessKind(analysis, nowMs);
             const analysisIsCached = analysisFreshnessKind !== 'live';
-            const analysisTimestamp = extractPayloadTimestamp(analysis);
+            const analysisTimestamp = extractPayloadTimestamp(analysis, null, nowMs);
             const unknownQuoteTime = !analysisTimestamp && (
                 analysisIsCached ||
                 hasNonQuoteTimestamp(analysis) ||
@@ -1347,16 +1431,18 @@
             if (analysisPrice !== null) {
                 const priorPrice = parsePositivePrice(priorQuoteState?.price);
                 const priorRawTsProvided = hasProvidedTimestamp(priorQuoteState?.timestamp);
-                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp)
+                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp, nowMs)
                     ? priorQuoteState.timestamp.trim()
                     : null;
                 const priorTsInvalid = priorRawTsProvided && !priorTimestamp;
-                const priorTsStale = priorTimestamp ? isTimestampStale(priorTimestamp) : false;
-                const priorIsCached = Boolean(priorQuoteState?.isCached) || priorTsInvalid || priorTsStale;
+                const priorTsStale = priorTimestamp ? isTimestampStale(priorTimestamp, nowMs) : false;
+                const priorTsOutsideLive = priorTimestamp ? isTimestampOutsideLiveWindow(priorTimestamp, nowMs) : false;
+                const priorExplicitNonLive = Boolean(priorQuoteState?.freshnessKind && priorQuoteState.freshnessKind !== 'live');
+                const priorIsCached = Boolean(priorQuoteState?.isCached) || priorExplicitNonLive || priorTsInvalid || priorTsStale || !priorTimestamp || priorTsOutsideLive;
                 const priorFreshnessKind = priorQuoteState?.freshnessKind || (
                     priorQuoteState?.isCached
                         ? 'cached'
-                        : (priorTsInvalid ? 'unverified' : (priorTsStale ? 'stale' : 'live'))
+                        : ((priorTsInvalid || !priorTimestamp) ? 'unverified' : (priorTsStale ? 'stale' : (priorTsOutsideLive ? 'last_close' : 'live')))
                 );
                 if (analysisIsCached && priorPrice !== null && !priorIsCached) {
                     return {
@@ -1368,6 +1454,8 @@
                         pctChange: parseFiniteNumberOrNull(priorQuoteState?.pctChange),
                         isCached: false,
                         freshnessKind: 'live',
+                        analysisFreshnessKind,
+                        analyticsNote: analyticsNoteForFreshnessKind(analysisFreshnessKind),
                         timestamp: priorTimestamp,
                         unknownQuoteTime: !priorTimestamp && Boolean(priorQuoteState?.unknownQuoteTime),
                         mode: 'price-live-partial',
@@ -1376,18 +1464,21 @@
                     };
                 }
                 if (analysisIsCached && priorPrice !== null && priorIsCached) {
-                    const priorMs = parsePlausibleQuoteTimestampMs(priorTimestamp);
-                    const analysisMs = parsePlausibleQuoteTimestampMs(analysisTimestamp);
+                    const priorMs = parsePlausibleQuoteTimestampMs(priorTimestamp, nowMs);
+                    const analysisMs = parsePlausibleQuoteTimestampMs(analysisTimestamp, nowMs);
                     if (priorMs !== null && (analysisMs === null || analysisMs < priorMs)) {
                         return {
                             ok: true,
                             usedFallbackPrice: true,
                             keptNewerCachedQuote: true,
+                            usedCachedAnalysisWithNewerQuote: true,
                             price: priorPrice,
                             change: parseFiniteNumberOrNull(priorQuoteState?.change),
                             pctChange: parseFiniteNumberOrNull(priorQuoteState?.pctChange),
                             isCached: true,
                             freshnessKind: priorFreshnessKind,
+                            analysisFreshnessKind,
+                            analyticsNote: analyticsNoteForFreshnessKind(analysisFreshnessKind),
                             timestamp: priorTimestamp,
                             unknownQuoteTime: !priorTimestamp,
                             mode: resolveFreshnessStatusMode(priorFreshnessKind, true),
@@ -1405,6 +1496,8 @@
                     pctChange: parseFiniteNumberOrNull(analysis.pct_change),
                     isCached: analysisIsCached,
                     freshnessKind: analysisFreshnessKind,
+                    analysisFreshnessKind,
+                    analyticsNote: '',
                     timestamp: analysisTimestamp,
                     unknownQuoteTime,
                     mode,
@@ -1416,19 +1509,21 @@
             const priorPrice = parsePositivePrice(priorQuoteState?.price);
             if (priorPrice !== null) {
                 const priorRawTsProvided = hasProvidedTimestamp(priorQuoteState?.timestamp);
-                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp)
+                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp, nowMs)
                     ? priorQuoteState.timestamp.trim()
                     : null;
                 const priorTsInvalid = priorRawTsProvided && !priorTimestamp;
-                const priorTsStale = priorTimestamp ? isTimestampStale(priorTimestamp) : false;
-                const priorIsCached = Boolean(priorQuoteState?.isCached) || priorTsInvalid || priorTsStale;
+                const priorTsStale = priorTimestamp ? isTimestampStale(priorTimestamp, nowMs) : false;
+                const priorTsOutsideLive = priorTimestamp ? isTimestampOutsideLiveWindow(priorTimestamp, nowMs) : false;
+                const priorExplicitNonLive = Boolean(priorQuoteState?.freshnessKind && priorQuoteState.freshnessKind !== 'live');
+                const priorIsCached = Boolean(priorQuoteState?.isCached) || priorExplicitNonLive || priorTsInvalid || priorTsStale || !priorTimestamp || priorTsOutsideLive;
                 const priorFreshnessKind = priorQuoteState?.freshnessKind || (
                     priorQuoteState?.isCached
                         ? 'cached'
-                        : (priorTsInvalid ? 'unverified' : (priorTsStale ? 'stale' : 'live'))
+                        : ((priorTsInvalid || !priorTimestamp) ? 'unverified' : (priorTsStale ? 'stale' : (priorTsOutsideLive ? 'last_close' : 'live')))
                 );
                 const mode = priorIsCached
-                    ? (priorFreshnessKind === 'delayed' ? 'delayed' : (priorFreshnessKind === 'stale' ? 'stale' : 'cached-fallback'))
+                    ? resolveFreshnessStatusMode(priorFreshnessKind, true)
                     : (isDegraded ? 'price-live-partial' : 'live');
                 return {
                     ok: true,
@@ -1438,6 +1533,8 @@
                     pctChange: parseFiniteNumberOrNull(priorQuoteState?.pctChange),
                     isCached: priorIsCached,
                     freshnessKind: priorFreshnessKind,
+                    analysisFreshnessKind,
+                    analyticsNote: isDegraded ? 'analytics unavailable' : '',
                     timestamp: priorTimestamp,
                     unknownQuoteTime: !priorTimestamp && (
                         priorIsCached ||
@@ -1458,6 +1555,8 @@
                 pctChange: null,
                 isCached: false,
                 freshnessKind: 'unavailable',
+                analysisFreshnessKind,
+                analyticsNote: '',
                 timestamp: null,
                 unknownQuoteTime: true,
                 mode: 'unavailable',
@@ -1481,20 +1580,27 @@
                 'bg-blue-50', 'text-blue-700', 'border-blue-200'
             );
 
+            const nowMs = Number.isFinite(options?.nowMs) ? options.nowMs : Date.now();
             const rawTsProvided = hasProvidedTimestamp(timestamp);
-            const validTs = isPlausibleQuoteTimestamp(timestamp) ? timestamp.trim() : null;
-            const tsIsStale = validTs ? isTimestampStale(validTs) : false;
+            const validTs = isPlausibleQuoteTimestamp(timestamp, nowMs) ? timestamp.trim() : null;
+            const tsIsStale = validTs ? isTimestampStale(validTs, nowMs) : false;
+            const tsOutsideLive = validTs ? isTimestampOutsideLiveWindow(validTs, nowMs) : false;
             const formatted = formatMarketTimestamp(validTs);
             const age = formatSnapshotAge(validTs);
             const stampText = formatted ? `${formatted}${age ? ` (${age})` : ''}` : age;
-            const unknownQuoteTime = Boolean(options?.unknownQuoteTime) || (rawTsProvided && !validTs);
+            const unknownQuoteTime = Boolean(options?.unknownQuoteTime) || !validTs;
+            const extraAnalyticsNote = String(options?.analyticsNote || (options?.cachedAnalysis ? 'analytics cached' : (options?.analyticsUnavailable ? 'analytics unavailable' : ''))).trim();
+            const extraSuffix = extraAnalyticsNote ? ` · ${extraAnalyticsNote}` : '';
+            const updatingSuffix = options?.analyticsUpdating ? ' · analytics updating' : '';
 
             let effectiveMode = mode;
-            if ((effectiveMode === 'live' || effectiveMode === 'price-live' || effectiveMode === 'price-live-partial')) {
-                if (rawTsProvided && !validTs) {
-                    effectiveMode = effectiveMode === 'live' ? 'cached-complete' : 'cached-fallback';
+            if (effectiveMode === 'live' || effectiveMode === 'price-live' || effectiveMode === 'price-live-partial') {
+                if (!validTs || !formatted || options?.unknownQuoteTime) {
+                    effectiveMode = 'unverified';
                 } else if (tsIsStale) {
                     effectiveMode = 'stale';
+                } else if (tsOutsideLive) {
+                    effectiveMode = 'last-close';
                 }
             }
 
@@ -1512,30 +1618,40 @@
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (effectiveMode === 'delayed') {
                 label.textContent = 'Delayed Market Data';
-                chip.textContent = stampText ? `Delayed · ${stampText}` : 'Delayed · quote time unknown';
+                const base = stampText ? `Delayed · ${stampText}` : 'Delayed · quote time unknown';
+                chip.textContent = `${base}${extraSuffix}${updatingSuffix}`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (effectiveMode === 'stale') {
                 label.textContent = 'Stale Market Data';
-                chip.textContent = stampText ? `Stale · ${stampText}` : 'Stale · quote time unknown';
+                const base = stampText ? `Stale · ${stampText}` : 'Stale · quote time unknown';
+                chip.textContent = `${base}${extraSuffix}${updatingSuffix}`;
+                chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+            } else if (effectiveMode === 'last-close') {
+                label.textContent = 'Last Close';
+                const base = stampText ? `Last close · ${stampText}` : 'Last close · quote time unknown';
+                chip.textContent = `${base}${extraSuffix}${updatingSuffix}`;
+                chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+            } else if (effectiveMode === 'unverified') {
+                label.textContent = 'Unverified Data';
+                const base = (!unknownQuoteTime && stampText) ? `Time unverified · ${stampText}` : 'Quote time unknown';
+                chip.textContent = `${base}${extraSuffix}${updatingSuffix}`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (effectiveMode === 'cached-fallback' || effectiveMode === 'cached-complete') {
-                chip.textContent = stampText ? `Cached · ${stampText}` : 'Cached · quote time unknown';
+                const base = stampText ? `Cached · ${stampText}` : 'Cached · quote time unknown';
+                chip.textContent = `${base}${extraSuffix}`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (effectiveMode === 'price-live') {
                 label.textContent = 'Live Market Data';
-                const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
-                chip.innerHTML = `${spinner}<span>Live price${tsPart} · analytics updating</span>`;
+                chip.innerHTML = `${spinner}<span>Live price · ${formatted} · analytics updating</span>`;
                 chip.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
             } else if (effectiveMode === 'price-live-partial') {
                 label.textContent = 'Live Market Data';
-                const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
-                const analyticsNote = options?.cachedAnalysis ? 'analytics cached' : 'analytics unavailable';
-                chip.textContent = `Live price${tsPart} · ${analyticsNote}`;
+                const analyticsNote = extraAnalyticsNote || 'analytics unavailable';
+                chip.textContent = `Live price · ${formatted} · ${analyticsNote}`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
             } else if (effectiveMode === 'live') {
                 label.textContent = 'Live Market Data';
-                const liveText = formatted ? `Live · ${formatted}` : (unknownQuoteTime ? 'Live · quote time unknown' : 'Live');
-                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>${liveText}</span>`;
+                chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Live · ${formatted}</span>`;
                 chip.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
             } else {
                 chip.innerHTML = '';
@@ -1990,7 +2106,7 @@
                             source: 'snapshot',
                             currencyInfo: snapshotCurrencyInfo
                         };
-                        if (!chartMemoryCache.get(chartKey)?.isLive) {
+                        if (!chartMemoryCache.get(chartKey)?.isFreshResponse) {
                             rememberChart(chartKey, cachedChart, chartMeta);
                         }
                         if (state.period === '1y' && state.interval === '1d') {
@@ -2006,6 +2122,7 @@
                         const chartKey = `${ticker}|1y|1d`;
                         const previewMeta = {
                             isLive: false,
+                            isFreshResponse: false,
                             isCached: true,
                             isHistorical: true,
                             lastBarDate: preview.dates[preview.dates.length - 1] || null,
@@ -2013,7 +2130,7 @@
                             source: 'preview',
                             currencyInfo: snapshotCurrencyInfo
                         };
-                        if (!chartMemoryCache.get(chartKey)?.isLive) {
+                        if (!chartMemoryCache.get(chartKey)?.isFreshResponse) {
                             rememberChart(chartKey, preview, previewMeta);
                         }
                         state.chartData = preview;
@@ -2229,16 +2346,17 @@
         }
 
         function rememberChart(key, data, meta = {}) {
-            const isLive = meta.isLive !== false && !meta.isCached;
+            const isFreshResponse = meta.isFreshResponse !== false && meta.isLive !== false && !meta.isCached;
             chartMemoryCache.delete(key);
             chartMemoryCache.set(key, {
                 data,
                 savedAt: Date.now(),
-                isLive,
-                isCached: Boolean(meta.isCached ?? !isLive),
+                isLive: false,
+                isFreshResponse,
+                isCached: Boolean(meta.isCached ?? !isFreshResponse),
                 lastBarDate: meta.lastBarDate || data?.dates?.[data.dates.length - 1] || null,
                 asOf: meta.asOf || null,
-                source: meta.source || (isLive ? 'historical' : 'cache'),
+                source: meta.source || (isFreshResponse ? 'historical' : 'cache'),
                 currencyInfo: meta.currencyInfo || null,
                 hasExplicitCurrency: Boolean(meta.hasExplicitCurrency)
             });
@@ -2550,8 +2668,10 @@
             let progress = 0;
             let fullAnalysisReady = false;
             let fullAnalysisIsCached = false;
+            let fullAnalysisFreshnessKind = 'cached';
             let fullAnalysisData = null;
             let liveQuoteUpgradedCachedAnalysis = false;
+            let lateQuoteUpgradedCachedAnalysis = false;
             let quoteHydrated = false;
             let quoteIsCached = false;
             let quoteTimestamp = null;
@@ -2618,15 +2738,34 @@
                 } else if (hasCachedFallback) {
                     dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
                     dash.classList.add('opacity-100');
-                    setMarketDataStatus('cached-fallback', displayedQuote.timestamp, {
-                        unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime)
+                    const fallbackKind = displayedQuote?.freshnessKind || 'cached';
+                    const fallbackMode = resolveFreshnessStatusMode(fallbackKind, true);
+                    setMarketDataStatus(fallbackMode, displayedQuote.timestamp, {
+                        unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime),
+                        analyticsUnavailable: true
                     });
                     const timedOut = err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'SERVER_WAKE_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT';
+                    const fallbackTitle = fallbackKind === 'last_close'
+                        ? `Showing last close for ${requestedTicker}`
+                        : (fallbackKind === 'delayed'
+                            ? `Showing delayed data for ${requestedTicker}`
+                            : (fallbackKind === 'stale'
+                                ? `Showing stale data for ${requestedTicker}`
+                                : (fallbackKind === 'unverified'
+                                    ? `Showing unverified quote for ${requestedTicker}`
+                                    : `Showing cached data for ${requestedTicker}`)));
+                    const fallbackMessage = fallbackKind === 'last_close'
+                        ? (timedOut
+                            ? `Detailed analytics timed out for ${requestedTicker}. Displayed price is the dated last close; retry to refresh analytics.`
+                            : `Detailed analytics are unavailable for ${requestedTicker}. Displayed price is the dated last close; retry to refresh analytics.`)
+                        : (fallbackKind === 'unverified'
+                            ? `Quote timestamp for ${requestedTicker} could not be verified and detailed analytics are unavailable. Retry to check for updates.`
+                            : (timedOut
+                                ? `Live market data timed out for ${requestedTicker}. Displayed figures are cached; retry to check for live updates.`
+                                : `Live market data is unavailable for ${requestedTicker}. Displayed figures are cached; retry to check for live updates.`));
                     showRecoveryBanner({
-                        title: `Showing cached data for ${requestedTicker}`,
-                        message: timedOut
-                            ? `Live market data timed out for ${requestedTicker}. Displayed figures are cached; retry to check for live updates.`
-                            : `Live market data is unavailable for ${requestedTicker}. Displayed figures are cached; retry to check for live updates.`,
+                        title: fallbackTitle,
+                        message: fallbackMessage,
                         tone: 'warning',
                         retryTicker: requestedTicker
                     });
@@ -2786,17 +2925,18 @@
                             if (liveQuoteUpgradedCachedAnalysis && incomingIsCached) return;
                             if (incomingIsCached) {
                                 const currentMs = parsePlausibleQuoteTimestampMs(displayedQuote?.timestamp);
-                                if (currentMs !== null && (incomingMs === null || incomingMs <= currentMs)) {
+                                if (incomingMs === null || (currentMs !== null && incomingMs <= currentMs)) {
                                     return;
                                 }
                             }
-                            // Inverse race: cached /api/stock arrived before a fresh live /api/quote.
+                            // Inverse race: cached /api/stock arrived before a fresh live or newer dated /api/quote.
                             state.ticker = String(quoteData.ticker || state.ticker || requestedTicker).toUpperCase();
                             state.price = qPrice;
                             state.currencyInfo = quoteCurrencyInfo;
                             quoteIsCached = incomingIsCached;
                             quoteTimestamp = incomingTimestamp;
-                            liveQuoteUpgradedCachedAnalysis = !incomingIsCached;
+                            if (!incomingIsCached) liveQuoteUpgradedCachedAnalysis = true;
+                            lateQuoteUpgradedCachedAnalysis = true;
                             displayedQuote = {
                                 price: qPrice,
                                 change: quoteChange,
@@ -2837,25 +2977,57 @@
                                 calculateDCF();
                             }
                             quoteHydrated = true;
+                            const lateAnalyticsNote = analyticsNoteForFreshnessKind(fullAnalysisFreshnessKind);
                             if (!incomingIsCached) {
                                 window.__sethiStockLastServerReadyAt = Date.now();
                                 setMarketDataStatus('price-live-partial', incomingTimestamp, {
                                     unknownQuoteTime: incomingUnknownTime,
-                                    cachedAnalysis: true
+                                    cachedAnalysis: true,
+                                    analyticsNote: lateAnalyticsNote || 'analytics cached'
                                 });
                                 showRecoveryBanner({
                                     title: `Partial data loaded for ${state.ticker}`,
-                                    message: `Live price loaded for ${state.ticker}; detailed analytics are cached. Retry to check for updated analytics.`,
+                                    message: fullAnalysisFreshnessKind === 'unverified'
+                                        ? `Live price loaded for ${state.ticker}; detailed analytics timestamp could not be verified. Retry to check for updated analytics.`
+                                        : `Live price loaded for ${state.ticker}; detailed analytics are cached. Retry to check for updated analytics.`,
                                     tone: 'warning',
                                     retryTicker: state.ticker
                                 });
                                 window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
-                                    detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_analysis' }
+                                    detail: { ticker: state.ticker, sequence: analysisSequence, reason: fullAnalysisFreshnessKind === 'unverified' ? 'unverified_analysis' : 'cached_analysis' }
                                 }));
                             } else {
                                 setMarketDataStatus(resolveFreshnessStatusMode(incomingFreshnessKind, false), incomingTimestamp, {
-                                    unknownQuoteTime: incomingUnknownTime
+                                    unknownQuoteTime: incomingUnknownTime,
+                                    cachedAnalysis: fullAnalysisFreshnessKind !== 'live' && fullAnalysisFreshnessKind !== 'unverified',
+                                    analyticsNote: lateAnalyticsNote
                                 });
+                                const bannerTitle = incomingFreshnessKind === 'last_close'
+                                    ? `Showing last close for ${state.ticker}`
+                                    : (incomingFreshnessKind === 'delayed'
+                                        ? `Showing delayed data for ${state.ticker}`
+                                        : (incomingFreshnessKind === 'stale'
+                                            ? `Showing stale data for ${state.ticker}`
+                                            : `Showing newer cached snapshot for ${state.ticker}`));
+                                const analyticsDetail = fullAnalysisFreshnessKind === 'unverified'
+                                    ? 'detailed analytics timestamp could not be verified'
+                                    : 'detailed analytics are cached';
+                                const bannerMessage = incomingFreshnessKind === 'last_close'
+                                    ? `Latest quote is a dated last close for ${state.ticker}; ${analyticsDetail}. Retry to check for updates.`
+                                    : (incomingFreshnessKind === 'delayed'
+                                        ? `Displayed quote for ${state.ticker} is delayed; ${analyticsDetail}. Retry to check for updated market data.`
+                                        : (incomingFreshnessKind === 'stale'
+                                            ? `Displayed quote for ${state.ticker} is stale; ${analyticsDetail}. Retry to check for updated market data.`
+                                            : `Live market data was unavailable for ${state.ticker}. Kept the newer cached quote rather than overwriting it with an older response; retry to check for live updates.`));
+                                showRecoveryBanner({
+                                    title: bannerTitle,
+                                    message: bannerMessage,
+                                    tone: 'warning',
+                                    retryTicker: state.ticker
+                                });
+                                window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                                    detail: { ticker: state.ticker, sequence: analysisSequence, reason: incomingFreshnessKind === 'last_close' ? 'last_close_with_cached_analysis' : 'kept_newer_cached_snapshot' }
+                                }));
                             }
                             if (quoteLoadMs === null) quoteLoadMs = Math.round(performance.now() - loadStartedAt);
                             updateWatchlistBtn();
@@ -2908,15 +3080,32 @@
 
                         progress = Math.max(progress, 35);
                         if (progBar) progBar.style.width = `${progress}%`;
-                        if (loadingBubbleText && !snapshotHydrated) loadingBubbleText.innerText = quoteIsCached
-                            ? 'Cached price loaded — checking live analytics...'
-                            : 'Price loaded — building detailed analytics...';
+                        if (loadingBubbleText && !snapshotHydrated) {
+                            loadingBubbleText.innerText = !quoteIsCached
+                                ? 'Price loaded — building detailed analytics...'
+                                : (incomingFreshnessKind === 'last_close'
+                                    ? 'Last close loaded — checking analytics...'
+                                    : (incomingFreshnessKind === 'delayed'
+                                        ? 'Delayed price loaded — checking analytics...'
+                                        : (incomingFreshnessKind === 'stale'
+                                            ? 'Stale price loaded — checking analytics...'
+                                            : (incomingFreshnessKind === 'unverified'
+                                                ? 'Price loaded (quote time unknown) — checking analytics...'
+                                                : 'Cached price loaded — checking live analytics...'))));
+                        }
                         quoteHydrated = true;
                         const earlyStatusMode = quoteIsCached
-                            ? (incomingFreshnessKind === 'delayed' ? 'delayed' : (incomingFreshnessKind === 'stale' ? 'stale' : 'cached'))
+                            ? (incomingFreshnessKind === 'delayed'
+                                ? 'delayed'
+                                : (incomingFreshnessKind === 'stale'
+                                    ? 'stale'
+                                    : (incomingFreshnessKind === 'last_close'
+                                        ? 'last-close'
+                                        : (incomingFreshnessKind === 'unverified' ? 'unverified' : 'cached'))))
                             : 'price-live';
                         setMarketDataStatus(earlyStatusMode, quoteTimestamp, {
-                            unknownQuoteTime: incomingUnknownTime
+                            unknownQuoteTime: incomingUnknownTime,
+                            analyticsUpdating: quoteIsCached && incomingFreshnessKind !== 'cached'
                         });
                         if (!quoteIsCached) window.__sethiStockLastServerReadyAt = Date.now();
                         if (quoteLoadMs === null) quoteLoadMs = Math.round(performance.now() - loadStartedAt);
@@ -2926,9 +3115,13 @@
                         btn.innerHTML = 'Loading details…';
                         const summary = _originalGetElementById.call(document, 'company-summary');
                         if (summary && (!summary.textContent || summary.textContent === 'Loading profile...')) {
-                            summary.textContent = quoteIsCached
-                                ? 'Cached market price loaded. Detailed financial analytics are still building…'
-                                : 'Live market data loaded. Detailed financial analytics are still building…';
+                            summary.textContent = !quoteIsCached
+                                ? 'Live market data loaded. Detailed financial analytics are still building…'
+                                : (incomingFreshnessKind === 'last_close'
+                                    ? 'Dated last close loaded. Detailed financial analytics are still building…'
+                                    : (incomingFreshnessKind === 'unverified'
+                                        ? 'Market price loaded (quote time unknown). Detailed financial analytics are still building…'
+                                        : 'Cached market price loaded. Detailed financial analytics are still building…'));
                         }
                         updateWatchlistBtn();
                         window.dispatchEvent(new CustomEvent('sethistock:quote-ready', {
@@ -2959,6 +3152,7 @@
                 data.current_price = resolvedMarketState.price;
                 fullAnalysisReady = true;
                 fullAnalysisIsCached = resolvedMarketState.isCached;
+                fullAnalysisFreshnessKind = resolvedMarketState.analysisFreshnessKind || resolvedMarketState.freshnessKind || 'cached';
                 fullAnalysisData = data;
                 clearTimeout(hardUiWatchdog);
                 resolvedBackendMeta = data?._meta || null;
@@ -2995,7 +3189,8 @@
 
                 setMarketDataStatus(resolvedMarketState.mode, resolvedMarketState.timestamp, {
                     unknownQuoteTime: resolvedMarketState.unknownQuoteTime,
-                    cachedAnalysis: Boolean(resolvedMarketState.usedCachedAnalysisWithLiveQuote)
+                    cachedAnalysis: Boolean(resolvedMarketState.usedCachedAnalysisWithLiveQuote),
+                    analyticsNote: resolvedMarketState.analyticsNote || ''
                 });
 
                 // Smart Search: Update input only if user has not edited it for another ticker
@@ -3161,7 +3356,7 @@
                             source: 'preview',
                             currencyInfo: resolvedCurrencyInfo
                         };
-                        if (!chartMemoryCache.get(previewKey)?.isLive) {
+                        if (!chartMemoryCache.get(previewKey)?.isFreshResponse) {
                             rememberChart(previewKey, preview, previewMeta);
                         }
                         state.chartData = preview;
@@ -3180,7 +3375,7 @@
                     loadInsiders(data.insiders);
                     dash.classList.add('opacity-100');
 
-                    if (liveQuoteUpgradedCachedAnalysis) {
+                    if (liveQuoteUpgradedCachedAnalysis || lateQuoteUpgradedCachedAnalysis) {
                         return;
                     }
                     if (resolvedBackendMeta?.analysis_degraded) {
@@ -3195,48 +3390,88 @@
                         }));
                         recordLoadTiming('partial', { error_code: 'UPSTREAM_SOURCE_TIMEOUT' });
                     } else if (resolvedMarketState.usedCachedAnalysisWithLiveQuote) {
+                        const analysisIsUnverified = resolvedMarketState.analysisFreshnessKind === 'unverified';
                         showRecoveryBanner({
                             title: `Partial data loaded for ${state.ticker}`,
-                            message: `Live price loaded for ${state.ticker}; detailed analytics are cached. Retry to check for updated analytics.`,
+                            message: analysisIsUnverified
+                                ? `Live price loaded for ${state.ticker}; detailed analytics timestamp could not be verified. Retry to check for updated analytics.`
+                                : `Live price loaded for ${state.ticker}; detailed analytics are cached. Retry to check for updated analytics.`,
                             tone: 'warning',
                             retryTicker: state.ticker
                         });
                         window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
-                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_analysis' }
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: analysisIsUnverified ? 'unverified_analysis' : 'cached_analysis' }
                         }));
-                        recordLoadTiming('partial', { error_code: 'CACHED_ANALYSIS_FALLBACK' });
+                        recordLoadTiming('partial', { error_code: analysisIsUnverified ? 'UNVERIFIED_ANALYSIS_FALLBACK' : 'CACHED_ANALYSIS_FALLBACK' });
                     } else if (resolvedMarketState.keptNewerCachedQuote) {
+                        const keptKind = resolvedMarketState.freshnessKind;
+                        const analyticsDetail = resolvedMarketState.analysisFreshnessKind === 'unverified'
+                            ? 'detailed analytics timestamp could not be verified'
+                            : 'detailed analytics are cached';
+                        const title = keptKind === 'last_close'
+                            ? `Showing last close for ${state.ticker}`
+                            : (keptKind === 'delayed'
+                                ? `Showing delayed data for ${state.ticker}`
+                                : (keptKind === 'stale'
+                                    ? `Showing stale data for ${state.ticker}`
+                                    : `Showing newer cached snapshot for ${state.ticker}`));
+                        const message = keptKind === 'last_close'
+                            ? `Latest quote is a dated last close for ${state.ticker}; ${analyticsDetail}. Retry to check for updates.`
+                            : (keptKind === 'delayed'
+                                ? `Displayed quote for ${state.ticker} is delayed; ${analyticsDetail}. Retry to check for updated market data.`
+                                : (keptKind === 'stale'
+                                    ? `Displayed quote for ${state.ticker} is stale; ${analyticsDetail}. Retry to check for updated market data.`
+                                    : `Live market data was unavailable for ${state.ticker}. Kept the newer cached quote rather than overwriting it with an older response; retry to check for live updates.`));
                         showRecoveryBanner({
-                            title: `Showing newer cached snapshot for ${state.ticker}`,
-                            message: `Live market data was unavailable for ${state.ticker}. Kept the newer cached quote rather than overwriting it with an older response; retry to check for live updates.`,
+                            title,
+                            message,
                             tone: 'warning',
                             retryTicker: state.ticker
                         });
                         window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
-                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'kept_newer_cached_snapshot' }
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: keptKind === 'last_close' ? 'last_close_with_cached_analysis' : 'kept_newer_cached_snapshot' }
                         }));
-                        recordLoadTiming('partial', { error_code: 'KEPT_NEWER_CACHED_SNAPSHOT' });
+                        recordLoadTiming('partial', { error_code: keptKind === 'last_close' ? 'LAST_CLOSE_NEWER_QUOTE' : 'KEPT_NEWER_CACHED_SNAPSHOT' });
                     } else if (resolvedMarketState.usedFallbackPrice && resolvedMarketState.isCached) {
+                        const fallbackKind = resolvedMarketState.freshnessKind;
+                        const title = fallbackKind === 'last_close'
+                            ? `Showing last close for ${state.ticker}`
+                            : (fallbackKind === 'unverified'
+                                ? `Showing unverified quote for ${state.ticker}`
+                                : `Showing cached price for ${state.ticker}`);
+                        const message = fallbackKind === 'last_close'
+                            ? `Latest quote is a dated last close for ${state.ticker}. Retry to check for updates.`
+                            : (fallbackKind === 'unverified'
+                                ? `Quote timestamp for ${state.ticker} could not be verified. Retry to check for live updates.`
+                                : `Live quote price was unavailable for ${state.ticker}. Displayed price is cached; retry to check for live updates.`);
                         showRecoveryBanner({
-                            title: `Showing cached price for ${state.ticker}`,
-                            message: `Live quote price was unavailable for ${state.ticker}. Displayed price is cached; retry to check for live updates.`,
+                            title,
+                            message,
                             tone: 'warning',
                             retryTicker: state.ticker
                         });
                         window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
-                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_price_fallback' }
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: fallbackKind === 'last_close' ? 'last_close_price_fallback' : 'cached_price_fallback' }
                         }));
-                        recordLoadTiming('partial', { error_code: 'CACHED_PRICE_FALLBACK' });
+                        recordLoadTiming('partial', { error_code: fallbackKind === 'last_close' ? 'LAST_CLOSE_PRICE_FALLBACK' : 'CACHED_PRICE_FALLBACK' });
                     } else if (resolvedMarketState.isCached) {
                         const kind = resolvedMarketState.freshnessKind;
                         const title = kind === 'delayed'
                             ? `Showing delayed data for ${state.ticker}`
-                            : (kind === 'stale' ? `Showing stale data for ${state.ticker}` : `Showing cached data for ${state.ticker}`);
+                            : (kind === 'stale'
+                                ? `Showing stale data for ${state.ticker}`
+                                : (kind === 'last_close'
+                                    ? `Showing last close for ${state.ticker}`
+                                    : (kind === 'unverified'
+                                        ? `Showing unverified data for ${state.ticker}`
+                                        : `Showing cached data for ${state.ticker}`)));
                         const message = kind === 'delayed'
                             ? `Displayed quote for ${state.ticker} is delayed. Retry to check for updated market data.`
-                            : (kind === 'unverified'
-                                ? `Quote timestamp for ${state.ticker} could not be verified. Retry to check for live updates.`
-                                : `Displayed figures for ${state.ticker} are cached or stale. Retry to check for live updates.`);
+                            : (kind === 'last_close'
+                                ? `Market is closed or quote is from an earlier session for ${state.ticker}. Displayed figure is the dated last close; retry to check for updates.`
+                                : (kind === 'unverified'
+                                    ? `Quote timestamp for ${state.ticker} could not be verified. Retry to check for live updates.`
+                                    : `Displayed figures for ${state.ticker} are cached or stale. Retry to check for live updates.`));
                         showRecoveryBanner({
                             title,
                             message,
@@ -3625,17 +3860,17 @@
             if (cached) {
                 state.chartData = cached.data;
                 state.chartMeta = {
-                    isCached: Boolean(cached.isCached ?? !cached.isLive),
+                    isCached: Boolean(cached.isCached ?? !cached.isFreshResponse),
                     isHistorical: true,
                     lastBarDate: cached.lastBarDate || cached.data?.dates?.[cached.data.dates.length - 1] || null,
                     asOf: cached.asOf || null,
-                    source: cached.source || (cached.isLive ? 'historical' : 'cache'),
+                    source: cached.source || (cached.isFreshResponse ? 'historical' : 'cache'),
                     currencyInfo: cached.hasExplicitCurrency ? cached.currencyInfo : (state.currencyInfo || cached.currencyInfo || null),
                     hasExplicitCurrency: Boolean(cached.hasExplicitCurrency)
                 };
                 renderPeriodReturn();
                 drawPriceChart();
-                if (cached.isLive && !cached.isCached && Date.now() - cached.savedAt < CHART_MEMORY_TTL_MS) {
+                if (cached.isFreshResponse && !cached.isCached && Date.now() - cached.savedAt < CHART_MEMORY_TTL_MS) {
                     if (requestId === chartRequestId) chartAbortController = null;
                     upstreamSignal?.removeEventListener?.('abort', relayAbort);
                     options.onLiveChart?.(cached.data);
@@ -3667,7 +3902,14 @@
                 }
 
                 const chartFreshnessKind = getPayloadFreshnessKind(raw);
-                const chartIsCached = chartFreshnessKind !== 'live';
+                const chartTsIssue = getPayloadTimestampIssue(raw);
+                const chartIsCached = (
+                    chartFreshnessKind === 'cached' ||
+                    chartFreshnessKind === 'stale' ||
+                    chartFreshnessKind === 'fallback' ||
+                    chartFreshnessKind === 'delayed' ||
+                    chartTsIssue === 'invalid_time'
+                );
                 const lastBarDate = clean.dates[clean.dates.length - 1] || null;
                 const hasExplicitCurrency = Boolean(raw?.currency || raw?._meta?.currency);
                 const chartCurrencyInfo = resolveCurrencyInfo(
@@ -3678,7 +3920,8 @@
                 const chartSource = String(raw?._meta?.source || raw?.source || (chartIsCached ? 'cache' : 'historical')).trim().toLowerCase();
                 const chartAsOf = extractPayloadTimestamp(raw) || lastBarDate;
                 const metaRecord = {
-                    isLive: !chartIsCached,
+                    isLive: false,
+                    isFreshResponse: !chartIsCached,
                     isCached: chartIsCached,
                     isHistorical: true,
                     lastBarDate,

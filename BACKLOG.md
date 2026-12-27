@@ -17,7 +17,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT | SW-75 approved interactive build completed, awaiting visual review. Scheduled work remains management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
+| ChatGPT | SW-75 research panel declined. Keep off production. Scheduled work remains management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
 | Gemini Chat | 23 Dec quiz validator received | Static review only. See REVIEW.md. Delivery method unverified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. Minor updates and backend fixes follow the coordinator release policy. |
 
@@ -35,7 +35,7 @@ Owner approved SW-71. Released to main d77ab008e08be9e514ea602c14185dac0d971f31.
 
 ### Owner feedback · 27 December
 
-- SW-75 data recovery released at 1c4208e25c953b20fa197594e3bfaa92e5d46230. [SethiStock 3.0](https://sethiway-preview.onrender.com/sethistock.html?ticker=AMZN) awaits visual review. Use chatgpt/sw-75-stock-v3 at 5bd0f111a4a5608a74ba7bb50435981f428d1d57 for the research UI. Keep production separate from review/site-preview. Follow up provider timestamps, stale snapshot writes, UK price and reporting units, ambiguous earnings dates and wider business coverage. Do not present unverified figures as live.
+- SW-75 data recovery released at 1c4208e25c953b20fa197594e3bfaa92e5d46230. 27 December 2026 · SW-75 research panel declined. Do not publish the standalone panel. It duplicates existing SethiStock sections. Preserve the released data fixes and SW-77 owner shortcut. Keep production separate from review/site-preview. Follow up provider timestamps, stale snapshot writes, UK price and reporting units, ambiguous earnings dates and wider business coverage. Do not present unverified figures as live.
 - Minor SW-76. Macro section headings should align vertically with AI summaries. Simplify metric chips, align plot areas across columns and centre charts in light and dark modes. Review SW-32 first.
 - SW-77 resolved. Owner confirmed sign-in. Admin dashboard shortcut in the homepage member menu released at d9dceeae33a3c7b73a51fb74251ddbdd27697926. No credential changes.
 

@@ -20,55 +20,201 @@
     const londonPence = new Set(['AZN.L']);
     const api = 'https://sethistock-api.onrender.com/api/';
     const dayMs = 86400000;
+    const PORTFOLIO_TIMEOUT_MS = 35000;
+    const HOME_CLOSES_TIMEOUT_MS = 25000;
+    const CACHE_TTL_MS = 300000;
+    const STALE_CACHE_TTL_MS = 30000;
+    const FUTURE_SKEW_MS = 5 * 60 * 1000;
     const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
     const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const utcDateTime = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
     const signed = (value, unit) => (value > 0 ? '+' : '') + value.toFixed(1) + unit;
+
+    function parseIsoDay(value) {
+        if (typeof value !== 'string' || value.length < 10) return null;
+        const day = value.slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+        const [year, month, date] = day.split('-').map(Number);
+        const ms = Date.UTC(year, month - 1, date);
+        const check = new Date(ms);
+        return Number.isFinite(ms) && check.toISOString().slice(0, 10) === day ? day : null;
+    }
+
+    function utcToday(nowMs = Date.now()) {
+        return new Date(nowMs).toISOString().slice(0, 10);
+    }
+
+    // Count strictly intervening Mon-Fri days between isoDay and todayIso.
+    // A 2-weekday allowance avoids false stale alerts over Christmas/Boxing Day or Easter.
+    function missedWeekdays(isoDay, todayIso) {
+        const startDay = parseIsoDay(isoDay);
+        const endDay = parseIsoDay(todayIso);
+        if (!startDay || !endDay || startDay >= endDay) return 0;
+        let cursor = Date.parse(startDay + 'T00:00:00Z') + dayMs;
+        const endMs = Date.parse(endDay + 'T00:00:00Z');
+        let count = 0;
+        let steps = 0;
+        while (cursor < endMs && steps < 366) {
+            const dow = new Date(cursor).getUTCDay();
+            if (dow !== 0 && dow !== 6) count++;
+            cursor += dayMs;
+            steps++;
+        }
+        return count;
+    }
+
+    function isStaleDay(isoDay, nowMs = Date.now()) {
+        const parsed = parseIsoDay(isoDay);
+        if (!parsed) return true;
+        const today = utcToday(nowMs);
+        if (parsed > today) return true;
+        const calDays = Math.floor((Date.parse(today + 'T00:00:00Z') - Date.parse(parsed + 'T00:00:00Z')) / dayMs);
+        return missedWeekdays(parsed, today) >= 3 || calDays > 7;
+    }
+
+    function classifySnapshotTimestamp(updatedAt, nowMs = Date.now()) {
+        if (updatedAt === null || updatedAt === undefined || updatedAt === '') {
+            return { state: 'missing', label: 'Snapshot time unknown' };
+        }
+        if (typeof updatedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})/.test(updatedAt.trim())) {
+            return { state: 'invalid', label: 'Snapshot time unavailable' };
+        }
+        const dayPart = parseIsoDay(updatedAt.trim());
+        const ms = Date.parse(updatedAt.trim());
+        if (!dayPart || !Number.isFinite(ms)) {
+            return { state: 'invalid', label: 'Snapshot time unavailable' };
+        }
+        const formatted = utcDateTime.format(new Date(ms)) + ' UTC';
+        if (ms > nowMs + FUTURE_SKEW_MS) {
+            return { state: 'future', label: 'Future timestamp · ' + formatted };
+        }
+        const snapDay = new Date(ms).toISOString().slice(0, 10);
+        if (isStaleDay(snapDay, nowMs)) {
+            return { state: 'stale', label: 'Stale · ' + formatted };
+        }
+        return { state: 'fresh', label: formatted };
+    }
+
+    window.SethiWayDateUtils = { parseIsoDay, utcToday, missedWeekdays, isStaleDay, classifySnapshotTimestamp };
+
     let resizeChart;
     let activeRequest;
     const historyCache = new Map();
+    const inFlightHistory = new Map();
 
     window.SethiWayPreviewQuotes = quotes;
 
-    async function readHistory(ticker, signal) {
+    function getCachedHistory(ticker, today = utcToday(), nowMs = Date.now()) {
         const cached = historyCache.get(ticker);
-        if (cached && Date.now() < cached.expires) return cached.rows;
-        try {
-            const isFounder = ticker === benchmarks.founder.ticker;
-            const path = isFounder ? 'portfolio/fundamental/performance'
-                : 'chart/' + encodeURIComponent(ticker) + '?period=1y&interval=1d';
-            const response = await fetch(api + path, {
-                signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])
-            });
-            if (!response.ok) throw new Error();
-            const data = await response.json();
-            if (isFounder && data.base_currency !== 'GBP') throw new Error();
-            const { dates } = data;
-            const closes = isFounder ? data.portfolio : data.closes;
-            if (!Array.isArray(dates) || !Array.isArray(closes) || dates.length !== closes.length) throw new Error();
-            const today = new Date().toISOString().slice(0, 10);
-            const divisor = londonPence.has(ticker) ? 100 : 1;
-            const byDate = new Map();
-            dates.forEach((date, index) => {
-                const day = typeof date === 'string' ? date.slice(0, 10) : '';
-                const close = closes[index];
-                if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day < today && Number.isFinite(close) && close > 0) {
-                    byDate.set(day, close / divisor);
-                }
-            });
-            const rows = [...byDate].sort(([a], [b]) => a.localeCompare(b));
-            if (rows.length < 2) throw new Error();
-            historyCache.set(ticker, { rows, expires: Date.now() + 300000 });
-            return rows;
-        } catch {
-            return null;
-        }
+        if (!cached) return null;
+        if (cached.today !== today || nowMs < cached.fetchedAt || nowMs >= cached.expires) return null;
+        return cached.rows;
     }
 
-    window.homeCloses = (ticker, signal) =>
-        readHistory(ticker, AbortSignal.any([signal, AbortSignal.timeout(8000)]));
+    function waitForEntry(entry, mapKey, signal, timeoutMs) {
+        if (signal?.aborted) return Promise.resolve(null);
+        return new Promise(resolve => {
+            let settled = false;
+            const finish = value => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                signal?.removeEventListener('abort', onAbort);
+                entry.waiters.delete(waiter);
+                if (entry.waiters.size === 0 && !entry.done) {
+                    entry.controller.abort();
+                    if (inFlightHistory.get(mapKey) === entry) inFlightHistory.delete(mapKey);
+                }
+                resolve(value);
+            };
+            const onAbort = () => finish(null);
+            const timer = setTimeout(() => finish(null), timeoutMs);
+            const waiter = value => finish(value);
+            entry.waiters.add(waiter);
+            signal?.addEventListener('abort', onAbort, { once: true });
+            if (entry.done) finish(entry.result);
+        });
+    }
+
+    function startHistoryFetch(ticker, mapKey, today) {
+        const controller = new AbortController();
+        const entry = { controller, waiters: new Set(), done: false, result: null };
+        inFlightHistory.set(mapKey, entry);
+        (async () => {
+            let rows = null;
+            try {
+                const isFounder = ticker === benchmarks.founder.ticker;
+                const path = isFounder ? 'portfolio/fundamental/performance'
+                    : 'chart/' + encodeURIComponent(ticker) + '?period=1y&interval=1d';
+                const response = await fetch(api + path, {
+                    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(PORTFOLIO_TIMEOUT_MS)])
+                });
+                if (!response.ok) throw new Error();
+                const data = await response.json();
+                if (!data || typeof data !== 'object') throw new Error();
+                if (isFounder && data.base_currency !== 'GBP') throw new Error();
+                const { dates } = data;
+                const closes = isFounder ? data.portfolio : data.closes;
+                if (!Array.isArray(dates) || !Array.isArray(closes) || dates.length !== closes.length) throw new Error();
+                const divisor = londonPence.has(ticker) ? 100 : 1;
+                const byDate = new Map();
+                dates.forEach((date, index) => {
+                    const day = parseIsoDay(date);
+                    const close = closes[index];
+                    if (day && day < today && Number.isFinite(close) && close > 0) {
+                        byDate.set(day, close / divisor);
+                    }
+                });
+                const sorted = [...byDate].sort(([a], [b]) => a.localeCompare(b));
+                if (sorted.length < 2) throw new Error();
+                rows = sorted;
+                const nowMs = Date.now();
+                const asOf = rows.at(-1)[0];
+                const stale = isStaleDay(asOf, nowMs);
+                historyCache.set(ticker, {
+                    rows,
+                    asOf,
+                    stale,
+                    today,
+                    fetchedAt: nowMs,
+                    expires: nowMs + (stale ? STALE_CACHE_TTL_MS : CACHE_TTL_MS)
+                });
+            } catch {
+                rows = null;
+            } finally {
+                entry.done = true;
+                entry.result = rows;
+                if (inFlightHistory.get(mapKey) === entry) inFlightHistory.delete(mapKey);
+                for (const waiter of [...entry.waiters]) waiter(rows);
+            }
+        })();
+        return entry;
+    }
+
+    function readHistory(ticker, signal, options = {}) {
+        const force = Boolean(options && options.force);
+        const timeoutMs = Number.isFinite(options?.timeoutMs) && options.timeoutMs > 0
+            ? options.timeoutMs : PORTFOLIO_TIMEOUT_MS;
+        if (signal?.aborted) return Promise.resolve(null);
+        const today = utcToday();
+        if (!force) {
+            const cached = getCachedHistory(ticker, today);
+            if (cached) return Promise.resolve(cached);
+        }
+        const mapKey = force ? ticker + '\0force' : ticker;
+        const existing = inFlightHistory.get(mapKey);
+        const entry = existing && !existing.done ? existing : startHistoryFetch(ticker, mapKey, today);
+        return waitForEntry(entry, mapKey, signal, timeoutMs);
+    }
+
+    window.homeCloses = (ticker, signal, options = {}) =>
+        readHistory(ticker, signal, { timeoutMs: HOME_CLOSES_TIMEOUT_MS, force: Boolean(options?.force) });
     window.stopHomePortfolio = () => {
         activeRequest?.abort();
         resizeChart?.disconnect();
+        $('chart-wrap')?.removeAttribute('aria-busy');
     };
 
     function comparisonSources(benchmark, holdings) {
@@ -230,7 +376,28 @@
             if (!rows.length) $('paper-holdings').append(Object.assign(document.createElement('li'), { textContent: 'No holdings yet.', className: 'text-slate-600' }));
         }
 
-        async function render() {
+        let lastGoodView = null;
+        let lastMissing = [];
+        let lastStaleTickers = [];
+
+        function applyPortfolioView(view, summaryText, showRetry) {
+            const { holdings, last, portfolioPath, benchmarkPath, dates, gain, benchmarkGain, benchmark } = view;
+            $('paper-value').textContent = gbp.format(last.value);
+            $('paper-return').textContent = signed(gain, '%');
+            $('paper-excess').textContent = signed(gain - benchmarkGain, ' pp');
+            $('paper-return').className = gain < 0 ? 'fall' : 'rise';
+            $('paper-excess').className = gain < benchmarkGain ? 'fall' : 'rise';
+            $('paper-chart-summary').textContent = summaryText;
+            canvas.setAttribute('aria-label', 'Paper portfolio and ' + benchmark.label + ' performance in GBP');
+            renderHoldings(holdings, last);
+            canvas.hidden = false;
+            paths = [portfolioPath, benchmarkPath, dates];
+            drawChart(canvas, ...paths);
+            $('paper-retry').hidden = !showRetry;
+        }
+
+        async function render(options = {}) {
+            const isRetry = Boolean(options && options.retry);
             activeRequest?.abort();
             const request = new AbortController();
             activeRequest = request;
@@ -242,53 +409,87 @@
             const benchmark = Object.hasOwn(benchmarks, state.benchmark) ? benchmarks[state.benchmark] : benchmarks.sp500;
             comparator.value = benchmark === benchmarks.founder ? 'founder' : 'sp500';
             const holdings = Object.entries(portfolio.positions).map(([ticker, shares]) => ({ ticker, shares }));
-            canvas.hidden = true;
-            paths = null;
-            point.hidden = true;
-            $('chart-wrap').removeAttribute('aria-busy');
-            for (const id of ['paper-return','paper-excess']) $(id).className = '';
-            $('paper-retry').hidden = true;
-            $('paper-value').textContent = holdings.length ? '—' : gbp.format(portfolio.cash);
-            $('paper-cash').textContent = gbp.format(portfolio.cash);
-            $('paper-return').textContent = '—';
-            $('paper-excess').textContent = '—';
+            const viewKey = JSON.stringify([state.selected, comparator.value, portfolio.cash, holdings]);
+            if (lastGoodView && lastGoodView.key !== viewKey) lastGoodView = null;
+            const keepingLastGood = Boolean(isRetry && lastGoodView && lastGoodView.key === viewKey);
             const summary = $('paper-chart-summary');
-            renderHoldings(holdings);
+            $('paper-retry').hidden = true;
+            $('paper-cash').textContent = gbp.format(portfolio.cash);
+            if (!keepingLastGood) {
+                canvas.hidden = true;
+                paths = null;
+                point.hidden = true;
+                $('chart-wrap').removeAttribute('aria-busy');
+                for (const id of ['paper-return','paper-excess']) $(id).className = '';
+                $('paper-value').textContent = holdings.length ? '—' : gbp.format(portfolio.cash);
+                $('paper-return').textContent = '—';
+                $('paper-excess').textContent = '—';
+                renderHoldings(holdings);
+            }
             if (!holdings.length && !portfolio.cash) {
+                lastGoodView = null;
+                lastMissing = [];
+                lastStaleTickers = [];
                 summary.textContent = 'Add a holding or cash to compare this portfolio.';
                 return;
             }
-            summary.textContent = 'Loading historical performance…';
+            summary.textContent = keepingLastGood
+                ? 'Refreshing market data… · As of ' + dateLabel.format(new Date(lastGoodView.last.date))
+                : 'Loading historical performance…';
             $('chart-wrap').setAttribute('aria-busy', 'true');
             const sources = comparisonSources(benchmark, holdings);
             const tickers = [benchmark.ticker, ...sources];
-            const histories = new Map(await Promise.all(tickers.map(async ticker => [ticker, await readHistory(ticker, request.signal)])));
+            const forceSet = new Set(isRetry ? (lastMissing.length ? lastStaleTickers : (lastStaleTickers.length ? lastStaleTickers : tickers)) : []);
+            const histories = new Map(await Promise.all(tickers.map(async ticker => [
+                ticker,
+                await readHistory(ticker, request.signal, { force: forceSet.has(ticker) })
+            ])));
             if (request.signal.aborted) return;
             $('chart-wrap').removeAttribute('aria-busy');
             const missing = tickers.filter(ticker => !histories.get(ticker));
             const points = missing.length ? null : comparePortfolio(portfolio.cash, holdings, histories, benchmark, sources);
             if (!points) {
+                lastMissing = missing;
+                if (keepingLastGood) {
+                    const reason = missing.length ? 'Historical data unavailable for ' + missing.join(', ') + '.' : 'Too little overlapping history.';
+                    applyPortfolioView(
+                        lastGoodView,
+                        'Refresh failed (' + reason + ') · showing dated data as of ' + dateLabel.format(new Date(lastGoodView.last.date)) + (lastGoodView.stale ? ' (stale)' : ''),
+                        true
+                    );
+                    return;
+                }
+                lastGoodView = null;
                 summary.textContent = missing.length ? 'Historical data unavailable for ' + missing.join(', ') + '.' : 'There is too little overlapping history to compare these holdings.';
                 $('paper-retry').hidden = false;
                 return;
             }
+            lastMissing = [];
             const first = points[0];
             const last = points.at(-1);
             const portfolioPath = points.map(point => 100 * point.value / first.value);
             const benchmarkPath = points.map(point => 100 * point.benchmark / first.benchmark);
             const gain = portfolioPath.at(-1) - 100;
             const benchmarkGain = benchmarkPath.at(-1) - 100;
-            $('paper-value').textContent = gbp.format(last.value);
-            $('paper-return').textContent = signed(gain, '%');
-            $('paper-excess').textContent = signed(gain - benchmarkGain, ' pp');
-            $('paper-return').className = gain < 0 ? 'fall' : 'rise';
-            $('paper-excess').className = gain < benchmarkGain ? 'fall' : 'rise';
-            summary.textContent = 'My Portfolio ' + signed(gain, '%') + ' · ' + benchmark.label + ' ' + signed(benchmarkGain, '%') + ' · As of ' + dateLabel.format(new Date(last.date));
-            canvas.setAttribute('aria-label', 'Paper portfolio and ' + benchmark.label + ' performance in GBP');
-            renderHoldings(holdings, last);
-            canvas.hidden = false;
-            paths = [portfolioPath, benchmarkPath, points.map(point => point.date)];
-            drawChart(canvas, ...paths);
+            const lagging = tickers.filter(ticker => isStaleDay(histories.get(ticker).at(-1)[0]));
+            const stale = isStaleDay(last.date) || lagging.length > 0;
+            lastStaleTickers = lagging;
+            const summaryText = 'My Portfolio ' + signed(gain, '%') + ' · ' + benchmark.label + ' ' + signed(benchmarkGain, '%')
+                + ' · As of ' + dateLabel.format(new Date(last.date))
+                + (stale ? ' · Stale close' + (lagging.length ? ' (' + lagging.join(', ') + ')' : '') : '');
+            lastGoodView = {
+                key: viewKey,
+                holdings,
+                last,
+                portfolioPath,
+                benchmarkPath,
+                dates: points.map(point => point.date),
+                gain,
+                benchmarkGain,
+                benchmark,
+                stale
+            };
+            applyPortfolioView(lastGoodView, summaryText, stale);
         }
 
         $('paper-positions').replaceChildren(...[...quotes.keys()].map(ticker => {
@@ -352,7 +553,7 @@
             save();
             render();
         };
-        $('paper-retry').onclick = render;
+        $('paper-retry').onclick = () => render({ retry: true });
         resizeChart?.disconnect();
         resizeChart = new ResizeObserver(() => {
             if (paths) drawChart(canvas, ...paths);

@@ -24,6 +24,10 @@
     let previewTickers = [...sample];
     let renderedTickers;
     let quoteVersion = 0;
+    let snapshotController = null;
+    let snapshotLoading = false;
+    let snapshotFailed = false;
+    let failedTickerSet = new Set();
     let marketQuotes = new Map();
     let quoteStatus = 'No snapshot available';
     const pendingSaves = new Set();
@@ -76,29 +80,136 @@
         });
     }
 
+    function classifyTimestamp(updatedAt) {
+        if (window.SethiWayDateUtils?.classifySnapshotTimestamp) {
+            return window.SethiWayDateUtils.classifySnapshotTimestamp(updatedAt);
+        }
+        if (!updatedAt) return { state: 'missing', label: 'Snapshot time unknown' };
+        const ms = Date.parse(updatedAt);
+        if (!Number.isFinite(ms)) return { state: 'invalid', label: 'Snapshot time unavailable' };
+        return {
+            state: 'fresh',
+            label: new Date(ms).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' UTC'
+        };
+    }
+
+    function updateWatchlistHealth(tickers, stats) {
+        const statusEl = $('watchlist-status');
+        const retryBtn = $('watchlist-retry');
+        if (!statusEl || !retryBtn) return;
+        if (isPreview || !tickers.length) {
+            statusEl.textContent = '';
+            retryBtn.hidden = true;
+            retryBtn.disabled = false;
+            return;
+        }
+        if (snapshotLoading) {
+            statusEl.textContent = 'Refreshing snapshots…';
+            retryBtn.disabled = true;
+            return;
+        }
+        retryBtn.disabled = false;
+        if (snapshotFailed) {
+            statusEl.textContent = stats.retainedCount
+                ? 'Refresh failed · showing dated snapshots.'
+                : 'Quotes temporarily unavailable.';
+            retryBtn.hidden = false;
+            return;
+        }
+        if (failedTickerSet.size) {
+            statusEl.textContent = failedTickerSet.size + (failedTickerSet.size === 1 ? ' snapshot unavailable.' : ' snapshots unavailable.');
+            retryBtn.hidden = false;
+            return;
+        }
+        const agedCount = stats.staleCount + stats.invalidTimeCount;
+        if (agedCount) {
+            statusEl.textContent = agedCount === 1
+                ? (stats.staleCount ? '1 snapshot is stale.' : '1 snapshot needs time verification.')
+                : agedCount + ' snapshots are stale or undated.';
+            retryBtn.hidden = false;
+            return;
+        }
+        statusEl.textContent = '';
+        retryBtn.hidden = true;
+    }
+
+    function loadSnapshots(tickers, fromUserRetry = false) {
+        snapshotController?.abort();
+        snapshotController = null;
+        const allowed = new Set(tickers);
+        for (const key of [...marketQuotes.keys()]) {
+            if (!allowed.has(key)) marketQuotes.delete(key);
+        }
+        snapshotFailed = false;
+        failedTickerSet = new Set();
+        if (!tickers.length) {
+            snapshotLoading = false;
+            quoteStatus = 'No snapshot available';
+            renderWatchlist(true);
+            return;
+        }
+        const version = ++quoteVersion;
+        const requestController = new AbortController();
+        snapshotController = requestController;
+        snapshotLoading = true;
+        quoteStatus = 'Loading quote…';
+        if (fromUserRetry) renderWatchlist(true);
+        Promise.resolve()
+            .then(() => members.readMarketSnapshots(tickers, requestController.signal))
+            .then(quotes => {
+                if (version !== quoteVersion || requestController.signal.aborted) return;
+                snapshotLoading = false;
+                snapshotController = null;
+                const nextQuotes = new Map();
+                if (quotes && typeof quotes.forEach === 'function') {
+                    quotes.forEach((quote, ticker) => {
+                        if (allowed.has(ticker) && Number.isFinite(quote?.price) && quote.price > 0) {
+                            nextQuotes.set(ticker, { ...quote, refreshFailed: false });
+                        }
+                    });
+                }
+                if (quotes?.partialFailure && Array.isArray(quotes.failedTickers)) {
+                    failedTickerSet = new Set(quotes.failedTickers.filter(ticker => allowed.has(ticker)));
+                    for (const ticker of failedTickerSet) {
+                        if (!nextQuotes.has(ticker) && marketQuotes.has(ticker)) {
+                            nextQuotes.set(ticker, { ...marketQuotes.get(ticker), refreshFailed: true });
+                        }
+                    }
+                }
+                marketQuotes = nextQuotes;
+                quoteStatus = 'No snapshot available';
+                renderWatchlist(true);
+            }).catch(() => {
+                if (version !== quoteVersion || requestController.signal.aborted) return;
+                snapshotLoading = false;
+                snapshotController = null;
+                snapshotFailed = true;
+                failedTickerSet = new Set(tickers);
+                const retained = new Map();
+                for (const ticker of tickers) {
+                    if (marketQuotes.has(ticker)) {
+                        retained.set(ticker, { ...marketQuotes.get(ticker), refreshFailed: true });
+                    }
+                }
+                marketQuotes = retained;
+                quoteStatus = 'Quotes temporarily unavailable';
+                renderWatchlist(true);
+                if (fromUserRetry) $('watchlist-retry')?.focus();
+            });
+    }
+
     function renderWatchlist(force = false) {
         if ($('workspace').hidden) return;
         const tickers = isPreview ? previewTickers : members.readWatchlist();
         const tickerKey = JSON.stringify(tickers);
         if (!isPreview && !force && tickerKey !== renderedTickers) {
             renderedTickers = tickerKey;
-            marketQuotes = new Map();
-            quoteStatus = 'Loading quote…';
-            const version = ++quoteVersion;
-            if (tickers.length) members.readMarketSnapshots(tickers).then(quotes => {
-                if (version !== quoteVersion) return;
-                marketQuotes = quotes;
-                quoteStatus = 'No snapshot available';
-                renderWatchlist(true);
-            }).catch(() => {
-                if (version !== quoteVersion) return;
-                quoteStatus = 'Quotes temporarily unavailable';
-                renderWatchlist(true);
-            });
+            loadSnapshots(tickers, false);
         }
         $('watchlist-description').textContent = isPreview ? 'Sample quotes · local currency · forward P/E' : 'Snapshots · daily change · P/E · 22-session trends';
         $('empty-watchlist').hidden = tickers.length > 0;
         $('import-watchlist').hidden = isPreview || !members.guestTickers().some(ticker => !tickers.includes(ticker));
+        const stats = { staleCount: 0, invalidTimeCount: 0, retainedCount: 0 };
         $('saved-tickers').replaceChildren(...tickers.map(ticker => {
             const row = document.createElement('li');
             row.className = 'flex items-start justify-between gap-2 py-2.5';
@@ -118,9 +229,29 @@
             const quote = isPreview ? window.SethiWayPreviewQuotes.get(ticker) : marketQuotes.get(ticker);
             const name = document.createElement('p');
             name.className = 'truncate text-xs text-slate-600';
-            name.textContent = isPreview ? quote?.name || 'No sample quote' : quote?.updatedAt
-                ? new Date(quote.updatedAt).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' UTC'
-                : quoteStatus;
+            if (isPreview) {
+                name.textContent = quote?.name || 'No sample quote';
+            } else if (quote) {
+                const ts = classifyTimestamp(quote.updatedAt);
+                if (quote.refreshFailed) {
+                    name.textContent = 'Refresh failed · ' + ts.label;
+                    row.dataset.quoteState = 'error';
+                    stats.retainedCount++;
+                } else if (ts.state === 'fresh') {
+                    name.textContent = ts.label;
+                    row.dataset.quoteState = 'ready';
+                } else {
+                    name.textContent = ts.label;
+                    row.dataset.quoteState = 'stale';
+                    if (ts.state === 'stale') stats.staleCount++;
+                    else stats.invalidTimeCount++;
+                }
+                name.title = name.textContent;
+            } else {
+                const unavailable = !snapshotLoading && failedTickerSet.has(ticker);
+                name.textContent = snapshotLoading ? 'Loading quote…' : (unavailable ? 'Quotes temporarily unavailable' : quoteStatus);
+                row.dataset.quoteState = snapshotLoading ? 'loading' : (unavailable ? 'error' : 'empty');
+            }
             identity.append(name);
             const right = document.createElement('div');
             right.className = 'flex shrink-0 items-start gap-1.5';
@@ -135,9 +266,11 @@
                 const detail = document.createElement('p');
                 detail.className = 'text-xs text-slate-600';
                 const change = document.createElement('span');
-                change.className = quote.change >= 0 ? 'font-semibold text-emerald-700' : 'font-semibold text-red-700';
-                change.textContent = Number.isFinite(quote.change) ? (quote.change > 0 ? '+' : '') + quote.change.toFixed(2) + '%' : '—';
-                detail.append(change, ' · ', quote.pe === null ? '—' : quote.pe.toFixed(1) + '×');
+                const hasChange = Number.isFinite(quote.change);
+                change.className = !hasChange ? 'font-semibold text-slate-600'
+                    : quote.change >= 0 ? 'font-semibold text-emerald-700' : 'font-semibold text-red-700';
+                change.textContent = hasChange ? (quote.change > 0 ? '+' : '') + quote.change.toFixed(2) + '%' : '—';
+                detail.append(change, ' · ', Number.isFinite(quote.pe) ? quote.pe.toFixed(1) + '×' : '—');
                 metrics.append(price, detail);
                 right.append(metrics);
             }
@@ -150,6 +283,7 @@
             if (quote) window.homeSpark?.(ticker, row, isPreview);
             return row;
         }));
+        updateWatchlistHealth(tickers, stats);
         if (!isPreview && members.watchlistError) message(members.watchlistError);
     }
 
@@ -164,11 +298,19 @@
         $('paper-confirmation').textContent = '';
         $('saved-tickers').replaceChildren();
         $('workspace-ticker').value = '';
+        if ($('watchlist-status')) $('watchlist-status').textContent = '';
+        if ($('watchlist-retry')) $('watchlist-retry').hidden = true;
         window.stopHome?.();
         renderedTickers = undefined;
         quoteVersion++;
+        snapshotController?.abort();
+        snapshotController = null;
+        snapshotLoading = false;
+        snapshotFailed = false;
+        failedTickerSet = new Set();
         saveErrors.clear();
         marketQuotes = new Map();
+        quoteStatus = 'No snapshot available';
         const version = ++displayVersion;
         for (const id of ['auth-panel', 'workspace', 'owner-link', 'sign-out', 'workspace-retry']) $(id).hidden = true;
         if (!user || mode === 'recovery' || mode === 'invite') {
@@ -348,6 +490,10 @@
         $('empty-preview').textContent = reset ? 'Show empty state' : 'Restore sample tickers';
         message('');
         renderWatchlist();
+    });
+    $('watchlist-retry')?.addEventListener('click', () => {
+        if (isPreview || !members.session) return;
+        loadSnapshots(members.readWatchlist(), true);
     });
 
     setMode(inviteToken ? 'invite' : 'signin');

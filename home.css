@@ -144,8 +144,8 @@
 #workspace>div:first-child{margin-bottom:14px}
 #name-control{display:block;margin-bottom:12px}
 #name-control input{margin-left:4px}
-#markets article:not(:has(svg)) strong,#chart-wrap[aria-busy=true]{background:linear-gradient(105deg,var(--surface),var(--soft),var(--surface));border-radius:8px}
-#chart-wrap[aria-busy=true]{height:180px}
+#markets article[data-state=loading] strong,#chart-wrap[aria-busy=true]:not(:has(canvas:not([hidden]))){background:linear-gradient(105deg,var(--surface),var(--soft),var(--surface));border-radius:8px}
+#chart-wrap[aria-busy=true]:not(:has(canvas:not([hidden]))){height:180px}
 .home-page #saved-tickers button{border:0;background:none}
 .home-page #saved-tickers button:hover{background:var(--soft)}
 .home-page #saved-tickers li{min-height:61px}
@@ -179,3 +179,22 @@
     .home-page #quick,.home-page #customise-workspace{font-size:12px;padding:7px 10px}
     #markets{margin-top:14px}
 }
+html[data-theme=dark] .home-page{--warn:#ffca72}
+#markets article[data-state=stale] small,
+#saved-tickers li[data-quote-state=stale]>div:nth-child(2)>p{color:var(--warn,#92400e)}
+#markets article[data-state=error] small,
+#saved-tickers li[data-quote-state=error]>div:nth-child(2)>p{color:var(--down)}
+.home-page #markets .market-retry{grid-row:4;grid-column:1/-1;justify-self:start;margin-top:4px;padding:4px 10px;font-size:11px;line-height:1.2;color:var(--blue);border-color:var(--edge);background:var(--paper)}
+.home-page #markets .market-retry:hover{background:var(--soft)}
+#markets article[data-state=stale] svg{top:36px;bottom:auto}
+@media(max-width:590px){
+    .home-page #markets .market-retry{grid-row:5}
+    #markets article[data-state=stale] svg{top:auto}
+}
+#watchlist-health{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:6px}
+#watchlist-health:has(#watchlist-status:empty):has(#watchlist-retry[hidden]){display:none}
+#watchlist-status{font-size:12px;color:var(--warn,#92400e)}
+.home-page #watchlist-retry{padding:4px 10px;font-size:12px;line-height:1.2;color:var(--blue);border-color:var(--edge);background:var(--paper)}
+.home-page #watchlist-retry:hover{background:var(--soft)}
+#paper-retry{margin-top:8px;color:var(--blue);border-color:var(--edge);background:var(--paper)}
+#paper-retry:hover{background:var(--soft)}

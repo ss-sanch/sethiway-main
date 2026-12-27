@@ -10,14 +10,14 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-72 → SW-73 → SW-74 preview first. SW-36 revision 2 awaiting review. Then SW-38 and SW-66. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | SW-72 → SW-73 → SW-74 preview first. SW-36 superseded by SW-75. Then SW-38 and SW-66. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT | Build paused to conserve weekly usage. Management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
+| ChatGPT | SW-75 approved interactive build completed, awaiting visual review. Scheduled work remains management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
 | Gemini Chat | 23 Dec quiz validator received | Static review only. See REVIEW.md. Delivery method unverified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. Minor updates and backend fixes follow the coordinator release policy. |
 
@@ -35,15 +35,15 @@ Owner approved SW-71. Released to main d77ab008e08be9e514ea602c14185dac0d971f31.
 
 ### Owner feedback · 27 December
 
-- P0 SW-75, proposed next project pending owner go-ahead. AMZN request timed out and displayed a 20 September snapshot on 27 December (98 days old). Check preview versus production origins, quote and analytics timeouts, newest available close, cache write jobs and retry. Review SW-36 revision 2 first. Test MSFT, AAPL, NVDA and UK coverage. Separate quote, chart and analytics dates. Exclude obsolete prices from current valuations.
+- SW-75 data recovery released at 1c4208e25c953b20fa197594e3bfaa92e5d46230. [SethiStock 3.0](https://sethiway-preview.onrender.com/sethistock.html?ticker=AMZN) awaits visual review. Use chatgpt/sw-75-stock-v3 at 5bd0f111a4a5608a74ba7bb50435981f428d1d57 for the research UI. Keep production separate from review/site-preview. Follow up provider timestamps, stale snapshot writes, UK price and reporting units, ambiguous earnings dates and wider business coverage. Do not present unverified figures as live.
 - Minor SW-76. Macro section headings should align vertically with AI summaries. Simplify metric chips, align plot areas across columns and centre charts in light and dark modes. Review SW-32 first.
-- Moderate SW-77. Owner typed a username into the email field. Clarify owner email sign-in and recovery without exposing account details. Keep demo separate. No credential changes.
+- SW-77 resolved. Owner confirmed sign-in. Admin dashboard shortcut in the homepage member menu released at d9dceeae33a3c7b73a51fb74251ddbdd27697926. No credential changes.
 
 ## Antigravity queue · gemini/ outputs only
 
 ### Preview priority · 27 December afternoon
 
-Owner requests Gemini via Antigravity do most preview work before the 29 December reset. Take the first unstarted SW-72, SW-73 or SW-74 ahead of older revisions, one per run. Check actual output SHA before starting. Skip submitted or active work. SW-36 revision 2 submitted at c689ba38e0907677466d4cd52c3ec21960717b70, await review. Resume pending SW-38 revision and SW-66 after these tasks. Work only on the matching gemini/ branch. Never modify review/site-preview, SW-71, main, hosting, DNS, credentials or real accounts. All three tasks are independent. Record tests, files, limitations and SUBMITTED or BLOCKED in PROGRESS.md. Coordinator integrates into review/site-preview only, after review.
+Owner requests Gemini via Antigravity do most preview work before the 29 December reset. Take the first unstarted SW-72, SW-73 or SW-74 ahead of older revisions, one per run. Check actual output SHA before starting. Skip submitted or active work. SW-36 revision 2 reviewed and superseded by SW-75. Do not merge the older page. Resume pending SW-38 revision and SW-66 after these tasks. Work only on the matching gemini/ branch. Never modify review/site-preview, SW-71, main, hosting, DNS, credentials or real accounts. All three tasks are independent. Record tests, files, limitations and SUBMITTED or BLOCKED in PROGRESS.md. Coordinator integrates into review/site-preview only, after review.
 
 SW-72 | output gemini/sw-72-preview-build | base review/site-preview at 320a382b2734c2a5c9f1df113f2883ee725d904c
 

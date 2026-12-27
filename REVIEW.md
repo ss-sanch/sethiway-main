@@ -150,3 +150,10 @@ www HTTPS returned a gateway 503 from this environment. Apex served the release.
 
 
 27 December · SW-71 f2d34016d348ae9bef158a0dea264e6845e607d9 approved and released. Reviewed 14 source and test files against tested copies. No preview credentials or sample account deployed. SW-75–77 logged in BACKLOG.md.
+
+27 December · SW-75 and SW-77
+- Sign-in confirmed by owner. The homepage shortcut points to admin.html after server confirmation only. Tested with synthetic sessions. No live owner login performed.
+- SW-36 revision 2 c689ba38e0907677466d4cd52c3ec21960717b70 reviewed for freshness handling. Superseded by SW-75. Do not merge its older UI over SW-71.
+- Previous full analysis cut-off was 12s. Direct end-to-end samples rounded to seconds were AMZN 17, MSFT 26, NVDA 29, AAPL 34 and VOD.L 49. These are individual observations, not service guarantees. On 27 December the production page and hosted review both displayed AMZN $274.21 as a cached chart close for 24 December with full analysis after the optional snapshot request timed out. No independent quote time was supplied. The September fallback was rejected in synthetic outage testing.
+- Reviewed hosted research, MSFT comparison, EPS results and AWS filing link. Browser checks at 320, 390, 768 and 1440 pixels used synthetic responses. Ran the SW-21 offline suite with the clock fixed to the date of the samples, a 503 on both attempts before manual retry, and dated-close expectations. All 48 checks passed. A generic cache write is no longer accepted as an observation timestamp. Production has the recovery tests. The review source includes the five research views and their tests.
+- Visual approval pending. On approval use only the production-compatible delta from 1c4208e25c953b20fa197594e3bfaa92e5d46230 to 5bd0f111a4a5608a74ba7bb50435981f428d1d57. Review/site-preview has separate demo assets. Follow up timestamps and snapshot freshness upstream. Seven companies have tailored competitive notes and selected revenue drivers when available. The score formula is unchanged. Check UK quote and reporting currency before using valuation outputs.

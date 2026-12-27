@@ -263,8 +263,8 @@
         if (!document.hidden && session) refreshWatchlist().catch(reportSyncError);
     });
 
-    const toggle = document.getElementById('member-toggle');
-    const popup = document.getElementById('member-pop');
+    const toggle = document.querySelector('#member-toggle');
+    const popup = document.querySelector('#member-pop');
     function updateAccountLinks() {
         if (!toggle) return;
         const user = session?.user;

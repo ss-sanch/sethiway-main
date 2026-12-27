@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-tool="quant" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,6 +16,8 @@
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
     <script defer src="footer-year.js"></script>
+    <script defer src="allocation-view.js?v=71"></script>
+    <link rel="stylesheet" href="visual.css?v=71">
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
 
@@ -137,11 +139,17 @@
                 </div>
                 <div id="risk-workflow" tabindex="-1" class="quant-risk-results lg:order-none">
                     <section id="risk-start" aria-labelledby="risk-start-title" class="grow rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-slate-900 sm:p-6">
-                        <div class="flex h-full flex-col items-start justify-center">
-                            <p class="text-[11px] font-bold uppercase tracking-widest text-blue-700">Market Risk Lab</p>
-                            <h3 id="risk-start-title" class="mt-2 text-xl font-black sm:text-2xl">Risk results</h3>
-                            <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">Run a baseline to see estimated losses and which positions contribute most. After optimising, use <strong>Compare in Risk Lab</strong> to bring your proposed weights back here.</p>
-                            <button id="run-baseline-btn" type="submit" form="risk-form" class="mt-4 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-500 disabled:opacity-60">Run baseline analysis</button>
+                        <div class="allocation-view">
+                            <div class="allocation-copy">
+                                <p class="allocation-label">Before you run the model</p>
+                                <h3 id="risk-start-title">Portfolio mix</h3>
+                                <p>Adjust the weights, then run a baseline to estimate potential losses and see which positions contribute most.</p>
+                                <ul id="allocation-key" aria-label="Current portfolio weights"></ul>
+                                <button id="run-baseline-btn" type="submit" form="risk-form" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-500 disabled:opacity-60">Run baseline analysis</button>
+                            </div>
+                            <div class="allocation-ring">
+                                <div><strong id="allocation-total">—</strong><span id="allocation-caption">Allocated</span></div>
+                            </div>
                         </div>
                     </section>
 

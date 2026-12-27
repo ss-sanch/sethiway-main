@@ -71,7 +71,9 @@
             align-items: center;
             gap: 0.375rem;
         }
-        #market-data-status[data-status-mode^="cached"] {
+        #market-data-status[data-status-mode^="cached"],
+        #market-data-status[data-status-mode="delayed"],
+        #market-data-status[data-status-mode="stale"] {
             border: 1px solid #fde68a;
             background-color: #fffbeb;
             color: #b45309;
@@ -238,6 +240,7 @@
                         <button class="type-btn" data-type="candlestick">Candle</button>
                     </div>
                 </div>
+                <p id="chart-as-of" class="hidden text-xs font-semibold text-gray-500 mt-1 mb-1"></p>
                 <div id="price-chart"></div>
                 <details class="company-note">
                     <summary>Company overview</summary>
@@ -898,7 +901,7 @@
         const API_URL = "https://sethistock-api.onrender.com";
         const SNAPSHOT_API_URL = "https://gqqftksplktxfrilltsx.supabase.co/rest/v1/sethistock_public_snapshots";
         const SNAPSHOT_API_KEY = "sb_publishable_zjKjFfN1wTq9ocpje09Z1A_xgLe0UiK";
-        let state = { ticker: "", period: "1y", interval: "1d", type: "line", fcf: 0, shares: 0, price: 0, stats: null, chartData: null };
+        let state = { ticker: "", period: "1y", interval: "1d", type: "line", fcf: 0, shares: 0, price: 0, stats: null, chartData: null, currencyInfo: null, chartMeta: null };
         let watchlist = [];
         function refreshStockWatchlist() {
             watchlist = window.SethiWayMembers.readWatchlist();
@@ -921,9 +924,38 @@
         const SERVER_WAKE_TIMEOUT_MS = 8000;
         const QUOTE_TIMEOUT_MS = 8000;
 
+        // Allow minor clock drift without presenting implausible future timestamps as current.
+        const QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
+        // Covers multi-day holiday weekends while ensuring week-old unflagged quotes never render Live.
+        const QUOTE_MAX_UNFLAGGED_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+        const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):?(\d{2}))?)?$/i;
+        const NON_LIVE_SOURCE_VALUES = new Set(['cache', 'cached', 'snapshot', 'stale', 'fallback', 'delayed', 'historical', 'offline', 'static']);
+
+        function hasProvidedTimestamp(value) {
+            return value !== null && value !== undefined && !(typeof value === 'string' && value.trim() === '');
+        }
+
+        function parsePlausibleQuoteTimestampMs(rawTimestamp, nowMs = Date.now()) {
+            if (!isValidTimestampValue(rawTimestamp)) return null;
+            const ts = Date.parse(rawTimestamp.trim());
+            if (!Number.isFinite(ts) || !Number.isFinite(nowMs)) return null;
+            if (ts > nowMs + QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS) return null;
+            return ts;
+        }
+
+        function isPlausibleQuoteTimestamp(value, nowMs = Date.now()) {
+            return parsePlausibleQuoteTimestampMs(value, nowMs) !== null;
+        }
+
+        function isTimestampStale(rawTimestamp, nowMs = Date.now()) {
+            const ts = parsePlausibleQuoteTimestampMs(rawTimestamp, nowMs);
+            if (ts === null) return false;
+            return (nowMs - ts) > QUOTE_MAX_UNFLAGGED_AGE_MS;
+        }
+
         function formatSnapshotAge(rawTimestamp) {
-            const ts = Date.parse(rawTimestamp || '');
-            if (!Number.isFinite(ts)) return '';
+            const ts = parsePlausibleQuoteTimestampMs(rawTimestamp);
+            if (ts === null) return '';
             const diffMs = Date.now() - ts;
             if (diffMs < 0) return '';
             const minutes = Math.floor(diffMs / 60000);
@@ -936,8 +968,8 @@
         }
 
         function formatMarketTimestamp(rawTimestamp) {
-            const ts = Date.parse(rawTimestamp || '');
-            if (!Number.isFinite(ts)) return '';
+            const ts = parsePlausibleQuoteTimestampMs(rawTimestamp);
+            if (ts === null) return '';
             try {
                 return new Intl.DateTimeFormat('en-GB', {
                     day: '2-digit',
@@ -953,6 +985,48 @@
             }
         }
 
+        function formatChartBarDate(rawDate) {
+            if (typeof rawDate !== 'string') return '';
+            const trimmed = rawDate.trim();
+            if (!trimmed) return '';
+            const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+            if (dateOnlyMatch) {
+                const year = Number(dateOnlyMatch[1]);
+                const month = Number(dateOnlyMatch[2]);
+                const day = Number(dateOnlyMatch[3]);
+                const utc = new Date(Date.UTC(year, month - 1, day));
+                if (utc.getUTCFullYear() !== year || utc.getUTCMonth() !== month - 1 || utc.getUTCDate() !== day) {
+                    return '';
+                }
+                try {
+                    return new Intl.DateTimeFormat('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        timeZone: 'UTC'
+                    }).format(utc);
+                } catch (_) {
+                    return trimmed;
+                }
+            }
+            if (!isValidTimestampValue(trimmed)) return '';
+            const ts = Date.parse(trimmed);
+            if (!Number.isFinite(ts)) return '';
+            try {
+                return new Intl.DateTimeFormat('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                    timeZone: 'UTC'
+                }).format(new Date(ts)) + ' UTC';
+            } catch (_) {
+                return trimmed;
+            }
+        }
+
         function parsePositivePrice(value) {
             if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
             if (typeof value === 'string' && value.trim() === '') return null;
@@ -960,9 +1034,47 @@
             return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
         }
 
+        function parseFiniteNumberOrNull(value) {
+            if (value === null || value === undefined || typeof value === 'boolean') return null;
+            if (typeof value === 'string') {
+                const trimmed = value.trim();
+                if (!trimmed || /^n\/a$/i.test(trimmed)) return null;
+            }
+            const numeric = Number(value);
+            return Number.isFinite(numeric) ? numeric : null;
+        }
+
         function isValidTimestampValue(value) {
-            if (typeof value !== 'string' || !value.trim()) return false;
-            return Number.isFinite(Date.parse(value));
+            if (typeof value !== 'string') return false;
+            const trimmed = value.trim();
+            if (!trimmed || /^\d+(?:\.\d+)?$/.test(trimmed)) return false;
+            const isoMatch = ISO_TIMESTAMP_RE.exec(trimmed);
+            if (isoMatch) {
+                const year = Number(isoMatch[1]);
+                const month = Number(isoMatch[2]);
+                const day = Number(isoMatch[3]);
+                if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+                const calCheck = new Date(Date.UTC(year, month - 1, day));
+                if (
+                    calCheck.getUTCFullYear() !== year ||
+                    calCheck.getUTCMonth() !== month - 1 ||
+                    calCheck.getUTCDate() !== day
+                ) {
+                    return false;
+                }
+                if (isoMatch[4] !== undefined) {
+                    const hour = Number(isoMatch[4]);
+                    const minute = Number(isoMatch[5]);
+                    const second = isoMatch[6] !== undefined ? Number(isoMatch[6]) : 0;
+                    if (hour > 23 || minute > 59 || second > 59) return false;
+                }
+                if (isoMatch[8] !== undefined) {
+                    const offsetHour = Number(isoMatch[9]);
+                    const offsetMinute = Number(isoMatch[10]);
+                    if (offsetHour > 23 || offsetMinute > 59) return false;
+                }
+            }
+            return Number.isFinite(Date.parse(trimmed));
         }
 
         function pickFirstValidTimestamp(candidates) {
@@ -974,33 +1086,212 @@
             return null;
         }
 
-        function formatPriceChange(changeValue, currencySymbol = '$') {
-            const num = Number(changeValue) || 0;
-            const absVal = Math.abs(num).toFixed(2);
-            if (num > 0) return `+${currencySymbol}${absVal}`;
-            if (num < 0) return `-${currencySymbol}${absVal}`;
-            return `${currencySymbol}${absVal}`;
+        function pickQuoteTimestampFromCandidates(candidates, nowMs = Date.now()) {
+            for (const candidate of candidates) {
+                if (!hasProvidedTimestamp(candidate)) continue;
+                return isPlausibleQuoteTimestamp(candidate, nowMs) ? candidate.trim() : null;
+            }
+            return null;
         }
 
-        function isCachedOrStalePayload(payload) {
-            if (!payload || typeof payload !== 'object') return false;
-            const meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
-            const source = String(meta.source || payload.source || '').toLowerCase();
+        function resolveCurrencyInfo(payload, ticker = '', fallbackInfo = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const stats = p && p.stats && typeof p.stats === 'object' ? p.stats : {};
+            const rawCurrency = String(p?.currency || meta.currency || stats.currency || '').trim();
+            const exchange = String(p?.exchange || meta.exchange || stats.exchange || '').trim().toUpperCase();
+            const symbol = String(ticker || p?.ticker || '').trim().toUpperCase();
+            const isUkVenue = /\.L$/i.test(symbol) || exchange === 'LSE' || exchange === 'LON';
+
+            if (rawCurrency === 'GBp' || rawCurrency.toUpperCase() === 'GBX') {
+                return { code: 'GBp', symbol: 'p', isPrefix: false, label: 'GBp (pence)', isPence: true, isUk: true, unknown: false };
+            }
+            if (rawCurrency === 'GBP') {
+                return { code: 'GBP', symbol: '£', isPrefix: true, label: 'GBP (£)', isPence: false, isUk: true, unknown: false };
+            }
+            if (rawCurrency === 'EUR') {
+                return { code: 'EUR', symbol: '€', isPrefix: true, label: 'EUR (€)', isPence: false, isUk: false, unknown: false };
+            }
+            if (rawCurrency === 'USD') {
+                return { code: 'USD', symbol: '$', isPrefix: true, label: 'USD ($)', isPence: false, isUk: false, unknown: false };
+            }
+            if (rawCurrency) {
+                return { code: rawCurrency, symbol: `${rawCurrency} `, isPrefix: true, label: rawCurrency, isPence: false, isUk: isUkVenue, unknown: false };
+            }
+            if (fallbackInfo && typeof fallbackInfo === 'object' && fallbackInfo.code) {
+                return fallbackInfo;
+            }
+            if (isUkVenue) {
+                return { code: 'LSE_UNKNOWN', symbol: '', isPrefix: false, label: 'Currency unconfirmed', isPence: false, isUk: true, unknown: true };
+            }
+            return { code: 'USD', symbol: '$', isPrefix: true, label: 'USD ($)', isPence: false, isUk: false, unknown: false };
+        }
+
+        function normaliseCurrencyArg(currencyOrSymbol = '$') {
+            if (currencyOrSymbol && typeof currencyOrSymbol === 'object') return currencyOrSymbol;
+            const sym = String(currencyOrSymbol ?? '$');
+            if (sym === 'p') return { code: 'GBp', symbol: 'p', isPrefix: false, isPence: true, isUk: true, unknown: false };
+            if (sym === '£') return { code: 'GBP', symbol: '£', isPrefix: true, isPence: false, isUk: true, unknown: false };
+            if (sym === '€') return { code: 'EUR', symbol: '€', isPrefix: true, isPence: false, isUk: false, unknown: false };
+            if (!sym) return { code: 'UNKNOWN', symbol: '', isPrefix: false, isPence: false, isUk: false, unknown: true };
+            return { code: 'USD', symbol: sym, isPrefix: true, isPence: false, isUk: false, unknown: false };
+        }
+
+        function formatCurrencyAmount(value, currencyOrSymbol = '$', options = {}) {
+            const num = parseFiniteNumberOrNull(value);
+            if (num === null) return 'N/A';
+            const info = normaliseCurrencyArg(currencyOrSymbol);
+            const absFormatted = info.isPence
+                ? Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                : Math.abs(num).toFixed(2);
+            const signPrefix = num < 0 ? '-' : (options.showPlus && num > 0 ? '+' : '');
+            if (info.unknown || !info.symbol) {
+                return `${signPrefix}${absFormatted}`;
+            }
+            return info.isPrefix
+                ? `${signPrefix}${info.symbol}${absFormatted}`
+                : `${signPrefix}${absFormatted}${info.symbol}`;
+        }
+
+        function formatPriceChange(changeValue, currencyOrSymbol = '$') {
+            const num = parseFiniteNumberOrNull(changeValue);
+            if (num === null) return 'N/A';
+            return formatCurrencyAmount(num, currencyOrSymbol, { showPlus: true });
+        }
+
+        function renderQuoteChange(changeEl, pctEl, changeValue, pctValue, currencyOrSymbol = '$') {
+            if (!changeEl || !pctEl) return;
+            const changeNum = parseFiniteNumberOrNull(changeValue);
+            const pctNum = parseFiniteNumberOrNull(pctValue);
+            if (changeNum === null && pctNum === null) {
+                changeEl.innerText = 'Change N/A';
+                pctEl.innerText = '--';
+                changeEl.className = 'text-xl font-semibold text-gray-500';
+                pctEl.className = 'px-3 py-1 text-sm font-bold text-gray-600 rounded-full bg-gray-100';
+                return;
+            }
+            changeEl.innerText = changeNum === null ? '--' : formatPriceChange(changeNum, currencyOrSymbol);
+            if (pctNum === null) {
+                pctEl.innerText = '--';
+            } else {
+                pctEl.innerText = pctNum > 0 ? `+${pctNum.toFixed(2)}%` : `${pctNum.toFixed(2)}%`;
+            }
+            const toneBasis = changeNum !== null ? changeNum : pctNum;
+            if (toneBasis > 0) {
+                changeEl.className = 'text-xl font-semibold text-green-600';
+                pctEl.className = 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500';
+            } else if (toneBasis < 0) {
+                changeEl.className = 'text-xl font-semibold text-red-600';
+                pctEl.className = 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
+            } else {
+                changeEl.className = 'text-xl font-semibold text-gray-600';
+                pctEl.className = 'px-3 py-1 text-sm font-bold text-gray-700 rounded-full bg-gray-200';
+            }
+        }
+
+        function looksLikeSnapshotRowPayload(payload) {
             return Boolean(
+                payload && typeof payload === 'object' && (
+                    'quote_payload' in payload ||
+                    'analysis_payload' in payload ||
+                    'chart_payload' in payload ||
+                    ('chart_updated_at' in payload && parsePositivePrice(payload.current_price) === null) ||
+                    ('analysis_updated_at' in payload && parsePositivePrice(payload.current_price) === null)
+                )
+            );
+        }
+
+        function getPrimaryQuoteTimestampCandidates(payload, snapshot = null) {
+            const p = payload && typeof payload === 'object' ? payload : null;
+            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
+            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+            const explicitQuoteCandidates = [
+                p?.quote_updated_at,
+                meta.quote_updated_at,
+                p?.quote_timestamp,
+                meta.quote_timestamp,
+                p?.price_updated_at,
+                meta.price_updated_at,
+                s?.quote_updated_at
+            ];
+            if (explicitQuoteCandidates.some(hasProvidedTimestamp)) {
+                return explicitQuoteCandidates;
+            }
+            const looksLikeSnapshotRow = looksLikeSnapshotRowPayload(p);
+            if (p && !looksLikeSnapshotRow) {
+                const payloadCandidates = [
+                    p.as_of,
+                    meta.as_of,
+                    p.updated_at,
+                    meta.updated_at,
+                    p.timestamp,
+                    meta.timestamp,
+                    p.fetched_at,
+                    meta.fetched_at,
+                    p.cached_at,
+                    meta.cached_at
+                ];
+                if (payloadCandidates.some(hasProvidedTimestamp)) {
+                    return payloadCandidates;
+                }
+            }
+            const row = s || (looksLikeSnapshotRow ? p : null);
+            if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at) && hasProvidedTimestamp(row.updated_at)) {
+                return [row.updated_at];
+            }
+            return [];
+        }
+
+        function getPayloadTimestampIssue(payload, nowMs = Date.now()) {
+            const candidates = getPrimaryQuoteTimestampCandidates(payload);
+            if (!candidates.length) return null;
+            for (const candidate of candidates) {
+                if (!hasProvidedTimestamp(candidate)) continue;
+                if (!isPlausibleQuoteTimestamp(candidate, nowMs)) return 'invalid_time';
+                if (isTimestampStale(candidate, nowMs)) return 'stale_time';
+                return null;
+            }
+            return null;
+        }
+
+        function getPayloadFreshnessKind(payload, nowMs = Date.now()) {
+            if (!payload || typeof payload !== 'object') return 'live';
+            const meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
+            const sources = [
+                String(meta.source || '').trim().toLowerCase(),
+                String(payload.source || '').trim().toLowerCase()
+            ].filter(Boolean);
+
+            if (payload.stale || payload.is_stale || meta.stale || meta.is_stale || sources.includes('stale')) {
+                return 'stale';
+            }
+            if (payload.is_fallback || meta.is_fallback || payload.fallback === true || meta.fallback === true || sources.includes('fallback')) {
+                return 'fallback';
+            }
+            if (payload.delayed || payload.is_delayed || meta.delayed || meta.is_delayed || sources.includes('delayed')) {
+                return 'delayed';
+            }
+            if (
                 payload.cached ||
                 payload.is_cached ||
                 payload.served_from_cache ||
-                payload.stale ||
-                payload.is_stale ||
+                payload.client_cache ||
                 meta.served_from_cache ||
                 meta.cached ||
                 meta.is_cached ||
-                meta.stale ||
-                meta.is_stale ||
-                source === 'cache' ||
-                source === 'cached' ||
-                source === 'snapshot'
-            );
+                meta.client_cache ||
+                sources.some(src => NON_LIVE_SOURCE_VALUES.has(src))
+            ) {
+                return 'cached';
+            }
+            const tsIssue = getPayloadTimestampIssue(payload, nowMs);
+            if (tsIssue === 'invalid_time') return 'unverified';
+            if (tsIssue === 'stale_time') return 'stale';
+            return 'live';
+        }
+
+        function isCachedOrStalePayload(payload, nowMs = Date.now()) {
+            return getPayloadFreshnessKind(payload, nowMs) !== 'live';
         }
 
         function hasNonQuoteTimestamp(payload, snapshot = null) {
@@ -1017,54 +1308,21 @@
             );
         }
 
-        function extractPayloadTimestamp(payload, snapshot = null) {
-            const p = payload && typeof payload === 'object' ? payload : null;
-            const meta = p && p._meta && typeof p._meta === 'object' ? p._meta : {};
-            const s = snapshot && typeof snapshot === 'object' ? snapshot : null;
+        function hasQuoteTimestampField(payload, snapshot = null) {
+            return getPrimaryQuoteTimestampCandidates(payload, snapshot).some(hasProvidedTimestamp);
+        }
 
-            const explicitQuoteTs = pickFirstValidTimestamp([
-                p?.quote_updated_at,
-                meta.quote_updated_at,
-                p?.quote_timestamp,
-                meta.quote_timestamp,
-                p?.price_updated_at,
-                meta.price_updated_at,
-                s?.quote_updated_at
-            ]);
-            if (explicitQuoteTs) return explicitQuoteTs;
+        function extractPayloadTimestamp(payload, snapshot = null, nowMs = Date.now()) {
+            const candidates = getPrimaryQuoteTimestampCandidates(payload, snapshot);
+            if (!candidates.length) return null;
+            return pickQuoteTimestampFromCandidates(candidates, nowMs);
+        }
 
-            const looksLikeSnapshotRow = Boolean(
-                p && (
-                    'quote_payload' in p ||
-                    'analysis_payload' in p ||
-                    'chart_payload' in p ||
-                    ('chart_updated_at' in p && parsePositivePrice(p.current_price) === null) ||
-                    ('analysis_updated_at' in p && parsePositivePrice(p.current_price) === null)
-                )
-            );
-            if (p && !looksLikeSnapshotRow) {
-                const payloadTs = pickFirstValidTimestamp([
-                    p.as_of,
-                    meta.as_of,
-                    p.updated_at,
-                    meta.updated_at,
-                    p.timestamp,
-                    meta.timestamp,
-                    p.fetched_at,
-                    meta.fetched_at,
-                    p.cached_at,
-                    meta.cached_at
-                ]);
-                if (payloadTs) return payloadTs;
-            }
-
-            const row = s || (looksLikeSnapshotRow ? p : null);
-            if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at)) {
-                const snapshotRowTs = pickFirstValidTimestamp([row.updated_at]);
-                if (snapshotRowTs) return snapshotRowTs;
-            }
-
-            return null;
+        function resolveFreshnessStatusMode(freshnessKind, isDegraded = false) {
+            if (freshnessKind === 'delayed') return 'delayed';
+            if (freshnessKind === 'stale') return 'stale';
+            if (freshnessKind !== 'live') return isDegraded ? 'cached-fallback' : 'cached-complete';
+            return isDegraded ? 'price-live-partial' : 'live';
         }
 
         function resolveAnalysisMarketState({ analysisPayload, priorQuoteState = null } = {}) {
@@ -1072,67 +1330,123 @@
             const meta = analysis._meta && typeof analysis._meta === 'object' ? analysis._meta : {};
             const isDegraded = Boolean(meta.analysis_degraded);
             const analysisPrice = parsePositivePrice(analysis.current_price);
-            const analysisIsCached = isCachedOrStalePayload(analysis);
+            const analysisFreshnessKind = getPayloadFreshnessKind(analysis);
+            const analysisIsCached = analysisFreshnessKind !== 'live';
             const analysisTimestamp = extractPayloadTimestamp(analysis);
-            const unknownQuoteTime = !analysisTimestamp && (analysisIsCached || hasNonQuoteTimestamp(analysis));
+            const unknownQuoteTime = !analysisTimestamp && (
+                analysisIsCached ||
+                hasNonQuoteTimestamp(analysis) ||
+                hasQuoteTimestampField(analysis)
+            );
+            const currencyInfo = resolveCurrencyInfo(
+                analysis,
+                analysis.ticker || priorQuoteState?.ticker || '',
+                priorQuoteState?.currencyInfo || null
+            );
 
             if (analysisPrice !== null) {
-                const priorLivePrice = parsePositivePrice(priorQuoteState?.price);
-                if (analysisIsCached && priorLivePrice !== null && !priorQuoteState?.isCached) {
-                    const priorTimestamp = isValidTimestampValue(priorQuoteState?.timestamp)
-                        ? priorQuoteState.timestamp.trim()
-                        : null;
+                const priorPrice = parsePositivePrice(priorQuoteState?.price);
+                const priorRawTsProvided = hasProvidedTimestamp(priorQuoteState?.timestamp);
+                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp)
+                    ? priorQuoteState.timestamp.trim()
+                    : null;
+                const priorTsInvalid = priorRawTsProvided && !priorTimestamp;
+                const priorTsStale = priorTimestamp ? isTimestampStale(priorTimestamp) : false;
+                const priorIsCached = Boolean(priorQuoteState?.isCached) || priorTsInvalid || priorTsStale;
+                const priorFreshnessKind = priorQuoteState?.freshnessKind || (
+                    priorQuoteState?.isCached
+                        ? 'cached'
+                        : (priorTsInvalid ? 'unverified' : (priorTsStale ? 'stale' : 'live'))
+                );
+                if (analysisIsCached && priorPrice !== null && !priorIsCached) {
                     return {
                         ok: true,
                         usedFallbackPrice: true,
                         usedCachedAnalysisWithLiveQuote: true,
-                        price: priorLivePrice,
-                        change: Number(priorQuoteState?.change) || 0,
-                        pctChange: Number(priorQuoteState?.pctChange) || 0,
+                        price: priorPrice,
+                        change: parseFiniteNumberOrNull(priorQuoteState?.change),
+                        pctChange: parseFiniteNumberOrNull(priorQuoteState?.pctChange),
                         isCached: false,
+                        freshnessKind: 'live',
                         timestamp: priorTimestamp,
                         unknownQuoteTime: !priorTimestamp && Boolean(priorQuoteState?.unknownQuoteTime),
                         mode: 'price-live-partial',
-                        isDegraded: true
+                        isDegraded: true,
+                        currencyInfo: priorQuoteState?.currencyInfo || currencyInfo
                     };
                 }
-                const mode = analysisIsCached
-                    ? (isDegraded ? 'cached-fallback' : 'cached-complete')
-                    : (isDegraded ? 'price-live-partial' : 'live');
+                if (analysisIsCached && priorPrice !== null && priorIsCached) {
+                    const priorMs = parsePlausibleQuoteTimestampMs(priorTimestamp);
+                    const analysisMs = parsePlausibleQuoteTimestampMs(analysisTimestamp);
+                    if (priorMs !== null && (analysisMs === null || analysisMs < priorMs)) {
+                        return {
+                            ok: true,
+                            usedFallbackPrice: true,
+                            keptNewerCachedQuote: true,
+                            price: priorPrice,
+                            change: parseFiniteNumberOrNull(priorQuoteState?.change),
+                            pctChange: parseFiniteNumberOrNull(priorQuoteState?.pctChange),
+                            isCached: true,
+                            freshnessKind: priorFreshnessKind,
+                            timestamp: priorTimestamp,
+                            unknownQuoteTime: !priorTimestamp,
+                            mode: resolveFreshnessStatusMode(priorFreshnessKind, true),
+                            isDegraded: true,
+                            currencyInfo: priorQuoteState?.currencyInfo || currencyInfo
+                        };
+                    }
+                }
+                const mode = resolveFreshnessStatusMode(analysisFreshnessKind, isDegraded);
                 return {
                     ok: true,
                     usedFallbackPrice: false,
                     price: analysisPrice,
-                    change: Number(analysis.change) || 0,
-                    pctChange: Number(analysis.pct_change) || 0,
+                    change: parseFiniteNumberOrNull(analysis.change),
+                    pctChange: parseFiniteNumberOrNull(analysis.pct_change),
                     isCached: analysisIsCached,
+                    freshnessKind: analysisFreshnessKind,
                     timestamp: analysisTimestamp,
                     unknownQuoteTime,
                     mode,
-                    isDegraded
+                    isDegraded,
+                    currencyInfo
                 };
             }
 
             const priorPrice = parsePositivePrice(priorQuoteState?.price);
             if (priorPrice !== null) {
-                const priorIsCached = Boolean(priorQuoteState?.isCached);
-                const priorTimestamp = isValidTimestampValue(priorQuoteState?.timestamp)
+                const priorRawTsProvided = hasProvidedTimestamp(priorQuoteState?.timestamp);
+                const priorTimestamp = isPlausibleQuoteTimestamp(priorQuoteState?.timestamp)
                     ? priorQuoteState.timestamp.trim()
                     : null;
+                const priorTsInvalid = priorRawTsProvided && !priorTimestamp;
+                const priorTsStale = priorTimestamp ? isTimestampStale(priorTimestamp) : false;
+                const priorIsCached = Boolean(priorQuoteState?.isCached) || priorTsInvalid || priorTsStale;
+                const priorFreshnessKind = priorQuoteState?.freshnessKind || (
+                    priorQuoteState?.isCached
+                        ? 'cached'
+                        : (priorTsInvalid ? 'unverified' : (priorTsStale ? 'stale' : 'live'))
+                );
                 const mode = priorIsCached
-                    ? 'cached-fallback'
+                    ? (priorFreshnessKind === 'delayed' ? 'delayed' : (priorFreshnessKind === 'stale' ? 'stale' : 'cached-fallback'))
                     : (isDegraded ? 'price-live-partial' : 'live');
                 return {
                     ok: true,
                     usedFallbackPrice: true,
                     price: priorPrice,
-                    change: Number(priorQuoteState?.change) || 0,
-                    pctChange: Number(priorQuoteState?.pctChange) || 0,
+                    change: parseFiniteNumberOrNull(priorQuoteState?.change),
+                    pctChange: parseFiniteNumberOrNull(priorQuoteState?.pctChange),
                     isCached: priorIsCached,
+                    freshnessKind: priorFreshnessKind,
                     timestamp: priorTimestamp,
-                    unknownQuoteTime: !priorTimestamp && (priorIsCached || Boolean(priorQuoteState?.unknownQuoteTime)),
+                    unknownQuoteTime: !priorTimestamp && (
+                        priorIsCached ||
+                        Boolean(priorQuoteState?.unknownQuoteTime) ||
+                        priorRawTsProvided
+                    ),
                     mode,
-                    isDegraded
+                    isDegraded,
+                    currencyInfo: priorQuoteState?.currencyInfo || currencyInfo
                 };
             }
 
@@ -1140,13 +1454,15 @@
                 ok: false,
                 usedFallbackPrice: false,
                 price: null,
-                change: 0,
-                pctChange: 0,
+                change: null,
+                pctChange: null,
                 isCached: false,
+                freshnessKind: 'unavailable',
                 timestamp: null,
                 unknownQuoteTime: true,
                 mode: 'unavailable',
-                isDegraded
+                isDegraded,
+                currencyInfo
             };
         }
 
@@ -1165,12 +1481,24 @@
                 'bg-blue-50', 'text-blue-700', 'border-blue-200'
             );
 
-            const validTs = isValidTimestampValue(timestamp) ? timestamp.trim() : null;
+            const rawTsProvided = hasProvidedTimestamp(timestamp);
+            const validTs = isPlausibleQuoteTimestamp(timestamp) ? timestamp.trim() : null;
+            const tsIsStale = validTs ? isTimestampStale(validTs) : false;
             const formatted = formatMarketTimestamp(validTs);
             const age = formatSnapshotAge(validTs);
             const stampText = formatted ? `${formatted}${age ? ` (${age})` : ''}` : age;
-            const unknownQuoteTime = Boolean(options?.unknownQuoteTime);
-            chip.dataset.statusMode = mode;
+            const unknownQuoteTime = Boolean(options?.unknownQuoteTime) || (rawTsProvided && !validTs);
+
+            let effectiveMode = mode;
+            if ((effectiveMode === 'live' || effectiveMode === 'price-live' || effectiveMode === 'price-live-partial')) {
+                if (rawTsProvided && !validTs) {
+                    effectiveMode = effectiveMode === 'live' ? 'cached-complete' : 'cached-fallback';
+                } else if (tsIsStale) {
+                    effectiveMode = 'stale';
+                }
+            }
+
+            chip.dataset.statusMode = effectiveMode;
             if (validTs && (formatted || age)) {
                 chip.dataset.timestamp = validTs;
                 chip.title = formatted || validTs;
@@ -1179,23 +1507,32 @@
                 chip.removeAttribute('title');
             }
 
-            if (mode === 'cached') {
+            if (effectiveMode === 'cached') {
                 chip.innerHTML = `${spinner}<span>Cached · ${stampText || 'quote time unknown'} · updating</span>`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
-            } else if (mode === 'cached-fallback' || mode === 'cached-complete') {
+            } else if (effectiveMode === 'delayed') {
+                label.textContent = 'Delayed Market Data';
+                chip.textContent = stampText ? `Delayed · ${stampText}` : 'Delayed · quote time unknown';
+                chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+            } else if (effectiveMode === 'stale') {
+                label.textContent = 'Stale Market Data';
+                chip.textContent = stampText ? `Stale · ${stampText}` : 'Stale · quote time unknown';
+                chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+            } else if (effectiveMode === 'cached-fallback' || effectiveMode === 'cached-complete') {
                 chip.textContent = stampText ? `Cached · ${stampText}` : 'Cached · quote time unknown';
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
-            } else if (mode === 'price-live') {
+            } else if (effectiveMode === 'price-live') {
                 label.textContent = 'Live Market Data';
                 const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
                 chip.innerHTML = `${spinner}<span>Live price${tsPart} · analytics updating</span>`;
                 chip.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
-            } else if (mode === 'price-live-partial') {
+            } else if (effectiveMode === 'price-live-partial') {
                 label.textContent = 'Live Market Data';
                 const tsPart = formatted ? ` · ${formatted}` : (unknownQuoteTime ? ' · quote time unknown' : '');
-                chip.textContent = `Live price${tsPart} · analytics unavailable`;
+                const analyticsNote = options?.cachedAnalysis ? 'analytics cached' : 'analytics unavailable';
+                chip.textContent = `Live price${tsPart} · ${analyticsNote}`;
                 chip.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
-            } else if (mode === 'live') {
+            } else if (effectiveMode === 'live') {
                 label.textContent = 'Live Market Data';
                 const liveText = formatted ? `Live · ${formatted}` : (unknownQuoteTime ? 'Live · quote time unknown' : 'Live');
                 chip.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span><span>${liveText}</span>`;
@@ -1277,6 +1614,8 @@
             state.ebitda = 0;
             state.stats = null;
             state.chartData = null;
+            state.currencyInfo = null;
+            state.chartMeta = null;
             if (dash) {
                 dash.classList.add('hidden', 'opacity-0');
                 dash.classList.remove('opacity-100', 'opacity-50');
@@ -1285,7 +1624,10 @@
             const displayTickerEl = _originalGetElementById.call(document, 'display-ticker');
             if (displayTickerEl) displayTickerEl.textContent = requestedTicker || '--';
             const displayPriceEl = _originalGetElementById.call(document, 'display-price');
-            if (displayPriceEl) displayPriceEl.textContent = '--';
+            if (displayPriceEl) {
+                displayPriceEl.textContent = '--';
+                displayPriceEl.removeAttribute('title');
+            }
             const changeEl = _originalGetElementById.call(document, 'display-change');
             if (changeEl) {
                 changeEl.textContent = '--';
@@ -1297,7 +1639,17 @@
                 pctEl.className = 'px-3 py-1 text-sm font-bold text-gray-500 rounded-full';
             }
             const pill = _originalGetElementById.call(document, 'period-pct-pill');
-            if (pill) pill.classList.add('hidden');
+            if (pill) {
+                pill.classList.add('hidden');
+                pill.title = 'Return over selected chart period';
+            }
+            const chartAsOf = _originalGetElementById.call(document, 'chart-as-of');
+            if (chartAsOf) {
+                chartAsOf.textContent = '';
+                delete chartAsOf.dataset.chartCached;
+                delete chartAsOf.dataset.chartLastBar;
+                chartAsOf.classList.add('hidden');
+            }
             const summaryEl = _originalGetElementById.call(document, 'company-summary');
             if (summaryEl) summaryEl.textContent = 'Loading profile...';
             [
@@ -1419,8 +1771,9 @@
 
         // Apply the same tab values to a public snapshot as to a completed analysis.
         // Freshness and retry controls remain under the quote controller.
-        function renderOverviewStats(data, stats, price, marketCap) {
+        function renderOverviewStats(data, stats, price, marketCap, currencyInfoArg = null) {
             const display = value => value === 0 ? '0' : (value || 'N/A');
+            const currencyInfo = currencyInfoArg || state.currencyInfo || resolveCurrencyInfo(data, data?.ticker || state.ticker);
             injectText('stat-mkt', marketCap || 'N/A');
             injectText('stat-ev', display(stats.ev_ebitda));
             injectText('roe', display(stats.roe));
@@ -1428,7 +1781,7 @@
 
             const asFiniteNumber = value => {
                 if (value === null || value === undefined || value === '' || value === 'N/A') return NaN;
-                const raw = String(value).replace(/[%,$x]/g, '').trim();
+                const raw = String(value).replace(/[%,$£€x]/g, '').trim();
                 if (!raw) return NaN;
                 const number = Number(raw);
                 return Number.isFinite(number) ? number : NaN;
@@ -1437,9 +1790,26 @@
             const ttmEps = asFiniteNumber(stats.eps);
             const ntmEps = asFiniteNumber(stats.forward_eps);
             const currentPriceForStats = asFiniteNumber(price);
-            const ntmPe = Number.isFinite(ntmEps) && ntmEps > 0 && Number.isFinite(currentPriceForStats) ? currentPriceForStats / ntmEps : NaN;
+            const rawEpsCurrency = String(stats.eps_currency || stats.currency || '').trim();
+            const epsCurrencyInfo = rawEpsCurrency ? resolveCurrencyInfo({ currency: rawEpsCurrency }, data?.ticker || state.ticker) : null;
+            const epsUnitMatchesPrice = epsCurrencyInfo
+                ? epsCurrencyInfo.code === currencyInfo.code
+                : (!currencyInfo.isPence && !currencyInfo.unknown);
+            const ntmPe = epsUnitMatchesPrice && Number.isFinite(ntmEps) && ntmEps > 0 && Number.isFinite(currentPriceForStats)
+                ? currentPriceForStats / ntmEps
+                : NaN;
             injectText('stat-pe-pair', `${Number.isFinite(ttmPe) ? ttmPe.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmPe) ? ntmPe.toFixed(2) : 'N/A'}`);
-            injectText('stat-eps-pair', `${Number.isFinite(ttmEps) ? '$' + ttmEps.toFixed(2) : 'N/A'} | ${Number.isFinite(ntmEps) ? '$' + ntmEps.toFixed(2) : 'N/A'}`);
+
+            const formatEpsValue = val => {
+                if (!Number.isFinite(val)) return 'N/A';
+                if (epsCurrencyInfo) return formatCurrencyAmount(val, epsCurrencyInfo);
+                if (currencyInfo.isPence || currencyInfo.unknown) return val.toFixed(2);
+                return formatCurrencyAmount(val, currencyInfo);
+            };
+            const epsUnitNote = !epsCurrencyInfo && (currencyInfo.isPence || currencyInfo.unknown) && (Number.isFinite(ttmEps) || Number.isFinite(ntmEps))
+                ? ' (unit unconfirmed)'
+                : '';
+            injectText('stat-eps-pair', `${formatEpsValue(ttmEps)} | ${formatEpsValue(ntmEps)}${epsUnitNote}`);
 
             const revenues = Array.isArray(data.financials?.revenue)
                 ? data.financials.revenue.map(Number).filter(value => Number.isFinite(value) && value > 0)
@@ -1471,16 +1841,24 @@
             const evEbitda = asFiniteNumber(stats.ev_ebitda);
             const balanceLabel = document.getElementById('stat-balance-label');
             const balanceValue = document.getElementById('stat-balance');
+            const mktCapText = String(marketCap || stats.mkt_cap || '').trim();
+            const balanceSymbol = mktCapText.startsWith('£') || currencyInfo.code === 'GBP'
+                ? '£'
+                : (mktCapText.startsWith('€') || currencyInfo.code === 'EUR'
+                    ? '€'
+                    : (currencyInfo.isUk || currencyInfo.unknown ? '' : (currencyInfo.symbol || '$')));
             if (balanceLabel && balanceValue && Number.isFinite(debt) && Number.isFinite(cash)) {
                 const netDebt = debt - cash;
                 if (netDebt <= 0) {
                     const netCash = Math.abs(netDebt);
-                    const formatBalanceCash = value => value >= 1e12 ? `$${(value / 1e12).toFixed(2)}T` : value >= 1e9 ? `$${(value / 1e9).toFixed(1)}B` : value >= 1e6 ? `$${(value / 1e6).toFixed(0)}M` : `$${Math.round(value).toLocaleString('en-GB')}`;
+                    const formatBalanceCash = value => value >= 1e12 ? `${balanceSymbol}${(value / 1e12).toFixed(2)}T` : value >= 1e9 ? `${balanceSymbol}${(value / 1e9).toFixed(1)}B` : value >= 1e6 ? `${balanceSymbol}${(value / 1e6).toFixed(0)}M` : `${balanceSymbol}${Math.round(value).toLocaleString('en-GB')}`;
                     balanceLabel.innerText = 'Net Cash';
                     balanceValue.innerText = formatBalanceCash(netCash);
                     balanceValue.className = 'text-sm font-black text-emerald-600';
                 } else {
-                    const marketCapRaw = sharesForCapital > 0 && currentPriceForStats > 0 ? sharesForCapital * currentPriceForStats : NaN;
+                    const marketCapRaw = sharesForCapital > 0 && currentPriceForStats > 0 && !currencyInfo.isPence
+                        ? sharesForCapital * currentPriceForStats
+                        : NaN;
                     const enterpriseValue = Number.isFinite(marketCapRaw) ? marketCapRaw + netDebt : NaN;
                     const impliedEbitda = Number.isFinite(enterpriseValue) && Number.isFinite(evEbitda) && evEbitda > 0 ? enterpriseValue / evEbitda : NaN;
                     balanceLabel.innerText = 'Net Debt/EBITDA';
@@ -1528,30 +1906,40 @@
             const priceFromQuote = quotePrice !== null;
             const price = priceFromQuote ? quotePrice : analysisPrice;
             if (price === null) return null;
-            const change = Number((priceFromQuote ? quote.change : analysis.change) ?? 0);
-            const pct = Number((priceFromQuote ? quote.pct_change : analysis.pct_change) ?? 0);
+            const change = parseFiniteNumberOrNull(priceFromQuote ? quote.change : analysis.change);
+            const pct = parseFiniteNumberOrNull(priceFromQuote ? quote.pct_change : analysis.pct_change);
             const stats = analysis.stats && typeof analysis.stats === 'object' ? analysis.stats : {};
+            const fallbackCurrency = resolveCurrencyInfo(priceFromQuote ? analysis : quote, ticker);
+            const snapshotCurrencyInfo = resolveCurrencyInfo(priceFromQuote ? quote : analysis, ticker, fallbackCurrency);
 
             state.ticker = ticker;
             state.price = price;
+            state.currencyInfo = snapshotCurrencyInfo;
             if (Number(analysis.fcf)) state.fcf = Number(analysis.fcf);
             if (Number(analysis.shares)) state.shares = Number(analysis.shares);
             if (Object.keys(stats).length) state.stats = stats;
 
             document.getElementById('ticker-input').value = ticker;
             document.getElementById('display-ticker').innerText = ticker;
-            document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
-
-            const changeEl = document.getElementById('display-change');
-            const pctEl = document.getElementById('display-pct');
-            if (changeEl && pctEl) {
-                changeEl.innerText = formatPriceChange(change, '$');
-                pctEl.innerText = change > 0 ? `+${pct.toFixed(2)}%` : `${pct.toFixed(2)}%`;
-                changeEl.className = change >= 0 ? 'text-xl font-semibold text-green-600' : 'text-xl font-semibold text-red-600';
-                pctEl.className = change >= 0 ? 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500' : 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
+            const priceEl = document.getElementById('display-price');
+            priceEl.innerText = formatCurrencyAmount(state.price, snapshotCurrencyInfo);
+            if (snapshotCurrencyInfo?.isPence) {
+                priceEl.title = `${formatCurrencyAmount(state.price, snapshotCurrencyInfo)} (${snapshotCurrencyInfo.code} · approx £${(state.price / 100).toFixed(2)})`;
+            } else if (snapshotCurrencyInfo?.unknown) {
+                priceEl.title = 'Currency unconfirmed';
+            } else if (snapshotCurrencyInfo?.label) {
+                priceEl.title = snapshotCurrencyInfo.label;
             }
 
-            renderOverviewStats(analysis, stats, price, quote.market_cap || stats.mkt_cap);
+            renderQuoteChange(
+                document.getElementById('display-change'),
+                document.getElementById('display-pct'),
+                change,
+                pct,
+                snapshotCurrencyInfo
+            );
+
+            renderOverviewStats(analysis, stats, price, quote.market_cap || stats.mkt_cap, snapshotCurrencyInfo);
 
             const score = Number(stats.sethi_score);
             if (Number.isFinite(score)) {
@@ -1593,11 +1981,21 @@
                     const cachedChart = normaliseChartData(chart);
                     if (cachedChart.closes.length) {
                         const chartKey = `${ticker}|1y|1d`;
+                        const chartMeta = {
+                            isLive: false,
+                            isCached: true,
+                            isHistorical: true,
+                            lastBarDate: cachedChart.dates[cachedChart.dates.length - 1] || null,
+                            asOf: snapshot.chart_updated_at || cachedChart.dates[cachedChart.dates.length - 1] || null,
+                            source: 'snapshot',
+                            currencyInfo: snapshotCurrencyInfo
+                        };
                         if (!chartMemoryCache.get(chartKey)?.isLive) {
-                            rememberChart(chartKey, cachedChart, { isLive: false });
+                            rememberChart(chartKey, cachedChart, chartMeta);
                         }
                         if (state.period === '1y' && state.interval === '1d') {
                             state.chartData = cachedChart;
+                            state.chartMeta = chartMeta;
                             renderPeriodReturn();
                             drawPriceChart();
                         }
@@ -1606,10 +2004,20 @@
                     const preview = normaliseChartData(analysis.chart_preview);
                     if (preview.closes.length) {
                         const chartKey = `${ticker}|1y|1d`;
+                        const previewMeta = {
+                            isLive: false,
+                            isCached: true,
+                            isHistorical: true,
+                            lastBarDate: preview.dates[preview.dates.length - 1] || null,
+                            asOf: snapshot.chart_updated_at || preview.dates[preview.dates.length - 1] || null,
+                            source: 'preview',
+                            currencyInfo: snapshotCurrencyInfo
+                        };
                         if (!chartMemoryCache.get(chartKey)?.isLive) {
-                            rememberChart(chartKey, preview, { isLive: false });
+                            rememberChart(chartKey, preview, previewMeta);
                         }
                         state.chartData = preview;
+                        state.chartMeta = previewMeta;
                         renderPeriodReturn();
                         drawPriceChart();
                     }
@@ -1634,9 +2042,11 @@
                 change,
                 pctChange: pct,
                 isCached: true,
+                freshnessKind: 'cached',
                 timestamp: quoteTimestamp,
                 unknownQuoteTime: !quoteTimestamp,
-                marketCap: (priceFromQuote ? (quote.market_cap || stats.mkt_cap) : (stats.mkt_cap || quote.market_cap)) || null
+                marketCap: (priceFromQuote ? (quote.market_cap || stats.mkt_cap) : (stats.mkt_cap || quote.market_cap)) || null,
+                currencyInfo: snapshotCurrencyInfo
             };
         }
 
@@ -1709,6 +2119,16 @@
                         if (res.status < 500 || attempt === retries) throw err;
                         lastError = err;
                     } else {
+                        const clientCacheHeader = res.headers?.get?.('x-sethistock-client-cache');
+                        if (clientCacheHeader && String(clientCacheHeader).toLowerCase() === 'hit' && payload && typeof payload === 'object' && !Array.isArray(payload)) {
+                            payload.is_cached = true;
+                            payload._meta = {
+                                ...(payload._meta && typeof payload._meta === 'object' ? payload._meta : {}),
+                                served_from_cache: true,
+                                client_cache: true,
+                                source: 'cache'
+                            };
+                        }
                         return payload;
                     }
                 } catch (err) {
@@ -1747,7 +2167,11 @@
             } catch (error) {
                 if (timedOut && !upstreamAborted) {
                     const budgetSeconds = Math.max(1, Math.round(timeoutMs / 1000));
-                    const timeoutError = new Error(`Detailed analytics exceeded the ${budgetSeconds}-second budget.`);
+                    const urlText = String(url || '');
+                    const label = /\/api\/quote\//i.test(urlText)
+                        ? 'Live quote request'
+                        : (/\/api\/chart\//i.test(urlText) ? 'Price chart request' : 'Detailed analytics');
+                    const timeoutError = new Error(`${label} exceeded the ${budgetSeconds}-second budget.`);
                     timeoutError.code = 'ANALYSIS_TIMEOUT';
                     throw timeoutError;
                 }
@@ -1805,9 +2229,19 @@
         }
 
         function rememberChart(key, data, meta = {}) {
-            const isLive = meta.isLive !== false;
+            const isLive = meta.isLive !== false && !meta.isCached;
             chartMemoryCache.delete(key);
-            chartMemoryCache.set(key, { data, savedAt: Date.now(), isLive });
+            chartMemoryCache.set(key, {
+                data,
+                savedAt: Date.now(),
+                isLive,
+                isCached: Boolean(meta.isCached ?? !isLive),
+                lastBarDate: meta.lastBarDate || data?.dates?.[data.dates.length - 1] || null,
+                asOf: meta.asOf || null,
+                source: meta.source || (isLive ? 'historical' : 'cache'),
+                currencyInfo: meta.currencyInfo || null,
+                hasExplicitCurrency: Boolean(meta.hasExplicitCurrency)
+            });
             while (chartMemoryCache.size > CHART_MEMORY_MAX) {
                 chartMemoryCache.delete(chartMemoryCache.keys().next().value);
             }
@@ -1827,7 +2261,32 @@
 
         function renderPeriodReturn() {
             const pill = document.getElementById('period-pct-pill');
+            const asOfEl = _originalGetElementById.call(document, 'chart-as-of');
             const closes = state.chartData?.closes || [];
+            const dates = state.chartData?.dates || [];
+            const rawLastBar = state.chartMeta?.lastBarDate || dates[dates.length - 1] || null;
+            const formattedLastBar = rawLastBar ? formatChartBarDate(String(rawLastBar)) : '';
+            const chartIsCached = Boolean(state.chartMeta?.isCached);
+
+            if (asOfEl) {
+                if (dates.length && (formattedLastBar || rawLastBar)) {
+                    const barLabel = formattedLastBar || String(rawLastBar);
+                    const isIntraday = typeof rawLastBar === 'string' && rawLastBar.length > 10;
+                    const barKind = isIntraday ? 'last bar' : 'last close';
+                    asOfEl.textContent = chartIsCached
+                        ? `Historical bars · cached · ${barKind} ${barLabel}`
+                        : `Historical bars · ${barKind} ${barLabel}`;
+                    asOfEl.dataset.chartCached = chartIsCached ? '1' : '0';
+                    asOfEl.dataset.chartLastBar = String(rawLastBar);
+                    asOfEl.classList.remove('hidden');
+                } else {
+                    asOfEl.textContent = '';
+                    delete asOfEl.dataset.chartCached;
+                    delete asOfEl.dataset.chartLastBar;
+                    asOfEl.classList.add('hidden');
+                }
+            }
+
             if (closes.length < 2) {
                 pill.classList.add('hidden');
                 return;
@@ -1844,6 +2303,9 @@
                 return;
             }
             pill.innerText = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
+            pill.title = formattedLastBar
+                ? `Return over selected chart period (ended ${formattedLastBar}${chartIsCached ? ', cached' : ''})`
+                : 'Return over selected chart period';
             pill.className = pct >= 0
                 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500 shadow-sm transition-colors duration-300"
                 : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500 shadow-sm transition-colors duration-300";
@@ -2015,6 +2477,7 @@
 
             const analysisSequence = (Number(window.__sethiStockAnalysisSequence) || 0) + 1;
             window.__sethiStockAnalysisSequence = analysisSequence;
+            window.__sethiStockRequestedTicker = requestedTicker;
             if (analysisAbortController) analysisAbortController.abort();
             const analysisController = new AbortController();
             analysisAbortController = analysisController;
@@ -2027,6 +2490,7 @@
             if (forceFresh) {
                 window.SethiStockClearResponseCache?.(requestedTicker);
                 clearChartCacheForTicker(requestedTicker);
+                window.SethiStockResearchPromises?.delete(requestedTicker);
             }
 
             state.ticker = requestedTicker;
@@ -2085,6 +2549,9 @@
             let phraseIndex = 0;
             let progress = 0;
             let fullAnalysisReady = false;
+            let fullAnalysisIsCached = false;
+            let fullAnalysisData = null;
+            let liveQuoteUpgradedCachedAnalysis = false;
             let quoteHydrated = false;
             let quoteIsCached = false;
             let quoteTimestamp = null;
@@ -2219,6 +2686,22 @@
                     ? { signal: analysisController.signal, cache: 'no-store' }
                     : { signal: analysisController.signal };
 
+                const applyDisplayPrice = (priceVal, currencyInfo) => {
+                    const priceEl = document.getElementById('display-price');
+                    if (!priceEl) return;
+                    priceEl.innerText = formatCurrencyAmount(priceVal, currencyInfo);
+                    if (currencyInfo?.isPence) {
+                        const gbpEq = (Number(priceVal) / 100).toFixed(2);
+                        priceEl.title = `${formatCurrencyAmount(priceVal, currencyInfo)} (${currencyInfo.code} · approx £${gbpEq})`;
+                    } else if (currencyInfo?.unknown) {
+                        priceEl.title = 'Currency unconfirmed';
+                    } else if (currencyInfo?.label) {
+                        priceEl.title = currencyInfo.label;
+                    } else {
+                        priceEl.removeAttribute('title');
+                    }
+                };
+
                 // Dispatch snapshot fallback, live chart, live quote and full analysis in parallel.
                 cachedSnapshotPromise = fetchPublicSnapshot(requestedTicker, analysisController.signal)
                     .then((cachedSnapshot) => {
@@ -2237,9 +2720,11 @@
                             pctChange: hydratedResult.pctChange,
                             source: 'snapshot',
                             isCached: true,
+                            freshnessKind: hydratedResult.freshnessKind || 'cached',
                             timestamp: hydratedResult.timestamp || null,
                             unknownQuoteTime: Boolean(hydratedResult.unknownQuoteTime),
-                            marketCap: hydratedResult.marketCap || null
+                            marketCap: hydratedResult.marketCap || null,
+                            currencyInfo: hydratedResult.currencyInfo || null
                         };
                         snapshotHit = true;
                         snapshotLoadMs = Math.round(performance.now() - loadStartedAt);
@@ -2258,6 +2743,7 @@
                 fetchChart({
                     signal: analysisController.signal,
                     sequence: analysisSequence,
+                    requestedTicker,
                     forceFresh,
                     onLiveChart: () => {
                         if (analysisSequence === window.__sethiStockAnalysisSequence) liveChartReady = true;
@@ -2275,53 +2761,149 @@
                 )
                     .then((quoteData) => {
                         if (!quoteData || analysisSequence !== window.__sethiStockAnalysisSequence) return;
-                        if (fullAnalysisReady) return;
                         const qPrice = parsePositivePrice(quoteData.current_price);
                         if (qPrice === null) return;
 
-                        const incomingIsCached = isCachedOrStalePayload(quoteData);
+                        const incomingFreshnessKind = getPayloadFreshnessKind(quoteData);
+                        const incomingIsCached = incomingFreshnessKind !== 'live';
                         const incomingTimestamp = extractPayloadTimestamp(quoteData);
-                        if (
-                            incomingIsCached &&
-                            snapshotHydrated &&
-                            displayedQuote?.isCached &&
-                            isValidTimestampValue(snapshotTimestampValue) &&
-                            isValidTimestampValue(incomingTimestamp) &&
-                            Date.parse(incomingTimestamp) < Date.parse(snapshotTimestampValue)
-                        ) {
+                        const incomingMs = parsePlausibleQuoteTimestampMs(incomingTimestamp);
+                        const incomingUnknownTime = !incomingTimestamp && (
+                            incomingIsCached ||
+                            hasNonQuoteTimestamp(quoteData) ||
+                            hasQuoteTimestampField(quoteData)
+                        );
+                        const quoteCurrencyInfo = resolveCurrencyInfo(
+                            quoteData,
+                            quoteData.ticker || requestedTicker,
+                            displayedQuote?.currencyInfo || state.currencyInfo
+                        );
+                        const quoteChange = parseFiniteNumberOrNull(quoteData.change);
+                        const quotePct = parseFiniteNumberOrNull(quoteData.pct_change);
+
+                        if (fullAnalysisReady) {
+                            if (!fullAnalysisIsCached) return;
+                            if (liveQuoteUpgradedCachedAnalysis && incomingIsCached) return;
+                            if (incomingIsCached) {
+                                const currentMs = parsePlausibleQuoteTimestampMs(displayedQuote?.timestamp);
+                                if (currentMs !== null && (incomingMs === null || incomingMs <= currentMs)) {
+                                    return;
+                                }
+                            }
+                            // Inverse race: cached /api/stock arrived before a fresh live /api/quote.
+                            state.ticker = String(quoteData.ticker || state.ticker || requestedTicker).toUpperCase();
+                            state.price = qPrice;
+                            state.currencyInfo = quoteCurrencyInfo;
+                            quoteIsCached = incomingIsCached;
+                            quoteTimestamp = incomingTimestamp;
+                            liveQuoteUpgradedCachedAnalysis = !incomingIsCached;
+                            displayedQuote = {
+                                price: qPrice,
+                                change: quoteChange,
+                                pctChange: quotePct,
+                                source: 'quote',
+                                isCached: incomingIsCached,
+                                freshnessKind: incomingFreshnessKind,
+                                timestamp: incomingTimestamp,
+                                unknownQuoteTime: incomingUnknownTime,
+                                marketCap: quoteData.market_cap || displayedQuote?.marketCap || null,
+                                currencyInfo: quoteCurrencyInfo
+                            };
+                            const lateInputEl = _originalGetElementById.call(document, 'ticker-input');
+                            if (lateInputEl && document.activeElement !== lateInputEl && String(lateInputEl.value || '').trim().toUpperCase() === requestedTicker) {
+                                lateInputEl.value = state.ticker;
+                            }
+                            document.getElementById('display-ticker').innerText = state.ticker;
+                            applyDisplayPrice(state.price, quoteCurrencyInfo);
+                            renderQuoteChange(
+                                document.getElementById('display-change'),
+                                document.getElementById('display-pct'),
+                                quoteChange,
+                                quotePct,
+                                quoteCurrencyInfo
+                            );
+                            if (fullAnalysisData && fullAnalysisData.stats) {
+                                renderOverviewStats(
+                                    fullAnalysisData,
+                                    fullAnalysisData.stats,
+                                    qPrice,
+                                    quoteData.market_cap || fullAnalysisData.stats.mkt_cap,
+                                    quoteCurrencyInfo
+                                );
+                            } else if (quoteData.market_cap) {
+                                injectText('stat-mkt', quoteData.market_cap);
+                            }
+                            if (state.fcf > 0 && state.shares > 0 && state.price > 0) {
+                                calculateDCF();
+                            }
+                            quoteHydrated = true;
+                            if (!incomingIsCached) {
+                                window.__sethiStockLastServerReadyAt = Date.now();
+                                setMarketDataStatus('price-live-partial', incomingTimestamp, {
+                                    unknownQuoteTime: incomingUnknownTime,
+                                    cachedAnalysis: true
+                                });
+                                showRecoveryBanner({
+                                    title: `Partial data loaded for ${state.ticker}`,
+                                    message: `Live price loaded for ${state.ticker}; detailed analytics are cached. Retry to check for updated analytics.`,
+                                    tone: 'warning',
+                                    retryTicker: state.ticker
+                                });
+                                window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                                    detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_analysis' }
+                                }));
+                            } else {
+                                setMarketDataStatus(resolveFreshnessStatusMode(incomingFreshnessKind, false), incomingTimestamp, {
+                                    unknownQuoteTime: incomingUnknownTime
+                                });
+                            }
+                            if (quoteLoadMs === null) quoteLoadMs = Math.round(performance.now() - loadStartedAt);
+                            updateWatchlistBtn();
+                            window.dispatchEvent(new CustomEvent('sethistock:quote-ready', {
+                                detail: { ticker: state.ticker, sequence: analysisSequence }
+                            }));
                             return;
+                        }
+
+                        if (incomingIsCached && displayedQuote) {
+                            if (!displayedQuote.isCached) return;
+                            const priorMs = parsePlausibleQuoteTimestampMs(displayedQuote.timestamp || snapshotTimestampValue);
+                            if (priorMs !== null && (incomingMs === null || incomingMs < priorMs)) {
+                                return;
+                            }
                         }
 
                         state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
                         state.price = qPrice;
-                        quoteIsCached = isCachedOrStalePayload(quoteData);
-                        quoteTimestamp = extractPayloadTimestamp(quoteData);
-                        const quoteUnknownTime = !quoteTimestamp && (quoteIsCached || hasNonQuoteTimestamp(quoteData));
-                        const quoteChange = Number(quoteData.change || 0);
-                        const quotePct = Number(quoteData.pct_change || 0);
+                        state.currencyInfo = quoteCurrencyInfo;
+                        quoteIsCached = incomingIsCached;
+                        quoteTimestamp = incomingTimestamp;
                         displayedQuote = {
                             price: qPrice,
                             change: quoteChange,
                             pctChange: quotePct,
                             source: 'quote',
                             isCached: quoteIsCached,
+                            freshnessKind: incomingFreshnessKind,
                             timestamp: quoteTimestamp,
-                            unknownQuoteTime: quoteUnknownTime,
-                            marketCap: quoteData.market_cap || null
+                            unknownQuoteTime: incomingUnknownTime,
+                            marketCap: quoteData.market_cap || null,
+                            currencyInfo: quoteCurrencyInfo
                         };
                         const quoteInputEl = _originalGetElementById.call(document, 'ticker-input');
                         if (quoteInputEl && document.activeElement !== quoteInputEl && String(quoteInputEl.value || '').trim().toUpperCase() === requestedTicker) {
                             quoteInputEl.value = state.ticker;
                         }
                         document.getElementById('display-ticker').innerText = state.ticker;
-                        document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
+                        applyDisplayPrice(state.price, quoteCurrencyInfo);
 
-                        const changeEl = document.getElementById('display-change');
-                        const pctEl = document.getElementById('display-pct');
-                        changeEl.innerText = formatPriceChange(quoteChange, '$');
-                        pctEl.innerText = quoteChange > 0 ? `+${quotePct.toFixed(2)}%` : `${quotePct.toFixed(2)}%`;
-                        changeEl.className = quoteChange >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
-                        pctEl.className = quoteChange >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
+                        renderQuoteChange(
+                            document.getElementById('display-change'),
+                            document.getElementById('display-pct'),
+                            quoteChange,
+                            quotePct,
+                            quoteCurrencyInfo
+                        );
                         injectText('stat-mkt', quoteData.market_cap || 'N/A');
 
                         progress = Math.max(progress, 35);
@@ -2330,8 +2912,11 @@
                             ? 'Cached price loaded — checking live analytics...'
                             : 'Price loaded — building detailed analytics...';
                         quoteHydrated = true;
-                        setMarketDataStatus(quoteIsCached ? 'cached' : 'price-live', quoteTimestamp, {
-                            unknownQuoteTime: quoteUnknownTime
+                        const earlyStatusMode = quoteIsCached
+                            ? (incomingFreshnessKind === 'delayed' ? 'delayed' : (incomingFreshnessKind === 'stale' ? 'stale' : 'cached'))
+                            : 'price-live';
+                        setMarketDataStatus(earlyStatusMode, quoteTimestamp, {
+                            unknownQuoteTime: incomingUnknownTime
                         });
                         if (!quoteIsCached) window.__sethiStockLastServerReadyAt = Date.now();
                         if (quoteLoadMs === null) quoteLoadMs = Math.round(performance.now() - loadStartedAt);
@@ -2373,9 +2958,21 @@
 
                 data.current_price = resolvedMarketState.price;
                 fullAnalysisReady = true;
+                fullAnalysisIsCached = resolvedMarketState.isCached;
+                fullAnalysisData = data;
                 clearTimeout(hardUiWatchdog);
                 resolvedBackendMeta = data?._meta || null;
                 if (!resolvedMarketState.isCached) window.__sethiStockLastServerReadyAt = Date.now();
+
+                const resolvedCurrencyInfo = resolvedMarketState.currencyInfo || resolveCurrencyInfo(
+                    data,
+                    data.ticker || state.ticker,
+                    displayedQuote?.currencyInfo || state.currencyInfo
+                );
+                state.currencyInfo = resolvedCurrencyInfo;
+                if (state.chartData?.dates?.length && !state.chartMeta?.hasExplicitCurrency) {
+                    drawPriceChart();
+                }
 
                 displayedQuote = {
                     price: resolvedMarketState.price,
@@ -2383,9 +2980,11 @@
                     pctChange: resolvedMarketState.pctChange,
                     source: resolvedMarketState.usedFallbackPrice ? (displayedQuote?.source || 'quote') : 'analysis',
                     isCached: resolvedMarketState.isCached,
+                    freshnessKind: resolvedMarketState.freshnessKind || (resolvedMarketState.isCached ? 'cached' : 'live'),
                     timestamp: resolvedMarketState.timestamp,
                     unknownQuoteTime: resolvedMarketState.unknownQuoteTime,
-                    marketCap: displayedQuote?.marketCap || null
+                    marketCap: displayedQuote?.marketCap || null,
+                    currencyInfo: resolvedCurrencyInfo
                 };
 
                 if ((resolvedBackendMeta?.analysis_degraded || resolvedMarketState.usedFallbackPrice) && displayedQuote?.marketCap) {
@@ -2395,7 +2994,8 @@
                 }
 
                 setMarketDataStatus(resolvedMarketState.mode, resolvedMarketState.timestamp, {
-                    unknownQuoteTime: resolvedMarketState.unknownQuoteTime
+                    unknownQuoteTime: resolvedMarketState.unknownQuoteTime,
+                    cachedAnalysis: Boolean(resolvedMarketState.usedCachedAnalysisWithLiveQuote)
                 });
 
                 // Smart Search: Update input only if user has not edited it for another ticker
@@ -2406,23 +3006,20 @@
                 }
 
                 document.getElementById('display-ticker').innerText = state.ticker;
-                document.getElementById('display-price').innerText = `$${Number(resolvedMarketState.price).toFixed(2)}`;
+                applyDisplayPrice(resolvedMarketState.price, resolvedCurrencyInfo);
 
-                const changeEl = document.getElementById('display-change');
-                const pctEl = document.getElementById('display-pct');
-                const displayedPriceText = document.getElementById('display-price').innerText;
-                const quoteCurrencySymbol = (displayedPriceText.match(/^[^\d+\-.,\s]+/) || ['$'])[0];
-                const changeNum = Number(resolvedMarketState.change) || 0;
-                const pctNum = Number(resolvedMarketState.pctChange) || 0;
-                changeEl.innerText = formatPriceChange(changeNum, quoteCurrencySymbol);
-                pctEl.innerText = changeNum > 0 ? `+${pctNum.toFixed(2)}%` : `${pctNum.toFixed(2)}%`;
-                changeEl.className = changeNum >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
-                pctEl.className = changeNum >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
+                renderQuoteChange(
+                    document.getElementById('display-change'),
+                    document.getElementById('display-pct'),
+                    resolvedMarketState.change,
+                    resolvedMarketState.pctChange,
+                    resolvedCurrencyInfo
+                );
 
                 // --- BULLETPROOF INSIGHTS & STATS MAPPING ---
                 const stats = data.stats && typeof data.stats === 'object' ? data.stats : {};
                 if (data.stats) {
-                    renderOverviewStats(data, stats, data.current_price, stats.mkt_cap);
+                    renderOverviewStats(data, stats, data.current_price, stats.mkt_cap, resolvedCurrencyInfo);
                     const setCatalystCountdown = (id, rawValue) => {
                         const el = document.getElementById(id);
                         if (!el) return;
@@ -2555,10 +3152,20 @@
                     const preview = normaliseChartData(data.chart_preview);
                     if (preview.closes.length) {
                         const previewKey = `${state.ticker}|1y|1d`;
+                        const previewMeta = {
+                            isLive: false,
+                            isCached: true,
+                            isHistorical: true,
+                            lastBarDate: preview.dates[preview.dates.length - 1] || null,
+                            asOf: extractPayloadTimestamp(data.chart_preview) || preview.dates[preview.dates.length - 1] || null,
+                            source: 'preview',
+                            currencyInfo: resolvedCurrencyInfo
+                        };
                         if (!chartMemoryCache.get(previewKey)?.isLive) {
-                            rememberChart(previewKey, preview, { isLive: false });
+                            rememberChart(previewKey, preview, previewMeta);
                         }
                         state.chartData = preview;
+                        state.chartMeta = previewMeta;
                         renderPeriodReturn();
                         drawPriceChart();
                     }
@@ -2573,6 +3180,9 @@
                     loadInsiders(data.insiders);
                     dash.classList.add('opacity-100');
 
+                    if (liveQuoteUpgradedCachedAnalysis) {
+                        return;
+                    }
                     if (resolvedBackendMeta?.analysis_degraded) {
                         showRecoveryBanner({
                             title: `Partial data loaded for ${state.ticker}`,
@@ -2595,6 +3205,17 @@
                             detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_analysis' }
                         }));
                         recordLoadTiming('partial', { error_code: 'CACHED_ANALYSIS_FALLBACK' });
+                    } else if (resolvedMarketState.keptNewerCachedQuote) {
+                        showRecoveryBanner({
+                            title: `Showing newer cached snapshot for ${state.ticker}`,
+                            message: `Live market data was unavailable for ${state.ticker}. Kept the newer cached quote rather than overwriting it with an older response; retry to check for live updates.`,
+                            tone: 'warning',
+                            retryTicker: state.ticker
+                        });
+                        window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'kept_newer_cached_snapshot' }
+                        }));
+                        recordLoadTiming('partial', { error_code: 'KEPT_NEWER_CACHED_SNAPSHOT' });
                     } else if (resolvedMarketState.usedFallbackPrice && resolvedMarketState.isCached) {
                         showRecoveryBanner({
                             title: `Showing cached price for ${state.ticker}`,
@@ -2606,6 +3227,26 @@
                             detail: { ticker: state.ticker, sequence: analysisSequence, reason: 'cached_price_fallback' }
                         }));
                         recordLoadTiming('partial', { error_code: 'CACHED_PRICE_FALLBACK' });
+                    } else if (resolvedMarketState.isCached) {
+                        const kind = resolvedMarketState.freshnessKind;
+                        const title = kind === 'delayed'
+                            ? `Showing delayed data for ${state.ticker}`
+                            : (kind === 'stale' ? `Showing stale data for ${state.ticker}` : `Showing cached data for ${state.ticker}`);
+                        const message = kind === 'delayed'
+                            ? `Displayed quote for ${state.ticker} is delayed. Retry to check for updated market data.`
+                            : (kind === 'unverified'
+                                ? `Quote timestamp for ${state.ticker} could not be verified. Retry to check for live updates.`
+                                : `Displayed figures for ${state.ticker} are cached or stale. Retry to check for live updates.`);
+                        showRecoveryBanner({
+                            title,
+                            message,
+                            tone: 'warning',
+                            retryTicker: state.ticker
+                        });
+                        window.dispatchEvent(new CustomEvent('sethistock:analysis-partial', {
+                            detail: { ticker: state.ticker, sequence: analysisSequence, reason: `non_live_${kind}` }
+                        }));
+                        recordLoadTiming('partial', { error_code: `NON_LIVE_${String(kind || 'CACHED').toUpperCase()}` });
                     } else {
                         recordLoadTiming('full');
                     }
@@ -2667,9 +3308,10 @@
                 );
                 if (currentPeersRequest !== peersRequestId || analysisSequence !== window.__sethiStockAnalysisSequence) return;
 
+                const ownerCurrency = state.currencyInfo || resolveCurrencyInfo({ ticker: ownerTicker, stats: ownerStats || {} }, ownerTicker);
                 let results = Array.isArray(peerPayload?.results) ? peerPayload.results : [];
                 results = results.filter(r => r && r.ticker && r.stats);
-                results.unshift({ ticker: ownerTicker, current_price: ownerPrice, stats: ownerStats || {} });
+                results.unshift({ ticker: ownerTicker, current_price: ownerPrice, currency: ownerCurrency.unknown ? '' : ownerCurrency.code, _currencyInfo: ownerCurrency, stats: ownerStats || {} });
 
                 let th = `<tr><th class="py-3 px-4 border-b text-gray-500 font-bold uppercase tracking-widest text-xs">Metric</th>`;
                 results.forEach(r => th += `<th class="py-3 px-4 border-b font-black text-lg ${r.ticker === ownerTicker ? 'text-blue-600' : 'text-gray-900'}">${r.ticker}</th>`);
@@ -2683,9 +3325,30 @@
                 metrics.forEach((metric, idx) => {
                     let tr = `<tr class="hover:bg-gray-50 border-b border-gray-100"><td class="py-3 px-4 font-bold text-gray-700 text-sm">${metric}</td>`;
                     results.forEach(r => {
-                        let val = idx === 0
-                            ? (Number.isFinite(Number(r.current_price)) ? `$${Number(r.current_price).toFixed(2)}` : 'N/A')
-                            : (r.stats?.[keys[idx]] ?? 'N/A');
+                        const rowCurrency = r._currencyInfo || resolveCurrencyInfo(r, r.ticker, r.ticker === ownerTicker ? ownerCurrency : null);
+                        let val = 'N/A';
+                        if (idx === 0) {
+                            const numPrice = parseFiniteNumberOrNull(r.current_price);
+                            if (numPrice !== null) {
+                                val = formatCurrencyAmount(numPrice, rowCurrency);
+                                if (rowCurrency.unknown) val = `${val} (unit unconfirmed)`;
+                            }
+                        } else if (idx === 4) {
+                            const rawEps = r.stats?.eps;
+                            const numEps = parseFiniteNumberOrNull(rawEps);
+                            const epsCurrency = r.stats?.eps_currency || r.stats?.currency || '';
+                            if (rawEps === null || rawEps === undefined || rawEps === '' || rawEps === 'N/A') {
+                                val = 'N/A';
+                            } else if (epsCurrency) {
+                                val = numEps !== null ? formatCurrencyAmount(numEps, resolveCurrencyInfo({ currency: epsCurrency }, r.ticker)) : String(rawEps);
+                            } else if (rowCurrency.isPence || rowCurrency.unknown) {
+                                val = String(rawEps);
+                            } else {
+                                val = numEps !== null && !/[£€$p]/i.test(String(rawEps)) ? formatCurrencyAmount(numEps, rowCurrency) : String(rawEps);
+                            }
+                        } else {
+                            val = r.stats?.[keys[idx]] ?? 'N/A';
+                        }
                         tr += `<td class="py-3 px-4 text-gray-600 text-sm font-mono">${val}</td>`;
                     });
                     tr += `</tr>`;
@@ -2710,6 +3373,7 @@
             }
             
             let html = ''; let buyVol = 0; let sellVol = 0;
+            const insiderCurrency = state.currencyInfo || { code: 'USD', symbol: '$', isPrefix: true, isUk: false, unknown: false };
 
             insiders.forEach(ins => {
                 const transStr = ins.transaction.toLowerCase();
@@ -2720,7 +3384,8 @@
                 if (isBuy) buyVol += ins.shares;
                 if (isSell) sellVol += ins.shares;
 
-                const valStr = ins.value > 0 ? `$${ins.value.toLocaleString()}` : '-';
+                const valPrefix = ins.currency ? resolveCurrencyInfo({ currency: ins.currency }, state.ticker).symbol : (insiderCurrency.isUk || insiderCurrency.unknown ? '' : insiderCurrency.symbol);
+                const valStr = ins.value > 0 ? `${valPrefix}${ins.value.toLocaleString()}` : '-';
                 const shareStr = ins.shares > 0 ? ins.shares.toLocaleString() : '-';
                 
                 html += `
@@ -2922,6 +3587,7 @@
 
         async function fetchChart(options = {}) {
             const ticker = String(state.ticker || '').trim().toUpperCase();
+            const requestedTicker = String(options.requestedTicker || window.__sethiStockRequestedTicker || ticker).trim().toUpperCase();
             const period = state.period;
             const interval = state.interval;
             if (!ticker) return null;
@@ -2943,12 +3609,33 @@
                 upstreamSignal.addEventListener('abort', relayAbort, { once: true });
             }
 
+            const matchesActiveTicker = (rawTicker = '') => {
+                const currentTicker = String(state.ticker || '').trim().toUpperCase();
+                const currentRequested = String(window.__sethiStockRequestedTicker || currentTicker).trim().toUpperCase();
+                const responseTicker = String(rawTicker || '').trim().toUpperCase();
+                return (
+                    ticker === currentTicker ||
+                    ticker === currentRequested ||
+                    requestedTicker === currentRequested ||
+                    (Boolean(responseTicker) && responseTicker === currentTicker)
+                );
+            };
+
             const cached = options.forceFresh ? null : chartMemoryCache.get(key);
             if (cached) {
                 state.chartData = cached.data;
+                state.chartMeta = {
+                    isCached: Boolean(cached.isCached ?? !cached.isLive),
+                    isHistorical: true,
+                    lastBarDate: cached.lastBarDate || cached.data?.dates?.[cached.data.dates.length - 1] || null,
+                    asOf: cached.asOf || null,
+                    source: cached.source || (cached.isLive ? 'historical' : 'cache'),
+                    currencyInfo: cached.hasExplicitCurrency ? cached.currencyInfo : (state.currencyInfo || cached.currencyInfo || null),
+                    hasExplicitCurrency: Boolean(cached.hasExplicitCurrency)
+                };
                 renderPeriodReturn();
                 drawPriceChart();
-                if (cached.isLive && Date.now() - cached.savedAt < CHART_MEMORY_TTL_MS) {
+                if (cached.isLive && !cached.isCached && Date.now() - cached.savedAt < CHART_MEMORY_TTL_MS) {
                     if (requestId === chartRequestId) chartAbortController = null;
                     upstreamSignal?.removeEventListener?.('abort', relayAbort);
                     options.onLiveChart?.(cached.data);
@@ -2965,29 +3652,63 @@
                     fetchInit,
                     FULL_ANALYSIS_TIMEOUT_MS
                 );
-                if (requestId !== chartRequestId || expectedSequence !== window.__sethiStockAnalysisSequence || ticker !== String(state.ticker || '').trim().toUpperCase()) {
+                if (requestId !== chartRequestId || expectedSequence !== window.__sethiStockAnalysisSequence || !matchesActiveTicker(raw?.ticker)) {
                     return null;
                 }
 
                 const clean = normaliseChartData(raw);
                 if (!clean.closes.length) {
-                    if (!cached && !state.chartData?.closes?.length) _originalGetElementById.call(document, 'period-pct-pill')?.classList.add('hidden');
+                    if (!cached && !state.chartData?.closes?.length) {
+                        _originalGetElementById.call(document, 'period-pct-pill')?.classList.add('hidden');
+                        const asOfEl = _originalGetElementById.call(document, 'chart-as-of');
+                        if (asOfEl) asOfEl.classList.add('hidden');
+                    }
                     return cached?.data || clean;
                 }
 
-                rememberChart(key, clean, { isLive: true });
+                const chartFreshnessKind = getPayloadFreshnessKind(raw);
+                const chartIsCached = chartFreshnessKind !== 'live';
+                const lastBarDate = clean.dates[clean.dates.length - 1] || null;
+                const hasExplicitCurrency = Boolean(raw?.currency || raw?._meta?.currency);
+                const chartCurrencyInfo = resolveCurrencyInfo(
+                    raw,
+                    raw?.ticker || state.ticker || ticker,
+                    state.currencyInfo
+                );
+                const chartSource = String(raw?._meta?.source || raw?.source || (chartIsCached ? 'cache' : 'historical')).trim().toLowerCase();
+                const chartAsOf = extractPayloadTimestamp(raw) || lastBarDate;
+                const metaRecord = {
+                    isLive: !chartIsCached,
+                    isCached: chartIsCached,
+                    isHistorical: true,
+                    lastBarDate,
+                    asOf: chartAsOf,
+                    source: chartSource,
+                    currencyInfo: chartCurrencyInfo,
+                    hasExplicitCurrency
+                };
+                rememberChart(key, clean, metaRecord);
+                const currentTicker = String(state.ticker || '').trim().toUpperCase();
+                if (currentTicker && currentTicker !== ticker) {
+                    rememberChart(`${currentTicker}|${period}|${interval}`, clean, metaRecord);
+                }
                 state.chartData = clean;
-                options.onLiveChart?.(clean);
+                state.chartMeta = metaRecord;
+                if (!chartIsCached) {
+                    options.onLiveChart?.(clean);
+                }
                 renderPeriodReturn();
                 drawPriceChart();
                 return clean;
             } catch (err) {
-                if (err?.name === 'AbortError' || requestId !== chartRequestId || expectedSequence !== window.__sethiStockAnalysisSequence || ticker !== String(state.ticker || '').trim().toUpperCase()) {
+                if (err?.name === 'AbortError' || requestId !== chartRequestId || expectedSequence !== window.__sethiStockAnalysisSequence || !matchesActiveTicker()) {
                     return null;
                 }
                 console.warn('Chart request failed:', err);
                 if (!cached && (options.fromUserAction || !state.chartData?.closes?.length)) {
                     _originalGetElementById.call(document, 'period-pct-pill')?.classList.add('hidden');
+                    const asOfEl = _originalGetElementById.call(document, 'chart-as-of');
+                    if (asOfEl) asOfEl.classList.add('hidden');
                     renderPriceChartFallback(`Unable to load ${period.toUpperCase()} price chart for ${ticker}.`, true);
                 }
                 return cached?.data || null;
@@ -3062,11 +3783,28 @@
                 xaxis.hoverformat = '%a %d %b, %H:%M';
             }
 
+            const chartCurrency = (state.chartMeta?.hasExplicitCurrency
+                ? state.chartMeta.currencyInfo
+                : (state.currencyInfo || state.chartMeta?.currencyInfo)) || null;
+            const yaxis = {side: 'right', automargin: true, showgrid: true, gridcolor: '#e3ebef'};
+            if (chartCurrency?.isPence) {
+                yaxis.ticksuffix = 'p';
+                yaxis.title = { text: 'GBp (pence)', font: { size: 10, color: '#64758a' } };
+            } else if (chartCurrency?.code === 'GBP') {
+                yaxis.tickprefix = '£';
+                yaxis.title = { text: 'GBP (£)', font: { size: 10, color: '#64758a' } };
+            } else if (chartCurrency?.code === 'EUR') {
+                yaxis.tickprefix = '€';
+                yaxis.title = { text: 'EUR (€)', font: { size: 10, color: '#64758a' } };
+            } else if (chartCurrency?.unknown) {
+                yaxis.title = { text: 'Unit unconfirmed', font: { size: 10, color: '#64758a' } };
+            }
+
             const layout = {
                 margin: {t: 12, b: 30, l: 12, r: 20},
                 font: {family: 'Inter, Arial, sans-serif', size: 11, color: '#64758a'},
                 xaxis: {...xaxis, automargin: true, nticks: window.innerWidth < 560 ? 4 : 8},
-                yaxis: {side: 'right', automargin: true, showgrid: true, gridcolor: '#e3ebef'},
+                yaxis,
                 plot_bgcolor: 'transparent', paper_bgcolor: 'transparent', autosize: true
             };
             const rendered = Plotly.react('price-chart', [trace], layout, {displayModeBar: false, responsive: true});
@@ -3172,8 +3910,9 @@
             let tv_gg = dr > pgr ? (fcf_gg * (1 + pgr)) / (dr - pgr) : 0;
             let target_gg = dr > pgr ? (sum_gg + (tv_gg / Math.pow((1+dr), py))) / state.shares : 0;
 
-            document.getElementById('target-em').innerText = '$' + target_em.toFixed(2);
-            document.getElementById('target-gg').innerText = target_gg > 0 ? '$' + target_gg.toFixed(2) : 'N/A';
+            const dcfCurrency = state.currencyInfo || '$';
+            document.getElementById('target-em').innerText = formatCurrencyAmount(target_em, dcfCurrency);
+            document.getElementById('target-gg').innerText = target_gg > 0 ? formatCurrencyAmount(target_gg, dcfCurrency) : 'N/A';
 
             drawFootballField(target_em, target_gg);
             renderLiveSensitivityMatrix();
@@ -3195,6 +3934,7 @@
             let currentPrice = state.price;
             let fcf = state.fcf;
             let shares = state.shares;
+            const matrixCurrency = state.currencyInfo || '$';
 
             // 2. Define the Matrix Steps
             const waccSteps = [baseWacc - 0.02, baseWacc - 0.01, baseWacc, baseWacc + 0.01, baseWacc + 0.02];
@@ -3242,7 +3982,7 @@
                     let colorClass = impliedPrice > currentPrice ? 'text-green-600' : 'text-red-600';
                     let bgClass = (index === 2) ? 'bg-gray-100/50' : '';
 
-                    matrixHTML += `<td class="py-3 px-2 ${colorClass} ${bgClass} font-semibold">$${impliedPrice.toFixed(2)}</td>`;
+                    matrixHTML += `<td class="py-3 px-2 ${colorClass} ${bgClass} font-semibold">${formatCurrencyAmount(impliedPrice, matrixCurrency)}</td>`;
                 });
                 matrixHTML += '</tr>';
             });

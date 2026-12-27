@@ -83,3 +83,82 @@
    - `node tests/test-sethistock-company-drivers.cjs` (expect `Phase 3E Company Drivers regression checks passed.`)
    - `python3 tests/sw36/test_sw36_stock_refresh.py --mode verify --executable-path /usr/bin/google-chrome` (expect `10/10 passed, 0 failed`)
 3. Optional baseline reproduction: check out `a3079e0196cfd2ca05afdd69acc8982d3f4608f9` in a separate worktree and run `node tests/sw36/test_sw36_refresh_logic.cjs --baseline` (`4/12 passed, 8 failed`) and `python3 tests/sw36/test_sw36_stock_refresh.py --mode baseline --executable-path /usr/bin/google-chrome` (`2/10 passed, 8 failed`).
+
+## SW-36 · Revision 1 · SUBMITTED · 27 December 2026
+
+- **Task ID**: `SW-36` (revision requested in `REVIEW.md`, 27 December 2026)
+- **Owner**: Gemini via Antigravity
+- **Status**: **SUBMITTED**
+- **Output branch**: `gemini/sw-36-stock-refresh`
+- **Revision base SHA**: `d8c605dfcfa6859db9e18ec3a4e01db0f81af0bd` (original comparison base `a3079e0196cfd2ca05afdd69acc8982d3f4608f9`)
+- **Queue selection note**: Checked `origin/overnight/sethiway-pilot` (`dc301b9b75b582ce3ff3c96b220394715c904699`: `AGENTS.md`, `BACKLOG.md`, `REVIEW.md`, `DESIGN.md`). `SW-36` is the first requested revision ahead of `SW-38` and unstarted items. `SW-62`, `SW-63`, `SW-68`, `SW-45`, `SW-49`, and `SW-59`–`SW-61` were skipped per queue rules. No duplicate branch work performed.
+
+### Changed Paths (Relative to `d8c605dfcfa6859db9e18ec3a4e01db0f81af0bd`)
+
+- `sethistock.html` — ported SW-25 clock/calendar validation guards (`QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS`, `ISO_TIMESTAMP_RE`, `hasProvidedTimestamp`, `parsePlausibleQuoteTimestampMs`, `isPlausibleQuoteTimestamp`, `pickQuoteTimestampFromCandidates`, `hasQuoteTimestampField`, strict `isValidTimestampValue` and `extractPayloadTimestamp`), added `QUOTE_MAX_UNFLAGGED_AGE_MS` (5 days) and `getPayloadFreshnessKind` covering `stale`, `fallback`, `delayed`, `delayed: true`, `client_cache`, invalid/future/impossible and >5-day unflagged timestamps, tightened `setMarketDataStatus` so unverified/future/impossible/stale timestamps never render `Live` and aligned `analytics cached` partial copy, fixed inverse race in `quoteHydrationPromise` so a late fresh quote upgrades a fast cached `/api/stock`, preserved newer cached snapshots over older cached analysis in `resolveAnalysisMarketState`, guarded non-finite `change`/`pct_change` against green `$0.00 / 0.00%`, propagated `x-sethistock-client-cache: hit` in `fetchJsonWithRetry` and endpoint-specific timeout copy in `fetchJsonWithDeadline`, cleared `SethiStockResearchPromises` on Retry/`forceFresh`, stopped unconditional chart `isLive: true` caching, added dated `#chart-as-of` caption (`Historical bars · last close ...` / `cached`), accepted canonical alias chart responses (`GOOG → GOOGL`) within the active analysis sequence, added `resolveCurrencyInfo`/`formatCurrencyAmount` with `GBp` (pence), `GBP` (£), `EUR` (€), `USD` ($) and unconfirmed LSE handling across headline price, change, EPS, Net Cash, peers, insiders, DCF targets, sensitivity matrix and chart y-axis (`hasExplicitCurrency` prevents stale chart unit bleed), and added amber styling for `delayed` and `stale` chips.
+- `sethistock-ui-stability.js` — matched full non-live freshness and SW-25 timestamp/age validation parity, and stamped memory-cache replays with `x-sethistock-client-cache: hit`, `x-sethistock-cached-at`, `is_cached: true`, and `_meta: { served_from_cache: true, client_cache: true, source: 'cache', cached_at }`.
+- `tests/sw36/fixtures/sw63_stock_freshness_fixtures.json` — exact copy of SW-63 synthetic offline fixtures (`MSFT`, `AAPL`, `NVDA`, `AZN.L`, `GOOG → GOOGL`, fixed clock `2026-12-26T14:00:00Z`).
+- `tests/sw36/test_sw36_freshness_logic.cjs` — offline Node VM regression checks for the SW-63 freshness, replay, clock, race, alias, timeout-copy, and UK currency requirements.
+- `tests/sw36/test_sw36_freshness_browser.py` — offline async Playwright Chromium checks against SW-63 fixtures at `320×700`, `390×844` and `1440×900` CSS pixels (fixed clock `2026-12-26T14:00:00Z`).
+- `tests/sw36/results/revision-browser.json` — recorded SW-36 revision browser verification results (`9/9 passed`).
+- `tests/sw36/results/verify-browser.json` — refreshed SW-36 browser verification results (`10/10 passed`).
+- `PROGRESS.md` — this revision handover entry.
+
+### Checks Run & Actual Results
+
+All tests ran offline with local synthetic fixtures and intercepted routes only (zero live API calls, zero real accounts, zero secrets):
+
+1. Syntax checks (`node --check sethistock-ui-stability.js`, `node --check sethistock-financial-history.js`, `node --check` on both extracted inline `<script>` blocks of `sethistock.html`, `python3 -m py_compile tests/sw36/test_sw36_freshness_browser.py`): **PASS** (exit `0`).
+2. `node tests/sw36/test_sw36_refresh_logic.cjs`: **12/12 PASS, 0 failed** (exit `0`).
+3. `node tests/sw36/test_sw36_freshness_logic.cjs`: **8/8 PASS, 0 failed** (exit `0`), covering:
+   - `freshness_classifier_detects_stale_fallback_delayed_and_old_ts` (`source`/`_meta.source` in `stale`, `fallback`, `delayed`, `historical`, `delayed: true`, `is_fallback`/`fallback: true`, `client_cache: true`, 8-day-old unflagged `2026-12-18`, future `2099-01-01`, impossible `2026-02-31`; 45-hour holiday-weekend close marked `live` remains `live`).
+   - `sw25_clock_guards_reject_future_skew_rollover_and_numeric_dates` (`+5m` skew allowed without `'just now'`; `+5m1s`, `+1h`, `2099`, `2026-02-29/30/31`, `2026-13-01`, `'2026'`, `'12345'`, `12345` rejected; `2024-02-29` accepted; no silent fallthrough to `fetched_at`/`cached_at`; snapshot rows never substitute chart/analysis timestamps for quote time).
+   - `status_chip_never_renders_live_for_old_future_or_impossible_timestamps`.
+   - `repeat_cache_replay_marks_header_and_body_and_no_store_refetches` (plus header-only replay upgrade in `fetchJsonWithRetry`).
+   - `stability_cache_rejects_stale_fallback_delayed_and_old_ts_and_prefix_clear`.
+   - `resolveAnalysisMarketState_order_newer_snapshot_stale_and_non_finite_change`.
+   - `uk_currency_formatting_gbp_pence_pounds_and_unconfirmed_lse` (`GBp`, `GBP`, unconfirmed `.L`, `USD`, `EUR`).
+   - `fetchChart_and_quoteHydration_and_timeout_copy_fixes`.
+4. `node tests/test-sethistock-company-drivers.cjs`: **PASS** (`Phase 3E Company Drivers regression checks passed.`).
+5. `python3 tests/sw36/test_sw36_stock_refresh.py --mode verify --executable-path /usr/bin/google-chrome --json-out tests/sw36/results/verify-browser.json`: **10/10 PASS, 0 failed** (exit `0`). Simulated timings: cold waterfall `first_usable = 498 ms`, `fresh_quote = 517 ms`, `full = 905 ms`, `q_disp = 171 ms`, `chart_calls = 1`, `pillar_calls = 1`, `sec_calls = 1`; Retry recovery `retry_fresh_quote = 306 ms`, `retry_full = 711 ms`.
+6. `python3 tests/sw36/test_sw36_freshness_browser.py --executable-path /usr/bin/google-chrome --json-out tests/sw36/results/revision-browser.json --screenshots <private-dir>`: **9/9 PASS, 0 failed** (exit `0`, zero `page_errors`):
+   - `msft_cold_parallel_dated_chart_and_aligned_copy` (`1440×900`, `docOverflowPx = 6`)
+   - `msft_inverse_race_late_live_quote_wins` (`1440×900`, `docOverflowPx = 6`)
+   - `aapl_repeat_cache_replay_not_live_and_retry_fresh` (`390×844`, `aapl_hits = 2`, `docOverflowPx = 6`)
+   - `nvda_older_cache_future_impossible_and_stale_source` (`390×844`)
+   - `uk_azn_l_gbp_pence_320` (`320×700`, `docOverflowPx = 29`), `uk_azn_l_gbp_pence_390` (`390×844`, `docOverflowPx = 6`), `uk_azn_l_gbp_pence_1440` (`1440×900`, `docOverflowPx = 6`)
+   - `uk_gbp_pounds_and_unconfirmed_currency` (`390×844`) — caught and fixed stale cached chart unit bleed via `hasExplicitCurrency`
+   - `canonical_alias_goog_googl_and_ticker_switch_isolation` (`320×700`, `docOverflowPx = 32`)
+7. Visually inspected private screenshots saved outside the repository (`msft_cold_parallel_1440.png`, `msft_inverse_race_1440.png`, `aapl_replay_cached_390.png`, `nvda_stale_source_390.png`, `azn_l_gbp_pence_320.png`, `azn_l_gbp_pence_1440.png`, `goog_googl_alias_320.png`): confirmed chip/banner alignment, `Historical bars` caption, `Change N/A` neutral grey styling, zero `$` on `AZN.L`, `24.80 | N/A` P/E guard, and `4.60 | 5.10 (unit unconfirmed)` EPS label.
+
+### Missing Provider Fields & Separate Backend Follow-Up
+
+These gaps reside outside static client code and require backend verification/tickets on `sethistock-api.onrender.com` and Supabase (`gqqftksplktxfrilltsx.supabase.co`):
+
+1. **Undeclared upstream vendor**: `privacy.html` / `terms.html` mention external API providers generically; the upstream quote vendor behind `sethistock-api.onrender.com` is not declared in this repository.
+2. **Missing freshness & cache contract fields**: Not all responses guarantee `source` (`live`/`delayed`/`cache`/`snapshot`/`stale`/`fallback`), `served_from_cache`, `is_stale`, `delayed`, `quote_updated_at`, `chart_last_bar_date`, or explicit HTTP `Cache-Control` headers. Untimestamped payloads without any timestamp field still lack server provenance.
+3. **Missing currency & unit fields**: `AZN.L` / `HSBA.L` fixtures lack `eps_currency`, `fcf_currency`, and `financials_currency` (causing potential 100× `GBp` vs `GBP` ambiguity in EPS, DCF and Net Debt calculations); `.L` tickers omitting `currency`/`exchange` require explicit server-side declaration. DCF calculations were intentionally kept unchanged pending declared statement units.
+4. **Canonical ticker alias & chart echoes**: `/api/chart/{alias}` should echo canonical `ticker` (e.g. `GOOGL` for `GOOG`) and declare `currency`.
+5. **Infrastructure latency**: Render cold-start times, worker concurrency, rate limits, `sethimacro.onrender.com/api/pillar-rates` secondary wake, and `/api/runtime/status` necessity remain server-side dependencies.
+6. **Out-of-scope client wrapper**: `sethiway-history.js` still wraps `/api/stock/` fetches with an outer `50 s` timeout (left untouched to avoid overlapping `SW-10`/`SW-23`).
+
+### Limitations & Untested Behaviour
+
+- **Deliberate SW-25 tightening**: All SW-25 clock/calendar/skew validation guards are preserved intact; in addition, per the 27 December 2026 `SW-36` review directive, invalid, implausibly future (`> +5 min`), and unflagged stale (`> 5 days`) timestamps now downgrade from `Live` to amber `Cached · quote time unknown` or `Stale` rather than displaying `Live · quote time unknown`.
+- **Offline asset substitutes**: `cdn.tailwindcss.com`, `cdn.plot.ly/plotly-2.27.0.min.js`, Google Fonts, `cdn.jsdelivr.net`, Supabase REST, `sethistock-api.onrender.com`, and `sethimacro.onrender.com` were stubbed locally. Real Tailwind CSS layout, webfonts, native Plotly `2.27.0` rendering, and live provider payloads remain **unverified** (`SW-06`/`SW-14`).
+- **Stub-CSS overflow & minor pre-existing observations**: `docOverflowPx` under Tailwind stub CSS measured `6 px` at `390`/`1440 px` and `29 px`–`32 px` at `320 px` (`AZN.L`/`GOOG`); tracked outside SW-36 (`SW-22`/`SW-45`). The loading bubble still waits for its existing `500 ms` dismissal timer after analysis settles. In the forward `MSFT` order (`live_quote` before `cached_analysis`), `Market cap` stayed at cached `$3.04T` while `Forward P/E` used live `$432.10` (`30.01`); in the inverse order it updated to `$3.21T`.
+- **Uncombined `main` changes**: Current `main` (`e83e1bfb7d680092e12115982308d9ba0f3de305`) includes `SW-42`/`SW-43`/`SW-46–48`/`SW-57`/`SW-68` (`appearance.*`, `home-nav.*`, UK footer year). Reconcile `sethistock.html` carefully before release alongside `SW-24`/`SW-25`/`SW-31`/`SW-38–41`.
+- **Untested**: Real Safari/iOS, Firefox, authenticated member sessions, blocked `localStorage` (`SW-18`), real Render cold starts, and live `GBp`/`GBP` production responses.
+- **Preview only**: No merge to `main`, no deployment, no paid spend.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+
+1. Check out `gemini/sw-36-stock-refresh` and inspect `git diff d8c605dfcfa6859db9e18ec3a4e01db0f81af0bd..HEAD --stat`.
+2. Run:
+   - `node --check sethistock-ui-stability.js && node --check sethistock-financial-history.js`
+   - `node tests/sw36/test_sw36_refresh_logic.cjs` (expect `12/12 passed, 0 failed`)
+   - `node tests/sw36/test_sw36_freshness_logic.cjs` (expect `8/8 passed, 0 failed`)
+   - `node tests/test-sethistock-company-drivers.cjs` (expect `Phase 3E Company Drivers regression checks passed.`)
+   - `python3 tests/sw36/test_sw36_stock_refresh.py --mode verify --executable-path /usr/bin/google-chrome` (expect `10/10 passed, 0 failed`)
+   - `python3 tests/sw36/test_sw36_freshness_browser.py --executable-path /usr/bin/google-chrome` (expect `9/9 passed, 0 failed`)
+3. Notes: `tests/sw36/test_sw36_freshness_browser.py` requires waiting for `window.__sethiStockRepeatCacheInstalled === true` before the initial `AAPL` submit because `sethistock-ui-stability.js` is injected dynamically by `sethiway-history.js`.

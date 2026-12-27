@@ -265,6 +265,110 @@
 
     window.SethiStockClearResponseCache = clearResponseCache;
 
+    const QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
+    const QUOTE_MAX_UNFLAGGED_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+    const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):?(\d{2}))?)?$/i;
+    const NON_LIVE_SOURCE_VALUES = new Set(['cache', 'cached', 'snapshot', 'stale', 'fallback', 'delayed', 'historical', 'offline', 'static']);
+
+    function hasProvidedTimestamp(value) {
+        return value !== null && value !== undefined && !(typeof value === 'string' && value.trim() === '');
+    }
+
+    function isValidTimestampValue(value) {
+        if (typeof value !== 'string') return false;
+        const trimmed = value.trim();
+        if (!trimmed || /^\d+(?:\.\d+)?$/.test(trimmed)) return false;
+        const isoMatch = ISO_TIMESTAMP_RE.exec(trimmed);
+        if (isoMatch) {
+            const year = Number(isoMatch[1]);
+            const month = Number(isoMatch[2]);
+            const day = Number(isoMatch[3]);
+            if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+            const calCheck = new Date(Date.UTC(year, month - 1, day));
+            if (
+                calCheck.getUTCFullYear() !== year ||
+                calCheck.getUTCMonth() !== month - 1 ||
+                calCheck.getUTCDate() !== day
+            ) {
+                return false;
+            }
+            if (isoMatch[4] !== undefined) {
+                const hour = Number(isoMatch[4]);
+                const minute = Number(isoMatch[5]);
+                const second = isoMatch[6] !== undefined ? Number(isoMatch[6]) : 0;
+                if (hour > 23 || minute > 59 || second > 59) return false;
+            }
+            if (isoMatch[8] !== undefined) {
+                const offsetHour = Number(isoMatch[9]);
+                const offsetMinute = Number(isoMatch[10]);
+                if (offsetHour > 23 || offsetMinute > 59) return false;
+            }
+        }
+        return Number.isFinite(Date.parse(trimmed));
+    }
+
+    function isCachedOrStalePayload(parsed, nowMs = Date.now()) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        const meta = parsed._meta && typeof parsed._meta === 'object' ? parsed._meta : {};
+        const sources = [
+            String(meta.source || '').trim().toLowerCase(),
+            String(parsed.source || '').trim().toLowerCase()
+        ].filter(Boolean);
+        if (
+            parsed.cached ||
+            parsed.is_cached ||
+            parsed.served_from_cache ||
+            parsed.client_cache ||
+            parsed.stale ||
+            parsed.is_stale ||
+            parsed.delayed ||
+            parsed.is_delayed ||
+            parsed.is_fallback ||
+            parsed.fallback === true ||
+            meta.served_from_cache ||
+            meta.cached ||
+            meta.is_cached ||
+            meta.client_cache ||
+            meta.stale ||
+            meta.is_stale ||
+            meta.delayed ||
+            meta.is_delayed ||
+            meta.is_fallback ||
+            meta.fallback === true ||
+            sources.some(src => NON_LIVE_SOURCE_VALUES.has(src))
+        ) {
+            return true;
+        }
+        const candidates = [
+            parsed.quote_updated_at,
+            meta.quote_updated_at,
+            parsed.quote_timestamp,
+            meta.quote_timestamp,
+            parsed.price_updated_at,
+            meta.price_updated_at,
+            parsed.as_of,
+            meta.as_of,
+            parsed.updated_at,
+            meta.updated_at,
+            parsed.timestamp,
+            meta.timestamp,
+            parsed.fetched_at,
+            meta.fetched_at,
+            parsed.cached_at,
+            meta.cached_at
+        ];
+        for (const candidate of candidates) {
+            if (!hasProvidedTimestamp(candidate)) continue;
+            if (!isValidTimestampValue(candidate)) return true;
+            const ts = Date.parse(candidate.trim());
+            if (!Number.isFinite(ts) || !Number.isFinite(nowMs)) return true;
+            if (ts > nowMs + QUOTE_TIMESTAMP_MAX_FUTURE_SKEW_MS) return true;
+            if ((nowMs - ts) > QUOTE_MAX_UNFLAGGED_AGE_MS) return true;
+            return false;
+        }
+        return false;
+    }
+
     function installRepeatAnalysisCache() {
         if (window.__sethiStockRepeatCacheInstalled || typeof window.fetch !== 'function') return;
         window.__sethiStockRepeatCacheInstalled = true;
@@ -278,10 +382,35 @@
 
             const cached = stockResponseCache.get(url);
             if (init?.cache !== 'no-store' && cached && Date.now() - cached.savedAt < STOCK_CACHE_TTL_MS) {
-                return new Response(cached.body, {
+                const cachedAtIso = new Date(cached.savedAt).toISOString();
+                const replayHeaders = {
+                    ...cached.headers,
+                    'x-sethistock-client-cache': 'hit',
+                    'x-sethistock-cached-at': cachedAtIso
+                };
+                let replayBody = cached.body;
+                try {
+                    const parsedReplay = JSON.parse(cached.body);
+                    if (parsedReplay && typeof parsedReplay === 'object' && !Array.isArray(parsedReplay)) {
+                        const existingMeta = parsedReplay._meta && typeof parsedReplay._meta === 'object' ? parsedReplay._meta : {};
+                        replayBody = JSON.stringify({
+                            ...parsedReplay,
+                            is_cached: true,
+                            _meta: {
+                                ...existingMeta,
+                                served_from_cache: true,
+                                client_cache: true,
+                                source: 'cache',
+                                cached_at: cachedAtIso
+                            }
+                        });
+                        delete replayHeaders['content-length'];
+                    }
+                } catch (_) {}
+                return new Response(replayBody, {
                     status: cached.status,
                     statusText: cached.statusText,
-                    headers: cached.headers
+                    headers: replayHeaders
                 });
             }
 
@@ -297,23 +426,7 @@
                         const validPrice = rawPrice !== null && rawPrice !== undefined && rawPrice !== '' &&
                             typeof rawPrice !== 'boolean' && Number.isFinite(Number(rawPrice)) && Number(rawPrice) > 0;
                         const meta = parsed?._meta && typeof parsed._meta === 'object' ? parsed._meta : {};
-                        const source = String(meta.source || parsed?.source || '').toLowerCase();
-                        const isCachedOrStale = Boolean(
-                            parsed?.cached ||
-                            parsed?.is_cached ||
-                            parsed?.served_from_cache ||
-                            parsed?.stale ||
-                            parsed?.is_stale ||
-                            meta.served_from_cache ||
-                            meta.cached ||
-                            meta.is_cached ||
-                            meta.stale ||
-                            meta.is_stale ||
-                            source === 'cache' ||
-                            source === 'cached' ||
-                            source === 'snapshot'
-                        );
-                        if (!validPrice || meta.analysis_degraded || isCachedOrStale) {
+                        if (!validPrice || meta.analysis_degraded || isCachedOrStalePayload(parsed)) {
                             shouldCache = false;
                         }
                     } catch (_) {

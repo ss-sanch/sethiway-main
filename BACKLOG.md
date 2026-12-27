@@ -36,6 +36,8 @@ Owner approved SW-71. Released to main d77ab008e08be9e514ea602c14185dac0d971f31.
 ### Owner feedback · 27 December
 
 - SW-75 data recovery released at 1c4208e25c953b20fa197594e3bfaa92e5d46230. 27 December 2026 · SW-75 research panel declined. Do not publish the standalone panel. It duplicates existing SethiStock sections. Preserve the released data fixes and SW-77 owner shortcut. Keep production separate from review/site-preview. Follow up provider timestamps, stale snapshot writes, UK price and reporting units, ambiguous earnings dates and wider business coverage. Do not present unverified figures as live.
+- SW-78 · Proposed for visual preview. Simplify existing Revenue Drivers. Show period, value and growth once, distinct accessible colours and aligned charts. Move technical details into Sources, retain filing links, quarterly and annual views. Avoid adding overlapping revenue categories.
+- SW-79 · Proposed for visual preview. Review existing peer selection by business line and scale. Offer peer groups within Comparisons, explain matches, allow replacements and distinguish company financials from segment metrics. Check reporting dates and units. No separate research panel.
 - Minor SW-76. Macro section headings should align vertically with AI summaries. Simplify metric chips, align plot areas across columns and centre charts in light and dark modes. Review SW-32 first.
 - SW-77 resolved. Owner confirmed sign-in. Admin dashboard shortcut in the homepage member menu released at d9dceeae33a3c7b73a51fb74251ddbdd27697926. No credential changes.
 

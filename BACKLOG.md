@@ -10,7 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-36 revision on faa8ee1 per midday review. Check SW-38 separately against its requested SHA. SW-64–67 and SW-34 remain independent. SW-45/49 HOLD. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | SW-36 revision on faa8ee1 per midday review. Check SW-38 separately against its requested SHA. SW-66 and SW-34 remain independent. Skip SW-64/65/67. SW-45/49 HOLD. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -27,6 +27,12 @@ Each run reads the current AGENTS.md and DESIGN.md from this management branch. 
 
 Owner decision 26 December 2026. Only the ChatGPT release coordinator may publish reviewed backend fixes and minor UI updates without a separate owner preview. Major public UI changes (new experiences, substantial redesigns, changed navigation or onboarding) need visual approval before publication. Workers never deploy. Verify actual diffs, provenance, scope, targeted tests and current main compatibility. Preserve authentication, permissions, user data, freshness labels and financial calculations. Never ship untested changes, secrets, destructive migrations or unrelated work. Escalate technical blockers, not routine approvals. Integrate clean patches only, omit handover files, use expected main SHA, no force. Verify deployment and affected public behaviour, roll back a confirmed regression safely. Record every release and rollback in CHANGELOG.md on this management branch with UK date, IDs, what changed, source and production SHAs, checks, status and rollback base. Log submitted work separately in REVIEW.md.
 
+## Interactive preview · 27 December
+
+SW-71 | output chatgpt/sw-71-visual-preview | base main at a4c0721830bb68387bad06f1fff9ad9aa0cc0df6
+
+ChatGPT interactive owns the combined visual preview only. Consolidates SW-64/65/67, taking design inputs from SW-38/39/32. Antigravity and scheduled review skip SW-64/65/67. Keep overlapping UI releases on hold for visual approval. Preserve independent data and auth work. No main changes for SW-71 until owner approval.
+
 ## Antigravity queue · gemini/ outputs only
 
 ### 27 December priorities
@@ -37,11 +43,11 @@ SW-62 | output gemini/sw-62-home-closes | base main at fdabe2de594db3ba6095fb84b
 
 P0 Home data. Fix missing S&P 500, Nasdaq Composite, FTSE 100 and Dow Jones closes and stale watchlist snapshots. Trace home.js historyFor caching failed promises, the 8s limit in portfolio-preview.js and snapshot age. S&P and MSFT chart responses returned 24 Dec data on 26 Dec. Test cold start, partial outage, retry without reload, weekends, stale dates, cancellation and account switch. No fabricated prices or permanent loading shimmer. Keep dated last good data only where valid. Check SW-37 overlap.
 
-SW-64 | output gemini/sw-64-headers | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+SW-64 | output gemini/sw-64-headers | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e · HOLD covered by SW-71
 
 P1 Align logo visual size, header width, depth, gutters and selected button contrast across landing, Home and five tools. Scope shared header CSS only. Check mobile menu, keyboard, theme switching, active and hover states in both themes. Preserve SW-38 colour work and recent Home navigation.
 
-SW-65 | output gemini/sw-65-dark-contrast | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+SW-65 | output gemini/sw-65-dark-contrast | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e · HOLD covered by SW-71
 
 P1 Dark theme pass. Use scoped appearance.css and tests. Raise contrast of Sethi prefixes, cards, controls, charts, tables and SethiScore. Prioritise Stock start, Quant and Macro. Keep blue-slate layered surfaces and restrained edges. Compare with SW-38 accents (Macro red, Stock green, Portfolio gold, Quant blue, Games violet). Avoid duplicating SW-38 or header controls. Verify light mode unchanged. Preview major restyling.
 
@@ -49,7 +55,7 @@ SW-66 | output gemini/sw-66-sign-in | base main at fdabe2de594db3ba6095fb84b1d07
 
 P1 Google and Microsoft (including Outlook.com) sign-in on the first account screen alongside email. Preview with mocked Supabase provider flows. Preserve existing member identity, saved data, sign-out and recovery. Test cancellation, redirect allowlist, duplicates, new and existing users. Document required provider registrations and secure configuration. No client secrets, live changes or enabled buttons before provider verification. Preview new sign-in UI.
 
-SW-67 | output gemini/sw-67-stock-rotation | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+SW-67 | output gemini/sw-67-stock-rotation | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e · HOLD covered by SW-71
 
 P2 Public homepage. Rotate MSFT, AAPL, NVDA and another well-covered company slowly in the existing example. Use sourced, accurately dated figures and matching chart, logo, ticker and links per slide. Keep live and historical data distinct. Pause on focus, hover or hidden tab, provide pause and manual controls, respect reduced motion and avoid layout shifts. Preview for owner.
 

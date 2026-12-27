@@ -10,7 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | One revision each for SW-36 then SW-38 per REVIEW.md. SW-64–67 and SW-34 remain independent. SW-45/49 HOLD. | SW-62 pending browser checks. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | SW-36 revision on faa8ee1 per midday review. Check SW-38 separately against its requested SHA. SW-64–67 and SW-34 remain independent. SW-45/49 HOLD. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |

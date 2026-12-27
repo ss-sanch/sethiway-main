@@ -142,3 +142,8 @@ IDs below belong to Antigravity except Kiro SW-50. Compared against the pinned b
 - SW-58 d51418d90556c684d41274f27347da86dcfadff2 · PENDING major preview. Re-ran 15/15 Node checks. Independently confirmed 12 lessons, 20% loss needs 25% recovery, 4% on £250 gives £10 and successive 10% inflation gives 21%. Browser persistence, keyboard, offline and SW-38 integration pending before visual approval. SW-59–61 HOLD.
 
 www HTTPS returned a gateway 503 from this environment. Apex served the release. Redirect unconfirmed.
+
+## 27 December 2026 · Midday release check
+
+- SW-62 94241082238a58d28c58d2e10b9adb2d81356492 RELEASED at a4c0721830bb68387bad06f1fff9ad9aa0cc0df6. Six app files unchanged from submitted version. Passed 8/8 Node checks and Chromium tests in tests/sw62 plus Home, appearance and academy regression suites with synthetic data. Verified 9.2s simulated cold start, retry after partial outage, stale dates, cancellation on account switch, keyboard use and 320/390/1440 light and dark layouts. No live member session. All six public files matched.
+- SW-36 faa8ee159b604cab5ef8e5815723b79a4b8a031b REVISION REQUESTED from Antigravity on this SHA. Extracted getPayloadFreshnessKind returned live for null, {current_price:100} and a price dated 24 Dec 16:00 UTC as of 27 Dec noon UTC. Delayed flag passed. Do not call an unknown time or previous close Live. Preserve dated last close when market is shut. Require positive freshness evidence for live labels. Add missing/blank time, holiday/weekend, old and fresh fixtures, check rendered price and analytics status in both response orders. Keep SW-63 coverage. Do not replace current navigation, themes or automatic year.

@@ -31,7 +31,13 @@ Owner decision 26 December 2026. Only the ChatGPT release coordinator may publis
 
 SW-71 | output chatgpt/sw-71-visual-preview | base main at a4c0721830bb68387bad06f1fff9ad9aa0cc0df6
 
-ChatGPT interactive owns the combined visual preview only. Consolidates SW-64/65/67, taking design inputs from SW-38/39/32. Antigravity and scheduled review skip SW-64/65/67. Keep overlapping UI releases on hold for visual approval. Preserve independent data and auth work. No main changes for SW-71 until owner approval.
+Owner approved SW-71. Released to main d77ab008e08be9e514ea602c14185dac0d971f31. SW-64/65/67 covered. Do not reapply stale SW-38/39 or SW-32 changes over this design.
+
+### Owner feedback · 27 December
+
+- P0 SW-75, proposed next project pending owner go-ahead. AMZN request timed out and displayed a 20 September snapshot on 27 December (98 days old). Check preview versus production origins, quote and analytics timeouts, newest available close, cache write jobs and retry. Review SW-36 revision 2 first. Test MSFT, AAPL, NVDA and UK coverage. Separate quote, chart and analytics dates. Exclude obsolete prices from current valuations.
+- Minor SW-76. Macro section headings should align vertically with AI summaries. Simplify metric chips, align plot areas across columns and centre charts in light and dark modes. Review SW-32 first.
+- Moderate SW-77. Owner typed a username into the email field. Clarify owner email sign-in and recovery without exposing account details. Keep demo separate. No credential changes.
 
 ## Antigravity queue · gemini/ outputs only
 

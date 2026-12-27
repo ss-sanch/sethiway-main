@@ -12,3 +12,8 @@ Major public UI changes require a preview. Each release records its status, scop
 
 - SW-46/47/48/57 · Published five finance games, local streaks and XP, direct homepage tool links and member menus. Preview caa1019. Production fdabe2de594db3ba6095fb84b1d073258c5cca7e. Public navigation, five game cards and first lesson checked. Member tests used fixtures. Previous main 103ec26bda0262798ddd2c4288df78223335bab5.
 - SW-42/43 · Published personal Home and light, dark and system appearance controls. Production 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 and guest navigation and theme checks recorded. Previous main a3079e0196cfd2ca05afdd69acc8982d3f4608f9.
+
+
+## 27 December 2026 · SW-71 · LIVE
+
+Owner approved the seven-page redesign. Source f2d34016d348ae9bef158a0dea264e6845e607d9, production d77ab008e08be9e514ea602c14185dac0d971f31, rollback base a4c0721830bb68387bad06f1fff9ad9aa0cc0df6. Shared headers and themes, tool accents, historical company rotation, Stock recent research, watchlist controls and score, Macro and Portfolio presentation, Quant allocation ring. Retained production accounts. Excluded demo build and handover. Verified all 13 deployed assets byte-for-byte. SW-71 Chromium tests passed again. No live sign-in tested. AMZN stale snapshot tracked separately.

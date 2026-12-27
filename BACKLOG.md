@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 26 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 27 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -10,9 +10,9 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-33 submitted. Prioritise SW-62 to SW-68 below, then SW-34. Keep SW-45 and SW-49 on HOLD. | Submitted for review · SW-27/28, SW-31/32, SW-36–41, SW-44, SW-52–55 and SW-58. See REVIEW.md for heads and decisions. |
+| Gemini via Antigravity | One revision each for SW-36 then SW-38 per REVIEW.md. SW-64–67 and SW-34 remain independent. SW-45/49 HOLD. | SW-62 pending browser checks. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
-| Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | Submitted at 5c92757. Tests and progress only. Execution pending independent verification. |
+| Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
@@ -29,21 +29,13 @@ Owner decision 26 December 2026. Only the ChatGPT release coordinator may publis
 
 ## Antigravity queue · gemini/ outputs only
 
-### 26 December priorities
+### 27 December priorities
 
-After pending corrections, take the first eligible item in this list before older unstarted items. One per run. SW-33 is submitted at 38961969. SW-36 and SW-38 remain separate review priorities. Existing SW-45 stays on hold. Use 320, 390 and 1440 px where relevant. Record checks and blockers in PROGRESS.md. Starter at base means unstarted.
+After pending corrections, take the first eligible item in this list before older unstarted items. One per run. SW-33 is submitted at 38961969. See REVIEW.md for the two requested revisions. Skip SW-62, SW-63 and SW-68. Existing SW-45 stays on hold. Use 320, 390 and 1440 px where relevant. Record checks and blockers in PROGRESS.md. Starter at base means unstarted.
 
 SW-62 | output gemini/sw-62-home-closes | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
 
 P0 Home data. Fix missing S&P 500, Nasdaq Composite, FTSE 100 and Dow Jones closes and stale watchlist snapshots. Trace home.js historyFor caching failed promises, the 8s limit in portfolio-preview.js and snapshot age. S&P and MSFT chart responses returned 24 Dec data on 26 Dec. Test cold start, partial outage, retry without reload, weekends, stale dates, cancellation and account switch. No fabricated prices or permanent loading shimmer. Keep dated last good data only where valid. Check SW-37 overlap.
-
-SW-63 | output gemini/sw-63-stock-freshness | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
-
-P0 Quote reliability. Independently test submitted SW-36 against MSFT, AAPL, NVDA and one UK ticker. Distinguish live quotes, historical charts and cached analysis. Add offline regression cases and record gaps with route, timing and provider evidence. No duplicate SW-36 implementation. Scope tests/sw63 and progress only. Flag backend follow-up separately.
-
-SW-68 | output gemini/sw-68-footer-year | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
-
-Quick fix before 1 January. Update copyright years automatically in every public footer using UK year, consistent SethiWay spelling. Test 31 Dec 2026 and 1 Jan 2027. Leave financial years, legal effective dates and historical data unchanged. Keep patch isolated from unrelated HTML changes.
 
 SW-64 | output gemini/sw-64-headers | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
 
@@ -274,6 +266,20 @@ Gemini Chat pilot (manual until verified). Draft five fictional company quiz que
 
 Check each output branch's PROGRESS.md for its own ID. Skip SUBMITTED, BLOCKED and accepted work unless REVIEW.md explicitly requests a new revision for the current SHA. Skip active work under six hours old. Resume stale partial work only if safe. Never force push. No available work means stop immediately. For each submission append the ID and SUBMITTED or BLOCKED, tested base SHA, tests, unresolved limitations and preview steps to PROGRESS.md on its own output only. Verify pushed SHA. Do not repeat a blocked attempt without a changed condition.
 ## History
+
+27 December 2026 · Released at e83e1bfb7d680092e12115982308d9ba0f3de305
+
+SW-68 | output gemini/sw-68-footer-year | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+Quick fix before 1 January. Update copyright years automatically in every public footer using UK year, consistent SethiWay spelling. Test 31 Dec 2026 and 1 Jan 2027. Leave financial years, legal effective dates and historical data unchanged. Keep patch isolated from unrelated HTML changes.
+
+
+27 December 2026 · Accepted diagnostic evidence only
+
+SW-63 | output gemini/sw-63-stock-freshness | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+P0 Quote reliability. Independently test submitted SW-36 against MSFT, AAPL, NVDA and one UK ticker. Distinguish live quotes, historical charts and cached analysis. Add offline regression cases and record gaps with route, timing and provider evidence. No duplicate SW-36 implementation. Scope tests/sw63 and progress only. Flag backend follow-up separately.
+
 SW-01B submitted. SW-03 audit received. See Git history for earlier briefs.
 
 SW-02 accepted in isolation on 17 December 2026 at 68ce3b6de445ebcba7203ff1bc5b4be2c51de482.

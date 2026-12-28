@@ -10,10 +10,9 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
-| SW-72 | REVIEW | gemini/sw-72-preview-build | e5755bbad0e97f42bc34021ae7f35d6d7bbfd550 | Check destructive path guards in a disposable fixture only |
 | SW-74 | REVIEW | gemini/sw-74-preview-data | 1043a4bfdd4970db6a0ee02a4bcb3919cc215792 | Verify preview isolation and stale data handling |
-| SW-73 | READY | gemini/sw-73-preview-journeys | 320a382b2734c2a5c9f1df113f2883ee725d904c | Offline journeys only until builder cleared |
-| SW-80 | REVISE | gemini/sw-80-home-rotation | 5aeb44071e58ccedb15859d26b0e086bed8446da | Timer tests and logo provenance |
+| SW-73 | REVIEW | gemini/sw-73-preview-journeys | 0d50096dbbb789b80814ba1cd926716ef480af94 | Check offline journeys against safe disposable build |
+| SW-80 | REVIEW | gemini/sw-80-home-rotation | 70af30bd01491059fc71228f8d1ae1592e76d8f8 | Verify revision and asset provenance |
 | SW-33 | REVISE | gemini/sw-33-holdings | 389619699bf790a2be4334406f7b061e24f00902 | Missing weights and sorting |
 | SW-55 | REVISE | gemini/sw-55-calendar | 5d3761bdfdf259be455f392393411d67220e1569 | Sparse dates and rollover |
 | SW-41 | REVISE | gemini/sw-41-stock-navigation | 985b0d1ae68825af2385fa6245b4151e9cddc8e2 | Empty search and keyboard flow |
@@ -31,7 +30,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | Follow Current dispatch. SW-72 and SW-74 await review. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | Follow Current dispatch. SW-72 cleared for isolated tests only. SW-74, SW-73 and SW-80 await review. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. 27 Dec report received. Desktop observations only. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -129,7 +128,7 @@ In SethiPortfolio prevent incomplete allocations being presented as ready for Ri
 
 ## 28 December revision bases
 
-Use existing isolated output branches and the exact heads and tests in REVIEW.md. SW-72 stays preview-only on 320a382b2734c2a5c9f1df113f2883ee725d904c. Do not run its current builder against existing output. SW-73 may prepare fixtures independently but must wait for a safe build for integrated tests. SW-74 remains independent. Preserve the 29 December preview priorities.
+Use existing isolated output branches and the exact heads and tests in REVIEW.md. SW-72 stays preview-only on 320a382b2734c2a5c9f1df113f2883ee725d904c. Use the reviewed SW-72 revision e5755bbad0e97f42bc34021ae7f35d6d7bbfd550 only in a disposable preview checkout for SW-73 integration. No hosting or public link until full-site isolation is verified. SW-74 remains independent. Preserve the 29 December preview priorities.
 
 For SW-38, SW-55, SW-41 and SW-33 the compatible target now supersedes older bases and is 1c4208e25c953b20fa197594e3bfaa92e5d46230. Keep the approved SW-71 layout and SW-75 data handling. SW-38 should address remaining incorrect accents only. After the preview priorities and SW-38/66, process SW-80, SW-55, SW-41 and SW-33 corrections separately. No changes to production by workers.
 

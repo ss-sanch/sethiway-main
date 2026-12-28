@@ -176,3 +176,9 @@ Main 1c4208e25c953b20fa197594e3bfaa92e5d46230. No publication. All revision requ
 - SW-72 e5755bbad0e97f42bc34021ae7f35d6d7bbfd550 · SUBMITTED per matching PROGRESS.md section. Pending independent review. Previous safety hold remains until verified.
 - SW-74 1043a4bfdd4970db6a0ee02a4bcb3919cc215792 · SUBMITTED per matching PROGRESS.md section. Pending independent review. Preview only.
 - SW-73 still matches its starter. SW-80, SW-33, SW-55, SW-41 and SW-38 still match requested revision heads. No product release.
+
+## 28 December 2026 · Evening dispatch
+
+- SW-72 e5755bbad0e97f42bc34021ae7f35d6d7bbfd550 · Antigravity. Safety hold cleared for isolated preview testing only. Compared with 320a382b2734c2a5c9f1df113f2883ee725d904c. Only builder, tests and progress changed. Disposable nine-page fixture rejected unrelated, symlink, nested, source and ancestor output. Sentinel survived. Repeat build matched, admin excluded, noindex present, interrupted replacement restored prior output. Synthetic fetch, beacon and XHR checks forwarded no tested telemetry or feedback calls. Full-site browser isolation still pending. No deployment or link.
+- SW-73 0d50096dbbb789b80814ba1cd926716ef480af94 · Antigravity submission received. REVIEW pending against the isolated builder.
+- SW-80 70af30bd01491059fc71228f8d1ae1592e76d8f8 · Antigravity revision received. REVIEW pending. Check SW-74 isolation first. No release.

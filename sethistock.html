@@ -120,8 +120,6 @@
     <link rel="stylesheet" href="appearance.css">
     <script defer src="footer-year.js"></script>
     <link rel="stylesheet" href="visual.css?v=71">
-    <link rel="stylesheet" href="stock-intel.css?v=75">
-    <script defer src="stock-intel.js?v=75"></script>
 </head>
 <body class="stock-page bg-gray-50 text-gray-900 font-sans antialiased pb-20">
 
@@ -269,11 +267,6 @@
                     </div>
                 </div>
                 <div id="price-chart"></div>
-                <div class="ix-links" hidden>
-                    <button type="button" onclick="StockIntel.open(0)">Company research ↓</button>
-                    <button type="button" onclick="StockIntel.open(2)">Compare stocks</button>
-                    <button type="button" onclick="StockIntel.open(4)">Earnings</button>
-                </div>
                 <details class="company-note">
                     <summary>Company overview</summary>
                     <p id="company-summary">Loading profile...</p>
@@ -284,7 +277,7 @@
                     <h3>Insights &amp; stats</h3>
                     <button type="button" onclick="toggleModal('stats-modal')" aria-label="Explain Insights and Stats">i</button>
                 </div>
-                <button type="button" class="stock-score" onclick="if (!window.StockIntel?.open(3)) toggleModal('score-modal')" aria-label="Open Sethi Score breakdown">
+                <button type="button" class="stock-score" onclick="toggleModal('score-modal')" aria-label="Open Sethi Score breakdown">
                     <span>Sethi Score</span>
                     <strong id="sethi-score">--</strong>
                     <small>Breakdown →</small>
@@ -339,8 +332,6 @@
                 </div>
             </aside>
         </div>
-
-        <section id="intel" hidden aria-label="Company research"></section>
 
         <div id="key-metrics">
             <div class="metrics-heading">
@@ -2554,8 +2545,6 @@
                 state.price = Number(resolvedMarketState.price) || 0;
                 state.stats = stats;
                 window.__sethiStockLastAnalysisReady = { ticker: state.ticker, sequence: analysisSequence };
-                try { window.StockIntel?.show(data, displayedQuote); }
-                catch (error) { console.warn('Company research could not be displayed', error); }
                 window.dispatchEvent(new CustomEvent('sethistock:analysis-ready', { detail: { ticker: state.ticker, sequence: analysisSequence } }));
 
                 calibrateMacroBridge(analysisSequence, analysisController.signal);
@@ -3679,6 +3668,6 @@
 
     </script>
     <script src="sethistock-financial-history.js?v=compact1"></script>
-    <script src="sethiway-history.js?v=stock4h5"></script>
+    <script src="sethiway-history.js?v=sw78"></script>
 </body>
 </html>

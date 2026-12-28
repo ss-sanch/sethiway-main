@@ -1,10 +1,6 @@
-// SethiStock Phase 4B — focused Revenue Drivers / By Segment view.
-// Reuses the verified Phase 3C histories and Phase 3D persistent cache, but keeps
-// the normal stock page compact by loading this UI only when the user asks for it.
-
+// Revenue Drivers · loaded on demand from the Revenue card.
 (() => {
     'use strict';
-
     const DRIVER_API = typeof API_URL === 'string' ? API_URL : 'https://sethistock-api.onrender.com';
     const PERIODS = ['quarterly', 'annual'];
     const MEMORY_TTL_MS = 30 * 60 * 1000;
@@ -68,16 +64,6 @@
         return Number.isFinite(number) ? number : null;
     }
 
-    function humanPeriod(period) {
-        return period === 'annual' ? 'Annual' : 'Quarterly';
-    }
-
-    function humanCategory(category) {
-        return String(category || 'revenue driver')
-            .replaceAll('_', ' ')
-            .replace(/\b\w/g, char => char.toUpperCase());
-    }
-
     function sourceLabel(sourceMode, observation) {
         const mode = String(sourceMode || observation?.extraction_method || '').toLowerCase();
         if (mode.includes('table')) return 'SEC filing table';
@@ -118,30 +104,8 @@
         return `${compactNumber(number)}${suffix}`;
     }
 
-    function axisPrefix(metric) {
-        return metric?.display_format === 'currency' ? '$' : '';
-    }
-
-    function axisSuffix(metric) {
-        if (metric?.display_format === 'percentage') return '%';
-        const unit = String(metric?.unit || '');
-        if (metric?.display_format === 'count' && unit && !['count', 'devices', 'vehicles', 'memberships', 'hours'].includes(unit.toLowerCase())) return ` ${unit}`;
-        return '';
-    }
-
     function periodDate(row) {
         return row?.end || row?.instant || row?.report_date || null;
-    }
-
-    function observationLabel(row) {
-        const date = periodDate(row);
-        const type = String(row?.period_type || '').toLowerCase();
-        if (type === 'quarter' && date) {
-            const d = new Date(`${date}T00:00:00Z`);
-            if (!Number.isNaN(d.getTime())) return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
-        }
-        if (type === 'annual' && date) return `FY ${String(date).slice(0, 4)}`;
-        return date ? formatDate(date) : 'Reported period';
     }
 
     function comparablePrior(observations, latest) {
@@ -179,8 +143,8 @@
         const current = finiteNumber(latest?.value);
         const previous = finiteNumber(prior?.value);
         if (current === null || previous === null) return null;
-        if (metric?.display_format === 'percentage') return { value: current - previous, suffix: 'pp' };
-        if (previous === 0) return null;
+        if (metric?.display_format === 'percentage' || metric?.unit === 'percent') return { value: current - previous, suffix: 'pp' };
+        if (previous <= 0) return null;
         return { value: ((current - previous) / Math.abs(previous)) * 100, suffix: '%' };
     }
 
@@ -188,13 +152,6 @@
         if (!change) return '—';
         const sign = change.value > 0 ? '+' : '';
         return `${sign}${change.value.toFixed(1)}${change.suffix}`;
-    }
-
-    function changeClass(change) {
-        if (!change) return 'text-gray-400';
-        if (change.value > 0) return 'text-emerald-600';
-        if (change.value < 0) return 'text-red-600';
-        return 'text-gray-500';
     }
 
     function remember(map, key, value) {
@@ -210,6 +167,10 @@
     }
 
     async function json(url, signal) {
+        if (typeof AbortSignal.timeout === 'function' && typeof AbortSignal.any === 'function') {
+            const deadline = AbortSignal.timeout(45000);
+            signal = signal ? AbortSignal.any([signal,deadline]) : deadline;
+        }
         if (typeof fetchJsonWithRetry === 'function') return fetchJsonWithRetry(url, { signal }, 1);
         const response = await fetch(url, { signal });
         let payload = null;
@@ -222,144 +183,6 @@
         return payload;
     }
 
-    function ensureStyles() {
-        if (qs('#sethistock-driver-styles')) return;
-        const style = document.createElement('style');
-        style.id = 'sethistock-driver-styles';
-        style.textContent = `
-            #company-drivers { overscroll-behavior:contain; }
-            #company-drivers.hidden { display:none !important; }
-            #driver-dialog { width:min(1240px,calc(100vw - 48px)); height:auto; max-height:min(720px,calc(100vh - 72px)); }
-            #driver-dialog-body { min-height:0; overflow-y:auto; }
-            .driver-period-btn.active { background:#2563eb; color:#fff; border-color:#2563eb; }
-            .driver-card { min-width:0; overflow:hidden; }
-            .driver-card .modebar { display:none !important; }
-            .driver-card [id^="driver-chart-"] { width:100% !important; max-width:100% !important; overflow:hidden !important; }
-            .driver-card [id^="driver-chart-"] .js-plotly-plot,
-            .driver-card [id^="driver-chart-"] .plot-container,
-            .driver-card [id^="driver-chart-"] .svg-container { width:100% !important; max-width:100% !important; }
-            @media (max-width: 720px) {
-                #driver-dialog { width:calc(100vw - 24px); height:auto; max-height:calc(100vh - 32px); }
-            }
-            @media (prefers-reduced-motion: reduce) { .driver-loading-pulse { animation:none !important; } }
-        `;
-        document.head.appendChild(style);
-    }
-
-    function closeDrivers(returnToRevenue = false) {
-        // Invalidate even metadata requests, which previously could finish after
-        // the modal closed and paint the wrong ticker on the next opening.
-        requestId += 1;
-        prefetchGeneration += 1;
-        if (controller) controller.abort();
-        if (metadataController) metadataController.abort();
-        controller = null;
-        metadataController = null;
-        activeTicker = '';
-        latestRegistry = null;
-        latestCoverage = null;
-        const section = qs('#company-drivers');
-        if (section) section.classList.add('hidden');
-        document.body.classList.remove('modal-active');
-        if (returnToRevenue) {
-            const revenueCard = qs('[data-financial-card="ind-rev"]');
-            if (revenueCard) requestAnimationFrame(() => revenueCard.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-        }
-    }
-
-    function ensureUI() {
-        ensureStyles();
-        if (qs('#company-drivers')) return;
-
-        const section = document.createElement('section');
-        section.id = 'company-drivers';
-        section.className = 'hidden fixed inset-0 z-[220] flex items-center justify-center p-3 sm:p-6 md:p-9';
-        section.innerHTML = `
-            <button id="driver-modal-backdrop" type="button" aria-label="Close revenue drivers" style="position:absolute;inset:0;border:0;background:rgba(15,23,42,.48);cursor:default;"></button>
-            <div id="driver-dialog" role="dialog" aria-modal="true" aria-label="Revenue drivers" class="relative z-10 bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-                <header class="shrink-0 border-b border-gray-200 bg-white px-5 md:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="min-w-0">
-                        <p class="text-[9px] font-black text-blue-600 uppercase tracking-[0.18em] mb-1">Company Drivers · Revenue Engine</p>
-                        <h2 id="driver-view-title" class="text-xl md:text-2xl font-black tracking-tight text-gray-900 truncate">Revenue Drivers</h2>
-                        <p id="driver-theme" class="text-xs text-gray-500 mt-1 line-clamp-1">Revenue segments and direct operating drivers from verified company filings.</p>
-                    </div>
-                    <div class="flex items-center gap-3 shrink-0">
-                        <div id="driver-period-controls" class="flex space-x-1 bg-gray-100 p-1 rounded-lg border border-gray-200" aria-label="Revenue driver period">
-                            <button type="button" class="driver-period-btn active px-3.5 py-1.5 text-xs font-bold rounded-md text-gray-600 transition" data-driver-period="quarterly">Quarterly</button>
-                            <button type="button" class="driver-period-btn px-3.5 py-1.5 text-xs font-bold rounded-md text-gray-600 transition" data-driver-period="annual">Annual</button>
-                        </div>
-                        <button id="driver-close-button" type="button" aria-label="Close revenue drivers" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-gray-900 hover:border-gray-300 transition text-xl">×</button>
-                    </div>
-                </header>
-
-                <div id="driver-dialog-body" class="flex-1 px-5 md:px-6 py-4 bg-gray-50/70">
-                    <div class="flex items-center justify-between gap-3 mb-3 min-h-[18px]">
-                        <p id="driver-status" class="text-[9px] font-bold uppercase tracking-widest text-gray-400">Open a supported stock to load revenue drivers</p>
-                    </div>
-                    <div id="driver-summary" class="hidden mb-3 rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2 text-[10px] text-blue-900"></div>
-                    <div id="driver-empty" class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
-                        <p class="text-sm font-bold text-gray-600">Revenue-driver histories will appear here.</p>
-                        <p class="text-xs text-gray-400 mt-1">Only verified filing histories are charted; missing periods are never estimated.</p>
-                    </div>
-                    <div id="driver-chart-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-                    <div id="driver-unavailable" class="hidden mt-4 rounded-xl border border-gray-200 bg-white px-4 py-3"></div>
-                </div>
-            </div>`;
-        document.body.appendChild(section);
-
-        qs('#driver-modal-backdrop', section)?.addEventListener('click', () => closeDrivers(false));
-        qs('#driver-close-button', section)?.addEventListener('click', () => closeDrivers(false));
-        qsa('.driver-period-btn', section).forEach(button => {
-            button.addEventListener('click', () => {
-                const next = button.dataset.driverPeriod;
-                if (!PERIODS.includes(next) || next === activePeriod) return;
-                activePeriod = next;
-                syncPeriodButtons();
-                if (activeTicker && latestRegistry && latestCoverage) {
-                    renderDrivers(activeTicker, latestRegistry, latestCoverage, next).catch(() => null);
-                }
-            });
-        });
-    }
-
-    function syncPeriodButtons() {
-        qsa('.driver-period-btn').forEach(button => {
-            button.classList.toggle('active', button.dataset.driverPeriod === activePeriod);
-        });
-    }
-
-    function setStatus(text, tone = 'neutral') {
-        const element = qs('#driver-status');
-        if (!element) return;
-        element.textContent = text;
-        const colour = tone === 'error' ? 'text-red-600' : tone === 'live' ? 'text-blue-600' : tone === 'success' ? 'text-emerald-700' : 'text-gray-400';
-        element.className = `text-[10px] font-bold uppercase tracking-widest ${colour}`;
-    }
-
-    function setTheme(registry) {
-        const theme = qs('#driver-theme');
-        const title = qs('#driver-view-title');
-        if (title) title.textContent = `${registry?.company || activeTicker || ''} Revenue Drivers`.trim();
-        if (!theme) return;
-        const suffix = registry?.theme ? ` ${registry.theme}.` : '';
-        theme.textContent = `Revenue segments and direct demand/volume drivers from verified company filings.${suffix}`;
-    }
-
-    function showEmpty(title, detail, tone = 'neutral') {
-        const empty = qs('#driver-empty');
-        const grid = qs('#driver-chart-grid');
-        const summary = qs('#driver-summary');
-        const unavailable = qs('#driver-unavailable');
-        if (!empty || !grid) return;
-        grid.classList.add('hidden');
-        grid.innerHTML = '';
-        summary?.classList.add('hidden');
-        unavailable?.classList.add('hidden');
-        empty.classList.remove('hidden');
-        const titleClass = tone === 'error' ? 'text-red-600' : 'text-gray-700';
-        empty.innerHTML = `<p class="text-sm font-bold ${titleClass}">${escapeHtml(title)}</p><p class="text-xs text-gray-400 mt-1">${escapeHtml(detail)}</p>`;
-    }
-
     function selectedMetrics(registry, coverage, requireVerified = true) {
         const ticker = canonicalTicker(registry?.ticker || activeTicker);
         const allowed = new Set(REVENUE_DRIVER_KEYS[ticker] || []);
@@ -368,188 +191,6 @@
             if (!allowed.has(metric.key)) return false;
             return !requireVerified || coverageMap.get(metric.key)?.verified === true;
         });
-    }
-
-    function renderLoadingCards(metrics) {
-        const empty = qs('#driver-empty');
-        const grid = qs('#driver-chart-grid');
-        if (!grid) return;
-        empty?.classList.add('hidden');
-        grid.classList.remove('hidden');
-        grid.innerHTML = metrics.map(metric => `
-            <article id="driver-card-${escapeHtml(metric.key)}" class="driver-card bg-white p-4 rounded-2xl shadow-sm border border-gray-200 min-h-[300px]">
-                <div class="flex items-start justify-between gap-3 mb-3">
-                    <div class="min-w-0">
-                        <p class="text-[9px] font-black text-blue-600 uppercase tracking-widest mb-1">${escapeHtml(humanCategory(metric.category))}</p>
-                        <h4 class="text-sm font-black text-gray-900 leading-tight">${escapeHtml(metric.label)}</h4>
-                    </div>
-                    <span class="driver-loading-pulse animate-pulse h-5 w-16 rounded-full bg-gray-100 shrink-0"></span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 mb-3"><div class="h-12 rounded-lg bg-gray-100 animate-pulse"></div><div class="h-12 rounded-lg bg-gray-100 animate-pulse"></div></div>
-                <div class="h-[180px] rounded-xl bg-gray-50 animate-pulse"></div>
-            </article>`).join('');
-    }
-
-    function renderUnavailableMetrics(registry, coverage) {
-        const target = qs('#driver-unavailable');
-        if (!target) return;
-        const allowed = new Set((REVENUE_DRIVER_KEYS[canonicalTicker(registry?.ticker)] || []));
-        const registryMap = new Map((registry?.metrics || []).map(metric => [metric.key, metric]));
-        const rows = (coverage?.metrics || []).filter(row => allowed.has(row.key) && !row?.verified);
-        if (!rows.length) {
-            target.classList.add('hidden');
-            target.innerHTML = '';
-            return;
-        }
-        target.classList.remove('hidden');
-        target.innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="text-[9px] font-black text-gray-400 uppercase tracking-widest mr-1">Not yet chartable</span>${rows.map(row => {
-            const metric = registryMap.get(row.key);
-            const reason = row.reason || metric?.notes || 'A verified comparable filing history is not available.';
-            return `<span class="px-2 py-1 rounded-full bg-white border border-gray-200 text-[9px] font-bold text-gray-500" title="${escapeHtml(reason)}">${escapeHtml(row.label || metric?.label || row.key)}</span>`;
-        }).join('')}</div>`;
-    }
-
-    function latestSource(observations) {
-        for (let i = observations.length - 1; i >= 0; i -= 1) {
-            if (observations[i]?.source_url || observations[i]?.accession || observations[i]?.filing_date) return observations[i];
-        }
-        return observations[observations.length - 1] || null;
-    }
-
-    function sourceFooter(metric, payload, observations) {
-        const source = latestSource(observations);
-        if (!source) return '<span class="text-gray-400">Source provenance unavailable</span>';
-        const label = sourceLabel(payload?.source_mode, source);
-        const filed = source.filing_date ? ` · ${formatDate(source.filing_date)}` : '';
-        const link = /^https:\/\//i.test(String(source.source_url || ''))
-            ? `<a href="${escapeHtml(source.source_url)}" target="_blank" rel="noopener noreferrer" class="font-black text-blue-600 hover:text-blue-800 transition">Filing ↗</a>`
-            : '';
-        return `<div class="flex items-center justify-between gap-2 text-[9px]"><span class="text-gray-400 truncate"><strong class="text-gray-600">${escapeHtml(label)}</strong>${escapeHtml(filed)}</span>${link}</div>`;
-    }
-
-    function renderSummary(histories) {
-        const target = qs('#driver-summary');
-        if (!target) return;
-        const good = histories.filter(item => item?.payload?.observations?.length);
-        if (!good.length) {
-            target.classList.add('hidden');
-            return;
-        }
-        const persisted = good.filter(item => item.payload.cache_persistent).length;
-        target.classList.remove('hidden');
-        target.innerHTML = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1"><span><strong>${good.length}</strong> verified revenue-driver series</span><span><strong>${persisted}/${good.length}</strong> persisted in SethiStock</span><span class="text-blue-700 font-semibold">Every plotted point retains filing provenance.</span></div>`;
-    }
-
-    function annualObservationSet(observations) {
-        if (activePeriod !== 'annual') return observations;
-        const byYear = new Map();
-        observations.forEach(row => {
-            const date = String(periodDate(row) || '');
-            const year = date.slice(0, 4);
-            if (!year) return;
-            const previous = byYear.get(year);
-            if (!previous || String(periodDate(row)) >= String(periodDate(previous))) byYear.set(year, row);
-        });
-        return Array.from(byYear.values()).sort((a, b) => String(periodDate(a)).localeCompare(String(periodDate(b))));
-    }
-
-    function renderHistoryErrorCard(metric) {
-        const card = qs(`#driver-card-${CSS.escape(metric.key)}`);
-        if (!card) return;
-        card.replaceChildren();
-        const wrapper = document.createElement('div');
-        wrapper.className = 'flex min-h-[250px] flex-col items-center justify-center text-center px-5';
-        const label = document.createElement('h4');
-        label.className = 'text-sm font-black text-gray-800';
-        label.textContent = metric.label;
-        const message = document.createElement('p');
-        message.className = 'text-xs text-amber-700 mt-2';
-        message.textContent = 'This filing history could not be loaded. Try reopening Revenue Drivers.';
-        wrapper.append(label, message);
-        card.appendChild(wrapper);
-    }
-
-    function renderMetricCard(metric, payload) {
-        const card = qs(`#driver-card-${CSS.escape(metric.key)}`);
-        if (!card) return;
-        let observations = Array.isArray(payload?.observations)
-            ? payload.observations.filter(row => finiteNumber(row?.value) !== null && periodDate(row)).sort((a, b) => String(periodDate(a)).localeCompare(String(periodDate(b))))
-            : [];
-        observations = annualObservationSet(observations);
-
-        if (!payload?.verified || !observations.length) {
-            card.innerHTML = `<div class="flex min-h-[250px] items-center justify-center text-center px-5"><div><h4 class="text-sm font-black text-gray-800">${escapeHtml(metric.label)}</h4><p class="text-xs text-gray-400 mt-2">No verified ${escapeHtml(humanPeriod(activePeriod).toLowerCase())} observations.</p></div></div>`;
-            return;
-        }
-
-        const latest = observations.at(-1);
-        const change = yoyChange(metric, observations);
-        const cacheBadge = payload.cache_persistent
-            ? `<span class="px-2 py-1 rounded-full ${payload.cache_fresh ? 'bg-emerald-50 border-emerald-100 text-emerald-700' : 'bg-amber-50 border-amber-100 text-amber-700'} border text-[8px] font-black uppercase tracking-widest">${payload.cache_fresh ? 'Cached' : 'Refreshing'}</span>`
-            : `<span class="px-2 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-[8px] font-black uppercase tracking-widest">Live SEC</span>`;
-
-        card.innerHTML = `
-            <div class="flex items-start justify-between gap-3 mb-2.5">
-                <div class="min-w-0">
-                    <p class="text-[9px] font-black text-blue-600 uppercase tracking-widest mb-0.5">${escapeHtml(humanCategory(metric.category))}</p>
-                    <h4 class="text-sm font-black text-gray-900 leading-tight">${escapeHtml(metric.label)}</h4>
-                </div>${cacheBadge}
-            </div>
-            <div class="grid grid-cols-2 gap-2 mb-1.5">
-                <div class="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
-                    <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest">Latest</p>
-                    <p class="text-lg font-black text-gray-900 mt-0.5">${escapeHtml(displayValue(metric, latest.value))}</p>
-                    <p class="text-[9px] font-semibold text-gray-400">${escapeHtml(observationLabel(latest))}</p>
-                </div>
-                <div class="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
-                    <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest">YoY</p>
-                    <p class="text-lg font-black mt-0.5 ${changeClass(change)}">${escapeHtml(changeText(change))}</p>
-                    <p class="text-[9px] font-semibold text-gray-400">${observations.length} observations</p>
-                </div>
-            </div>
-            <div id="driver-chart-${escapeHtml(metric.key)}" class="w-full h-[180px]"></div>
-            <div class="border-t border-gray-100 pt-2 mt-1">${sourceFooter(metric, payload, observations)}</div>`;
-        drawMetricChart(metric, payload, observations);
-    }
-
-    function drawMetricChart(metric, payload, observations) {
-        const target = qs(`#driver-chart-${CSS.escape(metric.key)}`);
-        if (!target || typeof Plotly === 'undefined') return;
-        const dates = activePeriod === 'annual'
-            ? observations.map(row => String(periodDate(row)).slice(0, 4))
-            : observations.map(periodDate);
-        const values = observations.map(row => Number(row.value));
-        const customdata = observations.map(row => [
-            observationLabel(row),
-            row.filing_date ? formatDate(row.filing_date) : 'N/A',
-            sourceLabel(payload?.source_mode, row),
-            row.accession || 'N/A'
-        ]);
-        const isLine = ['percentage', 'multiple'].includes(metric?.display_format) || ['ratio', 'growth'].includes(metric?.value_kind);
-        const trace = isLine ? {
-            x: dates, y: values, type: 'scatter', mode: 'lines+markers', connectgaps: false,
-            line: { color: '#2563eb', width: 2 },
-            marker: { size: 5, color: '#ffffff', line: { color: '#2563eb', width: 1.5 } },
-            customdata,
-            hovertemplate: `<b>${escapeHtml(metric.label)}</b><br>%{customdata[0]}<br>Value: %{y:,.2f}${escapeHtml(axisSuffix(metric))}<br>Filed: %{customdata[1]}<br>Source: %{customdata[2]}<extra></extra>`
-        } : {
-            x: dates, y: values, type: 'bar', marker: { color: '#2563eb' }, customdata,
-            hovertemplate: `<b>${escapeHtml(metric.label)}</b><br>%{customdata[0]}<br>Value: ${escapeHtml(axisPrefix(metric))}%{y:,.3s}${escapeHtml(axisSuffix(metric))}<br>Filed: %{customdata[1]}<br>Source: %{customdata[2]}<extra></extra>`
-        };
-
-        Plotly.react(target, [trace], {
-            paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-            margin: { t: 6, r: 6, b: 30, l: 44 },
-            font: { color: '#64748b', size: 9 }, showlegend: false, hovermode: 'closest',
-            hoverlabel: { bgcolor: '#ffffff', bordercolor: '#cbd5e1', font: { color: '#0f172a', size: 11 }, namelength: -1 },
-            xaxis: {
-                type: activePeriod === 'annual' ? 'category' : 'date',
-                gridcolor: '#f8fafc', tickformat: activePeriod === 'annual' ? undefined : '%b %y',
-                nticks: activePeriod === 'annual' ? 10 : 7, fixedrange: true, automargin: true
-            },
-            yaxis: { gridcolor: '#eef2f7', zerolinecolor: '#cbd5e1', tickprefix: axisPrefix(metric), ticksuffix: axisSuffix(metric), tickformat: metric?.display_format === 'percentage' ? '.1f' : '~s', fixedrange: true, automargin: true },
-            bargap: 0.25
-        }, { displayModeBar: false, responsive: true });
     }
 
     async function getMetadata(ticker, signal) {
@@ -570,6 +211,8 @@
         if (cached) return cached;
         const query = new URLSearchParams({ filings: '16', period, limit: '40' });
         const payload = await json(`${DRIVER_API}/api/drivers/${encodeURIComponent(ticker)}/history/${encodeURIComponent(metricKey)}?${query.toString()}`, signal);
+        if (payload?.verified === false || payload?.ticker !== ticker || payload?.period !== period ||
+            payload?.metric !== metricKey || !Array.isArray(payload.observations)) throw Error('History mismatch');
         remember(historyCache, cacheKey, payload);
         return payload;
     }
@@ -603,118 +246,417 @@
         else setTimeout(() => run().catch(() => null), 500);
     }
 
-    async function renderDrivers(ticker, registry, coverage, period = activePeriod) {
-        const thisRequest = ++requestId;
-        if (controller) controller.abort();
-        controller = new AbortController();
-        const signal = controller.signal;
-        activePeriod = period;
-        syncPeriodButtons();
-        setTheme(registry);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'company-drivers';
+    dialog.setAttribute('aria-labelledby', 'driver-view-title');
+    dialog.innerHTML = `
+        <div class="rd-head">
+            <h2 id="driver-view-title"></h2>
+            <div class="rd-switch" role="group" aria-label="Reporting frequency">
+                <button data-driver-period="quarterly">Quarterly</button>
+                <button data-driver-period="annual">Annual</button>
+            </div>
+            <button id="driver-close-button" aria-label="Close revenue drivers">×</button>
+        </div>
+        <div class="rd-scroll">
+            <div id="driver-status" role="status"></div>
+            <div class="rd-cards"></div>
+            <div class="rd-panel" hidden>
+                <div class="rd-tools">
+                    <div class="rd-switch" role="group" aria-label="Chart view">
+                        <button data-mode="values">History</button>
+                        <button data-mode="growth">YoY growth</button>
+                        <button data-mode="mix">Revenue mix</button>
+                    </div>
+                    <button class="rd-expand" aria-label="Expand chart" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M17 3l-5 5M8 17H3v-5m0 5 5-5"/></svg></button>
+                </div>
+                <div class="rd-caption"></div>
+                <div class="rd-chart" role="slider" tabindex="0" aria-label="Reporting period"></div>
+                <div class="rd-key"></div>
+                <div class="rd-note"></div>
+                <details class="rd-sources">
+                    <summary>Data &amp; sources</summary><div></div>
+                </details>
+            </div>
+        </div>`;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'sethistock-drivers.css?v=sw78';
+    document.head.append(css);
+    document.body.append(dialog);
+    const el = selector => qs(selector, dialog);
+    const esc = escapeHtml;
+    const chart = el('.rd-chart');
+    const colours = ['#f59b38','#9971f5','#15b7a5','#488ae9'];
+    const names = {
+        aws_revenue:'AWS', advertising_services_revenue:'Advertising',
+        google_search_revenue:'Google Search', youtube_ads_revenue:'YouTube ads',
+        wearables_home_accessories_revenue:'Wearables, home & accessories'
+    };
+    const label = d => esc(names[d.metric.key] || d.metric.label.replace(/ Revenue$/i,''));
+    const revenue = d => d.metric.key.endsWith('_revenue') && d.metric.unit === 'USD';
+    const rate = d => d.metric.display_format === 'percentage' || d.metric.unit === 'percent';
+    const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
+    const stamp = d => Date.parse(d + 'T00:00:00Z');
+    const shortDate = date => new Date(stamp(date)).toLocaleDateString('en-GB',
+        {month: 'short', year:'numeric', timeZone:'UTC'});
+    let series = [], selected = '', mode = 'values', totals = [], totalState = '';
+    let inspect = null, index = 0, dates = [], previousFocus;
+    const current = () => series.find(d => d.metric.key === selected && d.rows.length);
+    const latest = d => d.rows.at(-1);
+    const rowAt = (d, date) => d.rows.find(r => r.date === date);
+    const pct = n => (100*n).toFixed(1) + '%';
 
-        const metrics = selectedMetrics(registry, coverage, true);
-        renderUnavailableMetrics(registry, coverage);
-        if (!metrics.length) {
-            showEmpty(`${registry?.company || ticker} has no verified revenue-driver history yet.`, 'The filing registry is preserved, but only comparable revenue segments and direct demand drivers are shown here.');
-            setStatus(`${ticker} revenue-driver history not yet chart-ready`, 'neutral');
+    function normalise(metric, payload) {
+        const rows = new Map();
+        for (const row of payload.observations) {
+            const date = periodDate(row), value = finiteNumber(row.value);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(stamp(date)) || value === null) continue;
+            if (activePeriod === 'quarterly' && row.period_type === 'annual') continue;
+            if (activePeriod === 'annual' && row.period_type === 'quarter') continue;
+            if (String(rows.get(date)?.filing_date || '') <= String(row.filing_date || '')) rows.set(date, {...row,date,value});
+        }
+        const sorted = [...rows.values()].sort((a,b) => a.date.localeCompare(b.date));
+        // Point-in-time measures can have several disclosures within a year.
+        const points = activePeriod === 'annual' && sorted.every(r => r.instant)
+            ? [...new Map(sorted.map(r => [r.date.slice(0,4),r])).values()] : sorted;
+        return points.map((row,i) => ({...row, change:yoyChange(metric,points.slice(0,i+1))}));
+    }
+
+    // Only selected disjoint product or reporting lines may be stacked.
+    // For Amazon and Microsoft, compare one line against consolidated sales.
+    function mixAt(d, row) {
+        if (!row?.start || !revenue(d)) return null;
+        const total = totals.find(t => t.start === row.start && t.end === row.end &&
+            t.unit === 'USD' && finiteNumber(t.value) > 0);
+        if (!total) return null;
+        const disjoint = ['AAPL','GOOGL','META','NVDA'].includes(activeTicker);
+        const parts = (disjoint ? series.filter(revenue) : [d]).flatMap(item => {
+            const point = rowAt(item,row.date);
+            if (!point || point.start !== total.start || point.value < 0 ||
+                (point.unit_ref && point.unit_ref.toLowerCase() !== 'usd')) return [];
+            return [{name:label(item), colour:item.colour, value:point.value}];
+        });
+        const rest = total.value - parts.reduce((sum,p) => sum+p.value,0);
+        if (rest < 0 || !parts.some(p => p.colour === d.colour)) return null;
+        if (rest) parts.push({name:'Other revenue',colour:'var(--rd-rest)',value:rest});
+        return {parts,total};
+    }
+
+    function status() {
+        const pending = series.some(d => d.loading);
+        const failed = series.some(d => d.error);
+        el('#driver-status').innerHTML = pending ? 'Loading filing data…' :
+            failed ? 'Some figures could not be loaded. <button data-retry>Retry</button>' :
+            current() ? '' : 'No comparable figures reported for this frequency.';
+    }
+
+    function cards() {
+        const focus = document.activeElement?.dataset?.key;
+        el('.rd-cards').innerHTML = series.map(d => {
+            const r = latest(d);
+            const active = selected === d.metric.key;
+            return `<button data-key="${esc(d.metric.key)}" style="--ink:${d.colour}" aria-pressed="${active}" ${r?'':'disabled'}>
+                <span class="rd-label"><i></i>${label(d)}</span>
+                ${r ? `<span class="rd-number">${esc(displayValue(d.metric,r.value))}</span>
+                <span class="rd-delta ${tone(r.change?.value)}">${r.change ? changeText(r.change)+' YoY' : 'No YoY'} </span>
+                <span class="rd-date">${shortDate(r.date)}</span>` :
+                `<span class="rd-date">${d.loading?'Loading…':d.error?'Unavailable':'Not reported'}</span>`}
+            </button>`;
+        }).join('');
+        if (focus) el('[data-key="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
+    }
+
+    function show() {
+        if (!current() && !series.some(d => d.loading && d.metric.key === selected))
+            selected = series.find(d => d.rows.length)?.metric.key || '';
+        status();
+        cards();
+        const d = current();
+        el('.rd-panel').hidden = !d;
+        if (!d) return;
+        if (!revenue(d) && mode === 'mix') mode = 'values';
+        el('[data-mode=mix]').hidden = !revenue(d);
+        qsa('[data-mode]',dialog).forEach(b => b.setAttribute('aria-pressed',b.dataset.mode === mode));
+        const list = mode === 'growth' ? series.filter(item => item.rows.length && rate(item) === rate(d)) : [d];
+        dates = [...new Set(list.flatMap(item => item.rows.map(r => r.date)))].sort();
+        const plot = mode === 'growth' ? list.map(item => ({
+            item, points: dates.map(date => rowAt(item,date)?.change?.value ?? null)
+        })) : [{item:d,points:d.rows.map(r => r.value)}];
+        const mixes = mode === 'mix' ? d.rows.map(r => mixAt(d,r)) : [];
+        const empty = mode === 'mix' ? !mixes.some(Boolean) : !plot.some(s => s.points.some(Number.isFinite));
+        const note = el('.rd-note');
+        const ranked = series.filter(item => revenue(item) && latest(item)?.date === dates.at(-1) && latest(item)?.change)
+            .sort((a,b) => latest(b).change.value - latest(a).change.value);
+        note.innerHTML = mode === 'mix' ?
+            (['AMZN','MSFT'].includes(activeTicker) ? 'These categories overlap. Each is shown separately against total revenue.' :
+            'Other revenue includes any lines without matching figures for the period.') :
+            mode === 'growth' && rate(d) ? 'Year-on-year change in percentage points. Only percentage measures are compared.' :
+            revenue(d) && ranked.length>1 && latest(ranked[0]).change.value > Math.max(0,latest(ranked[1]).change.value) ?
+            `<b>${label(ranked[0])}</b> grew fastest among the revenue lines shown in ${shortDate(dates.at(-1))} (${changeText(latest(ranked[0]).change)} year on year).` : '';
+        draw(plot,mixes,empty);
+        sources(d);
+    }
+
+    function sources(d) {
+        const link = r => /^https:\/\/(www\.)?sec\.gov\//i.test(r.source_url)
+            ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">Filing ↗</a>` : '—';
+        el('.rd-sources div').innerHTML = `<p>${esc(d.metric.label)} · ${esc(sourceLabel(d.payload.source_mode,latest(d)))}
+            ${d.payload.cache_state ? ' · Cache: '+esc(d.payload.cache_state) : ''}
+            ${d.payload.cache_synced_at ? ' ('+esc(formatDate(d.payload.cache_synced_at))+')' : ''}</p>
+            <table><thead><tr><th>Period end</th><th>Value</th><th>YoY</th><th>SEC</th></tr></thead>
+            <tbody>${d.rows.slice().reverse().map(r => `<tr><td>${formatDate(r.date)}${r.derived?' (derived)':''}</td>
+                <td>${esc(displayValue(d.metric,r.value))}</td><td>${changeText(r.change)}</td><td>${link(r)}</td></tr>`).join('')}</tbody></table>
+            ${mode==='mix'?'Totals use SEC Company Facts in USD for matching start and end dates.':''}`;
+    }
+    // Keep the time axis continuous. Do not connect missing reporting periods.
+    function draw(plot,mixes,empty) {
+        inspect = null;
+        const d = current(), growth = mode === 'growth', mix = mode === 'mix';
+        const key = el('.rd-key'), caption = el('.rd-caption');
+        chart.hidden = empty;
+        if (empty) {
+            chart.replaceChildren();
+            key.innerHTML = '';
+            caption.innerHTML = !mix ? 'No matching prior-year figures.' :
+                totalState === 'loading' ? 'Matching company totals…' :
+                totalState === 'failed' ? 'Company totals unavailable. <button data-retry>Retry</button>' :
+                'No total matches the reported dates and currency.';
             return;
         }
+        const width = Math.max(210,chart.clientWidth), height = chart.clientHeight;
+        const left = width < 460 ? 48 : 69, right = width-6, top = 12, bottom = height-34;
+        const values = plot.flatMap(s => s.points).filter(Number.isFinite);
+        const raw = (Math.max(0,...values)-Math.min(0,...values))/4 || 1;
+        const scale = 10**Math.floor(Math.log10(raw));
+        const step = mix ? 25 : [1,1.5,2,2.5,3,4,5,6,8,10].find(t => t*scale >= raw)*scale;
+        const min = mix ? 0 : Math.floor(Math.min(0,...values)/step)*step;
+        const max = mix ? 100 : Math.ceil(Math.max(0,...values)/step)*step || (min<0?0:step);
+        const y = v => bottom-(bottom-top)*(v-min)/(max-min);
+        const times = dates.map(stamp), period = (activePeriod==='annual'?365.25:91.31)*86400000;
+        const span = times.at(-1)-times[0]+period;
+        const slot = (right-left)*period/span, bar = Math.max(2,Math.min(76,slot*.68));
+        const x = i => left+slot/2+(right-left)*(times[i]-times[0])/span;
+        const suffix = rate(d) ? 'pp' : '%';
+        const tick = v => growth ? Number(v.toFixed(2))+suffix : mix ? v+'%' :
+            (d.metric.unit==='USD'?'$':'')+compactNumber(v,2)+(rate(d)?'%':'');
+        let svg = '';
+        for (let k=0;k<=Math.round((max-min)/step);k++) {
+            const v=min+k*step, cy=y(v);
+            svg += `<path d="M${left} ${cy}H${right}" class="rd-rule" ${v?'stroke-dasharray="3 4"':''}/>
+                <text x="${left-8}" y="${cy+4}" text-anchor="end">${tick(v)}</text>`;
+        }
+        let last = Infinity;
+        const marker = i => Math.min(right-24,Math.max(left+18,x(i)));
+        for (let i=dates.length-1;i>=0;i--) {
+            const cx = marker(i);
+            if (last-cx < (width<460?67:84)) continue;
+            svg += `<text x="${cx}" y="${height-8}" text-anchor="middle">${shortDate(dates[i])}</text>`;
+            last=cx;
+        }
+        if (growth) {
+            for (const {item,points} of plot) {
+                let path='', dots='';
+                points.forEach((v,i) => {
+                    if (v===null) return;
+                    const join = i && points[i-1]!==null && times[i]-times[i-1]<period*1.5;
+                    path += (join?'L':'M')+x(i)+' '+y(v);
+                    dots += `<circle cx="${x(i)}" cy="${y(v)}" r="${width<460?2.3:3.4}" fill="${item.colour}"/>`;
+                });
+                svg += `<path fill="none" stroke="${item.colour}" stroke-width="${item===d?3.5:2.3}" stroke-linejoin="round" d="${path}"/>${dots}`;
+            }
+        } else {
+            dates.forEach((_,i) => {
+                const parts = mix ? mixes[i]?.parts || [] : [{colour:d.colour,value:values[i]}];
+                let base=0;
+                for (const p of parts) {
+                    const val = mix ? p.value/mixes[i].total.value*100 : p.value;
+                    const a=y(base), b=y(base+val);
+                    svg += `<rect x="${x(i)-bar/2}" y="${Math.min(a,b)}" width="${bar}" height="${Math.abs(a-b)}"
+                        rx="${mix?1:Math.min(5,bar/5)}" data-bar="${i}" fill="${p.colour}"/>`;
+                    base+=val;
+                }
+            });
+        }
+        chart.innerHTML = `<svg aria-hidden="true" width="100%" height="100%"><g class="rd-series">${svg}</g>
+            <path class="rd-cursor" d="M0 ${top}V${bottom}"/></svg>`;
+        chart.setAttribute('aria-valuemin',1);
+        chart.setAttribute('aria-valuemax',dates.length);
+        const entry = (name,value,colour) => `<span style="--ink:${colour}"><i></i>${name} <b>${value}</b></span>`;
+        inspect = i => {
+            index = Math.max(0,Math.min(dates.length-1,i));
+            const date=dates[index], r=rowAt(d,date), group=mixes[index];
+            const value = mix ? (group ? displayValue(d.metric,group.total.value) : '—') :
+                (growth ? changeText(r?.change) : r ? displayValue(d.metric,r.value) : '—');
+            caption.innerHTML = `<span>${mix?'Total revenue':label(d)} <strong>${esc(value)}</strong></span><span>${formatDate(date)}</span>`;
+            key.innerHTML = growth ? plot.map(s => entry(label(s.item),changeText(rowAt(s.item,date)?.change),s.item.colour)).join('') :
+                mix ? group ? group.parts.map(p => entry(p.name,pct(p.value/group.total.value),p.colour)).join('') : 'Matching total unavailable' :
+                `<span>Year on year <b class="${tone(r?.change?.value)}">${changeText(r?.change)}</b></span>
+                <span>${r?.derived?'Derived from filings':esc(d.metric.description || '')}</span>`;
+            el('.rd-cursor').setAttribute('transform','translate('+x(index)+' 0)');
+            qsa('[data-bar]',chart).forEach(rect => rect.classList.toggle('rd-hot',Number(rect.dataset.bar)===index));
+            chart.setAttribute('aria-valuenow',index+1);
+            chart.setAttribute('aria-valuetext',caption.textContent+' '+key.textContent);
+        };
+        chart.onpointermove = chart.onpointerdown = e => {
+            const cx=e.clientX-chart.getBoundingClientRect().left;
+            const nearest=dates.reduce((j,_,i)=>Math.abs(x(i)-cx)<Math.abs(x(j)-cx)?i:j,0);
+            if (nearest!==index) inspect?.(nearest);
+        };
+        chart.onpointerleave = e => { if(e.pointerType==='mouse') inspect?.(dates.length-1); };
+        inspect(dates.length-1);
+    }
 
-        renderLoadingCards(metrics);
-        setStatus(`Loading ${humanPeriod(period).toLowerCase()} ${ticker} revenue drivers…`, 'live');
-        const histories = await mapConcurrent(metrics, MAX_PARALLEL, async metric => {
-            try {
-                const payload = await getHistory(ticker, metric.key, period, signal);
-                if (thisRequest !== requestId) return { metric, stale: true };
-                renderMetricCard(metric, payload);
-                return { metric, payload };
-            } catch (error) {
-                if (thisRequest !== requestId) return { metric, stale: true };
-                renderHistoryErrorCard(metric);
-                return { metric, error };
+    chart.onkeydown = e => {
+        const next = {ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:dates.length-1}[e.key];
+        if (Number.isInteger(next)) { e.preventDefault(); inspect?.(next); }
+    };
+    let frame;
+    new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(() => {
+            if (dialog.open && current() && !chart.hidden) {
+                const prev=index;
+                show();
+                inspect?.(prev);
             }
         });
-        if (thisRequest !== requestId) return;
+    }).observe(chart);
 
-        const successes = histories.filter(item => item?.payload?.observations?.length);
-        const errors = histories.filter(item => item?.error);
-        renderSummary(histories);
-        setStatus(successes.length
-            ? `${ticker} · ${successes.length}/${metrics.length} ${humanPeriod(period).toLowerCase()} revenue-driver series loaded`
-            : `${ticker} ${humanPeriod(period).toLowerCase()} revenue-driver history unavailable`,
-            successes.length && !errors.length ? 'success' : successes.length ? 'neutral' : 'error');
-        controller = null;
+    function syncPeriodButtons() {
+        qsa('[data-driver-period]',dialog).forEach(b => b.setAttribute('aria-pressed',b.dataset.driverPeriod===activePeriod));
+    }
+
+    function reset() {
+        requestId++;
+        controller?.abort();
+        metadataController?.abort();
+        series=[]; totals=[]; inspect=null;
+        el('.rd-cards').replaceChildren();
+        el('.rd-panel').hidden=true;
+        el('.rd-sources').open=false;
+        el('.rd-scroll').scrollTop=0;
+    }
+
+    async function renderDrivers(ticker, registry, coverage, period) {
+        reset();
+        const id=requestId;
+        controller=new AbortController();
+        const signal=controller.signal;
+        activePeriod=period;
+        syncPeriodButtons();
+        const metrics=selectedMetrics(registry,coverage);
+        series=metrics.map(metric => ({metric, rows:[], loading:true,
+            colour:colours[REVENUE_DRIVER_KEYS[ticker].indexOf(metric.key)]}));
+        show();
+        if (series.some(revenue)) {
+            totalState='loading';
+            const url=DRIVER_API+'/api/sec/'+ticker+'/fundamentals/series?period='+period+'&metrics=revenue&limit=40';
+            const cached = recall(historyCache,url);
+            (cached ? Promise.resolve(cached) : json(url,signal)).then(data => {
+                if (requestId!==id) return;
+                const rev=data?.metrics?.revenue;
+                if (data.ticker!==ticker || data.period!==period || rev?.unit!=='USD' || !Array.isArray(rev.series)) throw Error();
+                if (!cached) remember(historyCache,url,data);
+                totals=rev.series;
+                totalState='ready';
+            }).catch(() => { if(requestId===id) totalState='failed'; })
+              .finally(() => { if(requestId===id && mode==='mix') show(); });
+        }
+        await mapConcurrent(series,MAX_PARALLEL,async d => {
+            if (id!==requestId) return;
+            try {
+                const payload=await getHistory(ticker,d.metric.key,period,signal);
+                if (id!==requestId) return;
+                d.payload=payload;
+                d.rows=normalise(d.metric,payload);
+            } catch (_) { d.error=true; }
+            if (id!==requestId) return;
+            d.loading=false;
+            show();
+        });
     }
 
     async function loadCompanyDrivers(ticker) {
-        ensureUI();
-        const symbol = canonicalTicker(ticker);
-        if (!symbol || !supportsTicker(symbol)) {
-            showEmpty(`Revenue Drivers are not yet available for ${symbol || 'this security'}.`, 'Current coverage is limited to the Phase 3 flagship universe.');
-            setStatus('Outside current revenue-driver coverage', 'neutral');
-            return;
-        }
-
-        // Cancel histories from a previous stock while registry metadata loads.
-        if (controller) controller.abort();
-        controller = null;
-        activeTicker = symbol;
-        const section = qs('#company-drivers');
-        if (section?.dataset) section.dataset.expectedTicker = symbol;
-        const generation = ++prefetchGeneration;
-        latestRegistry = null;
-        latestCoverage = null;
-        setTheme(null);
-        setStatus(`Checking ${symbol} revenue-driver coverage…`, 'live');
-        showEmpty(`Loading ${symbol} Revenue Drivers…`, 'Checking the verified filing registry and persistent driver cache.');
-
-        const localRequest = ++requestId;
-        if (metadataController) metadataController.abort();
-        metadataController = new AbortController();
-        const metadataSignal = metadataController.signal;
+        const symbol=canonicalTicker(ticker);
+        if (!supportsTicker(symbol)) { closeDrivers(); return false; }
+        reset();
+        activeTicker=symbol;
+        dialog.dataset.expectedTicker=symbol;
+        latestRegistry=latestCoverage=null;
+        const id=requestId, generation=++prefetchGeneration;
+        el('h2').textContent=symbol+' Revenue Drivers';
+        el('#driver-status').textContent='Loading '+symbol+' filings…';
+        metadataController=new AbortController();
         try {
-            const { registry, coverage } = await getMetadata(symbol, metadataSignal);
-            if (localRequest !== requestId || activeTicker !== symbol) return;
-            latestRegistry = registry;
-            latestCoverage = coverage;
-            setTheme(registry);
-            await renderDrivers(symbol, registry, coverage, activePeriod);
-            if (activePeriod === 'quarterly') scheduleAdjacentPeriodPrefetch(symbol, registry, coverage, generation);
-        } catch (error) {
-            if (error?.name === 'AbortError' || localRequest !== requestId) return;
-            if (error?.status === 404) {
-                showEmpty(`Revenue Drivers are not yet available for ${symbol}.`, 'The rest of SethiStock remains fully available.');
-                setStatus(`${symbol} outside current coverage`, 'neutral');
-            } else {
-                showEmpty('Revenue Drivers are temporarily unavailable.', error?.message || 'The driver service could not be reached.', 'error');
-                setStatus('Revenue-driver service temporarily unavailable', 'error');
-            }
-        } finally {
-            if (metadataController?.signal === metadataSignal) metadataController = null;
+            const {registry,coverage}=await getMetadata(symbol,metadataController.signal);
+            if (id!==requestId) return;
+            if (canonicalTicker(registry.ticker)!==symbol || canonicalTicker(coverage.ticker)!==symbol) throw Error();
+            latestRegistry=registry;
+            latestCoverage=coverage;
+            el('h2').textContent=(registry.company || symbol)+' Revenue Drivers';
+            await renderDrivers(symbol,registry,coverage,activePeriod);
+            if (generation===prefetchGeneration && activePeriod==='quarterly')
+                scheduleAdjacentPeriodPrefetch(symbol,registry,coverage,generation);
+        } catch (_) {
+            if (generation===prefetchGeneration) el('#driver-status').innerHTML='Filings unavailable. <button data-retry>Retry</button>';
         }
     }
 
+    function closeDrivers() {
+        reset();
+        prefetchGeneration++;
+        activeTicker='';
+        latestRegistry=latestCoverage=null;
+        if (dialog.open) dialog.close();
+        document.body.classList.remove('rd-open');
+        previousFocus?.focus?.({preventScroll:true});
+    }
+
     async function openDrivers(ticker) {
-        ensureUI();
-        const symbol = canonicalTicker(ticker || (typeof state === 'object' ? state?.ticker : '') || qs('#display-ticker')?.textContent);
+        const symbol=canonicalTicker(ticker || (typeof state==='object' && state.ticker));
         if (!supportsTicker(symbol)) return false;
-        const section = qs('#company-drivers');
-        section?.classList.remove('hidden');
-        document.body.classList.add('modal-active');
-        activePeriod = 'quarterly';
+        if (!dialog.open) {
+            previousFocus=document.activeElement;
+            dialog.showModal();
+            document.body.classList.add('rd-open');
+        }
+        dialog.classList.remove('rd-wide');
+        el('.rd-expand').setAttribute('aria-pressed','false');
+        el('.rd-expand').setAttribute('aria-label','Expand chart');
+        activePeriod='quarterly'; selected=''; mode='values';
         syncPeriodButtons();
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        el('#driver-close-button').focus();
         await loadCompanyDrivers(symbol);
         return true;
     }
 
-    function boot() {
-        ensureUI();
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && !qs('#company-drivers')?.classList.contains('hidden')) closeDrivers(false);
-        });
-    }
-
+    window.addEventListener('sethistock:analysis-start', () => { if (dialog.open) closeDrivers(); });
+    dialog.oncancel=e => {e.preventDefault();closeDrivers();};
+    dialog.onclick=e => {
+        const b=e.target.closest('button');
+        if (!b) {
+            const rect=dialog.getBoundingClientRect();
+            if (e.target===dialog && (e.clientX<rect.left || e.clientX>rect.right ||
+                e.clientY<rect.top || e.clientY>rect.bottom)) closeDrivers();
+            return;
+        }
+        if (b.id==='driver-close-button') return closeDrivers();
+        if (b.dataset.driverPeriod) {
+            if (activePeriod!==b.dataset.driverPeriod) window.SethiStockCompanyDrivers.setPeriod(b.dataset.driverPeriod);
+            return;
+        }
+        if (b.hasAttribute('data-retry')) return loadCompanyDrivers(activeTicker);
+        if (b.matches('.rd-expand')) {
+            const wide=dialog.classList.toggle('rd-wide');
+            b.setAttribute('aria-pressed',wide);
+            b.setAttribute('aria-label',wide?'Restore chart':'Expand chart');
+            return;
+        }
+        if (b.dataset.mode) mode=b.dataset.mode;
+        if (b.dataset.key) selected=b.dataset.key;
+        show();
+    };
     window.SethiStockCompanyDrivers = {
         get ticker() { return activeTicker; },
         get period() { return activePeriod; },
@@ -731,7 +673,4 @@
             return renderDrivers(activeTicker, latestRegistry, latestCoverage, period);
         }
     };
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-    else boot();
 })();

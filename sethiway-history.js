@@ -138,7 +138,7 @@
                 }
 
                 const driverScript = document.createElement('script');
-                driverScript.src = 'sethistock-company-drivers.js?v=4b2';
+                driverScript.src = 'sethistock-company-drivers.js?v=sw78';
                 driverScript.dataset.sethistockCompanyDrivers = '1';
                 driverScript.addEventListener('load', () => resolve(window.SethiStockCompanyDrivers), { once: true });
                 driverScript.addEventListener('error', error => {
@@ -163,6 +163,22 @@
                 return false;
             });
         };
+
+        // A direct review link can request filings independently of the price feed.
+        const driverLink = new URLSearchParams(location.search);
+        if (driverLink.get('view') === 'drivers') {
+            const target = canonicalDriverTicker(driverLink.get('ticker'));
+            const openLinkedDrivers = () => {
+                if (typeof state !== 'object' || canonicalDriverTicker(state.ticker) !== target) return;
+                loadCompanyDriversModule().then(module => {
+                    if (canonicalDriverTicker(state.ticker) === target && !module?.ticker) return module?.open(target);
+                }).catch(() => null);
+            };
+            if (SUPPORTED_DRIVER_TICKERS.has(target)) {
+                if (typeof state === 'object' && state.ticker) openLinkedDrivers();
+                else window.addEventListener('sethistock:analysis-start', openLinkedDrivers, {once: true});
+            }
+        }
 
         function loadValuationLboPolish() {
             if (window.SethiStockValuationV2LboPolish || document.querySelector('script[data-sethistock-valuation-v2-lbo-polish]')) return;

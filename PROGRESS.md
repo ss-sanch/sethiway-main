@@ -74,3 +74,53 @@ Use the separate offline HTML preview or serve this branch locally. Switch compa
 1. Run `python3 review/build.py` from the repository root.
 2. Serve the generated `review-dist/` directory over HTTP: `python3 -m http.server 8000 --directory review-dist`.
 3. Open `http://127.0.0.1:8000/index.html`, verify `Try Home` opens the sample `account.html` workspace, confirm `#idea-form` shows the preview-disabled notice without hitting Web3Forms, check `robots.txt`, and verify `admin.html` / `sethiportfolio-admin.html` return 404.
+
+---
+
+# SW-72 · Revision 1 (28 December 2026)
+
+- **ID:** SW-72
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity (`gemini/sw-72-preview-build`)
+- **Pinned base SHA:** `320a382b2734c2a5c9f1df113f2883ee725d904c` (`review/site-preview`); revised on `9b3983a1141f9f8c63fd2773498a8336cb78614b` per `REVIEW.md`
+- **Changed Paths:**
+  - `review/build.py`
+  - `tests/test_sw72_build.py`
+  - `PROGRESS.md`
+
+## Revision Summary (`review/build.py`)
+
+- **Dedicated marked build folder (`BUILD_MARKER_FILENAME = ".sethiway-preview-build"`):** `build_preview()` writes `.sethiway-preview-build` (`sethiway-preview-build-v1\n`) into `staging` and verifies it in `verify_build()`. Any pre-existing output path without a valid, non-symlink `.sethiway-preview-build` marker (whether non-empty, empty, tampered, or a file) is rejected with `BuildError` before touching `staging` or `shutil.rmtree`.
+- **Symlink & nested source path rejection (`_validate_build_paths`, `_find_symlink_component`):**
+  - Walks the raw output path lexically before resolution and rejects symlinked outputs, dangling symlinks, and symlinked parent components.
+  - Rejects `output_dir == source_dir`, `output_dir` containing `source_dir` (`src` nested inside `out`), and any path nested inside `source_dir` other than the dedicated top-level `src / "review-dist"`.
+  - Defaults `output_dir` to `src / "review-dist"` when omitted, and rejects excluded internal paths (`tests/`, `review/`, `supabase/`, `.git/`, `.github/`, `.md`, `.py`) in `collect_required_assets()`.
+- **Safe atomic replacement & rollback:** Replaced pre-swap `shutil.rmtree(out)` with an atomic swap via a temporary backup slot (`os.replace(abs_out, backup)` then `os.replace(staging, abs_out)`). Any interrupted swap rolls `backup` back to `abs_out`, preserving prior output before cleaning temporary directories; `backup` is deleted only after `os.replace(staging, abs_out)` succeeds.
+- **Form action hardening:** Made `api.web3forms.com/submit` action rewriting case-insensitive and protocol-agnostic (`http://` and `https://`) in `transform_html()`.
+
+## Render Configuration (Unchanged)
+
+- **Render Build Command:** `python3 review/build.py`
+- **Render Publish Directory:** `review-dist`
+
+## Tests Run (Offline, Synthetic / Local HTTP Server)
+
+- `python3 tests/test_sw72_build.py` (auto-detected Chromium `/opt/ms-playwright/chromium-1255/chrome-linux64/chrome`) — passed:
+  - **Sentinel survival & unowned output rejection:** Synthetic nine-page source against unrelated non-empty output (`sentinel.txt` + `nested/keep.txt`), unowned `review-dist` with sentinel, empty unowned dir, wrong marker, and regular file all raised `BuildError` with zero `shutil.rmtree` calls and intact sentinels.
+  - **Symlink & nested source path rejection:** Rejected symlinked output to real/marked targets, dangling symlink, symlinked parent, `src == out`, `src` nested inside `out` (parent sentinel preserved), and nested paths inside `src` (`src/review`, `src/nested/review-dist`, `src/custom-out`), while allowing `src/review-dist`.
+  - **Interrupted replacement & failure preservation:** Missing JS, excluded HTML link (`admin.html`), broken fragment (`#missing-section`), and simulated `OSError` interrupting `os.replace(staging, out)` all preserved prior v1 output hashes identically with zero leftover `.staging-`/`.backup-` directories.
+  - **Two clean reruns & no admin/indexing/telemetry/submissions:** Verified deterministic byte-identical SHA-256 trees across two clean reruns on both `REPO_ROOT` (stale files removed from owned marked folder) and the synthetic nine-page source, local HTTP 200 on `robots.txt` (`Disallow: /`) and public pages, HTTP 404 on `admin.html` / `sethiportfolio-admin.html` / `PROGRESS.md` / `CNAME`, `noindex,nofollow,noarchive`, CSP on `sethigames.html`, and Playwright verification at `1440×900` and `390×844` confirming zero network leaks for telemetry (`fetch`/`sendBeacon`/`XHR`) or form submissions (`submit` event and `HTMLFormElement.prototype.submit()`).
+- `python3 review/build.py` (two consecutive clean reruns against fresh `review-dist/`, then removed `review-dist/`) — passed (`Built 49 preview files across 9 pages.` on both runs).
+- `python3 tests/test_appearance.py`, `python3 tests/test_home.py`, `python3 tests/test_academy.py`, and `python3 tests/test_sw71_visual.py` against `/opt/ms-playwright/chromium-1255/chrome-linux64/chrome` — all passed.
+
+## Untested Areas & Limitations
+
+- Live Render hosting, CDN assets (`cdn.tailwindcss.com`, `cdn.plot.ly`, `@supabase/supabase-js`), and edge `X-Robots-Tag` headers remain outside offline worker scope; browser tests stubbed external scripts offline.
+- `SW-73` integrated Playwright tests against the built preview remain separate work.
+
+## Preview Steps
+
+1. Run `python3 review/build.py` from the repository root (`review-dist/` is created with `.sethiway-preview-build`).
+2. Re-run `python3 review/build.py` to confirm clean deterministic reruns; verify an unowned non-empty folder passed to `--output` exits `1` without touching sentinel files.
+3. Serve over HTTP (`python3 -m http.server 8000 --directory review-dist`), check `robots.txt`, confirm `admin.html` returns `404`, and test `#idea-form` submission blocking on `index.html`.
+

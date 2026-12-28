@@ -68,6 +68,8 @@ ASSET_EXTENSIONS = (
 )
 PREVIEW_GUARD_FILENAME = "review-guard.js"
 HOME_DEMO_FILENAME = "home-demo.js"
+BUILD_MARKER_FILENAME = ".sethiway-preview-build"
+BUILD_MARKER_CONTENT = "sethiway-preview-build-v1\n"
 ROBOTS_META = '<meta name="robots" content="noindex,nofollow,noarchive">'
 ROBOTS_TXT = "User-agent: *\nDisallow: /\n"
 
@@ -263,7 +265,7 @@ def _remove_element_by_id(html: str, element_id: str, tag_name: str = "div") -> 
 
 def transform_html(filename: str, html: str) -> str:
     html = re.sub(r'<input\b[^>]*\bname=["\']access_key["\'][^>]*>', "", html, flags=re.IGNORECASE)
-    html = html.replace("https://api.web3forms.com/submit", "#preview-feedback-disabled")
+    html = re.sub(r"https?://api\.web3forms\.com/submit", "#preview-feedback-disabled", html, flags=re.IGNORECASE)
     html = re.sub(r'<meta\b[^>]*\bname=["\']robots["\'][^>]*>\s*', "", html, flags=re.IGNORECASE)
     head_match = re.search(r"<head\b[^>]*>", html, flags=re.IGNORECASE)
     if not head_match:
@@ -377,6 +379,97 @@ def _resolve_within_dir(base_dir: Path, rel_path: str, origin: str) -> Path:
     return candidate
 
 
+def _is_excluded_asset_path(rel_path: str) -> bool:
+    name = Path(rel_path).name
+    if rel_path in EXCLUDED_HTML_NAMES or name in EXCLUDED_HTML_NAMES or name in EXCLUDED_INTERNAL_NAMES:
+        return True
+    if rel_path.endswith((".md", ".py")) or rel_path.startswith(("tests/", "review/", "supabase/", ".git/", ".github/")):
+        return True
+    return False
+
+
+def _find_symlink_component(raw_path: Path, abs_target: Path) -> Path | None:
+    """Walk raw_path lexically without resolving symlinks; return first symlink component if any."""
+    anchored = raw_path if raw_path.is_absolute() else Path(os.getcwd()) / raw_path
+    cur = Path(anchored.anchor) if anchored.anchor else Path("/")
+    parts = anchored.parts[1:] if anchored.anchor else anchored.parts
+    for part in parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            cur = cur.parent
+            continue
+        cur = cur / part
+        if cur.is_symlink():
+            if cur in (Path("/tmp"), Path("/var")) and cur != abs_target:
+                continue
+            return cur
+    return None
+
+
+def _assert_owned_build_dir(out_dir: Path) -> None:
+    """Ensure an existing output directory is a real, non-symlink dedicated marked build folder."""
+    if out_dir.is_symlink():
+        raise BuildError(f"Refusing symlinked output path: {out_dir}")
+    if not out_dir.is_dir():
+        raise BuildError(f"Output path exists and is not a directory: {out_dir}")
+    marker = out_dir / BUILD_MARKER_FILENAME
+    if not os.path.lexists(marker):
+        raise BuildError(
+            f"Refusing to modify unowned output directory without build marker: {out_dir}"
+        )
+    if marker.is_symlink() or not marker.is_file():
+        raise BuildError(f"Invalid build marker in output directory: {marker}")
+    try:
+        marker_text = marker.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise BuildError(f"Unable to read build marker in output directory: {exc}") from exc
+    if marker_text != BUILD_MARKER_CONTENT:
+        raise BuildError(f"Unrecognised build marker content in output directory: {out_dir}")
+
+
+def _validate_build_paths(
+    source_dir: Path | None,
+    output_dir: Path | None,
+) -> tuple[Path, Path]:
+    repo_root = Path(__file__).resolve().parent.parent
+    raw_src = source_dir if source_dir is not None else repo_root
+    src_anchored = raw_src if raw_src.is_absolute() else Path(os.getcwd()) / raw_src
+    abs_src = Path(os.path.abspath(os.fspath(src_anchored)))
+    src = raw_src.resolve()
+
+    if not src.is_dir():
+        raise BuildError(f"Source directory does not exist: {src}")
+
+    raw_out = output_dir if output_dir is not None else (src / "review-dist")
+    out_anchored = raw_out if raw_out.is_absolute() else Path(os.getcwd()) / raw_out
+    abs_out = Path(os.path.abspath(os.fspath(out_anchored)))
+
+    sym = _find_symlink_component(raw_out, abs_out)
+    if sym is not None:
+        raise BuildError(f"Symlinked output path is not allowed: {sym}")
+
+    out_parent_resolved = abs_out.parent.resolve() if abs_out.parent.exists() else abs_out.parent
+    out_canonical = out_parent_resolved / abs_out.name
+
+    for src_candidate in {src, abs_src}:
+        if abs_out == src_candidate or out_canonical == src_candidate:
+            raise BuildError("Output directory must not be the source directory.")
+        if abs_out in src_candidate.parents or out_canonical in src_candidate.parents:
+            raise BuildError("Output directory must not contain the source directory (nested source path).")
+        if src_candidate in abs_out.parents or src_candidate in out_canonical.parents:
+            dedicated_out = src_candidate / "review-dist"
+            if abs_out != dedicated_out and out_canonical != dedicated_out:
+                raise BuildError(
+                    f"Output directory inside source must be the dedicated 'review-dist' folder: {abs_out}"
+                )
+
+    if os.path.lexists(abs_out):
+        _assert_owned_build_dir(abs_out)
+
+    return src, abs_out
+
+
 def collect_required_assets(
     source_dir: Path,
     transformed_htmls: dict[str, str],
@@ -388,6 +481,8 @@ def collect_required_assets(
     def enqueue(rel_path: str, origin: str) -> None:
         if rel_path in generated_files:
             return
+        if _is_excluded_asset_path(rel_path):
+            raise BuildError(f"Excluded or internal asset '{rel_path}' referenced by {origin}.")
         resolved = _resolve_within_dir(source_dir, rel_path, origin)
         if not resolved.is_file():
             raise BuildError(f"Missing required asset '{rel_path}' referenced by {origin}.")
@@ -432,11 +527,19 @@ def collect_required_assets(
 
 
 def verify_build(out_dir: Path) -> dict[str, object]:
+    if out_dir.is_symlink() or not out_dir.is_dir():
+        raise BuildError(f"Preview output must be a non-symlink directory: {out_dir}")
+    _assert_owned_build_dir(out_dir)
+
     out_resolved = out_dir.resolve()
+    for entry in out_resolved.rglob("*"):
+        if entry.is_symlink():
+            raise BuildError(f"Symlink entry not allowed in preview output: {entry}")
+
     published_files = sorted(
         p.relative_to(out_resolved).as_posix()
         for p in out_resolved.rglob("*")
-        if p.is_file()
+        if p.is_file() and p.relative_to(out_resolved).as_posix() != BUILD_MARKER_FILENAME
     )
 
     for stem in PUBLIC_HTML_STEMS:
@@ -452,11 +555,8 @@ def verify_build(out_dir: Path) -> dict[str, object]:
         raise BuildError("robots.txt does not disallow indexing.")
 
     for rel in published_files:
-        name = Path(rel).name
-        if rel in EXCLUDED_HTML_NAMES or name in EXCLUDED_HTML_NAMES or name in EXCLUDED_INTERNAL_NAMES:
-            raise BuildError(f"Excluded file leaked into preview output: {rel}")
-        if rel.endswith((".md", ".py")) or rel.startswith(("tests/", "review/", "supabase/", ".git/", ".github/")):
-            raise BuildError(f"Internal path leaked into preview output: {rel}")
+        if _is_excluded_asset_path(rel):
+            raise BuildError(f"Excluded or internal path leaked into preview output: {rel}")
 
     html_files = [rel for rel in published_files if rel.endswith(".html")]
     ids_by_page: dict[str, set[str]] = {}
@@ -543,14 +643,7 @@ def verify_build(out_dir: Path) -> dict[str, object]:
 
 
 def build_preview(source_dir: Path | None = None, output_dir: Path | None = None) -> dict[str, object]:
-    repo_root = Path(__file__).resolve().parent.parent
-    src = (source_dir or repo_root).resolve()
-    out = (output_dir or (repo_root / "review-dist")).resolve()
-
-    if out == src or out in src.parents:
-        raise BuildError("Output directory must not be or contain the source directory.")
-    if out.parent == src and out.name in {"review", "tests", "supabase", ".git", ".github"}:
-        raise BuildError(f"Refusing to overwrite internal directory: {out}")
+    src, abs_out = _validate_build_paths(source_dir, output_dir)
 
     home_demo_src = src / "review" / HOME_DEMO_FILENAME
     if not home_demo_src.is_file():
@@ -575,11 +668,13 @@ def build_preview(source_dir: Path | None = None, output_dir: Path | None = None
         PREVIEW_GUARD_FILENAME: REVIEW_GUARD_JS,
         HOME_DEMO_FILENAME: home_demo_src.read_text(encoding="utf-8"),
         "robots.txt": ROBOTS_TXT,
+        BUILD_MARKER_FILENAME: BUILD_MARKER_CONTENT,
     }
     required_assets = collect_required_assets(src, transformed_htmls, generated_files)
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.staging-", dir=str(out.parent)))
+    abs_out.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{abs_out.name}.staging-", dir=str(abs_out.parent)))
+    backup: Path | None = None
     try:
         for html_name, html_text in transformed_htmls.items():
             dest = staging / html_name
@@ -600,13 +695,28 @@ def build_preview(source_dir: Path | None = None, output_dir: Path | None = None
         summary = verify_build(staging)
         os.chmod(staging, 0o755)
 
-        if out.exists():
-            shutil.rmtree(out)
-        os.replace(staging, out)
-    except Exception:
-        if staging.exists():
+        if os.path.lexists(abs_out):
+            _assert_owned_build_dir(abs_out)
+            backup = Path(
+                tempfile.mkdtemp(prefix=f".{abs_out.name}.backup-", dir=str(abs_out.parent))
+            )
+            os.replace(abs_out, backup)
+            try:
+                os.replace(staging, abs_out)
+            except Exception:
+                if not os.path.lexists(abs_out) and os.path.lexists(backup):
+                    try:
+                        os.replace(backup, abs_out)
+                    except Exception:
+                        os.rename(backup, abs_out)
+                raise
+        else:
+            os.replace(staging, abs_out)
+    finally:
+        if os.path.lexists(staging):
             shutil.rmtree(staging, ignore_errors=True)
-        raise
+        if backup is not None and os.path.lexists(backup) and os.path.lexists(abs_out):
+            shutil.rmtree(backup, ignore_errors=True)
 
     return summary
 

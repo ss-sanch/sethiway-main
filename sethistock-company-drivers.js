@@ -361,13 +361,14 @@
                 ${r ? `<span class="rd-number">${esc(displayValue(d.metric,r.value))}</span>
                 <span class="rd-delta ${tone(r.change?.value)}">${r.change ? changeText(r.change)+' YoY' : 'No YoY'} </span>
                 <span class="rd-date">${shortDate(r.date)}</span>` :
-                `<span class="rd-date">${d.loading?'Loading…':d.error?'Unavailable':'Not reported'}</span>`}
+                `<span class="rd-date">${d.loading?'Loading…':d.error?'Unavailable':'No matching data'}</span>`}
             </button>`;
         }).join('');
         if (focus) el('[data-key="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
     }
 
     function show() {
+        if (!selected && series[0]?.rows.length) selected=series[0].metric.key;
         if (!current() && !series.some(d => d.loading && d.metric.key === selected))
             selected = series.find(d => d.rows.length)?.metric.key || '';
         status();
@@ -388,12 +389,13 @@
         const note = el('.rd-note');
         const ranked = series.filter(item => revenue(item) && latest(item)?.date === dates.at(-1) && latest(item)?.change)
             .sort((a,b) => latest(b).change.value - latest(a).change.value);
+        const lead = ranked.length>1 ? latest(ranked[0]).change.value - latest(ranked[1]).change.value : 0;
         note.innerHTML = mode === 'mix' ?
             (['AMZN','MSFT'].includes(activeTicker) ? 'These categories overlap. Each is shown separately against total revenue.' :
             'Other revenue includes any lines without matching figures for the period.') :
             mode === 'growth' && rate(d) ? 'Year-on-year change in percentage points. Only percentage measures are compared.' :
-            revenue(d) && ranked.length>1 && latest(ranked[0]).change.value > Math.max(0,latest(ranked[1]).change.value) ?
-            `<b>${label(ranked[0])}</b> grew fastest among the revenue lines shown in ${shortDate(dates.at(-1))} (${changeText(latest(ranked[0]).change)} year on year).` : '';
+            revenue(d) && lead >= 0.1 && latest(ranked[0]).change.value > 0 ?
+            `<b>${label(ranked[0])}</b> grew fastest in ${shortDate(dates.at(-1))}, ${lead.toFixed(1)} percentage points ahead of ${label(ranked[1])}.` : '';
         draw(plot,mixes,empty);
         sources(d);
     }
@@ -488,15 +490,19 @@
             const date=dates[index], r=rowAt(d,date), group=mixes[index];
             const value = mix ? (group ? displayValue(d.metric,group.total.value) : '—') :
                 (growth ? changeText(r?.change) : r ? displayValue(d.metric,r.value) : '—');
-            caption.innerHTML = `<span>${mix?'Total revenue':label(d)} <strong>${esc(value)}</strong></span><span>${formatDate(date)}</span>`;
+            const heading = growth ? 'Year-on-year change' : mix ? 'Total revenue' : esc(d.metric.label);
+            const readout = growth || (!mix && r === latest(d)) ? '' : ` <strong>${esc(value)}</strong>`;
+            caption.innerHTML = `<span>${heading}${readout}</span><span>${formatDate(date)}</span>`;
+            const prior = r && comparablePrior(d.rows,r);
+            const comparison = prior ? `${shortDate(prior.date)} <b>${esc(displayValue(d.metric,prior.value))}</b>` : 'Prior year unavailable';
             key.innerHTML = growth ? plot.map(s => entry(label(s.item),changeText(rowAt(s.item,date)?.change),s.item.colour)).join('') :
                 mix ? group ? group.parts.map(p => entry(p.name,pct(p.value/group.total.value),p.colour)).join('') : 'Matching total unavailable' :
-                `<span>Year on year <b class="${tone(r?.change?.value)}">${changeText(r?.change)}</b></span>
+                `<span>${comparison}${r === latest(d) ? '' : ` · <b class="${tone(r?.change?.value)}">${changeText(r?.change)} YoY</b>`}</span>
                 <span>${r?.derived?'Derived from filings':esc(d.metric.description || '')}</span>`;
             el('.rd-cursor').setAttribute('transform','translate('+x(index)+' 0)');
             qsa('[data-bar]',chart).forEach(rect => rect.classList.toggle('rd-hot',Number(rect.dataset.bar)===index));
             chart.setAttribute('aria-valuenow',index+1);
-            chart.setAttribute('aria-valuetext',caption.textContent+' '+key.textContent);
+            chart.setAttribute('aria-valuetext',caption.textContent+' '+value+' '+key.textContent);
         };
         chart.onpointermove = chart.onpointerdown = e => {
             const cx=e.clientX-chart.getBoundingClientRect().left;

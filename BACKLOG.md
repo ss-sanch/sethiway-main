@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 27 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 28 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -10,8 +10,8 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-80 → SW-72 → SW-73 → SW-74. SW-36 superseded by SW-75. Then SW-38 and SW-66. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
-| Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. First automated transfer pending verification. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
+| Gemini via Antigravity | SW-73/74 next per queue. SW-72 must be safe before use. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. 27 Dec report received. Desktop observations only. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
@@ -106,7 +106,15 @@ Fix SW-26 D2 and D5 in SethiQuant. Restore invested capital together with import
 SW-28 | output gemini/sw-28-portfolio-totals | base gemini/sw-17-largest at faf0d34cb06c33873d8dad21af3283df2f5c6daa
 In SethiPortfolio prevent incomplete allocations being presented as ready for Risk Lab. Match SW-16 at 46689f30cbf2aac4eb4b9dfde17435bba70a3548 for total weight including cash. Show a clear explanation and disable both risk handoffs on invalid snapshots. Test 60/20 with zero cash, 60/20 with 20 cash, reversed 60/40, missing weight and both rounding boundaries. Preserve the largest-position fix and original holdings. No backend edits.
 
+## 28 December revision bases
+
+Use existing isolated output branches and the exact heads and tests in REVIEW.md. SW-72 stays preview-only on 320a382b2734c2a5c9f1df113f2883ee725d904c. Do not run its current builder against existing output. SW-73 may prepare fixtures independently but must wait for a safe build for integrated tests. SW-74 remains independent. Preserve the 29 December preview priorities.
+
+For SW-38, SW-55, SW-41 and SW-33 the compatible target now supersedes older bases and is 1c4208e25c953b20fa197594e3bfaa92e5d46230. Keep the approved SW-71 layout and SW-75 data handling. SW-38 should address remaining incorrect accents only. After the preview priorities and SW-38/66, process SW-80, SW-55, SW-41 and SW-33 corrections separately. No changes to production by workers.
+
 ## SW-51 audit follow-up
+
+27 December observations are unverified. For SW-52 compare summary, legend and benchmark at one timestamp and test the 1M baseline and pressed state. For SW-53 compare top cards with chart and narrative dates before declaring inconsistencies. SW-55 must cover sparse late-December events and SW-41 must cover empty selection. Preserve guest access limits.
 
 Muse reported desktop observations on 22 December at 1920 × 911 with existing browser state. Later print captures support zero sector and geographic coverage and a generic 404. They cannot establish refresh order, viewport layout or calculation errors. No mobile, signed-in or submitted journeys verified. Never reproduce personal holdings in GitHub. Use synthetic data at 320, 390 and 1440 px plus the reported width. Each task below is independent. Keep tests in a task-specific path and record actual results in PROGRESS.md. No deployment.
 

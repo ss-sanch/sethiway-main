@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     p.focus('#open')
     show('AMZN')
     click('[data-key=aws_revenue]')
-    assert '+50.0%' in content('.rd-caption + .rd-chart + .rd-key')
+    assert '+50.0%' in content('[data-key=aws_revenue]')
     assert p.locator('.rd-sources a').count()==0
     for size in (320,390,768,1440):
         p.set_viewport_size(dict(width=size,height=800))
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     p.locator('[data-key=processed_transactions]:enabled').wait_for()
     click('[data-key=cross_border_volume_growth]')
     assert p.locator('[data-mode=mix]').is_hidden()
-    assert '-10.0pp' in content('.rd-key')
+    assert '-10.0pp' in content('[data-key=cross_border_volume_growth]')
     p.evaluate("""() => {SethiStockCompanyDrivers.setPeriod('annual'); window.dispatchEvent(new Event('sethistock:analysis-start'))}""")
     assert not p.locator('dialog').is_visible()
     assert not errors,errors

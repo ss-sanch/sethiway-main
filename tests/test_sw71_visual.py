@@ -48,10 +48,13 @@ def verify(browser):
     page.mouse.move(1, 1)
     page.evaluate('document.activeElement.blur()')
     page.clock.fast_forward(14000)
-    assert card.get_attribute('data-ticker') == 'GOOGL'
+    assert card.get_attribute('data-ticker') == 'MSFT'
     page.locator('.rotation').click()
     page.clock.fast_forward(13000)
     assert card.get_attribute('data-ticker') == 'MSFT'
+    page.locator('.rotation').click()
+    page.clock.fast_forward(13000)
+    assert card.get_attribute('data-ticker') == 'AAPL'
     page.emulate_media(reduced_motion='reduce')
     visit('index')
     page.clock.fast_forward(14000)

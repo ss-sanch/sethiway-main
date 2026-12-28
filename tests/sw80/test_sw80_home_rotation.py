@@ -13,12 +13,23 @@ ROOT = Path(__file__).resolve().parents[2]
 ALLOWED_SUFFIXES = {'.html', '.js', '.css', '.png', '.jpg', '.svg', '.ico', '.webp'}
 
 
-def serve_local(route, block_logos=False):
+SYNTHETIC_TEST_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+    '<circle cx="12" cy="12" r="9" fill="#2563eb"/>'
+    '</svg>'
+)
+
+
+def serve_local(route, logo_mode='default'):
     url = urlsplit(route.request.url)
     rel = url.path.lstrip('/')
     if url.netloc != 'preview.test' or not rel:
         return route.abort()
-    if block_logos and rel in {'apple-mark.svg', 'googl-mark.svg'}:
+    if rel in {'test-aapl.svg', 'test-googl.svg'}:
+        if logo_mode == 'valid':
+            return route.fulfill(status=200, content_type='image/svg+xml', body=SYNTHETIC_TEST_SVG)
+        if logo_mode == 'corrupt' and rel == 'test-googl.svg':
+            return route.fulfill(status=200, content_type='image/svg+xml', body='')
         return route.abort()
     path = (ROOT / rel).resolve()
     if path.parent != ROOT.resolve() or path.suffix not in ALLOWED_SUFFIXES or not path.is_file():
@@ -48,7 +59,7 @@ def contrast_ratio(c1, c2):
 
 def test_rotation_and_controls(browser):
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
-    page.route('**/*', lambda r: serve_local(r, block_logos=False))
+    page.route('**/*', lambda r: serve_local(r))
     page.set_default_timeout(4000)
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
@@ -105,19 +116,29 @@ def test_rotation_and_controls(browser):
     page.clock.fast_forward(12500)
     assert card.get_attribute('data-ticker') == 'AAPL'
 
+    # Keyboard focus and Enter on company-switch pauses while focused, resumes 12s after blur
+    page.locator('.company-switch button').nth(2).focus()
+    page.locator('.company-switch button').nth(2).press('Enter')
+    assert card.get_attribute('data-ticker') == 'GOOGL'
+    page.clock.fast_forward(15000)
+    assert card.get_attribute('data-ticker') == 'GOOGL'
+    page.evaluate('document.activeElement.blur()')
+    page.clock.fast_forward(12500)
+    assert card.get_attribute('data-ticker') == 'MSFT'
+
     # Background tab pauses rotation; visible tab resumes after 12s
     page.evaluate("""() => {
         Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
         document.dispatchEvent(new Event('visibilitychange'));
     }""")
     page.clock.fast_forward(15000)
-    assert card.get_attribute('data-ticker') == 'AAPL'
+    assert card.get_attribute('data-ticker') == 'MSFT'
     page.evaluate("""() => {
         Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
         document.dispatchEvent(new Event('visibilitychange'));
     }""")
     page.clock.fast_forward(12500)
-    assert card.get_attribute('data-ticker') == 'GOOGL'
+    assert card.get_attribute('data-ticker') == 'AAPL'
 
     # Deliberate pause persists across manual ticker selection and interaction end
     toggle.click()
@@ -148,7 +169,7 @@ def test_rotation_and_controls(browser):
 
 def test_transitions_and_reduced_motion(browser):
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
-    page.route('**/*', lambda r: serve_local(r, block_logos=False))
+    page.route('**/*', lambda r: serve_local(r))
     page.set_default_timeout(4000)
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
@@ -206,101 +227,156 @@ def test_transitions_and_reduced_motion(browser):
     print('PASS: crossfade ghost cleanup, exact figures, rapid switching, reduced motion')
 
 
+def _measure_card(page):
+    return page.evaluate("""() => {
+        const card = document.querySelector('.company-example');
+        const head = card.querySelector('.company-head');
+        const reading = card.querySelector('.reading');
+        const r = card.getBoundingClientRect();
+        const hr = head.getBoundingClientRect();
+        const rr = reading.getBoundingClientRect();
+        return {
+            cardW: Math.round(r.width),
+            cardH: Math.round(r.height),
+            headH: Math.round(hr.height),
+            readingH: Math.round(rr.height),
+            overflow: document.documentElement.scrollWidth > window.innerWidth
+        };
+    }""")
+
+
+def _set_theme(page, theme):
+    if theme == 'dark':
+        page.click('#sw-appearance')
+        page.click('#sw-modes [value=dark]')
+        page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+    else:
+        page.evaluate("document.documentElement.removeAttribute('data-theme')")
+
+
 def test_logos_fallbacks_and_viewports(browser):
+    # 1. Default state (pending approved logo SVGs): readable 'A'/'G' fallbacks, zero failed requests,
+    #    and failed-image path at 1440, 390, and 320 px in both Light and Dark themes.
     for width, height in [(1440, 900), (390, 844), (320, 680)]:
         page = browser.new_page(viewport={'width': width, 'height': height})
-        page.route('**/*', lambda r: serve_local(r, block_logos=False))
+        page.route('**/*', lambda r: serve_local(r))
         page.set_default_timeout(4000)
         errors = []
+        failed_requests = []
         page.on('pageerror', lambda err: errors.append(str(err)))
+        page.on('requestfailed', lambda req: failed_requests.append(req.url))
         page.goto('https://preview.test/index.html')
         page.wait_for_selector('.columns button')
 
         for theme in ('light', 'dark'):
-            if theme == 'dark':
-                page.click('#sw-appearance')
-                page.click('#sw-modes [value=dark]')
-                page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
-            else:
-                page.evaluate("document.documentElement.removeAttribute('data-theme')")
-
+            _set_theme(page, theme)
             dims = []
-            for idx, ticker in enumerate(['MSFT', 'AAPL', 'GOOGL']):
+            for idx, (ticker, expected_text) in enumerate([('MSFT', ''), ('AAPL', 'A'), ('GOOGL', 'G')]):
                 page.locator('.company-switch button').nth(idx).click()
                 page.wait_for_function("document.querySelectorAll('.sw-example-ghost').length === 0")
                 if ticker != 'MSFT':
-                    img_ok = page.evaluate("""() => {
-                        const img = document.querySelector('.company-example .ms-mark img');
-                        return Boolean(img && img.complete && img.naturalWidth > 0);
+                    page.wait_for_selector('.company-example .ms-mark.is-fallback')
+                    style = page.evaluate("""() => {
+                        const el = document.querySelector('.company-example .ms-mark');
+                        const cs = getComputedStyle(el);
+                        return { text: el.textContent.trim(), bg: cs.backgroundColor, fg: cs.color, imgs: el.querySelectorAll('img').length };
                     }""")
-                    assert img_ok, f'Logo image failed to load for {ticker} at {width}px ({theme})'
-                    assert page.locator('.company-example .ms-mark.is-fallback').count() == 0
+                    assert style['text'] == expected_text, (width, theme, ticker, style)
+                    assert style['imgs'] == 0, (width, theme, ticker, style)
+                    ratio = contrast_ratio(style['fg'], style['bg'])
+                    assert ratio >= 4.5, f'Insufficient fallback contrast in {theme} at {width}px: {ratio:.2f} ({style})'
 
-                metrics = page.evaluate("""() => {
-                    const card = document.querySelector('.company-example');
-                    const head = card.querySelector('.company-head');
-                    const reading = card.querySelector('.reading');
-                    const r = card.getBoundingClientRect();
-                    const hr = head.getBoundingClientRect();
-                    const rr = reading.getBoundingClientRect();
-                    return {
-                        cardW: Math.round(r.width),
-                        cardH: Math.round(r.height),
-                        headH: Math.round(hr.height),
-                        readingH: Math.round(rr.height),
-                        overflow: document.documentElement.scrollWidth > window.innerWidth
-                    };
-                }""")
+                metrics = _measure_card(page)
                 assert not metrics['overflow'], f'Horizontal overflow at {width}px ({theme}, {ticker})'
                 dims.append(metrics)
 
-            # Dimensions must stay identical across MSFT, AAPL, GOOGL
             for m in dims[1:]:
                 assert abs(m['cardW'] - dims[0]['cardW']) <= 1, (width, theme, dims)
                 assert abs(m['cardH'] - dims[0]['cardH']) <= 1, (width, theme, dims)
                 assert abs(m['headH'] - dims[0]['headH']) <= 1, (width, theme, dims)
                 assert abs(m['readingH'] - dims[0]['readingH']) <= 1, (width, theme, dims)
 
-            # Also verify FY2016 (no YoY pill) preserves reading height
             page.locator('.columns button').first.click()
             fy16_h = round(page.locator('.reading').bounding_box()['height'])
             assert abs(fy16_h - dims[0]['readingH']) <= 1, (width, theme, fy16_h, dims[0]['readingH'])
             page.locator('.columns button').last.click()
 
         assert not errors, errors
+        assert not failed_requests, failed_requests
         page.close()
 
-    # Fallback test when local SVG assets are unavailable, in both Light and Dark themes
+    # 2. Synthetic valid local SVG path (verifies <img> rendering and ghost clone when approved assets are configured)
     page = browser.new_page(viewport={'width': 390, 'height': 844})
-    page.route('**/*', lambda r: serve_local(r, block_logos=True))
+    page.route('**/*', lambda r: serve_local(r, logo_mode='valid'))
     page.set_default_timeout(4000)
     page.goto('https://preview.test/index.html')
     page.wait_for_selector('.columns button')
-
-    for theme in ('light', 'dark'):
-        if theme == 'dark':
-            page.click('#sw-appearance')
-            page.click('#sw-modes [value=dark]')
-            page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
-        for idx, expected_text in [(1, 'A'), (2, 'G')]:
-            page.locator('.company-switch button').nth(idx).click()
-            page.wait_for_selector('.company-example .ms-mark.is-fallback')
-            style = page.evaluate("""() => {
-                const el = document.querySelector('.company-example .ms-mark');
-                const cs = getComputedStyle(el);
-                return { text: el.textContent.trim(), bg: cs.backgroundColor, fg: cs.color };
-            }""")
-            assert style['text'] == expected_text, (theme, style)
-            ratio = contrast_ratio(style['fg'], style['bg'])
-            assert ratio >= 4.5, f'Insufficient fallback contrast in {theme}: {ratio:.2f} ({style})'
+    page.evaluate("""() => {
+        const card = document.querySelector('.company-example');
+        card.setAttribute('data-logo-aapl', 'test-aapl.svg');
+        card.setAttribute('data-logo-googl', 'test-googl.svg');
+    }""")
+    for idx, ticker in [(1, 'AAPL'), (2, 'GOOGL')]:
+        page.locator('.company-switch button').nth(idx).click()
+        page.wait_for_function("document.querySelectorAll('.sw-example-ghost').length === 0")
+        img_ok = page.evaluate("""() => {
+            const img = document.querySelector('.company-example .ms-mark img');
+            return Boolean(img && img.complete && img.naturalWidth > 0);
+        }""")
+        assert img_ok, f'Synthetic SVG image failed to load for {ticker}'
+        assert page.locator('.company-example .ms-mark.is-fallback').count() == 0
     page.close()
-    print('PASS: 1440/390/320 viewports, light/dark themes, stable dimensions, local SVGs and readable fallbacks')
+
+    # 3. Failed images (aborted AAPL SVG + empty/corrupt GOOGL SVG) at 1440, 390, and 320 px in both Light and Dark themes
+    for width, height in [(1440, 900), (390, 844), (320, 680)]:
+        page = browser.new_page(viewport={'width': width, 'height': height})
+        page.route('**/*', lambda r: serve_local(r, logo_mode='corrupt'))
+        page.set_default_timeout(4000)
+        errors = []
+        page.on('pageerror', lambda err: errors.append(str(err)))
+        page.goto('https://preview.test/index.html')
+        page.wait_for_selector('.columns button')
+        page.evaluate("""() => {
+            const card = document.querySelector('.company-example');
+            card.setAttribute('data-logo-aapl', 'test-aapl.svg');
+            card.setAttribute('data-logo-googl', 'test-googl.svg');
+        }""")
+
+        for theme in ('light', 'dark'):
+            _set_theme(page, theme)
+            page.locator('.company-switch button').nth(0).click()
+            page.wait_for_function("document.querySelectorAll('.sw-example-ghost').length === 0")
+            msft_metrics = _measure_card(page)
+            assert not msft_metrics['overflow'], (width, theme, 'MSFT')
+
+            for idx, expected_text in [(1, 'A'), (2, 'G')]:
+                page.locator('.company-switch button').nth(idx).click()
+                page.wait_for_function("document.querySelectorAll('.sw-example-ghost').length === 0")
+                page.wait_for_selector('.company-example .ms-mark.is-fallback')
+                style = page.evaluate("""() => {
+                    const el = document.querySelector('.company-example .ms-mark');
+                    const cs = getComputedStyle(el);
+                    return { text: el.textContent.trim(), bg: cs.backgroundColor, fg: cs.color };
+                }""")
+                assert style['text'] == expected_text, (width, theme, style)
+                ratio = contrast_ratio(style['fg'], style['bg'])
+                assert ratio >= 4.5, f'Insufficient fallback contrast in {theme} at {width}px: {ratio:.2f} ({style})'
+                m = _measure_card(page)
+                assert not m['overflow'], f'Horizontal overflow on failed image at {width}px ({theme})'
+                assert abs(m['cardW'] - msft_metrics['cardW']) <= 1, (width, theme, msft_metrics, m)
+                assert abs(m['cardH'] - msft_metrics['cardH']) <= 1, (width, theme, msft_metrics, m)
+                assert abs(m['headH'] - msft_metrics['headH']) <= 1, (width, theme, msft_metrics, m)
+                assert abs(m['readingH'] - msft_metrics['readingH']) <= 1, (width, theme, msft_metrics, m)
+
+        assert not errors, errors
+        page.close()
+    print('PASS: 1440/390/320 viewports, light/dark themes, stable dimensions, readable fallbacks, synthetic SVGs, and failed images')
 
 
 def test_mobile_touch_and_resume(browser):
     context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     page = context.new_page()
-    page.route('**/*', lambda r: serve_local(r, block_logos=False))
+    page.route('**/*', lambda r: serve_local(r))
     page.set_default_timeout(4000)
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))

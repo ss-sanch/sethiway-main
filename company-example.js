@@ -11,12 +11,12 @@
     // Annual US GAAP figures in USD millions from SEC Company Facts, fiscal 2016–25.
     const companies = [
         { name: 'Microsoft', ticker: 'MSFT', values: microsoft },
-        { name: 'Apple', ticker: 'AAPL', cik: '0000320193', logo: 'apple-mark.svg', fallback: 'A', values: [
+        { name: 'Apple', ticker: 'AAPL', cik: '0000320193', fallback: 'A', values: [
             [215639,229234,265595,260174,274515,365817,394328,383285,391035,416161],
             [60024,61344,70898,63930,66288,108949,119437,114301,123216,133050],
             [45687,48351,59531,55256,57411,94680,99803,96995,93736,112010]
         ] },
-        { name: 'Alphabet', ticker: 'GOOGL', cik: '0001652044', logo: 'googl-mark.svg', fallback: 'G', values: [
+        { name: 'Alphabet', ticker: 'GOOGL', cik: '0001652044', fallback: 'G', values: [
             [90272,110855,136819,161857,182527,257637,282836,307394,350018,402836],
             [23716,26178,27524,34231,41224,78714,74842,84293,112390,129039],
             [19478,12662,30736,34343,40269,76033,59972,73795,100118,132170]
@@ -288,17 +288,19 @@
         const mark = card.querySelector('.ms-mark');
         const requestId = ++markRequest;
         mark.classList.remove('is-fallback');
-        if (!company.logo) {
-            mark.replaceChildren();
-            return;
-        }
         const applyFallback = () => {
             if (requestId !== markRequest) return;
             mark.classList.add('is-fallback');
             mark.textContent = company.fallback || company.ticker[0];
         };
+        const logo = company.logo || card.getAttribute('data-logo-' + company.ticker.toLowerCase()) || '';
+        if (!logo) {
+            if (company.fallback) applyFallback();
+            else mark.replaceChildren();
+            return;
+        }
         const img = document.createElement('img');
-        img.src = company.logo;
+        img.src = logo;
         img.alt = '';
         img.width = 24;
         img.height = 24;

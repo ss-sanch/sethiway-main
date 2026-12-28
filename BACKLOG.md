@@ -4,13 +4,34 @@ Updated 28 December 2026. [Loading and layout](#loading-and-layout) · [Home and
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
+## Current dispatch
+
+28 December 2026 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
+
+| Task | State | Output | Expected head | Next action |
+| --- | --- | --- | --- | --- |
+| SW-72 | REVIEW | gemini/sw-72-preview-build | e5755bbad0e97f42bc34021ae7f35d6d7bbfd550 | Check destructive path guards in a disposable fixture only |
+| SW-74 | REVIEW | gemini/sw-74-preview-data | 1043a4bfdd4970db6a0ee02a4bcb3919cc215792 | Verify preview isolation and stale data handling |
+| SW-73 | READY | gemini/sw-73-preview-journeys | 320a382b2734c2a5c9f1df113f2883ee725d904c | Offline journeys only until builder cleared |
+| SW-80 | REVISE | gemini/sw-80-home-rotation | 5aeb44071e58ccedb15859d26b0e086bed8446da | Timer tests and logo provenance |
+| SW-33 | REVISE | gemini/sw-33-holdings | 389619699bf790a2be4334406f7b061e24f00902 | Missing weights and sorting |
+| SW-55 | REVISE | gemini/sw-55-calendar | 5d3761bdfdf259be455f392393411d67220e1569 | Sparse dates and rollover |
+| SW-41 | REVISE | gemini/sw-41-stock-navigation | 985b0d1ae68825af2385fa6245b4151e9cddc8e2 | Empty search and keyboard flow |
+| SW-38 | REVISE | gemini/sw-38-tool-colours | 0f4785f19ee1e3dc06761c0601dc641c157353e1 | Distinct titles in both themes |
+
+### Product direction
+
+- Now · Make full-site previews safe and reproducible. Protect stock freshness checks. Restore homepage rotation with accessible controls.
+- Next · SW-78 and SW-79 are proposed only. Improve the existing Revenue Drivers and Comparisons journeys. Avoid repeating the rejected research panel. Keep SW-58 in visual review.
+- Explore · A personalised Home briefing explaining what changed for saved companies. Require dated sources and a useful empty state. No permission to access holdings or launch this feature.
+
 ## Assignment board
 
 [Design guide](DESIGN.md) · [Agent rules](AGENTS.md) · [Review decisions](REVIEW.md)
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | SW-73/74 next per queue. SW-72 must be safe before use. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | Follow Current dispatch. SW-72 and SW-74 await review. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31–33, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. 27 Dec report received. Desktop observations only. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |

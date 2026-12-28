@@ -170,3 +170,9 @@ Main 1c4208e25c953b20fa197594e3bfaa92e5d46230. No publication. All revision requ
 - SW-41 985b0d1ae68825af2385fa6245b4151e9cddc8e2 · One revision requested on this SHA. Stock HTML and workspace script fail patch check. Reapply only the empty-selection fix. Check keyboard and mobile, one announcement, focus search, no fragment jump, failed search, New Search and normal navigation after selection. Preserve SW-75.
 - SW-58 d51418d90556c684d41274f27347da86dcfadff2 · PENDING major preview. Scratch application required reduced context at script insertion. Verified script order, JS syntax, valid resume and corrupt resume rejection. Worker keyboard and offline browser evidence inspected, independent browser checks and visual approval still pending. SW-59–61 HOLD.
 - SW-38 0f4785f19ee1e3dc06761c0601dc641c157353e1 · Existing revision target updated to current main above, no duplicate request. SW-50 unchanged. SW-36 superseded, SW-62 and SW-68 already released, SW-63 diagnostic only. SW-73/74 at starter only.
+
+## 28 December · Dispatch reconciliation
+
+- SW-72 e5755bbad0e97f42bc34021ae7f35d6d7bbfd550 · SUBMITTED per matching PROGRESS.md section. Pending independent review. Previous safety hold remains until verified.
+- SW-74 1043a4bfdd4970db6a0ee02a4bcb3919cc215792 · SUBMITTED per matching PROGRESS.md section. Pending independent review. Preview only.
+- SW-73 still matches its starter. SW-80, SW-33, SW-55, SW-41 and SW-38 still match requested revision heads. No product release.

@@ -1,0 +1,228 @@
+{
+  "_comment": "Synthetic offline fixtures for SW-74 preview data adapter verification. No real account or live market data.",
+  "macro": {
+    "snapshot_dated": [
+      {
+        "snapshot_key": "quant-signals",
+        "generated_at": "2026-12-24T16:00:00Z",
+        "updated_at": "2026-12-24T16:00:00Z",
+        "payload": {
+          "Sahm_Rule": { "value": 0.27, "status": "Stable (synthetic)" },
+          "Yield_Spread": { "us_spread": 0.18 },
+          "Taylor_Rule": { "actual_rate": 4.25, "policy_bias": "Neutral" },
+          "USD_Strength": { "value": 103.4, "status": "+0.4%" },
+          "Risk_Barometer": { "score": 38, "regime": "Balanced (cached fixture)", "badge_color": "bg-amber-100 text-amber-800", "bar_color": "bg-amber-500" }
+        }
+      },
+      {
+        "snapshot_key": "pillar-rates",
+        "generated_at": "2026-12-24T16:00:00Z",
+        "updated_at": "2026-12-24T16:00:00Z",
+        "payload": {
+          "US_CPI": [{ "date": "2026-11-01", "value": 2.6 }, { "date": "2026-10-01", "value": 2.7 }],
+          "Real_Yield": [{ "date": "2026-12-24", "value": 1.85 }]
+        }
+      }
+    ],
+    "snapshot_missing_ts": [
+      {
+        "snapshot_key": "quant-signals",
+        "generated_at": null,
+        "updated_at": null,
+        "payload": {
+          "Sahm_Rule": { "value": 0.27, "status": "Stable (synthetic)" },
+          "Yield_Spread": { "us_spread": 0.18 },
+          "Risk_Barometer": { "score": 38, "regime": "Cached unknown time", "badge_color": "bg-amber-100 text-amber-800", "bar_color": "bg-amber-500" }
+        }
+      }
+    ],
+    "live": {
+      "pillar-jobs": {
+        "US_Unemployment": [{ "date": "2026-12-01", "value": 4.1 }, { "date": "2026-11-01", "value": 4.0 }],
+        "Nonfarm_Payrolls": [{ "date": "2026-12-01", "value": 155 }, { "date": "2026-11-01", "value": 140 }]
+      },
+      "pillar-rates": {
+        "US_CPI": [{ "date": "2026-12-01", "value": 2.5 }, { "date": "2026-11-01", "value": 2.6 }],
+        "Real_Yield": [{ "date": "2026-12-27", "value": 1.9 }]
+      },
+      "pillar-gdp": {
+        "US_GDP": [{ "date": "2026-10-01", "value": 2.4 }, { "date": "2026-07-01", "value": 2.2 }]
+      },
+      "pillar-fx": {
+        "broad_usd": [{ "date": "2026-12-26", "value": 104.1 }, { "date": "2026-12-25", "value": 103.8 }]
+      },
+      "quant-signals": {
+        "Sahm_Rule": { "value": 0.24, "status": "Live synthetic" },
+        "Yield_Spread": { "us_spread": 0.22 },
+        "Taylor_Rule": { "actual_rate": 4.25, "policy_bias": "Neutral" },
+        "USD_Strength": { "value": 104.1, "status": "+0.6%" },
+        "Risk_Barometer": { "score": 35, "regime": "Calm (live synthetic)", "badge_color": "bg-emerald-100 text-emerald-800", "bar_color": "bg-emerald-500" }
+      },
+      "pillar-yield-curve": {
+        "us": [{ "maturity": "2Y", "yield": 4.05 }, { "maturity": "10Y", "yield": 4.27 }]
+      },
+      "pillar-commodities": {
+        "Oil": [{ "date": "2026-12-26", "value": 71.5 }, { "date": "2026-12-25", "value": 70.9 }],
+        "Gold": [{ "date": "2026-12-26", "value": 2640 }, { "date": "2026-12-25", "value": 2628 }],
+        "Credit_Spread": [{ "date": "2026-12-26", "value": 3.12 }, { "date": "2026-12-25", "value": 3.15 }]
+      },
+      "calendar-timeline": {
+        "past": [{ "release_id": 10, "date": "2026-12-18" }],
+        "future": [{ "release_id": 50, "date": "2027-01-08" }]
+      },
+      "macro-ai": {
+        "executive_summary": "Synthetic macro synthesis: growth remains steady while inflation moderates.",
+        "jobs": "Synthetic jobs summary.",
+        "inflation": "Synthetic inflation summary.",
+        "gdp": "Synthetic GDP summary.",
+        "fx": "Synthetic FX summary.",
+        "commodities": "Synthetic commodities summary."
+      }
+    }
+  },
+  "portfolio": {
+    "core": {
+      "portfolio": {
+        "name": "Fundamental Portfolio (Synthetic)",
+        "description": "Synthetic preview fixture for SW-74 offline testing.",
+        "initial_capital": 100000,
+        "inception_date": "2025-01-02"
+      },
+      "snapshot": {
+        "portfolio_value": 114250,
+        "base_currency": "GBP",
+        "pricing_timestamp": "2026-12-26T16:00:00Z",
+        "cash_weight_pct": 10.0,
+        "holdings": [
+          { "symbol": "MSFT", "name": "Microsoft", "weight_pct": 55.0, "quantity": 120, "market_value": 62837.5, "unrealised_pnl": 8200, "unrealised_pnl_pct": 15.0, "currency": "USD" },
+          { "symbol": "AAPL", "name": "Apple", "weight_pct": 35.0, "quantity": 160, "market_value": 39987.5, "unrealised_pnl": 4100, "unrealised_pnl_pct": 11.4, "currency": "USD" }
+        ]
+      }
+    },
+    "performance": {
+      "base_currency": "GBP",
+      "dates": ["2026-11-26", "2026-12-10", "2026-12-26"],
+      "portfolio": [108.0, 111.5, 114.25],
+      "benchmarks": {
+        "^SP500TR": { "values": [105.0, 107.2, 109.1] },
+        "QQQ": { "values": [106.0, 108.9, 111.0] },
+        "VWRL.L": { "values": [103.0, 105.1, 106.4] }
+      }
+    }
+  },
+  "stock": {
+    "runtime_status": { "process_uptime_seconds": 600 },
+    "snapshot_msft": [
+      {
+        "ticker": "MSFT",
+        "quote_updated_at": "2026-12-24T16:00:00Z",
+        "updated_at": "2026-12-24T16:00:00Z",
+        "quote_payload": {
+          "ticker": "MSFT",
+          "current_price": 428.60,
+          "change": 3.45,
+          "pct_change": 0.81,
+          "market_cap": "$3.19T",
+          "quote_updated_at": "2026-12-24T16:00:00Z"
+        },
+        "analysis_payload": {
+          "ticker": "MSFT",
+          "current_price": 428.60,
+          "change": 3.45,
+          "pct_change": 0.81,
+          "summary": "Synthetic Microsoft fixture for SW-74 offline preview tests.",
+          "fcf": 74000000000,
+          "shares": 7430000000,
+          "stats": {
+            "mkt_cap": "$3.19T",
+            "pe": "31.2",
+            "eps": "13.74",
+            "forward_eps": "15.10",
+            "sethi_score": 82,
+            "ev_ebitda": "21.4",
+            "roe": "34.1%",
+            "fcf_yield": "2.3%"
+          },
+          "financials": {
+            "years": ["2024", "2025"],
+            "revenue": [245000000000, 278000000000],
+            "net": [88000000000, 101000000000],
+            "ebitda": [125000000000, 142000000000],
+            "fcf": [68000000000, 74000000000],
+            "ocf": [108000000000, 120000000000],
+            "capex": [40000000000, 46000000000],
+            "cash": [75000000000, 82000000000],
+            "debt": [55000000000, 52000000000],
+            "shares": [7430000000, 7430000000]
+          }
+        },
+        "chart_payload": {
+          "dates": ["2026-12-23", "2026-12-24"],
+          "opens": [425.0, 426.5],
+          "highs": [429.0, 430.1],
+          "lows": [424.2, 425.9],
+          "closes": [425.15, 428.60]
+        }
+      }
+    ],
+    "live_quote_msft": {
+      "ticker": "MSFT",
+      "current_price": 431.20,
+      "change": 2.60,
+      "pct_change": 0.61,
+      "market_cap": "$3.21T",
+      "quote_updated_at": "2026-12-27T11:55:00Z"
+    },
+    "live_stock_msft": {
+      "ticker": "MSFT",
+      "current_price": 431.20,
+      "change": 2.60,
+      "pct_change": 0.61,
+      "summary": "Synthetic live Microsoft analysis fixture.",
+      "fcf": 74000000000,
+      "shares": 7430000000,
+      "quote_updated_at": "2026-12-27T11:55:00Z",
+      "stats": {
+        "mkt_cap": "$3.21T",
+        "pe": "31.4",
+        "eps": "13.74",
+        "forward_eps": "15.10",
+        "sethi_score": 82,
+        "ev_ebitda": "21.5",
+        "roe": "34.1%",
+        "fcf_yield": "2.3%"
+      },
+      "financials": {
+        "years": ["2024", "2025"],
+        "revenue": [245000000000, 278000000000],
+        "net": [88000000000, 101000000000],
+        "ebitda": [125000000000, 142000000000],
+        "fcf": [68000000000, 74000000000],
+        "ocf": [108000000000, 120000000000],
+        "capex": [40000000000, 46000000000],
+        "cash": [75000000000, 82000000000],
+        "debt": [55000000000, 52000000000],
+        "shares": [7430000000, 7430000000]
+      },
+      "insiders": [],
+      "peers": []
+    },
+    "chart_msft": {
+      "dates": ["2026-12-24", "2026-12-27"],
+      "opens": [426.5, 429.0],
+      "highs": [430.1, 432.0],
+      "lows": [425.9, 428.5],
+      "closes": [428.60, 431.20]
+    }
+  },
+  "quant": {
+    "markowitz": {
+      "results": {
+        "max_sharpe_ratio": 1.42,
+        "expected_annual_return": 16.5,
+        "expected_annual_volatility": 11.6,
+        "optimal_weights": { "AAPL": 45.0, "MSFT": 55.0 }
+      }
+    }
+  }
+}

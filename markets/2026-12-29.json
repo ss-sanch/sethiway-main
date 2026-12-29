@@ -1,0 +1,548 @@
+{
+  "day": "2026-12-29",
+  "cutoff": "2026-12-29T19:50:00Z",
+  "mode": "daily",
+  "sources": {
+    "close": {
+      "name": "Zacks via Nasdaq",
+      "date": "2026-12-29",
+      "url": "https://www.nasdaq.com/articles/stock-market-news-dec-29-2026"
+    },
+    "deal": {
+      "name": "EigenQ announcement",
+      "date": "2026-12-28",
+      "url": "https://www.prnewswire.com/news-releases/eigenq-completes-business-combination-with-silicon-valley-acquisition-corp-announces-nasdaq-trading-commencement-302975456.html"
+    },
+    "auction": {
+      "name": "The Wall Street Journal",
+      "date": "2026-12-29",
+      "url": "https://www.wsj.com/finance/jgbs-decline-amid-mild-risk-on-sentiment-3a9e0f32"
+    },
+    "housing": {
+      "name": "S&P Dow Jones Indices",
+      "date": "2026-12-29",
+      "url": "https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261229-1486180/1486180_cshomeprice-release-1229.pdf"
+    },
+    "fx": {
+      "name": "European Central Bank",
+      "date": "2026-12-29",
+      "url": "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261229.pdf"
+    },
+    "usd": {
+      "name": "ECB history",
+      "date": "2026-12-29",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html"
+    },
+    "gold": {
+      "name": "CME Group",
+      "date": "2026-12-28",
+      "url": "https://www.cmegroup.com/videos/2026/12/28/gold-futures-fall-1-25-as-dollar-climbs-above-106-12-28-26.html"
+    },
+    "fuel": {
+      "name": "US Energy Information Administration",
+      "date": "2026-12-29",
+      "url": "https://www.eia.gov/petroleum/gasdiesel/"
+    },
+    "tx": {
+      "name": "Federal Reserve Bank of Dallas",
+      "date": "2026-12-29",
+      "url": "https://www.dallasfed.org/research/surveys/tssos/2026/2612"
+    }
+  },
+  "topics": {
+    "Equities": [
+      {
+        "name": "Wall Street",
+        "asof": "28 Dec · New York close",
+        "sources": [
+          "close"
+        ],
+        "headline": "Cruise shares fell more than the wider market",
+        "figures": {
+          "Royal Caribbean": "−2.3%",
+          "Norwegian": "−3.0%",
+          "S&P 500": "−0.2%"
+        },
+        "standard": {
+          "prompt": "US tensions with Cuba escalated on Monday. Which cruise operator fell further at the New York close?",
+          "options": [
+            "Norwegian Cruise Line, down 3.0%",
+            "Royal Caribbean, down 3.0%",
+            "Both fell exactly 2.3%",
+            "Both finished higher"
+          ],
+          "why": "Norwegian fell 3.0% and Royal Caribbean lost 2.3%. Both moves were larger than the fall in the S&P 500. Travel concerns were part of the backdrop, though one headline cannot explain every trade."
+        },
+        "advanced": {
+          "prompt": "Royal Caribbean fell 2.3% and Norwegian Cruise Line fell 3.0%. How far did an equal-weight basket trail the S&P 500, down 0.2%, using these rounded moves?",
+          "options": [
+            "2.45 percentage points",
+            "2.85 percentage points",
+            "2.65 percentage points",
+            "5.10 percentage points"
+          ],
+          "why": "The basket lost (2.3 + 3.0) ÷ 2 = 2.65%. Subtract the index loss of 0.2% to get a 2.45 percentage point shortfall."
+        }
+      },
+      {
+        "name": "Market breadth",
+        "asof": "28 Dec · New York close",
+        "sources": [
+          "close"
+        ],
+        "headline": "New Nasdaq lows outnumbered highs",
+        "figures": {
+          "New lows": "188",
+          "New highs": "59"
+        },
+        "standard": {
+          "prompt": "All three major US indices closed lower on Monday. Which recorded the largest percentage fall?",
+          "options": [
+            "Nasdaq Composite",
+            "S&P 500",
+            "Dow Jones Industrial Average",
+            "All three fell equally"
+          ],
+          "why": "The Nasdaq lost about 0.4%, against 0.2% for the S&P and 0.1% for the Dow. Below the surface, far more Nasdaq shares made a 52-week low than a high."
+        },
+        "advanced": {
+          "prompt": "Nasdaq stocks recorded 59 new 52-week highs and 188 new lows. What was net new highs as a share of all those extremes?",
+          "options": [
+            "About −52%",
+            "About −69%",
+            "About +31%",
+            "About −31%"
+          ],
+          "why": "Net highs were 59 − 188 = −129. Divide by the 247 stocks at either extreme. This measures breadth among those stocks, not an index return."
+        }
+      },
+      {
+        "name": "New listings",
+        "asof": "28 Dec · company announcement",
+        "sources": [
+          "deal"
+        ],
+        "headline": "EigenQ set out two Nasdaq listings",
+        "figures": {
+          "Shares": "EIGQ",
+          "Warrants": "EIGQW"
+        },
+        "standard": {
+          "prompt": "After the merger with Silicon Valley Acquisition Corp., which business announced plans to start Nasdaq trading on 29 December?",
+          "options": [
+            "EigenQ",
+            "IonQ",
+            "Quantum Computing Inc.",
+            "D-Wave Quantum"
+          ],
+          "why": "The combined company announced EIGQ for its shares and EIGQW for warrants. An announced start date does not tell us the opening price."
+        },
+        "advanced": {
+          "prompt": "EigenQ announced EIGQ and EIGQW for its Nasdaq debut. What would the second ticker give a holder?",
+          "options": [
+            "A right to buy shares on specified terms",
+            "An extra vote on every ordinary share",
+            "A guaranteed dividend stream",
+            "An obligation to sell stock at expiry"
+          ],
+          "why": "EIGQW denotes the warrants. A warrant can expire worthless if the exercise terms are unattractive. It can behave very differently from the shares."
+        }
+      }
+    ],
+    "Rates": [
+      {
+        "name": "US Treasury auction",
+        "asof": "29 Dec · 13:27 New York report",
+        "sources": [
+          "auction"
+        ],
+        "headline": "Bidders demanded a higher yield than the market implied",
+        "figures": {
+          "When issued": "4.971%",
+          "Auction": "4.985%",
+          "Size": "$44bn"
+        },
+        "standard": {
+          "prompt": "The US sold $44bn of seven-year notes on Tuesday. What suggested that demand had softened since the previous auction?",
+          "options": [
+            "Bids fell from 2.43 to 2.30 times the offer",
+            "Bids rose from 2.30 to 2.43 times the offer",
+            "The auction received no bids",
+            "Bids covered exactly half the offer"
+          ],
+          "why": "There were still $2.30 of bids for each dollar on offer, down from $2.43 last time. The yield also cleared above the pre-auction market level."
+        },
+        "advanced": {
+          "prompt": "Seven-year notes cleared at 4.985% against a when-issued yield of 4.971%. How would a rates trader describe the result?",
+          "options": [
+            "A 1.4 bp tail",
+            "A 1.4 bp stop-through",
+            "A 14 bp tail",
+            "A 0.14 bp stop-through"
+          ],
+          "why": "4.985% − 4.971% = 0.014 percentage points, or 1.4 basis points. A tail means the Treasury had to offer a higher yield than the market implied just before the sale."
+        }
+      },
+      {
+        "name": "Mortgage costs",
+        "asof": "29 Dec release · October 2026",
+        "sources": [
+          "housing"
+        ],
+        "headline": "US mortgage rates eased late in October",
+        "figures": {
+          "Mid-month": "7.4%",
+          "Month-end": "7.2%"
+        },
+        "standard": {
+          "prompt": "S&P’s new housing report put the US 30-year fixed mortgage rate at 7.2% at the end of October. Where was it relative to a year earlier?",
+          "options": [
+            "Over a percentage point higher",
+            "Over a percentage point lower",
+            "Exactly unchanged",
+            "Less than 0.1 points higher"
+          ],
+          "why": "Rates eased from the mid-month peak, yet the annual increase still raised the cost of financing a purchase."
+        },
+        "advanced": {
+          "prompt": "The US mortgage rate eased from 7.4% to 7.2% in October. For a $300,000 balance, how much lower is one year’s simple interest at the second rate?",
+          "options": [
+            "$600",
+            "$60",
+            "$6,000",
+            "$2,000"
+          ],
+          "why": "The difference is 20 basis points. Multiplying $300,000 by 0.002 gives $600 before amortisation or fees."
+        }
+      },
+      {
+        "name": "Bond buyers",
+        "asof": "29 Dec · 13:27 New York report",
+        "sources": [
+          "auction"
+        ],
+        "headline": "Indirect buyers took a smaller share",
+        "figures": {
+          "Previous": "58.2%",
+          "Latest": "50.5%"
+        },
+        "standard": {
+          "prompt": "Which group took 50.5% of Tuesday’s seven-year Treasury sale, down from 58.2%?",
+          "options": [
+            "Indirect bidders",
+            "Primary dealers",
+            "Direct bidders",
+            "Non-competitive retail bidders"
+          ],
+          "why": "Indirect bidders can include foreign buyers. The category covers more than overseas demand, so it cannot tell us precisely how much foreign investors bought."
+        },
+        "advanced": {
+          "prompt": "At the latest $44bn auction, indirect bidders took 50.5%. How much less did they take than if they had matched their prior 58.2% share on this same issue?",
+          "options": [
+            "About $3.39bn",
+            "About $7.70bn",
+            "About $1.69bn",
+            "About $25.61bn"
+          ],
+          "why": "Apply the 7.7 percentage point difference to this sale’s size. $44bn × 0.077 = $3.388bn. This holds the size of the auction constant."
+        }
+      }
+    ],
+    "FX": [
+      {
+        "name": "Euro against the dollar",
+        "asof": "29 Dec · ECB reference rates",
+        "sources": [
+          "fx",
+          "usd"
+        ],
+        "headline": "The euro bought slightly fewer dollars",
+        "figures": {
+          "28 Dec": "$1.0677",
+          "29 Dec": "$1.0662"
+        },
+        "standard": {
+          "prompt": "The ECB’s previous reference rate was $1.0677 per euro. What happened at Tuesday’s fixing?",
+          "options": [
+            "The euro weakened slightly",
+            "The euro rose more than 1%",
+            "The euro was unchanged",
+            "The euro fell below parity"
+          ],
+          "why": "One euro bought $1.0662, down $0.0015. That is a fall of about 0.14% in the euro’s dollar value."
+        },
+        "advanced": {
+          "prompt": "EUR/USD moved from 1.0677 to 1.0662. What was the change in pips for someone long the euro?",
+          "options": [
+            "−15 pips",
+            "+15 pips",
+            "−1.5 pips",
+            "−150 pips"
+          ],
+          "why": "A pip in EUR/USD is 0.0001. The 0.0015 fall cost a long euro position 15 pips before trading costs."
+        }
+      },
+      {
+        "name": "Sterling cross",
+        "asof": "29 Dec · ECB reference rates",
+        "sources": [
+          "fx"
+        ],
+        "headline": "The reference rates imply about $1.28 per pound",
+        "figures": {
+          "Per euro": "£0.83415",
+          "Per euro in USD": "$1.0662"
+        },
+        "standard": {
+          "prompt": "A London retailer owes a supplier €10,000. At Tuesday’s ECB reference rate of £0.83415 per euro, what is the sterling equivalent before fees?",
+          "options": [
+            "£8,341.50",
+            "£11,988.25",
+            "£10,662.00",
+            "£834.15"
+          ],
+          "why": "The quote gives pounds per euro. Multiply €10,000 by 0.83415. Banks may use a different rate and charge fees."
+        },
+        "advanced": {
+          "prompt": "The ECB quoted €1 at $1.0662 and £0.83415. What GBP/USD cross follows from those reference rates?",
+          "options": [
+            "1.2782",
+            "0.7824",
+            "0.8894",
+            "1.9004"
+          ],
+          "why": "Divide dollars per euro by pounds per euro. The euros cancel, leaving $1.0662 ÷ 0.83415 ≈ $1.2782 for each pound."
+        }
+      },
+      {
+        "name": "Yen exposure",
+        "asof": "29 Dec · ECB reference rates",
+        "sources": [
+          "fx"
+        ],
+        "headline": "One dollar was worth roughly ¥163 at the cross rate",
+        "figures": {
+          "EUR/JPY": "173.57",
+          "EUR/USD": "1.0662"
+        },
+        "standard": {
+          "prompt": "A European exporter will receive ¥173,570. At Tuesday’s rate of ¥173.57 per euro, what is the invoice worth in euros?",
+          "options": [
+            "€1,000",
+            "€100",
+            "€10,000",
+            "€1,735.70"
+          ],
+          "why": "Divide the yen amount by the yen price of one euro. If the yen weakens further before settlement, that fixed payment buys fewer euros."
+        },
+        "advanced": {
+          "prompt": "Given EUR/JPY of 173.57 and EUR/USD of 1.0662, approximately how many dollars would buy ¥1m before costs?",
+          "options": [
+            "$6,143",
+            "$5,400",
+            "$5,761",
+            "$6,562"
+          ],
+          "why": "One dollar buys 173.57 ÷ 1.0662 ≈ ¥162.79. Divide ¥1m by that rate to get roughly $6,143."
+        }
+      }
+    ],
+    "Commodities": [
+      {
+        "name": "Precious metals",
+        "asof": "28 Dec · CME market update",
+        "sources": [
+          "gold"
+        ],
+        "headline": "Gold futures lost ground as the dollar strengthened",
+        "figures": {
+          "Gold futures": "≈ −1.25%",
+          "Per ounce": "≈ $3,600"
+        },
+        "standard": {
+          "prompt": "Geopolitical tensions rose on Monday. What did CME report about gold futures as the dollar strengthened?",
+          "options": [
+            "They fell about 1.25%",
+            "They gained about 1.25%",
+            "They rose over 5%",
+            "They were unchanged"
+          ],
+          "why": "Gold can fall even when uncertainty rises. A stronger dollar makes a given dollar price more expensive for buyers using other currencies, all else equal."
+        },
+        "advanced": {
+          "prompt": "CME described gold futures down roughly 1.25% to around $3,600. Taking those figures literally, what was the approximate starting price per ounce?",
+          "options": [
+            "$3,646",
+            "$3,555",
+            "$3,601",
+            "$3,692"
+          ],
+          "why": "After a 1.25% fall, 98.75% remains. Divide $3,600 by 0.9875 to get $3,645.57. The inputs are rounded market commentary, so the answer is approximate."
+        }
+      },
+      {
+        "name": "At the pump",
+        "asof": "29 Dec release · week to 28 Dec",
+        "sources": [
+          "fuel"
+        ],
+        "headline": "US petrol prices eased for a second week",
+        "figures": {
+          "14 Dec": "$3.393",
+          "21 Dec": "$3.324",
+          "28 Dec": "$3.318"
+        },
+        "standard": {
+          "prompt": "How did the US average price of regular petrol move over the two weeks to 28 December, according to the EIA?",
+          "options": [
+            "It fell both weeks",
+            "It rose both weeks",
+            "It fell and then recovered",
+            "It stayed flat"
+          ],
+          "why": "The price per US gallon fell by 6.9 cents in the first week and another 0.6 cents in the second. The decline slowed."
+        },
+        "advanced": {
+          "prompt": "US petrol fell from $3.393 to $3.318 per gallon over two weeks. Roughly what percentage drop is that?",
+          "options": [
+            "2.21%",
+            "0.75%",
+            "7.50%",
+            "0.18%"
+          ],
+          "why": "$0.075 ÷ $3.393 ≈ 2.21%. The much smaller 0.18% move describes just the final week."
+        }
+      },
+      {
+        "name": "Fuel spreads",
+        "asof": "29 Dec release · week to 28 Dec",
+        "sources": [
+          "fuel"
+        ],
+        "headline": "The premium for diesel narrowed",
+        "figures": {
+          "Diesel": "$4.708",
+          "Regular petrol": "$3.318"
+        },
+        "standard": {
+          "prompt": "Which fuel cost more per US gallon in the latest EIA survey, and by how much?",
+          "options": [
+            "Diesel by $1.39",
+            "Petrol by $1.39",
+            "Diesel by $0.78",
+            "Petrol by $0.78"
+          ],
+          "why": "Subtract regular petrol at $3.318 from diesel at $4.708. The prices are US national retail averages."
+        },
+        "advanced": {
+          "prompt": "US diesel fell 7.8 cents per gallon in the week to 28 December. Petrol fell 0.6 cents. How did the diesel premium change?",
+          "options": [
+            "It narrowed by 7.2 cents",
+            "It widened by 7.2 cents",
+            "It narrowed by 8.4 cents",
+            "It widened by 8.4 cents"
+          ],
+          "why": "The premium is diesel less petrol. The change is −7.8 − (−0.6) = −7.2 cents per US gallon."
+        }
+      }
+    ],
+    "Macro": [
+      {
+        "name": "US housing",
+        "asof": "29 Dec release · October 2026",
+        "sources": [
+          "housing"
+        ],
+        "headline": "Home prices rose in dollars but fell in real terms",
+        "figures": {
+          "House prices": "+1.9%",
+          "Inflation": "+3.7%"
+        },
+        "standard": {
+          "prompt": "What did Tuesday’s Case-Shiller release show about US home prices over the year to October?",
+          "options": [
+            "They rose more slowly than inflation",
+            "They rose faster than inflation",
+            "They fell in cash terms",
+            "They exactly matched inflation"
+          ],
+          "why": "National prices rose 1.9% while consumer prices rose 3.7%. After adjusting for inflation, homes were worth less than a year earlier. October is the observation month."
+        },
+        "advanced": {
+          "prompt": "US home prices rose 1.9% over the year and consumer prices rose 3.7%. Using those rounded figures, what was the inflation-adjusted change to two decimal places?",
+          "options": [
+            "−1.74%",
+            "−1.80%",
+            "+1.77%",
+            "−1.87%"
+          ],
+          "why": "Divide the growth factors. 1.019 ÷ 1.037 − 1 ≈ −1.74%. Subtracting the two rates gives a useful first approximation."
+        }
+      },
+      {
+        "name": "Texas services",
+        "asof": "29 Dec · December survey",
+        "sources": [
+          "tx"
+        ],
+        "headline": "Service sector growth slowed in Texas",
+        "figures": {
+          "Revenue index": "+3.0",
+          "Employment": "+8.4"
+        },
+        "standard": {
+          "prompt": "The Dallas Fed’s services revenue index fell two points to +3.0. Which reading best describes December in Texas?",
+          "options": [
+            "Growth continued at a slower pace",
+            "Revenues fell by 3%",
+            "Growth accelerated",
+            "Revenue was unchanged everywhere"
+          ],
+          "why": "A reading above zero means more firms reported increases than decreases. The fall in the index signals a smaller balance of firms reporting growth."
+        },
+        "advanced": {
+          "prompt": "The Dallas Fed reported a revenue index of +3.0. If 25% of firms reported a decline, what share would need to report an increase to give that balance, ignoring adjustment and rounding?",
+          "options": [
+            "28%",
+            "22%",
+            "3%",
+            "53%"
+          ],
+          "why": "The diffusion index is the share reporting increases less the share reporting decreases. With 25% down, 28% up gives a balance of +3 points. The 25% is illustrative."
+        }
+      },
+      {
+        "name": "US cities",
+        "asof": "29 Dec release · October 2026",
+        "sources": [
+          "housing"
+        ],
+        "headline": "Chicago and Seattle moved in opposite directions",
+        "figures": {
+          "Chicago": "+6.5%",
+          "Seattle": "−2.8%"
+        },
+        "standard": {
+          "prompt": "Which city recorded the strongest annual price growth in the October Case-Shiller release?",
+          "options": [
+            "Chicago",
+            "New York",
+            "Miami",
+            "Seattle"
+          ],
+          "why": "Chicago led at 6.5%, ahead of New York at 5.3% and Miami at 4.7%. Seattle posted the steepest fall."
+        },
+        "advanced": {
+          "prompt": "The rounded annual changes were +6.5% in Chicago and −2.8% in Seattle. If both indices began at 100, how much higher would Chicago’s final level be relative to Seattle’s?",
+          "options": [
+            "About 9.57%",
+            "About 9.30%",
+            "About 3.70%",
+            "About 8.73%"
+          ],
+          "why": "The final levels are 106.5 and 97.2. The relative difference is 106.5 ÷ 97.2 − 1 ≈ 9.57%. A difference in percentage points answers a different question."
+        }
+      }
+    ]
+  }
+}

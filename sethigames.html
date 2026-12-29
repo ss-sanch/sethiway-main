@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; connect-src https://gqqftksplktxfrilltsx.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; connect-src 'self' https://gqqftksplktxfrilltsx.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
     <script src="appearance.js"></script>
     <title>SethiGames | Learn finance by playing</title>
     <meta name="description" content="Find your starting level, follow six finance courses and practise with five games, from cash flow to portfolio risk.">
@@ -17,8 +17,11 @@
     <script defer src="courses.js?v=82"></script>
     <script defer src="game-club.js?v=82"></script>
     <script defer src="learning.js?v=82"></script>
-    <script defer src="academy.js?v=82"></script>
     <link rel="stylesheet" href="visual.css?v=71">
+    <link rel="stylesheet" href="markets/daily.css?v=83">
+    <script defer src="markets/edition.js?v=83"></script>
+    <script defer src="markets/daily.js?v=83"></script>
+    <script defer src="academy.js?v=83"></script>
 </head>
 <body>
 <nav class="site-header" aria-label="SethiGames navigation">
@@ -80,7 +83,9 @@
             <button id="xp" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1L3 14H11L10 23L21 9H13Z" fill="#ffcc34" stroke="#e89419" stroke-width="2" stroke-linejoin="round"/></svg><span>0 XP</span></button>
         </div>
     </div>
+    <section id="daily" hidden aria-label="Daily Markets"></section>
     <section id="lobby">
+        <div data-daily-card></div>
         <nav id="activities" aria-label="Games">
             <button data-action="path">Course map</button>
             <button data-action="games">Quick games</button>
@@ -177,7 +182,7 @@
     <p>Complete a lesson, practice or game each day to extend your streak. A missed day resets it. The day changes at local midnight.</p>
     <p>Progress is shared by players on this browser and does not sync to an account.</p>
 </dialog>
-<footer>Fictional scenarios for learning. Progress stays in this browser. Joining the weekly league shares your league score under a nickname. Market Replay notes disappear when you restart or reload.</footer>
+<footer>Daily Markets uses dated reports. Other games use fictional scenarios. Progress stays in this browser. Joining the weekly league shares your league score under a nickname. Market Replay notes disappear when you restart or reload.</footer>
 <dialog id="rules" aria-labelledby="rules-title">
     <h2 id="rules-title">How to play Market Replay</h2>
     <ol>

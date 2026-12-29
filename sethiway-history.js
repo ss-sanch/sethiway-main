@@ -138,7 +138,7 @@
                 }
 
                 const driverScript = document.createElement('script');
-                driverScript.src = 'sethistock-company-drivers.js?v=sw78c';
+                driverScript.src = 'sethistock-company-drivers.js?v=sw78d';
                 driverScript.dataset.sethistockCompanyDrivers = '1';
                 driverScript.addEventListener('load', () => resolve(window.SethiStockCompanyDrivers), { once: true });
                 driverScript.addEventListener('error', error => {
@@ -185,6 +185,10 @@
         if (document.querySelector('#error-banner:not(.hidden)')) syncFallback();
 
         // A direct review link can request filings independently of the price feed.
+        window.addEventListener('sethistock:analysis-start',event=>{
+            const ticker=canonicalDriverTicker(event.detail?.ticker);
+            if(SUPPORTED_DRIVER_TICKERS.has(ticker)) loadCompanyDriversModule().then(m=>m?.warm(ticker)).catch(()=>{});
+        });
         const driverLink = new URLSearchParams(location.search);
         if (driverLink.get('view') === 'drivers') {
             const target = canonicalDriverTicker(driverLink.get('ticker'));

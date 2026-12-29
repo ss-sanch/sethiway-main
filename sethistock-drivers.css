@@ -102,3 +102,9 @@ body.rd-open {overflow:hidden}
     #company-drivers[open],#company-drivers * {transition:none!important;animation:none!important;transform:none!important}
 }
 #company-drivers .rd-expand {display:grid;place-items:center}
+.rd-filter,.rd-switch{display:flex;flex-wrap:wrap;gap:6px}
+.rd-filter:not(:empty){margin:12px 0}
+.rd-filter button{font:600 12px system-ui;color:inherit;background:transparent;border:1px solid #8899aa55;padding:7px 10px;border-radius:8px;cursor:pointer}
+.rd-filter [data-part]:before{content:'';display:inline-block;background:var(--swatch);width:10px;height:10px;border-radius:3px;margin-right:5px}
+.rd-filter [aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.rd-filter button:focus-visible{outline:2px solid #4988ed}

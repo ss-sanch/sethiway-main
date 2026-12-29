@@ -171,7 +171,11 @@
         return cached.value;
     }
 
-    async function json(url, signal) {
+    function json(url,signal) {
+        const load=()=>network(url,signal);
+        return window.readFiling ? window.readFiling(url,load,signal) : load();
+    }
+    async function network(url, signal) {
         if (typeof AbortSignal.timeout === 'function' && typeof AbortSignal.any === 'function') {
             const deadline = AbortSignal.timeout(75000);
             signal = signal ? AbortSignal.any([signal,deadline]) : deadline;
@@ -275,13 +279,13 @@
             <div class="rd-panel" hidden>
                 <div class="rd-tools">
                     <div class="rd-switch" role="group" aria-label="Chart view">
-                        <button data-mode="values">History</button>
+                        <button data-mode="stack">Segments</button><button data-mode="values">History</button>
                         <button data-mode="growth">YoY growth</button>
                         <button data-mode="mix">Revenue mix</button>
                     </div>
                     <button class="rd-expand" aria-label="Expand chart" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M17 3l-5 5M8 17H3v-5m0 5 5-5"/></svg></button>
                 </div>
-                <div class="rd-caption"></div>
+                <div class="rd-filter"></div><div class="rd-caption"></div>
                 <div class="rd-chart" role="slider" tabindex="0" aria-label="Reporting period"></div>
                 <div class="rd-key"></div>
                 <div class="rd-note"></div>
@@ -292,7 +296,7 @@
         </div>`;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'sethistock-drivers.css?v=sw78c';
+    css.href = 'sethistock-drivers.css?v=sw78d';
     document.head.append(css);
     document.body.append(dialog);
     const el = selector => qs(selector, dialog);
@@ -336,13 +340,19 @@
 
     // Only selected disjoint product or reporting lines may be stacked.
     // For Amazon and Microsoft, compare one line against consolidated sales.
+    const omitted=new Set();
+    function groupFor(d) {
+        if(activeTicker==='AMZN' && d.metric.key!=='international_revenue')
+            return series.filter(item=>item.rows.length&&['aws_revenue','advertising_services_revenue'].includes(item.metric.key));
+        return ['AAPL','GOOGL','META','NVDA'].includes(activeTicker)?series.filter(item=>item.rows.length&&revenue(item)):[d];
+    }
     function mixAt(d, row) {
         if (!row?.start || !revenue(d)) return null;
         const total = totals.find(t => t.start === row.start && t.end === row.end &&
             t.unit === 'USD' && finiteNumber(t.value) > 0);
         if (!total) return null;
         const disjoint = ['AAPL','GOOGL','META','NVDA'].includes(activeTicker);
-        const parts = (disjoint ? series.filter(revenue) : [d]).flatMap(item => {
+        const parts = (mode==='stack'?groupFor(d):disjoint ? series.filter(revenue) : [d]).flatMap(item => {
             const point = rowAt(item,row.date);
             if (!point || point.start !== total.start || point.value < 0 ||
                 (point.unit_ref && point.unit_ref.toLowerCase() !== 'usd')) return [];
@@ -387,6 +397,10 @@
         const d = current();
         el('.rd-panel').hidden = !d;
         if (!d) return;
+        const filters=el('.rd-filter');
+        filters.replaceChildren();
+        el('[data-mode=stack]').hidden=!revenue(d);
+        if(!revenue(d)&&mode==='stack') mode='values';
         if (!revenue(d) && mode === 'mix') mode = 'values';
         el('[data-mode=mix]').hidden = !revenue(d);
         qsa('[data-mode]',dialog).forEach(b => b.setAttribute('aria-pressed',b.dataset.mode === mode));
@@ -402,13 +416,33 @@
             item, points: dates.map(date => rowAt(item,date)?.change?.value ?? null)
         })) : [{item:d,points:d.rows.map(r => r.value)}];
         const mixes = mode === 'mix' ? d.rows.map(r => mixAt(d,r)) : [];
+        if(mode==='stack') {
+            const group=groupFor(d);
+            const labels=group.map(item=>({name:label(item),colour:item.colour}));
+            labels.push({name:'Other revenue',colour:'var(--rd-rest)'});
+
+            filters.innerHTML=labels.map((item,i)=>`<button ${series.some(item=>item.loading)?'disabled':''} data-part="${i}" style="--swatch:${item.colour}" aria-pressed="${!omitted.has(i)}">${item.name}</button>`).join('')+'<button data-all>Show all</button>';
+            const rows=[];
+            for(const row of d.rows) {
+                const full=mixAt(d,row);
+                const complete=full && group.every(item=>full.parts.some(p=>p.colour===item.colour));
+                if(!full || (!complete && omitted.size && (!omitted.has(group.length) || group.some((item,i)=>!omitted.has(i) && !full.parts.some(p=>p.colour===item.colour))))) { mixes.push(null);continue; }
+                const parts=full.parts.filter(part=>!omitted.has(labels.findIndex(l=>l.colour===part.colour)));
+                const value=parts.reduce((n,p)=>n+p.value,0);
+                const point={...row,value};
+                rows.push(point);
+                mixes.push({parts,total:{...full.total,value},change:yoyChange(d.metric,rows),share:value/full.total.value});
+            }
+            while(mixes.length && !mixes.at(-1)) { mixes.pop(); dates.pop(); }
+            plot[0].points=mixes.map(m=>m?.total.value??null);
+        }
         const empty = mode === 'mix' ? !mixes.some(Boolean) : !plot.some(s => s.points.some(Number.isFinite));
         const note = el('.rd-note');
         const ranked = series.filter(item => revenue(item) && latest(item)?.date === dates.at(-1) &&
             latest(item)?.start === latest(d).start && latest(item)?.change)
             .sort((a,b) => latest(b).change.value - latest(a).change.value);
         const lead = ranked.length>1 ? latest(ranked[0]).change.value - latest(ranked[1]).change.value : 0;
-        note.innerHTML = mode === 'mix' ?
+        note.innerHTML = mode==='stack' ? 'Toggle segments to recalculate revenue and YoY. Other revenue includes undisclosed lines. Gaps indicate missing comparable figures.' + (activeTicker==='AMZN'?' International is a separate geographic view.':'') : mode === 'mix' ?
             (['AMZN','MSFT'].includes(activeTicker) ? 'These categories overlap. Each is shown separately against total revenue.' :
             'Other revenue includes any lines without matching figures for the period.') :
             mode === 'growth' && rate(d) ? 'Year-on-year change in percentage points. Only percentage measures are compared.' :
@@ -427,18 +461,19 @@
             <table><thead><tr><th>Period end</th><th>Value</th><th>YoY</th><th>SEC</th></tr></thead>
             <tbody>${d.rows.slice().reverse().map(r => `<tr><td>${formatDate(r.date)}${r.derived?' (derived)':''}</td>
                 <td>${esc(displayValue(d.metric,r.value))}</td><td>${changeText(r.change)}</td><td>${link(r)}</td></tr>`).join('')}</tbody></table>
-            ${mode==='mix'?'Totals use SEC Company Facts in USD for matching start and end dates.':''}`;
+            ${['stack','mix'].includes(mode)?'Totals use SEC Company Facts in USD for matching start and end dates.':''}`;
     }
     // Keep the time axis continuous. Do not connect missing reporting periods.
     function draw(plot,mixes,empty) {
         inspect = null;
+        const stack=mode==='stack';
         const d = current(), growth = mode === 'growth', mix = mode === 'mix';
         const key = el('.rd-key'), caption = el('.rd-caption');
         chart.hidden = empty;
         if (empty) {
             chart.replaceChildren();
             key.innerHTML = '';
-            caption.innerHTML = !mix ? 'No matching prior-year figures.' :
+            caption.innerHTML = !mix && !stack ? 'No matching prior-year figures.' :
                 totalState === 'loading' ? 'Matching company totals…' :
                 totalState === 'failed' ? 'Company totals unavailable. <button data-retry>Retry</button>' :
                 'No total matches the reported dates and currency.';
@@ -487,13 +522,13 @@
             }
         } else {
             dates.forEach((_,i) => {
-                const parts = mix ? mixes[i]?.parts || [] : [{colour:d.colour,value:values[i]}];
+                const parts = mix || stack ? mixes[i]?.parts || [] : [{colour:d.colour,value:values[i]}];
                 let base=0;
                 for (const p of parts) {
                     const val = mix ? p.value/mixes[i].total.value*100 : p.value;
                     const a=y(base), b=y(base+val);
                     svg += `<rect x="${x(i)-bar/2}" y="${Math.min(a,b)}" width="${bar}" height="${Math.abs(a-b)}"
-                        rx="${mix?1:Math.min(5,bar/5)}" data-bar="${i}" fill="${p.colour}"/>`;
+                        rx="${mix||stack?1:Math.min(5,bar/5)}" data-bar="${i}" fill="${p.colour}"/>`;
                     base+=val;
                 }
             });
@@ -506,14 +541,14 @@
         inspect = i => {
             index = Math.max(0,Math.min(dates.length-1,i));
             const date=dates[index], r=rowAt(d,date), group=mixes[index];
-            const value = mix ? (group ? displayValue(d.metric,group.total.value) : '—') :
+            const value = mix || stack ? (group ? displayValue(d.metric,group.total.value) : '—') :
                 (growth ? changeText(r?.change) : r ? displayValue(d.metric,r.value) : '—');
-            const heading = growth ? 'Year-on-year change' : mix ? 'Total revenue' : esc(d.metric.label);
-            const readout = growth || (!mix && r === latest(d)) ? '' : ` <strong>${esc(value)}</strong>`;
+            const heading = stack ? (omitted.size?'Selected revenue':'Total revenue') : growth ? 'Year-on-year change' : mix ? 'Total revenue' : esc(d.metric.label);
+            const readout = growth || (!mix && !stack && r === latest(d)) ? '' : ` <strong>${esc(value)}</strong>`;
             caption.innerHTML = `<span>${heading}${readout}</span><span>${formatDate(date)}</span>`;
             const prior = r && comparablePrior(d.rows,r);
             const comparison = prior ? `${shortDate(prior.date)} <b>${esc(displayValue(d.metric,prior.value))}</b>` : 'Prior year unavailable';
-            key.innerHTML = growth ? plot.map(s => entry(label(s.item),changeText(rowAt(s.item,date)?.change),s.item.colour)).join('') :
+            key.innerHTML = stack ? group ? `<strong class="${tone(group.change?.value)}">${changeText(group.change)} YoY</strong> · ${pct(group.share)} of revenue`+group.parts.map(p=>entry(p.name,displayValue(d.metric,p.value),p.colour)).join('') : 'Matching total unavailable' : growth ? plot.map(s => entry(label(s.item),changeText(rowAt(s.item,date)?.change),s.item.colour)).join('') :
                 mix ? group ? group.parts.map(p => entry(p.name,pct(p.value/group.total.value),p.colour)).join('') : 'Matching total unavailable' :
                 `<span>${comparison}${r === latest(d) ? '' : ` · <b class="${tone(r?.change?.value)}">${changeText(r?.change)} YoY</b>`}</span>
                 <span>${r?.derived?'Derived from filings':esc(d.metric.description || '')}</span>`;
@@ -556,7 +591,7 @@
         requestId++;
         controller?.abort();
         metadataController?.abort();
-        series=[]; totals=[]; inspect=null; totalState='';
+        omitted.clear(); series=[]; totals=[]; inspect=null; totalState='';
         el('.rd-cards').replaceChildren();
         el('.rd-panel').hidden=true;
         el('.rd-sources').open=false;
@@ -594,7 +629,7 @@
                 totals=rev.series;
                 totalState='ready';
             }).catch(() => { if(requestId===id) totalState='failed'; })
-              .finally(() => { if(requestId===id && mode==='mix') show(); });
+              .finally(() => { if(requestId===id && ['stack','mix'].includes(mode)) show(); });
         }
         await mapConcurrent(series,MAX_PARALLEL,async d => {
             if (id!==requestId) return;
@@ -659,7 +694,7 @@
         dialog.classList.remove('rd-wide');
         el('.rd-expand').setAttribute('aria-pressed','false');
         el('.rd-expand').setAttribute('aria-label','Expand chart');
-        activePeriod='quarterly'; selected=''; mode='values';
+        activePeriod='quarterly'; selected=''; omitted.clear(); mode='stack';
         syncPeriodButtons();
         el('#driver-close-button').focus();
         await loadCompanyDrivers(symbol);
@@ -688,11 +723,25 @@
             b.setAttribute('aria-label',wide?'Restore chart':'Expand chart');
             return;
         }
+        if(b.hasAttribute('data-part')){
+            if(series.some(item=>item.loading)) return;
+            const i=Number(b.dataset.part);
+            if(omitted.has(i)) omitted.delete(i);
+            else if(omitted.size<groupFor(current()).length) omitted.add(i);
+            show();
+            el('[data-part="'+i+'"]')?.focus({preventScroll:true});
+            return;
+        }
+        if(b.hasAttribute('data-all')||b.dataset.key) omitted.clear();
         if (b.dataset.mode) mode=b.dataset.mode;
         if (b.dataset.key) selected=b.dataset.key;
         show();
     };
     window.SethiStockCompanyDrivers = {
+        warm(ticker) {
+            const symbol=canonicalTicker(ticker);
+            if(supportsTicker(symbol)) getMetadata(symbol).catch(()=>{});
+        },
         get ticker() { return activeTicker; },
         get period() { return activePeriod; },
         get verifiedCount() { return latestCoverage?.verified_count || 0; },

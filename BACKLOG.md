@@ -251,6 +251,14 @@ HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update
 
 ## SethiGames
 
+### Owner requests · 29 December 2026
+
+SW-82 | ChatGPT interactive | chatgpt/sw-82-games-paths | Owner preview
+Six finance courses, a placement test, a winding lesson map, review, XP rewards, leaderboards and optional reminders. Keep the existing five games. Separate preview for owner review. Compare with SW-58 before release because both change the Games screen. Leave existing dispatch, holds and other branches intact.
+
+SW-83 | Daily markets quiz | Backlog · later
+Offer a short daily quiz on current market knowledge, major news and significant market moves. Default to a general round. Let players choose areas such as equities, rates, FX, commodities and macroeconomics. Use a dated edition, clear market close or observation times, sources and explanations. Avoid stale questions on quiet days and holidays. Keep this separate from evergreen lessons and fictional scenarios. No deployment or recurring job requested yet.
+
 ### SethiGames expansion · UK build schedule
 
 SW-58 belongs exclusively to Gemini via Antigravity. The untouched ChatGPT starter is retired. SW-59 to SW-61 remain on hold until reassigned or ChatGPT build resumes. These are earliest preview dates, not release dates. Independent review at 05:00. Do not publish automatically. Preserve the approved violet design, original characters, five existing games including Market Replay, saved XP and local streaks. Keep SW-49 separate and held.

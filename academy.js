@@ -24,22 +24,38 @@
             return memory;
         }
     }
+    const learning = window.createLearning({$,games,guide,line,shuffle,confetti,today,complete,refresh});
     function data() {
         const log = {...read(),...memory};
         const date = today();
-        const totals = games.map(([id]) => Object.keys(log).filter(d => Number(d)<=date && Number.isInteger(Number(d)) && log[d]?.[id]===true).length*10);
+        const totals = games.map(()=>0);
+        const daily = new Map();
+        let courses = 0;
+        for (const [d,entry] of Object.entries(log)) {
+            if (!/^\d{1,7}$/.test(d) || +d>date || !entry || typeof entry!=='object') continue;
+            let earned = 0;
+            games.forEach(([id],i)=>{
+                if (entry[id]===true) { totals[i]+=10; earned+=10; }
+            });
+            for (const id of Object.keys(entry)) if (entry[id]===true && learning.points.has(id)) {
+                const xp = learning.points.get(id);
+                courses+=xp;
+                earned+=xp;
+            }
+            if (earned) daily.set(+d,earned);
+        }
         const done = games.map(([id]) => log[date]?.[id]===true);
-        const active = d => games.some(([id])=>log[d]?.[id]===true);
+        const active = d => daily.has(d);
         let streak = 0;
         for (let d=active(date)?date:date-1;active(d);d--) streak++;
-        return {streak,done,totals,total:totals.reduce((a,b)=>a+b,0),active};
+        return {streak,done,totals,total:totals.reduce((a,b)=>a+b,courses),active,daily,courses};
     }
     // All games share the same completion record. Persist once per game and local date.
     function complete(i) {
         const date = today();
-        const id = games[i][0];
+        const id = typeof i==="string" ? i : games[i][0];
         const log = {...read(),...memory};
-        const xp = log[date]?.[id]===true ? 0 : 10;
+        const xp = log[date]?.[id]===true ? 0 : (learning.points.get(id) || 10);
         log[date] = {...log[date],[id]:true};
         try {
             localStorage.setItem(key, JSON.stringify(log));
@@ -49,20 +65,17 @@
             $('save-warning').textContent = 'Progress could not be saved. Keep this tab open to retain it.';
         }
         refresh();
+        if (xp) learning.award(id);
         return {game:id,day:date,xp,completed:true};
     }
-    let selected = 0;
+
     function refresh() {
-        const {done,streak,total,totals,active} = data();
+        const stats = data();
+        const {done,streak,total,totals,active} = stats;
         const count = done.filter(Boolean).length;
-        selected = done.indexOf(false);
-        if (selected<0) selected = today()%4;
         $('xp').querySelector('span').textContent = total+' XP';
         $('streak').querySelector('span').textContent = streak+' day'+(streak===1?'':'s');
-        $('unit').textContent = count===5?'DAILY GOAL COMPLETE':count?'KEEP GOING  ·  NEXT UP':'TODAY’S PRACTICE  ·  3 MIN';
-        $('mission').textContent = count===5?'Five out of five!':games[selected][1];
-        $('pitch').textContent = count===5?'Come back tomorrow to extend your streak.':games[selected][2];
-        $('begin').textContent = (count===5?'Practise again':count?'Continue':'Start playing')+'   →';
+        learning.draw(stats);
         $('count').textContent = count+' / 5 today';
         $('course-bar').firstElementChild.style.width = (count*20)+'%';
         $('lessons').innerHTML = games.map(([id,name,desc,path,colour,wash],i)=>
@@ -75,8 +88,8 @@
             const date = new Date();
             date.setDate(date.getDate()+i-6);
             return `<span class="${active(day(date))?'achieved':''}">${date.toLocaleDateString('en-GB',{weekday:'short'})}<b>${active(day(date))?'✓':date.getDate()}</b></span>`;
-          }).join('')}</div><p>${count?'Today’s streak is safe. Play again tomorrow.':'Finish any game to earn today’s streak.'}</p>` +
-          games.map((g,i)=>`<div class="xp-row">${g[1]}<strong>${totals[i]} XP</strong></div>`).join('');
+          }).join('')}</div><p>${active(today())?'Today’s streak is safe. Play again tomorrow.':'Finish any game to earn today’s streak.'}</p>` +
+          `<p>Courses and practice · ${stats.courses} XP</p>` + games.map((g,i)=>`<div class="xp-row">${g[1]}<strong>${totals[i]} XP</strong></div>`).join('');
     }
     function confetti(n) {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -190,12 +203,14 @@
         const name = location.hash.slice(1);
         if(name!=='progress' && $('scorecard').open)$('scorecard').close();
         current = games.findIndex(g=>g[0]===name);
+        const studying=learning.handles(name);
         const replay = current===4;
         $('replay').hidden=!replay;
-        $('lobby').hidden=current>=0;
-        round.hidden=current<0||replay;
+        $('lobby').hidden=studying||current>=0;
+        round.hidden=!studying&&(current<0||replay);
         refresh();
-        if(current>=0&&!replay) {
+        if(studying) learning.play(name);
+        else if(current>=0&&!replay) {
             questions=lesson(current);
             step=correct=0;
             showQuestion();
@@ -203,7 +218,7 @@
         window.scrollTo(0,0);
     }
     const openGame = i => {location.hash=games[i][0];};
-    $('begin').onclick=()=>openGame(selected);
+
     $('lessons').onclick=e=>{
         const button=e.target.closest('[data-game]');
         if(button)openGame(Number(button.dataset.game));
@@ -299,7 +314,7 @@
         confetti(55);
     }
     document.addEventListener('keydown',event=>{
-        if(round.hidden||locked||event.altKey||event.ctrlKey||event.metaKey||$('scorecard').open)return;
+        if(current<0||round.hidden||locked||event.altKey||event.ctrlKey||event.metaKey||$('scorecard').open)return;
         if(/^[123]$/.test(event.key))round.querySelectorAll('.answers button')[Number(event.key)-1]?.click();
     });
     window.addEventListener('sethiway:replay-finished',()=>{

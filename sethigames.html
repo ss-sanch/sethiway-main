@@ -3,18 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; connect-src https://gqqftksplktxfrilltsx.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
     <script src="appearance.js"></script>
     <title>SethiGames | Learn finance by playing</title>
-    <meta name="description" content="Learn to read charts, compare businesses and manage risk in five bite-sized finance games.">
+    <meta name="description" content="Find your starting level, follow six finance courses and practise with five games, from cash flow to portfolio risk.">
     <link rel="stylesheet" href="sethigames.css?v=1">
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script defer src="sethigames.js?v=46"></script>
     <link rel="stylesheet" href="home-nav.css">
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
-    <link rel="stylesheet" href="academy.css">
-    <script defer src="academy.js"></script>
+    <link rel="stylesheet" href="academy.css?v=82">
+    <script defer src="courses.js?v=82"></script>
+    <script defer src="game-club.js?v=82"></script>
+    <script defer src="learning.js?v=82"></script>
+    <script defer src="academy.js?v=82"></script>
     <link rel="stylesheet" href="visual.css?v=71">
 </head>
 <body>
@@ -78,12 +81,20 @@
         </div>
     </div>
     <section id="lobby">
+        <nav id="activities" aria-label="Games">
+            <button data-action="path">Course map</button>
+            <button data-action="games">Quick games</button>
+            <button data-action="board">Leaderboard</button>
+            <button data-action="rewards">Rewards</button>
+            <button data-action="remind">Reminders</button>
+        </nav>
         <div class="summit">
             <div class="summit-copy">
                 <div class="eyebrow" id="unit">TODAY’S PRACTICE</div>
                 <h2 id="mission"></h2>
                 <p id="pitch"></p>
                 <button id="begin"></button>
+                <button id="skip-place">Start from scratch</button>
             </div>
             <svg class="panorama" viewBox="0 0 460 252" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
               
@@ -97,7 +108,14 @@
               <g class="twinkle"><use href="#glint" x="32" y="100"/><use href="#glint" x="273" y="23"/><use href="#glint" x="369" y="137"/><use href="#glint" x="136" y="24"/></g>
             </svg>
         </div>
-        <div class="lesson-heading"><h2>Finance foundations</h2><span id="count"></span></div>
+        <div id="learn-layout">
+            <section id="map" tabindex="-1" aria-label="Course map"></section>
+            <aside>
+                <section id="path-list" aria-label="Courses"></section>
+                <section id="drills" aria-label="Practice"></section>
+            </aside>
+        </div>
+        <div id="quick" tabindex="-1" class="lesson-heading"><h2>Quick games</h2><span id="count"></span></div>
         <div id="course-bar"><div></div></div>
         <div id="lessons"></div>
     </section>
@@ -152,13 +170,14 @@
 </section>
     <p id="save-warning" role="status"></p>
 </main>
+<dialog id="club" aria-labelledby="club-title"><button id="close-club" aria-label="Close">×</button><h2 id="club-title"></h2><div id="club-body"></div></dialog>
 <dialog id="scorecard" aria-labelledby="score-title"><button id="hide-score" aria-label="Close">×</button><h2 id="score-title">Your progress</h2>
     <div id="breakdown"></div>
-    <p>Each game earns 10 XP the first time you finish it each day. Replays are for practice. Your score never depends on investment returns.</p>
-    <p>Complete any game each day to extend your streak. A missed day resets it. The day changes at local midnight.</p>
+    <p>Answer at least half the questions correctly to pass a lesson or practice round. Each lesson or quick game earns 10 XP once per day. Case studies earn 20 XP. Each practice mode earns 5 XP once per day. Placement gives no XP. Your score never depends on investment returns.</p>
+    <p>Complete a lesson, practice or game each day to extend your streak. A missed day resets it. The day changes at local midnight.</p>
     <p>Progress is shared by players on this browser and does not sync to an account.</p>
 </dialog>
-<footer>Fictional scenarios for learning. Streaks and XP stay in this browser. Market Replay notes disappear when you restart or reload.</footer>
+<footer>Fictional scenarios for learning. Progress stays in this browser. Joining the weekly league shares your league score under a nickname. Market Replay notes disappear when you restart or reload.</footer>
 <dialog id="rules" aria-labelledby="rules-title">
     <h2 id="rules-title">How to play Market Replay</h2>
     <ol>

@@ -1,6 +1,7 @@
 {
   "fixedClockLocal": "2026-12-22T00:05:00",
   "fixedClockUtc": "2026-12-22T00:05:00Z",
+  "fixedClockDec27Local": "2026-12-27T00:05:00",
   "sparse": {
     "past": [
       { "date": "2026-12-08", "release_id": 10 },
@@ -9,6 +10,26 @@
     "future": [
       { "date": "2026-12-24", "release_id": 356 },
       { "date": "2027-01-12", "release_id": 50 }
+    ]
+  },
+  "sparseDec27": {
+    "past": [
+      { "date": "2026-12-13", "release_id": 10 },
+      { "date": "2026-12-25", "release_id": 9 }
+    ],
+    "future": [
+      { "date": "2026-12-29", "release_id": 356 },
+      { "date": "2027-01-17", "release_id": 50 }
+    ]
+  },
+  "yearEndRolloverSample": {
+    "past": [
+      { "date": "2026-12-30", "release_id": 295 }
+    ],
+    "future": [
+      { "date": "2026-12-31", "release_id": 10 },
+      { "date": "2027-01-01", "release_id": 50 },
+      { "date": "2027-01-02", "release_id": 322 }
     ]
   },
   "bothEdges": {

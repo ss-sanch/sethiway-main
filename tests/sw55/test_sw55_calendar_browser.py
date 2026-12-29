@@ -131,10 +131,10 @@ def start_static_server(directory: Path):
 
 
 def make_clock_init_script(iso_local_str: str):
-    """Freeze Date() to a deterministic local timestamp without touching timers."""
+    """Freeze Date() to a deterministic local timestamp that tests can advance across midnight."""
     return f"""
     (() => {{
-      const __fixedMs = new Date({json.dumps(iso_local_str)}).getTime();
+      let __fixedMs = new Date({json.dumps(iso_local_str)}).getTime();
       const __OrigDate = Date;
       class FixedDate extends __OrigDate {{
         constructor(...args) {{
@@ -148,9 +148,24 @@ def make_clock_init_script(iso_local_str: str):
           try {{ Object.defineProperty(FixedDate, k, Object.getOwnPropertyDescriptor(__OrigDate, k)); }} catch (_) {{}}
         }}
       }});
+      window.__sw55SetClock = (nextIsoLocal) => {{
+        __fixedMs = new __OrigDate(nextIsoLocal).getTime();
+      }};
       window.Date = FixedDate;
     }})();
     """
+
+
+APPEARANCE_FALLBACK_JS = """
+(() => {
+  try {
+    const pref = localStorage.getItem('sw-appearance');
+    if (pref === 'dark' || pref === 'light') {
+      document.documentElement.dataset.theme = pref;
+    }
+  } catch (_) {}
+})();
+"""
 
 
 def attach_routes(page, fixtures, cal_payload, mode="normal"):
@@ -160,7 +175,23 @@ def attach_routes(page, fixtures, cal_payload, mode="normal"):
         host = parsed.hostname or ""
 
         if host in ("127.0.0.1", "localhost"):
-            route.continue_()
+            rel = parsed.path.lstrip("/") or "index.html"
+            local_file = (REPO_ROOT / rel).resolve()
+            try:
+                local_file.relative_to(REPO_ROOT.resolve())
+                exists = local_file.is_file()
+            except ValueError:
+                exists = False
+            if exists:
+                route.continue_()
+            elif rel == "appearance.js":
+                route.fulfill(status=200, content_type="application/javascript", body=APPEARANCE_FALLBACK_JS)
+            elif rel.endswith(".js"):
+                route.fulfill(status=200, content_type="application/javascript", body="")
+            elif rel.endswith(".css"):
+                route.fulfill(status=200, content_type="text/css", body="")
+            else:
+                route.fulfill(status=200, content_type="text/plain", body="")
             return
 
         if "cdn.tailwindcss.com" in host:
@@ -219,11 +250,12 @@ def attach_routes(page, fixtures, cal_payload, mode="normal"):
     page.route("**/*", handle_route)
 
 
-def open_page(browser, base_url, fixtures, cal_payload, width, height, timezone_id="Europe/London", clock_iso=None, mode="normal", reduced_motion="reduce"):
+def open_page(browser, base_url, fixtures, cal_payload, width, height, timezone_id="Europe/London", clock_iso=None, mode="normal", reduced_motion="reduce", theme=None, has_touch=False):
     ctx = browser.new_context(
         viewport={"width": width, "height": height},
         timezone_id=timezone_id,
         reduced_motion=reduced_motion,
+        has_touch=has_touch,
     )
     page = ctx.new_page()
     errors = []
@@ -232,6 +264,8 @@ def open_page(browser, base_url, fixtures, cal_payload, width, height, timezone_
 
     clock_str = clock_iso or fixtures["fixedClockLocal"]
     page.add_init_script(make_clock_init_script(clock_str))
+    if theme in ("light", "dark"):
+        page.add_init_script(f"try {{ localStorage.setItem('sw-appearance', {json.dumps(theme)}); }} catch (_) {{}}")
     attach_routes(page, fixtures, cal_payload, mode=mode)
     page.goto(f"{base_url}/sethimacro.html", wait_until="domcontentloaded")
     # Wait for calendar rendering (either patched or baseline).
@@ -425,6 +459,76 @@ def measure_verify(browser, base_url, fixtures):
     record("sparse_no_console_errors", len(errs) == 0, f"errors={errs}")
     ctx.close()
 
+    # 1b. 27 Dec between sparse dates (fixedClockDec27Local) + stale 24 Dec reclassification
+    ctx, page, errs = open_page(
+        browser, base_url, fixtures, fixtures["sparseDec27"], 1440, 900, "Europe/London",
+        clock_iso=fixtures["fixedClockDec27Local"],
+    )
+    sp27 = page.evaluate("""() => {
+      const todayEl = document.getElementById('timeline-today-node');
+      const tr = todayEl.getBoundingClientRect();
+      const todayX = tr.left + tr.width / 2;
+      const track = document.getElementById('macro-calendar-track');
+      const pxPerDay = Number(track.dataset.pxPerDay);
+      const ticks = Array.from(document.querySelectorAll('[data-event-date]')).map(el => {
+        const tick = el.querySelector('.macro-calendar-tick') || el;
+        const r = tick.getBoundingClientRect();
+        return {
+          date: el.dataset.eventDate,
+          dayOffset: Number(el.dataset.dayOffset),
+          bucket: el.dataset.bucket,
+          parent: el.parentElement.id,
+          dx: (r.left + r.width / 2) - todayX,
+          text: el.textContent.replace(/\\s+/g, ' ').trim(),
+        };
+      });
+      const rulerLabels = Array.from(document.querySelectorAll('.macro-calendar-axis-label')).map(el => el.textContent.trim());
+      return { todayIso: todayEl.dataset.todayIso, todayText: todayEl.textContent.replace(/\\s+/g, ' ').trim(), pxPerDay, ticks, rulerLabels };
+    }""")
+    by_27 = {t["date"]: t for t in sp27["ticks"]}
+    px27 = sp27["pxPerDay"]
+    err27 = max(abs(t["dx"] - t["dayOffset"] * px27) for t in sp27["ticks"])
+    p27_ratio = round(abs(by_27["2026-12-13"]["dx"]) / abs(by_27["2026-12-25"]["dx"]), 3)
+    f27_ratio = round(abs(by_27["2027-01-17"]["dx"]) / abs(by_27["2026-12-29"]["dx"]), 3)
+    record(
+        "dec27_between_sparse_dates",
+        sp27["todayIso"] == "2026-12-27"
+        and "27 Dec" in sp27["todayText"]
+        and err27 <= 1.5
+        and abs(p27_ratio - 7.0) <= 0.1
+        and abs(f27_ratio - 10.5) <= 0.1
+        and by_27["2026-12-25"]["parent"] == "timeline-past"
+        and by_27["2026-12-29"]["parent"] == "timeline-future"
+        and "1 Jan 2027" in sp27["rulerLabels"]
+        and len(errs) == 0,
+        f"today='{sp27['todayText']}', maxErrPx={err27:.2f}, pastRatio={p27_ratio}, futRatio={f27_ratio}, errs={errs}",
+    )
+    ctx.close()
+
+    # 1c. Original sparse fixture viewed on 27 Dec (24 Dec from future bucket moves to past)
+    ctx, page, errs = open_page(
+        browser, base_url, fixtures, fixtures["sparse"], 1440, 900, "Europe/London",
+        clock_iso=fixtures["fixedClockDec27Local"],
+    )
+    sp27_stale = page.evaluate("""() => {
+      const byDate = {};
+      document.querySelectorAll('[data-event-date]').forEach(el => {
+        byDate[el.dataset.eventDate] = { bucket: el.dataset.bucket, dayOffset: Number(el.dataset.dayOffset), parent: el.parentElement.id };
+      });
+      return byDate;
+    }""")
+    record(
+        "dec27_reclassifies_sparse_dec24_to_past",
+        sp27_stale.get("2026-12-24", {}).get("bucket") == "past"
+        and sp27_stale.get("2026-12-24", {}).get("parent") == "timeline-past"
+        and sp27_stale.get("2026-12-24", {}).get("dayOffset") == -3
+        and sp27_stale.get("2027-01-12", {}).get("bucket") == "future"
+        and sp27_stale.get("2027-01-12", {}).get("dayOffset") == 16
+        and len(errs) == 0,
+        f"dec24={sp27_stale.get('2026-12-24')}, jan12={sp27_stale.get('2027-01-12')}, errs={errs}",
+    )
+    ctx.close()
+
     # 2. Both edges at 320, 390, 1440, 1920 + scroll/overflow/Today/keyboard/touch
     for w, h in [(320, 568), (390, 844), (1440, 900), (1920, 911)]:
         ctx, page, errs = open_page(browser, base_url, fixtures, fixtures["bothEdges"], w, h, "Europe/London")
@@ -456,7 +560,7 @@ def measure_verify(browser, base_url, fixtures):
           const headingOverlap = cardRects.some(r => r.top < hr.bottom - 1);
           const ctrlBar = document.querySelector('.macro-calendar-controls');
           const ctrlOverflow = ctrlBar ? (ctrlBar.scrollWidth - ctrlBar.clientWidth) : 0;
-          const calSec = document.getElementById('macro-calendar-section');
+          const calSec = document.getElementById('macro-calendar');
           const calSectionOverflowPx = calSec ? (calSec.scrollWidth - calSec.clientWidth) : 0;
           return {
             scrollable: vp.scrollWidth > vp.clientWidth + 1,
@@ -542,7 +646,24 @@ def measure_verify(browser, base_url, fixtures):
           const vr = vp.getBoundingClientRect();
           return tr.left >= vr.left - 2 && tr.right <= vr.right + 2;
         }""")
-        # Also verify clicking Today button from left edge works via pointer/touch
+        # Verify focusing a card inside viewport keeps it unclipped and supports ArrowLeft/ArrowRight
+        page.locator('[data-event-date="2026-12-10"] .macro-calendar-card').focus()
+        page.wait_for_timeout(100)
+        card_focused = page.evaluate("""() => {
+          const vp = document.getElementById('macro-calendar-viewport');
+          const el = document.querySelector('[data-event-date="2026-12-10"] .macro-calendar-card');
+          const vr = vp.getBoundingClientRect(), er = el.getBoundingClientRect();
+          return {
+            focused: document.activeElement === el,
+            visible: er.left >= vr.left - 2 && er.right <= vr.right + 2,
+            scrollBefore: vp.scrollLeft,
+          };
+        }""")
+        page.keyboard.press("ArrowRight")
+        page.wait_for_timeout(80)
+        arrow_scrolled = page.evaluate("() => document.getElementById('macro-calendar-viewport').scrollLeft")
+        # Also verify clicking Today button from left edge works
+        page.locator("#macro-calendar-viewport").focus()
         page.keyboard.press("Home")
         page.wait_for_timeout(50)
         page.locator("#macro-calendar-today-btn").click()
@@ -562,9 +683,101 @@ def measure_verify(browser, base_url, fixtures):
             and at_end["nextDisabled"]
             and not at_end["rightFadeActive"]
             and back_today
+            and card_focused["focused"]
+            and card_focused["visible"]
+            and arrow_scrolled > card_focused["scrollBefore"]
             and btn_back_today
             and len(errs) == 0,
-            f"start={at_start}, end={at_end}, keyT={back_today}, btnToday={btn_back_today}, errs={errs}",
+            f"start={at_start}, end={at_end}, keyT={back_today}, cardFocus={card_focused}, arrowAfter={arrow_scrolled}, btnToday={btn_back_today}, errs={errs}",
+        )
+        ctx.close()
+
+    # 2b. Touch controls & horizontal swipe without clipping at 320x568 and 390x844
+    for w, h in [(320, 568), (390, 844)]:
+        ctx, page, errs = open_page(
+            browser, base_url, fixtures, fixtures["bothEdges"], w, h, "Europe/London",
+            has_touch=True,
+        )
+        btn_sizes = page.evaluate("""() => {
+          return ['#macro-calendar-prev-btn', '#macro-calendar-today-btn', '#macro-calendar-next-btn'].map(sel => {
+            const r = document.querySelector(sel).getBoundingClientRect();
+            return { sel, width: Math.round(r.width), height: Math.round(r.height) };
+          });
+        }""")
+        touch_targets_ok = all(b["height"] >= 44 and b["width"] >= 44 for b in btn_sizes)
+        initial_scroll = page.evaluate("() => document.getElementById('macro-calendar-viewport').scrollLeft")
+        page.locator("#macro-calendar-next-btn").tap()
+        page.wait_for_timeout(100)
+        after_next_tap = page.evaluate("() => document.getElementById('macro-calendar-viewport').scrollLeft")
+        page.locator("#macro-calendar-prev-btn").tap()
+        page.wait_for_timeout(100)
+        after_prev_tap = page.evaluate("() => document.getElementById('macro-calendar-viewport').scrollLeft")
+        # Horizontal touch drag on viewport
+        vp_box = page.locator("#macro-calendar-viewport").bounding_box()
+        mid_y = vp_box["y"] + vp_box["height"] / 2
+        start_x = vp_box["x"] + vp_box["width"] * 0.75
+        end_x = vp_box["x"] + vp_box["width"] * 0.25
+        page.touchscreen.tap(start_x, mid_y)
+        page.mouse.move(start_x, mid_y)
+        page.mouse.down()
+        page.mouse.move(end_x, mid_y, steps=6)
+        page.mouse.up()
+        page.wait_for_timeout(100)
+        # Also tap Today button to return cleanly
+        page.locator("#macro-calendar-today-btn").tap()
+        page.wait_for_timeout(100)
+        touch_end = page.evaluate("""() => {
+          const vp = document.getElementById('macro-calendar-viewport');
+          const tr = document.getElementById('timeline-today-node').getBoundingClientRect();
+          const vr = vp.getBoundingClientRect();
+          const cal = document.getElementById('macro-calendar');
+          return {
+            todayVisible: tr.left >= vr.left - 2 && tr.right <= vr.right + 2,
+            calOverflow: cal.scrollWidth - cal.clientWidth,
+            pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+          };
+        }""")
+        record(
+            f"touch_controls_and_no_clipping_{w}x{h}",
+            touch_targets_ok
+            and after_next_tap > initial_scroll
+            and after_prev_tap < after_next_tap
+            and touch_end["todayVisible"]
+            and touch_end["calOverflow"] <= 1
+            and touch_end["pageOverflow"] <= 1
+            and len(errs) == 0,
+            f"btnSizes={btn_sizes}, scroll=({initial_scroll}->{after_next_tap}->{after_prev_tap}), end={touch_end}, errs={errs}",
+        )
+        ctx.close()
+
+    # 2c. Dark theme rendering at 320x568 and 1440x900 (no clipping, overlaps or overflow)
+    for w, h in [(320, 568), (1440, 900)]:
+        ctx, page, errs = open_page(
+            browser, base_url, fixtures, fixtures["bothEdges"], w, h, "Europe/London",
+            theme="dark",
+        )
+        dark_info = page.evaluate("""() => {
+          const cal = document.getElementById('macro-calendar');
+          const card = document.querySelector('.macro-calendar-card');
+          const item = document.querySelector('.macro-calendar-item');
+          return {
+            theme: document.documentElement.dataset.theme,
+            calBg: getComputedStyle(cal).backgroundColor,
+            cardBg: getComputedStyle(card).backgroundColor,
+            itemColor: getComputedStyle(item).color,
+            calOverflow: cal.scrollWidth - cal.clientWidth,
+            pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+          };
+        }""")
+        record(
+            f"dark_theme_layout_{w}x{h}",
+            dark_info["theme"] == "dark"
+            and dark_info["calBg"] != "rgb(255, 255, 255)"
+            and dark_info["cardBg"] != "rgb(255, 255, 255)"
+            and dark_info["calOverflow"] <= 1
+            and dark_info["pageOverflow"] <= 1
+            and len(errs) == 0,
+            f"{dark_info}, errs={errs}",
         )
         ctx.close()
 
@@ -584,7 +797,7 @@ def measure_verify(browser, base_url, fixtures):
         byDate,
         xssExecuted: !!window.__xss,
         injectedImgs: nodes.filter(n => n.hasImg).length,
-        invalidDateText: document.getElementById('macro-calendar-section').textContent.includes('Invalid Date'),
+        invalidDateText: document.getElementById('macro-calendar').textContent.includes('Invalid Date'),
         skippedAttr: Number(document.getElementById('macro-calendar-track').dataset.skippedCount || 0),
         statusNote: document.getElementById('macro-calendar-note')?.textContent.trim() || '',
       };
@@ -624,7 +837,8 @@ def measure_verify(browser, base_url, fixtures):
       }
       const todayEl = document.getElementById('timeline-today-node');
       const tr = todayEl.getBoundingClientRect();
-      const hitsToday = rects.some(r => r.left < tr.right - 1 && r.right > tr.left + 1 && r.top < tr.bottom - 1 && r.bottom > tr.top + 1);
+      const hitsToday = rects.some(r => r.left < tr.right - 1 && r.right > tr.left + 1 && r.top < tr.bottom - 1 && aTopOk(r, tr));
+      function aTopOk(r, tr) { return r.top < tr.bottom - 1 && r.bottom > tr.top + 1; }
       const dec22 = document.querySelector('[data-event-date="2026-12-22"]');
       const dec22Items = dec22 ? dec22.querySelectorAll('.macro-calendar-item').length : 0;
       const tickX = dec22 ? (dec22.querySelector('.macro-calendar-tick').getBoundingClientRect().left + dec22.querySelector('.macro-calendar-tick').getBoundingClientRect().width / 2) : -1;
@@ -666,6 +880,70 @@ def measure_verify(browser, base_url, fixtures):
             )
             record(f"local_midnight_{tz}_{t[-8:]}", ok, f"today='{mz['todayText']}', dec22='{by_d['2026-12-22']['text']}', errs={errs}")
             ctx.close()
+
+    # 5b. Year-end midnight rollover across timezones + live in-page midnight transition (31 Dec -> 1 Jan)
+    for tz in ["America/Los_Angeles", "Europe/London", "Pacific/Auckland"]:
+        for t, exp_today in [("2026-12-31T23:55:00", "2026-12-31"), ("2027-01-01T00:05:00", "2027-01-01")]:
+            ctx, page, errs = open_page(browser, base_url, fixtures, fixtures["yearEndRolloverSample"], 1440, 900, tz, t)
+            ymz = page.evaluate("""() => {
+              const todayNode = document.getElementById('timeline-today-node');
+              const nodes = {};
+              document.querySelectorAll('[data-event-date]').forEach(el => {
+                nodes[el.dataset.eventDate] = { bucket: el.dataset.bucket, parent: el.parentElement.id, text: el.textContent.replace(/\\s+/g, ' ').trim() };
+              });
+              return { todayIso: todayNode.dataset.todayIso, nodes };
+            }""")
+            if exp_today == "2026-12-31":
+                ok = (
+                    ymz["todayIso"] == "2026-12-31"
+                    and ymz["nodes"]["2026-12-31"]["bucket"] == "today"
+                    and ymz["nodes"]["2027-01-01"]["bucket"] == "future"
+                    and len(errs) == 0
+                )
+            else:
+                ok = (
+                    ymz["todayIso"] == "2027-01-01"
+                    and ymz["nodes"]["2026-12-31"]["bucket"] == "past"
+                    and ymz["nodes"]["2026-12-31"]["parent"] == "timeline-past"
+                    and ymz["nodes"]["2027-01-01"]["bucket"] == "today"
+                    and ymz["nodes"]["2027-01-01"]["parent"] == "timeline-today-events"
+                    and len(errs) == 0
+                )
+            record(f"year_end_midnight_{tz}_{exp_today}", ok, f"todayIso={ymz['todayIso']}, dec31={ymz['nodes'].get('2026-12-31')}, jan01={ymz['nodes'].get('2027-01-01')}, errs={errs}")
+            ctx.close()
+
+    ctx, page, errs = open_page(
+        browser, base_url, fixtures, fixtures["yearEndRolloverSample"], 1440, 900, "Europe/London",
+        clock_iso="2026-12-31T23:59:58",
+    )
+    live_rollover = page.evaluate("""() => {
+      const beforeToday = document.getElementById('timeline-today-node').dataset.todayIso;
+      window.__sw55SetClock('2027-01-01T00:00:05');
+      checkCalendarMidnightRollover();
+      const afterToday = document.getElementById('timeline-today-node').dataset.todayIso;
+      const dec31 = document.querySelector('[data-event-date="2026-12-31"]');
+      const jan01 = document.querySelector('[data-event-date="2027-01-01"]');
+      return {
+        beforeToday,
+        afterToday,
+        dec31Bucket: dec31?.dataset.bucket,
+        dec31Parent: dec31?.parentElement.id,
+        jan01Bucket: jan01?.dataset.bucket,
+        jan01Parent: jan01?.parentElement.id,
+      };
+    }""")
+    record(
+        "live_midnight_rollover_reclassifies_in_place",
+        live_rollover["beforeToday"] == "2026-12-31"
+        and live_rollover["afterToday"] == "2027-01-01"
+        and live_rollover["dec31Bucket"] == "past"
+        and live_rollover["dec31Parent"] == "timeline-past"
+        and live_rollover["jan01Bucket"] == "today"
+        and live_rollover["jan01Parent"] == "timeline-today-events"
+        and len(errs) == 0,
+        f"{live_rollover}, errs={errs}",
+    )
+    ctx.close()
 
     # 6. Empty, malformed partial, outliers, and calendar endpoint failure
     ctx, page, errs = open_page(browser, base_url, fixtures, fixtures["empty"], 390, 844, "Europe/London")

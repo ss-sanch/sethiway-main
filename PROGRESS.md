@@ -65,3 +65,54 @@ Only calendar code, calendar tests/results, and this handover file were modified
    - `node tests/sw55/test_sw55_calendar_logic.cjs` (expect `ALL 13/13 SW-55 calendar logic checks PASSED.`)
    - `python3 tests/sw55/test_sw55_calendar_browser.py --mode verify --executable-path /usr/bin/google-chrome` (expect `SUMMARY: 32/32 checks PASSED (0 failed)`)
 3. Optional baseline comparison: checkout `a3079e0196cfd2ca05afdd69acc8982d3f4608f9` in a temporary worktree and run `test_sw55_calendar_browser.py --mode baseline` to reproduce the original ratios, edge clipping, timezone shift, `Invalid Date`, and `<img onerror>` injection.
+
+---
+
+## SW-55 · Revision 1 · SUBMITTED · 29 December 2026
+
+- **Task ID**: `SW-55`
+- **Status**: **SUBMITTED**
+- **Owner**: Gemini via Antigravity
+- **Output branch**: `gemini/sw-55-calendar`
+- **Previous branch head**: `5d3761bdfdf259be455f392393411d67220e1569`
+- **Compatible target base**: `ec36e8947acbf5186bab68ab3426d8ab33d52ccd` (matches `main` at `39d89914c270d27dd921c62cf3d66fd18edb5876` on `sethimacro.html`)
+- **Review request addressed**: Reapplied the Global Macro Calendar changes alone onto `ec36e8947acbf5186bab68ab3426d8ab33d52ccd`'s `sethimacro.html` so `git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- sethimacro.html` patches cleanly onto current `main`. Added dark-theme calendar contrast tokens, card `scroll-margin-inline` and arrow-key scrolling on focused cards, 44 px mobile/coarse touch buttons, `touch-action: pan-x pan-y`, and live midnight rollover handling (`checkCalendarMidnightRollover()` + `visibilitychange`).
+
+### Scope & Paths Changed
+
+- `sethimacro.html` — replaced the old `a3079e0`-derived `sethimacro.html` with `ec36e8947acbf5186bab68ab3426d8ab33d52ccd:sethimacro.html` (preserving `<html data-tool="macro">`, `appearance.js`, `appearance.css`, `home-nav.css`, `home-nav.js`, `footer-year.js`, `visual.css?v=71`, `site-header`, and `id="macro-calendar"`), with only the SW-55 calendar `<style>` (light + dark theme), `<section id="macro-calendar">` markup, `SW55_CALENDAR_START`..`SW55_CALENDAR_END` helpers, `hasCalPayload` guard, and `renderMacroCalendarUnavailable()` fallback applied.
+- `tests/sw55/fixtures.json` — added `fixedClockDec27Local` (`2026-12-27T00:05:00`), `sparseDec27`, and `yearEndRolloverSample`.
+- `tests/sw55/test_sw55_calendar_logic.cjs` — added checks for `27 Dec` between sparse dates, stale `24 Dec` reclassification on `27 Dec`, `31 Dec 2026` → `1 Jan 2027` midnight rollover, and dark-theme colour tokens.
+- `tests/sw55/test_sw55_calendar_browser.py` — updated selector `#macro-calendar`, added isolated fallback stubs for `ec36e894` local scripts/styles when absent on `gemini/sw-55-calendar`, and added browser checks for `27 Dec` between sparse dates, both-edge card tab focus + `ArrowRight`/`ArrowLeft`, mobile touch controls (`has_touch=True`, `>= 44 px` targets, tap + horizontal swipe without clipping), dark theme (`320×568` and `1440×900`), year-end midnight rollover across timezones, and live in-page midnight rollover.
+- `tests/sw55/results/verify-browser.json` — updated `45/45` verification report.
+- `PROGRESS.md` — this revision record.
+
+### Verification Evidence (Offline Synthetic Fixtures Only)
+
+1. **Patch compatibility on `main` (`ec36e894` / `39d8991`)**:
+   - `git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- sethimacro.html | git -C /home/antigravity/ss-sanch/sethiway-main apply --check -` → exited `0` (`PATCH CHECK ON MAIN: OK`).
+2. **Offline Node logic checks**:
+   - `node tests/sw55/test_sw55_calendar_logic.cjs` → `ALL 15/15 SW-55 calendar logic checks PASSED.`
+3. **Inline script syntax check**:
+   - Extracted `<script>` block from `sethimacro.html` checked with `node --check` → `All inline scripts syntax OK`.
+4. **Offline Playwright Chromium checks on isolated `gemini/sw-55-calendar` checkout**:
+   - `python3 tests/sw55/test_sw55_calendar_browser.py --mode verify --executable-path /usr/bin/google-chrome --json-out tests/sw55/results/verify-browser.json` → `SUMMARY: 45/45 checks PASSED (0 failed)`.
+   - Verified `27 Dec` between sparse dates (`today='TODAY 27 Dec'`, `maxErrPx=0.00`, `pastRatio=7.0`, `futRatio=10.5`, `1 Jan 2027` rollover label, and `2026-12-24` moved to `#timeline-past` at `-3d`), both edges at `320×568`, `390×844`, `1440×900`, `1920×911` (`calSectionOverflowPx=0`, `ctrlOverflow=0`, `overlaps=0`, `headingOverlap=false`, `todayOffsetFromCenter=0`), keyboard (`Home`, `End`, `t`, card focus + `ArrowRight`, `Today` button), touch (`has_touch=True`, `>= 44×44` buttons, `tap` + horizontal swipe with `calOverflow=0`), dark theme (`320×568`, `1440×900`), year-end midnight rollover (`31 Dec 23:55` and `1 Jan 00:05` across `America/Los_Angeles`, `Europe/London`, `Pacific/Auckland`), and live in-page midnight transition (`2026-12-31` → `2027-01-01`).
+5. **Integrated scratch verification against `ec36e894` (with real `visual.css?v=71`, `appearance.css`, `appearance.js`, `home-nav.*`, `footer-year.js`)**:
+   - Applied `git diff ec36e894 -- sethimacro.html` cleanly to a disposable detached worktree of `ec36e894` and ran `test_sw55_calendar_logic.cjs` (`15/15 PASSED`) and `test_sw55_calendar_browser.py --mode verify` (`45/45 PASSED`, `calBg='rgb(19, 31, 52)'`, `cardBg='rgb(10, 20, 38)'`, `itemColor='rgb(167, 139, 250)'`, `calOverflow=0`). Disposable worktree removed afterwards.
+
+### Untested Behaviour & Limitations
+
+- External CDN scripts/styles (`cdn.tailwindcss.com`, `cdn.plot.ly/plotly-2.24.1.min.js`, `@supabase/supabase-js`) and Supabase/API endpoints were intercepted locally with synthetic fixtures.
+- On the isolated `gemini/sw-55-calendar` checkout, unrelated `ec36e894` root assets (`visual.css`, `appearance.css`, etc.) are not present and are stubbed by the harness; real integration of `visual.css?v=71` and `appearance.css` was verified in the disposable `ec36e894` scratch worktree above.
+- Real mobile Safari/iOS, Firefox, authenticated member sessions, and live `calendar-timeline` backend payloads remain untested.
+- Combined integration with `SW-32` / `SW-38` / `SW-53` should preserve `#macro-calendar` and `.macro-calendar*` rules.
+
+### Preview & Review Steps (Local Only — Do Not Merge/Deploy)
+
+1. Check out `gemini/sw-55-calendar` and verify patch cleanliness against `ec36e8947acbf5186bab68ab3426d8ab33d52ccd`:
+   - `git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- sethimacro.html | git apply --check`
+2. Run:
+   - `node tests/sw55/test_sw55_calendar_logic.cjs` (expect `15/15 PASSED`)
+   - `python3 tests/sw55/test_sw55_calendar_browser.py --mode verify --executable-path /usr/bin/google-chrome` (expect `45/45 PASSED`)
+

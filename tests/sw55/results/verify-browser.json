@@ -1,8 +1,8 @@
 {
   "mode": "verify",
-  "passed": 32,
+  "passed": 45,
   "failed": 0,
-  "total": 32,
+  "total": 45,
   "checks": [
     {
       "name": "sparse_linear_date_positions",
@@ -20,6 +20,16 @@
       "detail": "errors=[]"
     },
     {
+      "name": "dec27_between_sparse_dates",
+      "passed": true,
+      "detail": "today='TODAY 27 Dec', maxErrPx=0.00, pastRatio=7.0, futRatio=10.5, errs=[]"
+    },
+    {
+      "name": "dec27_reclassifies_sparse_dec24_to_past",
+      "passed": true,
+      "detail": "dec24={'bucket': 'past', 'dayOffset': -3, 'parent': 'timeline-past'}, jan12={'bucket': 'future', 'dayOffset': 16, 'parent': 'timeline-future'}, errs=[]"
+    },
+    {
       "name": "both_edges_320x568_layout",
       "passed": true,
       "detail": "{\"scrollable\": true, \"scrollWidth\": 2144, \"clientWidth\": 288, \"scrollLeft\": 788, \"overflowX\": \"auto\", \"todayVisible\": true, \"todayOffsetFromCenter\": 0, \"leftFadeActive\": true, \"rightFadeActive\": true, \"prevDisabled\": false, \"nextDisabled\": false, \"todayBtnVisible\": true, \"statusText\": \"9 earlier \\u00b7 9 later off-screen\", \"cardCount\": 20, \"overlaps\": 0, \"headingOverlap\": false, \"ctrlOverflow\": 0, \"calSectionOverflowPx\": 0, \"pageOverflowPx\": 1, \"trackHeight\": 362, \"hasLeftmostDate\": true, \"hasRightmostDate\": true}"
@@ -32,7 +42,7 @@
     {
       "name": "both_edges_320x568_keyboard_reachability",
       "passed": true,
-      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 1856, 'maxScroll': 1856, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 1856, 'maxScroll': 1856, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, cardFocus={'focused': True, 'visible': True, 'scrollBefore': 308}, arrowAfter=468, btnToday=True, errs=[]"
     },
     {
       "name": "both_edges_390x844_layout",
@@ -47,7 +57,7 @@
     {
       "name": "both_edges_390x844_keyboard_reachability",
       "passed": true,
-      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 1786, 'maxScroll': 1786, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 1786, 'maxScroll': 1786, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, cardFocus={'focused': True, 'visible': True, 'scrollBefore': 273}, arrowAfter=452, btnToday=True, errs=[]"
     },
     {
       "name": "both_edges_1440x900_layout",
@@ -62,7 +72,7 @@
     {
       "name": "both_edges_1440x900_keyboard_reachability",
       "passed": true,
-      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 744, 'maxScroll': 744, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 744, 'maxScroll': 744, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, cardFocus={'focused': True, 'visible': True, 'scrollBefore': 232}, arrowAfter=744, btnToday=True, errs=[]"
     },
     {
       "name": "both_edges_1920x911_layout",
@@ -77,7 +87,27 @@
     {
       "name": "both_edges_1920x911_keyboard_reachability",
       "passed": true,
-      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 744, 'maxScroll': 744, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, btnToday=True, errs=[]"
+      "detail": "start={'scrollLeft': 0, 'leftVisible': True, 'prevDisabled': True, 'leftFadeActive': False}, end={'scrollLeft': 744, 'maxScroll': 744, 'rightVisible': True, 'nextDisabled': True, 'rightFadeActive': False}, keyT=True, cardFocus={'focused': True, 'visible': True, 'scrollBefore': 232}, arrowAfter=744, btnToday=True, errs=[]"
+    },
+    {
+      "name": "touch_controls_and_no_clipping_320x568",
+      "passed": true,
+      "detail": "btnSizes=[{'sel': '#macro-calendar-prev-btn', 'width': 53, 'height': 44}, {'sel': '#macro-calendar-today-btn', 'width': 60, 'height': 44}, {'sel': '#macro-calendar-next-btn', 'width': 53, 'height': 44}], scroll=(788->975->788), end={'todayVisible': True, 'calOverflow': 0, 'pageOverflow': 1}, errs=[]"
+    },
+    {
+      "name": "touch_controls_and_no_clipping_390x844",
+      "passed": true,
+      "detail": "btnSizes=[{'sel': '#macro-calendar-prev-btn', 'width': 53, 'height': 44}, {'sel': '#macro-calendar-today-btn', 'width': 60, 'height': 44}, {'sel': '#macro-calendar-next-btn', 'width': 53, 'height': 44}], scroll=(753->986->753), end={'todayVisible': True, 'calOverflow': 0, 'pageOverflow': 1}, errs=[]"
+    },
+    {
+      "name": "dark_theme_layout_320x568",
+      "passed": true,
+      "detail": "{'theme': 'dark', 'calBg': 'rgb(19, 31, 52)', 'cardBg': 'rgb(10, 20, 38)', 'itemColor': 'rgb(167, 139, 250)', 'calOverflow': 0, 'pageOverflow': 1}, errs=[]"
+    },
+    {
+      "name": "dark_theme_layout_1440x900",
+      "passed": true,
+      "detail": "{'theme': 'dark', 'calBg': 'rgb(19, 31, 52)', 'cardBg': 'rgb(10, 20, 38)', 'itemColor': 'rgb(167, 139, 250)', 'calOverflow': 0, 'pageOverflow': 1}, errs=[]"
     },
     {
       "name": "year_rollover_and_reclassification",
@@ -138,6 +168,41 @@
       "name": "local_midnight_Pacific/Auckland_23:55:00",
       "passed": true,
       "detail": "today='TODAY 22 Dec', dec22='22 Dec US CPI', errs=[]"
+    },
+    {
+      "name": "year_end_midnight_America/Los_Angeles_2026-12-31",
+      "passed": true,
+      "detail": "todayIso=2026-12-31, dec31={'bucket': 'today', 'parent': 'timeline-today-events', 'text': '31 Dec 2026 US CPI'}, jan01={'bucket': 'future', 'parent': 'timeline-future', 'text': '1 Jan 2027 US Payrolls'}, errs=[]"
+    },
+    {
+      "name": "year_end_midnight_America/Los_Angeles_2027-01-01",
+      "passed": true,
+      "detail": "todayIso=2027-01-01, dec31={'bucket': 'past', 'parent': 'timeline-past', 'text': '31 Dec 2026 US CPI'}, jan01={'bucket': 'today', 'parent': 'timeline-today-events', 'text': '1 Jan 2027 US Payrolls'}, errs=[]"
+    },
+    {
+      "name": "year_end_midnight_Europe/London_2026-12-31",
+      "passed": true,
+      "detail": "todayIso=2026-12-31, dec31={'bucket': 'today', 'parent': 'timeline-today-events', 'text': '31 Dec 2026 US CPI'}, jan01={'bucket': 'future', 'parent': 'timeline-future', 'text': '1 Jan 2027 US Payrolls'}, errs=[]"
+    },
+    {
+      "name": "year_end_midnight_Europe/London_2027-01-01",
+      "passed": true,
+      "detail": "todayIso=2027-01-01, dec31={'bucket': 'past', 'parent': 'timeline-past', 'text': '31 Dec 2026 US CPI'}, jan01={'bucket': 'today', 'parent': 'timeline-today-events', 'text': '1 Jan 2027 US Payrolls'}, errs=[]"
+    },
+    {
+      "name": "year_end_midnight_Pacific/Auckland_2026-12-31",
+      "passed": true,
+      "detail": "todayIso=2026-12-31, dec31={'bucket': 'today', 'parent': 'timeline-today-events', 'text': '31 Dec 2026 US CPI'}, jan01={'bucket': 'future', 'parent': 'timeline-future', 'text': '1 Jan 2027 US Payrolls'}, errs=[]"
+    },
+    {
+      "name": "year_end_midnight_Pacific/Auckland_2027-01-01",
+      "passed": true,
+      "detail": "todayIso=2027-01-01, dec31={'bucket': 'past', 'parent': 'timeline-past', 'text': '31 Dec 2026 US CPI'}, jan01={'bucket': 'today', 'parent': 'timeline-today-events', 'text': '1 Jan 2027 US Payrolls'}, errs=[]"
+    },
+    {
+      "name": "live_midnight_rollover_reclassifies_in_place",
+      "passed": true,
+      "detail": "{'beforeToday': '2026-12-31', 'afterToday': '2027-01-01', 'dec31Bucket': 'past', 'dec31Parent': 'timeline-past', 'jan01Bucket': 'today', 'jan01Parent': 'timeline-today-events'}, errs=[]"
     },
     {
       "name": "empty_calendar_state",

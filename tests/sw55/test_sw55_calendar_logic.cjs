@@ -212,11 +212,50 @@ test("escapeCalendarHtml neutralises XSS payloads in ticker strings", () => {
   assert.equal(escaped, "&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; &#39;test&#39;");
 });
 
-test("formatEventLabel handles EARNINGS with missing ticker gracefully", () => {
+test("27 Dec sits proportionally between sparse dates and reclassifies stale 24 Dec as past", () => {
+  const dec27 = { year: 2026, month: 12, day: 27, isoDate: "2026-12-27", dayIndex: mod.calendarDayIndex(2026, 12, 27) };
+  const modelCentered = mod.normaliseCalendarEvents(FIXTURES.sparseDec27, dec27);
+  const layoutCentered = mod.computeCalendarLayout(modelCentered.groups, dec27);
+  const byCentered = new Map(layoutCentered.placedGroups.map((p) => [p.isoDate, p]));
+  assert.equal(Math.abs(byCentered.get("2026-12-13").tickX - layoutCentered.originX) / Math.abs(byCentered.get("2026-12-25").tickX - layoutCentered.originX), 7);
+  assert.equal(Math.abs(byCentered.get("2027-01-17").tickX - layoutCentered.originX) / Math.abs(byCentered.get("2026-12-29").tickX - layoutCentered.originX), 10.5);
+  assert.ok(layoutCentered.axisLabels.some((l) => l.text === "1 Jan 2027"));
+
+  const modelStale = mod.normaliseCalendarEvents(FIXTURES.sparse, dec27);
+  const byStale = new Map(modelStale.groups.map((g) => [g.isoDate, g]));
+  assert.equal(byStale.get("2026-12-24").bucket, "past");
+  assert.equal(byStale.get("2026-12-24").dayOffset, -3);
+  assert.equal(byStale.get("2027-01-12").bucket, "future");
+  assert.equal(byStale.get("2027-01-12").dayOffset, 16);
+});
+
+test("midnight rollover across 31 Dec 2026 -> 1 Jan 2027 shifts today and buckets cleanly", () => {
+  const beforeMidnight = mod.getCalendarToday(new Date(2026, 11, 31, 23, 59, 59));
+  const afterMidnight = mod.getCalendarToday(new Date(2027, 0, 1, 0, 0, 1));
+  assert.equal(beforeMidnight.isoDate, "2026-12-31");
+  assert.equal(afterMidnight.isoDate, "2027-01-01");
+
+  const mBefore = mod.normaliseCalendarEvents(FIXTURES.yearEndRolloverSample, beforeMidnight);
+  const mapBefore = new Map(mBefore.groups.map((g) => [g.isoDate, g]));
+  assert.equal(mapBefore.get("2026-12-31").bucket, "today");
+  assert.equal(mapBefore.get("2027-01-01").bucket, "future");
+
+  const mAfter = mod.normaliseCalendarEvents(FIXTURES.yearEndRolloverSample, afterMidnight);
+  const mapAfter = new Map(mAfter.groups.map((g) => [g.isoDate, g]));
+  assert.equal(mapAfter.get("2026-12-31").bucket, "past");
+  assert.equal(mapAfter.get("2026-12-31").dayOffset, -1);
+  assert.equal(mapAfter.get("2027-01-01").bucket, "today");
+  assert.equal(mapAfter.get("2027-01-01").dayOffset, 0);
+});
+
+test("formatEventLabel handles EARNINGS with missing ticker gracefully and darkColor exists", () => {
   assert.equal(mod.formatCalendarEventName({ release_id: "EARNINGS", ticker: "SYNA" }), "SYNA Earnings");
   assert.equal(mod.formatCalendarEventName({ release_id: "EARNINGS" }), "Company Earnings");
   assert.equal(mod.formatCalendarEventName({ release_id: 10 }), "US CPI");
   assert.equal(mod.formatCalendarEventName({ release_id: 9999 }), "Macro Release");
+  const model = mod.normaliseCalendarEvents(FIXTURES.sparse, TODAY_DEC_22);
+  assert.ok(model.groups[0].items[0].darkColor);
+  assert.notEqual(model.groups[0].items[0].darkColor, model.groups[0].items[0].color);
 });
 
 console.log(`\nALL ${passed}/${passed} SW-55 calendar logic checks PASSED.`);

@@ -138,11 +138,12 @@
                 }
 
                 const driverScript = document.createElement('script');
-                driverScript.src = 'sethistock-company-drivers.js?v=sw78b';
+                driverScript.src = 'sethistock-company-drivers.js?v=sw78c';
                 driverScript.dataset.sethistockCompanyDrivers = '1';
                 driverScript.addEventListener('load', () => resolve(window.SethiStockCompanyDrivers), { once: true });
                 driverScript.addEventListener('error', error => {
                     driverModulePromise = null;
+                    driverScript.remove();
                     reject(error);
                 }, { once: true });
                 document.body.appendChild(driverScript);

@@ -1,19 +1,22 @@
 """Offline Playwright regression suite for the SethiWay built preview (SW-73).
 
 Usage:
-  python3 tests/sw73/test_sw73_preview_journeys.py [--chromium /path/to/chrome] [--preview-dir /path/to/dist]
+  python3 tests/sw73/test_sw73_preview_journeys.py [--chromium /path/to/chrome] [--preview-dir /path/to/dist] [--build-script /path/to/build.py]
 
-When --preview-dir is omitted, builds a disposable preview into a fresh temporary
-directory using review/build.py so existing repository or output files are never modified.
+When --preview-dir is omitted, copies the source into a real disposable directory (no symlinks)
+and builds into an explicit isolated output directory so checkout files and sentinels remain untouched.
 All external services (Render APIs, Supabase, Web3Forms, CDNs) are intercepted offline.
 """
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
+from collections import Counter
+import hashlib
 from pathlib import Path
 import sys
-from typing import Callable
+import urllib.error
+import urllib.request
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -88,13 +91,73 @@ def _set_theme(page, mode: str) -> None:
     )
 
 
-def test_preview_sanitisation(preview_dir: Path) -> None:
+def _snapshot_tree(root: Path) -> dict[str, str] | None:
+    if not root.exists():
+        return None
+    return {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(root.rglob('*'))
+        if p.is_file()
+    }
+
+
+def _http_get(url: str) -> tuple[int, bytes]:
+    try:
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read()
+
+
+def test_disposable_build_isolation_and_serving(
+    preview_dir: Path,
+    base_url: str,
+    build_script_path: Path | None,
+) -> None:
+    # 1) Verify the live harness URL serves exact staged files from preview_dir, not raw checkout HTML.
+    for filename in ('index.html', 'robots.txt', 'home-demo.js'):
+        status, body = _http_get(f'{base_url}/{filename}')
+        assert status == 200, f'Expected 200 for staged {filename}, got {status}'
+        assert body == (preview_dir / filename).read_bytes(), f'Served {filename} diverged from {preview_dir}'
+    assert (preview_dir / 'index.html').read_bytes() != (REPO_ROOT / 'index.html').read_bytes(), (
+        'Staged index.html must reflect preview transformation, not raw checkout index.html'
+    )
+    if (preview_dir / 'review-guard.js').is_file():
+        status, body = _http_get(f'{base_url}/review-guard.js')
+        assert status == 200 and body == (preview_dir / 'review-guard.js').read_bytes()
+
+    # 2) Prove a disposable copy containing a sentinel at source/review-dist/SENTINEL.txt
+    #    is left intact while an explicit isolated output directory is built and served.
+    with temporary_preview_build(
+        REPO_ROOT,
+        build_script_path=build_script_path,
+        with_checkout_sentinel=True,
+    ) as isolated_dist:
+        assert isolated_dist.is_dir() and isolated_dist != REPO_ROOT / 'review-dist'
+        with serve_directory(isolated_dist) as isolated_url:
+            sentinel_status, _ = _http_get(f'{isolated_url}/SENTINEL.txt')
+            assert sentinel_status == 404, f'Checkout sentinel leaked into served output ({sentinel_status})'
+            idx_status, idx_body = _http_get(f'{isolated_url}/index.html')
+            assert idx_status == 200 and idx_body == (isolated_dist / 'index.html').read_bytes()
+            assert b'<title>Preview \xc2\xb7 ' in idx_body
+
+    print('PASS disposable_build_isolation_and_serving')
+
+
+def test_preview_sanitisation(preview_dir: Path) -> bool:
+    is_sw72 = (preview_dir / 'review-guard.js').is_file()
     robots = (preview_dir / 'robots.txt').read_text(encoding='utf-8')
     assert 'Disallow: /' in robots, 'robots.txt must disallow indexing'
     assert not (preview_dir / 'admin.html').exists(), 'admin.html must not be published'
     assert not (preview_dir / 'sethiportfolio-admin.html').exists(), 'sethiportfolio-admin.html must not be published'
+    assert not (preview_dir / 'market-risk-lab-v2.html').exists(), 'market-risk-lab-v2.html must not be published'
 
-    for name in ('index', 'account', 'sethistock', 'sethimacro', 'sethiportfolio', 'sethiquant', 'sethigames'):
+    pages = ['index', 'account', 'sethistock', 'sethimacro', 'sethiportfolio', 'sethiquant', 'sethigames']
+    for extra in ('privacy', 'terms'):
+        if (preview_dir / f'{extra}.html').is_file():
+            pages.append(extra)
+
+    for name in pages:
         html = (preview_dir / f'{name}.html').read_text(encoding='utf-8')
         assert '<meta name="robots" content="noindex,nofollow,noarchive">' in html, f'{name}.html missing noindex'
         assert '<title>Preview · ' in html, f'{name}.html missing Preview title prefix'
@@ -103,6 +166,10 @@ def test_preview_sanitisation(preview_dir: Path) -> None:
         assert 'href="admin.html' not in html and 'href="sethiportfolio-admin.html' not in html, (
             f'{name}.html still links to admin.html'
         )
+        if is_sw72:
+            assert 'src="review-guard.js"' in html, f'{name}.html missing review-guard.js'
+            for forbidden in ('admin.html', 'sethiportfolio-admin.html', 'market-risk-lab-v2.html', '#owner-tools'):
+                assert forbidden not in html, f'{name}.html retained forbidden SW-72 reference: {forbidden}'
 
     index_html = (preview_dir / 'index.html').read_text(encoding='utf-8')
     assert '>Try Home</a>' in index_html, 'index.html must show Try Home in preview'
@@ -111,7 +178,15 @@ def test_preview_sanitisation(preview_dir: Path) -> None:
     assert 'src="home-demo.js"' in account_html, 'account.html must load home-demo.js in preview'
     assert 'sethiway-members.js' not in account_html, 'account.html must not load live members script in preview'
     assert 'Preview with sample data' in account_html, 'account.html missing sample data note'
-    print('PASS preview_sanitisation')
+
+    if is_sw72:
+        assert (preview_dir / '.sethiway-preview-build').is_file(), 'Missing SW-72 build marker'
+        assert 'id="login-modal"' not in index_html, 'SW-72 index.html must strip login-modal'
+        portfolio_html = (preview_dir / 'sethiportfolio.html').read_text(encoding='utf-8')
+        assert 'Portfolio Admin' not in portfolio_html, 'SW-72 sethiportfolio.html must strip Portfolio Admin'
+
+    print(f"PASS preview_sanitisation ({'sw-72' if is_sw72 else 'baseline'})")
+    return is_sw72
 
 
 def test_viewport_and_theme_matrix(context, base_url: str) -> None:
@@ -209,7 +284,7 @@ def test_home_demo_journey(context, base_url: str) -> None:
     print('PASS home_demo_journey')
 
 
-def test_menu_keyboard_and_carousel_journey(context, base_url: str) -> None:
+def test_menu_keyboard_and_carousel_journey(context, base_url: str, *, is_sw72: bool = False) -> None:
     page = _new_page(context)
     page.set_default_timeout(5000)
     errors: list[str] = []
@@ -269,14 +344,28 @@ def test_menu_keyboard_and_carousel_journey(context, base_url: str) -> None:
     assert links == ['Home', 'SethiStock', 'SethiMacro', 'SethiPortfolio', 'SethiQuant', 'Games']
     page.keyboard.press('Escape')
 
-    # Preview feedback submission guard (alerts without posting to web3forms)
+    # Preview feedback submission guard (inline notice in SW-72; alert dialog in baseline)
     dialogs: list[str] = []
     page.on('dialog', lambda d: (dialogs.append(d.message), d.accept()))
     page.fill('#name', 'Test User')
     page.fill('#email', 'test@example.com')
     page.fill('#message', 'Preview feedback check')
     page.click('#idea-form button[type="submit"]')
-    assert dialogs and 'disabled in this preview' in dialogs[0]
+    if is_sw72:
+        notice = page.locator('#idea-form [data-preview-disabled-notice]')
+        notice.wait_for(state='visible')
+        assert 'disabled in this preview' in notice.inner_text()
+        assert not dialogs, f'Unexpected alert dialog under SW-72 review-guard: {dialogs}'
+        guard_check = page.evaluate("""async () => {
+            const tRes = await fetch(new Request('https://sethistock-api.onrender.com/api/telemetry/log', { method: 'POST', body: '{}' }));
+            const mRes = await fetch('https://gqqftksplktxfrilltsx.supabase.co/rest/v1/markowitz_telemetry', { method: 'POST', body: '{}' });
+            const fRes = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: '{}' });
+            const beaconOk = navigator.sendBeacon('https://sethistock-api.onrender.com/api/telemetry/log', '{}');
+            return { tStatus: tRes.status, mStatus: mRes.status, fStatus: fRes.status, beaconOk };
+        }""")
+        assert guard_check == {'tStatus': 200, 'mStatus': 200, 'fStatus': 403, 'beaconOk': True}, guard_check
+    else:
+        assert dialogs and 'disabled in this preview' in dialogs[0]
 
     assert not errors, errors
     page.close()
@@ -552,7 +641,7 @@ def probe_preview_findings(context, base_url: str, preview_dir: Path) -> list[di
 
     # Finding 2: sethiportfolio.html header button still reads "Portfolio Admin" while rewritten to account.html
     portfolio_html = (preview_dir / 'sethiportfolio.html').read_text(encoding='utf-8')
-    if 'href="account.html" class="site-header__button site-header__secondary" title="Open the protected SethiPortfolio control panel">Portfolio Admin</a>' in portfolio_html:
+    if 'Portfolio Admin' in portfolio_html:
         findings.append({
             'id': 'SW73-F2',
             'area': 'Preview build / Portfolio navigation',
@@ -600,32 +689,49 @@ def probe_preview_findings(context, base_url: str, preview_dir: Path) -> list[di
     # Finding 6: home-demo.js fetch wrapper assumes string URLs; sethiquant markowitz_telemetry bypasses /telemetry/ substring
     home_demo_src = (preview_dir / 'home-demo.js').read_text(encoding='utf-8')
     quant_src = (preview_dir / 'sethiquant.html').read_text(encoding='utf-8')
-    if 'url.includes(' in home_demo_src or "from('markowitz_telemetry')" in quant_src:
+    has_review_guard = (preview_dir / 'review-guard.js').is_file()
+    if 'url.includes(' in home_demo_src or ("from('markowitz_telemetry')" in quant_src and not has_review_guard):
+        detail = (
+            'home-demo.js on account.html calls url.includes() assuming a string (not Request)'
+            if has_review_guard
+            else 'home-demo.js calls url.includes() assuming a string (not Request), and sethiquant.html logs to Supabase markowitz_telemetry without /telemetry/ path.'
+        )
         findings.append({
             'id': 'SW73-F6',
             'area': 'Preview fetch/telemetry isolation',
-            'detail': 'home-demo.js calls url.includes() assuming a string (not Request), and sethiquant.html logs to Supabase markowitz_telemetry without /telemetry/ path.',
-            'fix': 'Normalise typeof input === "string" ? input : input?.url in home-demo.js/build.py and suppress markowitz_telemetry in preview.',
+            'detail': detail,
+            'fix': 'Normalise typeof input === "string" ? input : input?.url in home-demo.js and suppress markowitz_telemetry in preview.',
         })
 
     page.close()
     return findings
 
 
-def run_suite(chromium_path: str | None, preview_dir_arg: str | None) -> int:
+def run_suite(
+    chromium_path: str | None,
+    preview_dir_arg: str | None,
+    build_script_arg: str | None = None,
+) -> int:
+    build_script_path = Path(build_script_arg).resolve() if build_script_arg else None
+    repo_dist_before = _snapshot_tree(REPO_ROOT / 'review-dist')
+
     def execute(preview_dir: Path) -> int:
-        test_preview_sanitisation(preview_dir)
+        is_sw72 = test_preview_sanitisation(preview_dir)
         telemetry_log: list[str] = []
         form_log: list[str] = []
         blocked_log: list[str] = []
+        intercepted_log: list[dict[str, str]] = []
+        all_requests: list[str] = []
 
         with serve_directory(preview_dir) as base_url, sync_playwright() as p:
+            test_disposable_build_isolation_and_serving(preview_dir, base_url, build_script_path)
             launch_kwargs = {'args': ['--no-sandbox']}
             if chromium_path:
                 launch_kwargs['executable_path'] = chromium_path
             browser = p.chromium.launch(**launch_kwargs)
             try:
                 context = browser.new_context(timezone_id='Europe/London')
+                context.on('request', lambda req: all_requests.append(req.url))
                 context.route(
                     '**/*',
                     make_route_handler(
@@ -633,29 +739,50 @@ def run_suite(chromium_path: str | None, preview_dir_arg: str | None) -> int:
                         blocked_requests_log=blocked_log,
                         telemetry_log=telemetry_log,
                         form_log=form_log,
+                        intercepted_requests_log=intercepted_log,
                     ),
                 )
                 test_viewport_and_theme_matrix(context, base_url)
                 test_home_demo_journey(context, base_url)
-                test_menu_keyboard_and_carousel_journey(context, base_url)
+                test_menu_keyboard_and_carousel_journey(context, base_url, is_sw72=is_sw72)
                 test_stock_search_and_history_journey(context, base_url, form_log)
                 test_quant_allocation_journey(context, base_url)
                 test_macro_journey(context, base_url)
                 test_portfolio_journey(context, base_url)
                 test_games_navigation_journey(context, base_url)
                 findings = probe_preview_findings(context, base_url, preview_dir)
+
+                external_urls = [
+                    u for u in all_requests
+                    if (urlsplit(u).hostname or '').lower() not in ('127.0.0.1', 'localhost', '')
+                    and not u.startswith(('data:', 'blob:', 'about:'))
+                ]
+                intercepted_counts = Counter(item['url'] for item in intercepted_log)
+                seen_counts = Counter(external_urls)
+                assert intercepted_log, 'Expected external requests to be triggered and intercepted offline'
+                for url, count in seen_counts.items():
+                    assert intercepted_counts[url] >= count, (
+                        f'External request bypassed route interception: {url} (seen {count}, intercepted {intercepted_counts[url]})'
+                    )
+                assert not blocked_log, f'Unexpected external hosts requested: {blocked_log}'
+
+                host_summary = dict(sorted(Counter(item['host'] for item in intercepted_log).items()))
+                print(f'PASS external_request_interception ({len(intercepted_log)} external requests intercepted: {host_summary})')
                 print(f'REPORTED_FINDINGS ({len(findings)}):')
                 for item in findings:
                     print(f"  - {item['id']} [{item['area']}]: {item['detail']}")
-                assert not blocked_log, f'Unexpected external hosts requested: {blocked_log}'
             finally:
                 browser.close()
         return 0
 
-    if preview_dir_arg:
-        return execute(Path(preview_dir_arg).resolve())
-    with temporary_preview_build(REPO_ROOT) as dist:
-        return execute(dist)
+    try:
+        if preview_dir_arg:
+            return execute(Path(preview_dir_arg).resolve())
+        with temporary_preview_build(REPO_ROOT, build_script_path=build_script_path) as dist:
+            return execute(dist)
+    finally:
+        repo_dist_after = _snapshot_tree(REPO_ROOT / 'review-dist')
+        assert repo_dist_after == repo_dist_before, 'Source checkout review-dist was modified during SW-73 run'
 
 
 def main() -> int:
@@ -663,9 +790,10 @@ def main() -> int:
     parser.add_argument('chromium', nargs='?', default=None, help='Path to Chromium executable')
     parser.add_argument('--chromium', dest='chromium_opt', default=None, help='Path to Chromium executable')
     parser.add_argument('--preview-dir', default=None, help='Existing built preview directory to test')
+    parser.add_argument('--build-script', default=None, help='Path to alternative review/build.py (e.g. SW-72) for disposable testing')
     args = parser.parse_args()
     chromium_path = args.chromium_opt or args.chromium or _default_chromium()
-    return run_suite(chromium_path, args.preview_dir)
+    return run_suite(chromium_path, args.preview_dir, args.build_script)
 
 
 if __name__ == '__main__':

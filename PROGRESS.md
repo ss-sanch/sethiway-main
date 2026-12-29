@@ -64,3 +64,54 @@ Output branch `gemini/sw-73-preview-journeys` from base `320a382b2734c2a5c9f1df1
    `python3 tests/sw73/test_sw73_preview_journeys.py /path/to/chromium`
 2. Once SW-72's safe builder is cleared, run against the built output directory:
    `python3 tests/sw73/test_sw73_preview_journeys.py --chromium /path/to/chromium --preview-dir /path/to/built-preview`
+
+---
+
+# SW-73 · Revision 1 (Disposable Copy Isolation & SW-72 Integration)
+
+SUBMITTED · 29 December 2026 · Gemini via Antigravity
+Output branch `gemini/sw-73-preview-journeys` from base `320a382b2734c2a5c9f1df113f2883ee725d904c` (`review/site-preview`), revising `0d50096dbbb789b80814ba1cd926716ef480af94`.
+Integrated offline check against SW-72 `review/build.py` at `e5755bbad0e97f42bc34021ae7f35d6d7bbfd550` inside a disposable temporary copy (no shared builder edits on this branch).
+
+## Scope and changed paths
+
+- `tests/sw73/fixtures.py` — replaced symlinked stage with `copy_disposable_source` (`shutil.copytree`, `symlinks=False`), updated `temporary_preview_build` to use an explicit isolated output directory (`--source` / `--output` when supported, plus `with_checkout_sentinel` verification), and updated `make_route_handler` to record every intercepted external request in `intercepted_requests_log`.
+- `tests/sw73/test_sw73_preview_journeys.py` — added `test_disposable_build_isolation_and_serving` (proving `source/review-dist/SENTINEL.txt` stays unchanged and returns HTTP `404` while staged built files are served byte-for-byte over loopback HTTP, and `REPO_ROOT/review-dist` remains untouched), added `--build-script` support, verified SW-72 `review-guard.js` sanitisation and inline `#idea-form` / `Request` / `markowitz_telemetry` / `sendBeacon` blocking, and asserted 100% of external context requests were intercepted offline.
+- `tests/sw73/FINDINGS.md` — separated baseline (`320a382b`) observations from integrated SW-72 (`e5755bb`) findings.
+- `PROGRESS.md` — recorded revision test evidence and preview steps.
+
+## Tests run and results
+
+### 1. Baseline observations (`review/build.py` at `320a382b2734c2a5c9f1df113f2883ee725d904c`)
+
+- Command: `python3 -u tests/sw73/test_sw73_preview_journeys.py /opt/ms-playwright/chromium-1255/chrome-linux64/chrome` — **PASSED**:
+  - `preview_sanitisation (baseline)` — PASSED
+  - `disposable_build_isolation_and_serving` — PASSED (staged `index.html`, `robots.txt`, `home-demo.js` served byte-for-byte; sentinel isolated and unserved at HTTP `404`; `REPO_ROOT/review-dist` untouched)
+  - `viewport_and_theme_matrix` — PASSED across 320, 390 and 1440 px in `light` and `dark` themes on all 7 pages
+  - All 7 interactive journeys (`home_demo`, `menu_keyboard_and_carousel` with alert dialog guard, `stock_search_and_history`, `quant_allocation`, `macro`, `portfolio`, `games_navigation`) — PASSED
+  - `external_request_interception` — 102 external requests intercepted (`cdn.jsdelivr.net`: 3, `cdn.plot.ly`: 12, `cdn.tailwindcss.com`: 12, `gqqftksplktxfrilltsx.supabase.co`: 8, `sethimacro.onrender.com`: 3, `sethimacro.sethiway.com`: 26, `sethistock-api.onrender.com`: 38); 0 unintercepted external requests; 0 unexpected hosts; 0 Web3Forms submissions
+  - `REPORTED_FINDINGS (6)`: `SW73-F1`–`SW73-F6` reproduced
+
+### 2. Integrated results with SW-72 (`review/build.py` at `e5755bbad0e97f42bc34021ae7f35d6d7bbfd550`)
+
+- Command: `python3 -u tests/sw73/test_sw73_preview_journeys.py --chromium /opt/ms-playwright/chromium-1255/chrome-linux64/chrome --build-script <tmp>/sw72_build.py` — **PASSED**:
+  - Built 49 preview files across 9 pages from a real disposable copy into an explicit isolated `--output` directory
+  - `preview_sanitisation (sw-72)` — PASSED (verified `.sethiway-preview-build`, `review-guard.js` across 9 pages including `privacy.html` and `terms.html`, stripped `Portfolio Admin`, `Add to Portfolio`, `id="login-modal"`, `#owner-tools`, `admin.html`, `sethiportfolio-admin.html`, `market-risk-lab-v2.html`)
+  - `disposable_build_isolation_and_serving` — PASSED (verified `source/review-dist/SENTINEL.txt` untouched and unserved at HTTP `404`, staged files including `review-guard.js` served byte-for-byte, `REPO_ROOT/review-dist` untouched)
+  - `viewport_and_theme_matrix` — PASSED across 320, 390 and 1440 px in `light` and `dark` themes on all 7 pages
+  - All 7 interactive journeys — PASSED (including SW-72 `review-guard.js` `[data-preview-disabled-notice]` on `#idea-form`, plus in-browser `fetch(Request)` / `markowitz_telemetry` / `web3forms.com` / `sendBeacon` guard checks)
+  - `external_request_interception` — 102 external requests intercepted across the 7 allowed hosts; 0 unintercepted external requests; 0 unexpected hosts; 0 Web3Forms submissions
+  - `REPORTED_FINDINGS (4)`: `SW73-F2` and `SW73-F3` resolved by SW-72 `e5755bb`; `SW73-F6` mitigated on tool pages by `review-guard.js` (`review/home-demo.js` on `account.html` still uses `url.includes(...)`); `SW73-F1`, `SW73-F4`, `SW73-F5` remain open
+
+## Unresolved limitations and untested areas
+
+- CDN Tailwind (`cdn.tailwindcss.com`), CDN Plotly (`cdn.plot.ly`) and CDN Supabase (`cdn.jsdelivr.net`) remain stubbed offline in `tests/sw73/fixtures.py`; CSS overflow on the 4 CDN-dependent tool pages and visual Plotly chart rendering are not tested with live/local CDN bundles.
+- Open preview findings `SW73-F1`, `SW73-F4`, `SW73-F5` and the `review/home-demo.js` portion of `SW73-F6` remain unmodified per SW-73 scope ("No shared builder edits").
+
+## Preview steps
+
+1. Run baseline offline check:
+   `python3 tests/sw73/test_sw73_preview_journeys.py /path/to/chromium`
+2. Run integrated check against SW-72 `e5755bbad0e97f42bc34021ae7f35d6d7bbfd550` in a disposable copy:
+   `git show e5755bbad0e97f42bc34021ae7f35d6d7bbfd550:review/build.py > /tmp/sw72_build.py && python3 tests/sw73/test_sw73_preview_journeys.py --chromium /path/to/chromium --build-script /tmp/sw72_build.py`
+

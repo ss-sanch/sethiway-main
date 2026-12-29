@@ -7,7 +7,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 from urllib.parse import parse_qs, urlsplit
@@ -513,11 +515,16 @@ def make_route_handler(
     blocked_requests_log: list[str] | None = None,
     telemetry_log: list[str] | None = None,
     form_log: list[str] | None = None,
+    intercepted_requests_log: list[dict[str, str]] | None = None,
 ):
     """Return a Playwright route handler that blocks all live external services."""
     fail_tickers = {t.upper() for t in (fail_stock_tickers or set())}
     macro = macro_endpoints()
     portfolio = portfolio_endpoints()
+
+    def _record_external(url: str, host: str, action: str) -> None:
+        if intercepted_requests_log is not None:
+            intercepted_requests_log.append({'url': url, 'host': host, 'action': action})
 
     def handle(route):
         req = route.request
@@ -529,27 +536,34 @@ def make_route_handler(
             return route.continue_()
 
         if host == 'cdn.plot.ly':
+            _record_external(url, host, 'fulfilled_stub')
             return route.fulfill(content_type='application/javascript', body=PLOTLY_STUB_JS)
         if host == 'cdn.tailwindcss.com':
+            _record_external(url, host, 'fulfilled_stub')
             return route.fulfill(content_type='application/javascript', body=TAILWIND_STUB_JS)
         if host == 'cdn.jsdelivr.net' and 'supabase' in parsed.path:
+            _record_external(url, host, 'fulfilled_stub')
             return route.fulfill(content_type='application/javascript', body=SUPABASE_STUB_JS)
         if host in ('fonts.googleapis.com', 'fonts.gstatic.com'):
+            _record_external(url, host, 'fulfilled_stub')
             return route.fulfill(content_type='text/css', body='')
 
         if host == 'api.web3forms.com':
             if form_log is not None:
                 form_log.append(url)
+            _record_external(url, host, 'aborted_form')
             return route.abort()
 
         if '/telemetry/' in parsed.path or 'markowitz_telemetry' in parsed.path:
             if telemetry_log is not None:
                 telemetry_log.append(url)
+            _record_external(url, host, 'fulfilled_telemetry_sink')
             return route.fulfill(status=200, content_type='application/json', body='{}')
 
         if host == 'sethistock-api.onrender.com':
             path = parsed.path
             if path == '/api/runtime/status':
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(
                     status=200,
                     content_type='application/json',
@@ -564,19 +578,23 @@ def make_route_handler(
                     {'symbol': 'NVDA', 'name': 'NVIDIA Corporation'},
                 ]
                 filtered = [item for item in items if q in item['symbol'] or q in item['name'].upper()]
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({'results': filtered}))
             if path.startswith('/api/quote/'):
                 ticker = path.rsplit('/', 1)[-1].upper()
+                _record_external(url, host, 'fulfilled_fixture')
                 if ticker in fail_tickers:
                     return route.fulfill(status=503, content_type='application/json', body='{"detail":"Synthetic outage"}')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(quote_payload(ticker)))
             if path.startswith('/api/stock/'):
                 ticker = path.rsplit('/', 1)[-1].upper()
+                _record_external(url, host, 'fulfilled_fixture')
                 if ticker in fail_tickers:
                     return route.fulfill(status=503, content_type='application/json', body='{"detail":"Synthetic outage"}')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(stock_payload(ticker)))
             if path.startswith('/api/chart/'):
                 ticker = path.rsplit('/', 1)[-1].upper()
+                _record_external(url, host, 'fulfilled_fixture')
                 if ticker in fail_tickers:
                     return route.fulfill(status=503, content_type='application/json', body='{"detail":"Synthetic outage"}')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(chart_payload(ticker)))
@@ -586,50 +604,121 @@ def make_route_handler(
                     {'ticker': t, 'current_price': stock_payload(t)['current_price'], 'stats': stock_payload(t)['stats']}
                     for t in tickers
                 ]
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({'results': results}))
             if path.startswith('/api/research/'):
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({'sections': {}}))
             if path == '/api/quant/risk/portfolio' and req.method == 'POST':
                 body = json.loads(req.post_data or '{}')
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(
                     status=200,
                     content_type='application/json',
                     body=json.dumps(quant_risk_payload(body.get('positions', []), float(body.get('portfolio_value', 100000)))),
                 )
             if path == '/api/quant/risk-free-rate':
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({'risk_free_rate': 4.25}))
             if path.startswith('/api/portfolio/fundamental'):
                 tail = path.removeprefix('/api/portfolio/fundamental').lstrip('/')
                 payload = portfolio['core'] if not tail else portfolio.get(tail, {})
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(payload))
 
         if host in ('sethimacro.sethiway.com', 'sethimacro.onrender.com'):
             key = parsed.path.removeprefix('/api/').strip('/')
             if key in macro:
+                _record_external(url, host, 'fulfilled_fixture')
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(macro[key]))
 
         if host == 'gqqftksplktxfrilltsx.supabase.co':
+            _record_external(url, host, 'fulfilled_fixture')
             return route.fulfill(status=200, content_type='application/json', body='[]')
 
         if blocked_requests_log is not None and host not in ALLOWED_EXTERNAL_HOSTS:
             blocked_requests_log.append(url)
+        _record_external(url, host, 'aborted_blocked')
         return route.abort()
 
     return handle
 
 
+def copy_disposable_source(
+    repo_root: Path,
+    dest_src: Path,
+    build_script_path: Path | None = None,
+) -> Path:
+    """Copy repo_root into dest_src as real files (no symlinks) for isolated preview builds."""
+    shutil.copytree(
+        repo_root,
+        dest_src,
+        symlinks=False,
+        ignore=shutil.ignore_patterns('.git', 'review-dist', '__pycache__', '*.pyc'),
+    )
+    if build_script_path is not None:
+        shutil.copyfile(build_script_path, dest_src / 'review' / 'build.py')
+    return dest_src
+
+
 @contextmanager
-def temporary_preview_build(repo_root: Path):
-    """Build review-dist inside a brand-new temporary directory so existing files are never touched."""
+def temporary_preview_build(
+    repo_root: Path,
+    *,
+    build_script_path: Path | None = None,
+    with_checkout_sentinel: bool = False,
+):
+    """Build preview output from a real disposable copy into an explicit isolated output directory."""
     with tempfile.TemporaryDirectory(prefix='sw73_preview_') as tmp:
-        stage = Path(tmp) / 'stage'
-        stage.mkdir()
-        for entry in repo_root.iterdir():
-            if entry.name in ('.git', 'review-dist'):
-                continue
-            os.symlink(entry, stage / entry.name)
-        subprocess.run(['python3', 'review/build.py'], cwd=stage, check=True)
-        yield stage / 'review-dist'
+        tmp_root = Path(tmp).resolve()
+        src_copy = copy_disposable_source(repo_root, tmp_root / 'source', build_script_path)
+        assert not (src_copy / 'review').is_symlink(), 'Disposable review dir must not be a symlink'
+        assert not (src_copy / 'review' / 'build.py').is_symlink(), 'Disposable build.py must not be a symlink'
+
+        sentinel_dir = src_copy / 'review-dist'
+        sentinel_file = sentinel_dir / 'SENTINEL.txt'
+        sentinel_content = 'sw73-checkout-sentinel-do-not-modify\n'
+        if with_checkout_sentinel:
+            sentinel_dir.mkdir(parents=True, exist_ok=True)
+            sentinel_file.write_text(sentinel_content, encoding='utf-8')
+
+        build_py = src_copy / 'review' / 'build.py'
+        build_text = build_py.read_text(encoding='utf-8')
+        supports_explicit_paths = '--source' in build_text and '--output' in build_text
+        isolated_out = tmp_root / 'isolated-preview-dist'
+
+        if supports_explicit_paths:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(build_py),
+                    '--source',
+                    str(src_copy),
+                    '--output',
+                    str(isolated_out),
+                ],
+                cwd=src_copy,
+                check=True,
+            )
+        else:
+            build_src = (
+                copy_disposable_source(repo_root, tmp_root / 'source-legacy-build', build_script_path)
+                if with_checkout_sentinel
+                else src_copy
+            )
+            subprocess.run([sys.executable, str(build_src / 'review' / 'build.py')], cwd=build_src, check=True)
+            shutil.move(str(build_src / 'review-dist'), str(isolated_out))
+
+        if with_checkout_sentinel:
+            assert sentinel_file.is_file(), 'Source checkout sentinel was deleted during preview build'
+            assert sentinel_file.read_text(encoding='utf-8') == sentinel_content, (
+                'Source checkout sentinel was modified during preview build'
+            )
+            assert not (isolated_out / 'SENTINEL.txt').exists(), (
+                'Source checkout sentinel leaked into isolated preview output'
+            )
+
+        yield isolated_out
 
 
 @contextmanager

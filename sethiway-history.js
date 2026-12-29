@@ -138,11 +138,12 @@
                 }
 
                 const driverScript = document.createElement('script');
-                driverScript.src = 'sethistock-company-drivers.js?v=4b2';
+                driverScript.src = 'sethistock-company-drivers.js?v=sw78d';
                 driverScript.dataset.sethistockCompanyDrivers = '1';
                 driverScript.addEventListener('load', () => resolve(window.SethiStockCompanyDrivers), { once: true });
                 driverScript.addEventListener('error', error => {
                     driverModulePromise = null;
+                    driverScript.remove();
                     reject(error);
                 }, { once: true });
                 document.body.appendChild(driverScript);
@@ -163,6 +164,45 @@
                 return false;
             });
         };
+
+        // Partial quote responses have no Revenue card, but filings are independent.
+        const fallback = document.createElement('button');
+        fallback.type = 'button';
+        fallback.id = 'driver-fallback';
+        fallback.className = 'mt-2 text-sm font-bold underline';
+        fallback.hidden = true;
+        document.querySelector('#error-message')?.after(fallback);
+        const hideFallback = () => { fallback.hidden = true; };
+        const syncFallback = () => {
+            const symbol = typeof state === 'object' ? canonicalDriverTicker(state.ticker) : '';
+            fallback.hidden = !SUPPORTED_DRIVER_TICKERS.has(symbol) || !!document.querySelector('#financial-segment-button');
+            fallback.textContent = 'View ' + symbol + ' revenue drivers →';
+            fallback.onclick = () => window.SethiStockOpenRevenueDrivers(symbol);
+        };
+        window.addEventListener('sethistock:analysis-start', hideFallback);
+        window.addEventListener('sethistock:analysis-ready', hideFallback);
+        window.addEventListener('sethistock:analysis-partial', syncFallback);
+        if (document.querySelector('#error-banner:not(.hidden)')) syncFallback();
+
+        // A direct review link can request filings independently of the price feed.
+        window.addEventListener('sethistock:analysis-start',event=>{
+            const ticker=canonicalDriverTicker(event.detail?.ticker);
+            if(SUPPORTED_DRIVER_TICKERS.has(ticker)) loadCompanyDriversModule().then(m=>m?.warm(ticker)).catch(()=>{});
+        });
+        const driverLink = new URLSearchParams(location.search);
+        if (driverLink.get('view') === 'drivers') {
+            const target = canonicalDriverTicker(driverLink.get('ticker'));
+            const openLinkedDrivers = () => {
+                if (typeof state !== 'object' || canonicalDriverTicker(state.ticker) !== target) return;
+                loadCompanyDriversModule().then(module => {
+                    if (canonicalDriverTicker(state.ticker) === target && !module?.ticker) return module?.open(target);
+                }).catch(() => null);
+            };
+            if (SUPPORTED_DRIVER_TICKERS.has(target)) {
+                if (typeof state === 'object' && state.ticker) openLinkedDrivers();
+                else window.addEventListener('sethistock:analysis-start', openLinkedDrivers, {once: true});
+            }
+        }
 
         function loadValuationLboPolish() {
             if (window.SethiStockValuationV2LboPolish || document.querySelector('script[data-sethistock-valuation-v2-lbo-polish]')) return;

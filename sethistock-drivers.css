@@ -1,0 +1,110 @@
+body.rd-open {overflow:hidden}
+#company-drivers {
+    --rd-orange:#cf6a09; --rd-violet:#8151de; --rd-teal:#008c83; --rd-blue:#236cd2;
+    --rd-rest:#94a5be; --rd-up:#007352; --rd-down:#bb3042;
+    position:fixed; inset:0; margin:auto; width:min(1060px,95vw); max-width:none;
+    max-height:92dvh; padding:0; border:1px solid var(--sw-line); border-radius:23px;
+    overflow:hidden; color:var(--sw-fg); background:var(--sw-card); font:inherit;
+    box-shadow:0 26px 100px #030b2145; font-variant-numeric:tabular-nums;
+}
+#company-drivers[open] {display:flex;flex-direction:column;animation:rd-in .2s ease-out}
+#company-drivers::backdrop {background:#030b2199;backdrop-filter:blur(5px)}
+[data-theme=dark] #company-drivers {--rd-orange:#ffae55;--rd-violet:#b195ff;--rd-teal:#30d9bf;--rd-blue:#69adff;--rd-up:#58e1b3;--rd-down:#ff929d;--rd-rest:#546985}
+#company-drivers.rd-wide {width:min(1580px,97vw);max-height:97dvh}
+#company-drivers [hidden] {display:none!important}
+#company-drivers :is(button,summary) {cursor:pointer;color:inherit;font:inherit;font-weight:650;transition:background .16s,transform .16s,border-color .16s}
+#company-drivers :focus-visible {outline:2px solid var(--quant);outline-offset:2px}
+#company-drivers button:active {transform:scale(.98)}
+#company-drivers .rd-head, #company-drivers .rd-tools, #company-drivers .rd-caption {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+#company-drivers .rd-head {padding:20px 28px;border-bottom:1px solid var(--sw-line);flex:none}
+#company-drivers h2 {font-size:clamp(21px,2.3vw,29px);font-weight:780;letter-spacing:-.04em;margin:0 auto 0 0;line-height:1.15}
+#company-drivers .rd-switch {display:flex;gap:3px;background:var(--sw-inset);border-radius:11px;padding:4px}
+#company-drivers .rd-switch button {background:transparent;color:var(--sw-secondary);font-size:14px;padding:7px 15px;border-radius:8px;border:0}
+#company-drivers .rd-switch button[aria-pressed=true] {background:#205dd4;color:white;box-shadow:0 2px 5px #06328b22}
+#company-drivers :is(#driver-close-button,.rd-expand) {background:transparent;border:1px solid var(--sw-line);border-radius:11px;width:40px;height:40px;font-size:23px;line-height:1;color:var(--sw-secondary);flex:none}
+#company-drivers .rd-scroll {overflow:auto;overscroll-behavior:contain;padding:24px 28px 15px}
+#company-drivers #driver-status:not(:empty) {padding:0 0 14px;font-size:14px;color:var(--sw-secondary)}
+#company-drivers .rd-cards {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px}
+#company-drivers .rd-cards button {
+    position:relative;background:var(--sw-card);border:1px solid var(--sw-line);padding:15px 18px;text-align:left;
+    border-radius:16px;line-height:1.3;align-content:start;overflow-wrap:anywhere;
+}
+#company-drivers .rd-cards button:disabled {cursor:default;opacity:.7}
+#company-drivers .rd-cards button[aria-pressed=true] {
+    border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink);
+    background:color-mix(in srgb,var(--ink) 10%,var(--sw-card));
+}
+#company-drivers .rd-label {display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}
+#company-drivers i {display:inline-block;background:var(--ink);width:11px;height:11px;flex:none;border-radius:4px}
+#company-drivers .rd-number {font-size:clamp(21px,2.2vw,29px);letter-spacing:-.04em;font-weight:760;display:inline-block;margin:8px 9px 4px 0}
+#company-drivers .rd-delta {font-size:13px;white-space:nowrap}
+#company-drivers .rd-date {display:block;color:var(--sw-secondary);font-weight:500;font-size:13px}
+#company-drivers .up {color:var(--rd-up)}
+#company-drivers .down {color:var(--rd-down)}
+#company-drivers .rd-tools {margin:24px 0 18px}
+#company-drivers .rd-caption {color:var(--sw-secondary);font-size:15px;margin-bottom:8px;min-height:30px}
+#company-drivers .rd-caption strong {color:var(--sw-fg);font-size:20px;margin-left:6px}
+#company-drivers .rd-chart {height:clamp(195px,29dvh,332px);touch-action:pan-y;cursor:crosshair;outline-offset:3px}
+#company-drivers.rd-wide .rd-chart {height:46dvh}
+#company-drivers .rd-series {animation:rd-in .27s ease-out}
+#company-drivers .rd-chart text {fill:var(--sw-secondary);font:550 12px system-ui}
+#company-drivers .rd-rule {stroke:var(--sw-line)}
+#company-drivers .rd-cursor {stroke:var(--sw-secondary);stroke-dasharray:3 5;opacity:.6}
+#company-drivers [data-point] {transition:r .12s}
+#company-drivers [data-point].rd-hot {r:5px;stroke:var(--sw-card);stroke-width:1.5px}
+#company-drivers [data-bar] {opacity:.78;transition:opacity .14s}
+#company-drivers [data-bar].rd-hot {opacity:1}
+#company-drivers .rd-key {display:flex;flex-wrap:wrap;gap:6px 24px;min-height:24px;margin-top:12px;font-size:14px;color:var(--sw-secondary)}
+#company-drivers .rd-key i {margin-right:7px}
+#company-drivers .rd-key b:not(.up,.down) {color:var(--sw-fg)}
+#company-drivers .rd-note:not(:empty) {margin-top:10px;font-size:14px}
+#company-drivers .rd-sources {border-top:1px solid var(--sw-line);margin-top:16px;padding-top:13px;color:var(--sw-secondary);font-size:14px}
+#company-drivers .rd-sources div {overflow-x:auto;padding:10px 0}
+#company-drivers table {width:100%;font-size:14px}
+#company-drivers :is(th,td) {border-bottom:1px solid var(--sw-line);text-align:right;padding:8px 4px;white-space:nowrap}
+#company-drivers :is(th,td):first-child{text-align:left}
+#company-drivers :is(a,[data-retry]) {color:var(--quant);font-weight:650}
+@media(hover:hover){
+    #company-drivers .rd-cards button:enabled:hover {transform:translateY(-2px);border-color:var(--ink)}
+    #company-drivers button:not([data-key],[aria-pressed=true]):hover {background:var(--sw-high)}
+}
+@media(max-width:850px) {
+    #company-drivers .rd-cards:has(button:nth-child(4)) {grid-auto-flow:row;grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px) {
+    #company-drivers {width:97vw;max-height:96dvh;border-radius:16px}
+    #company-drivers .rd-head {padding:12px 14px;flex-wrap:wrap;gap:9px}
+    #company-drivers h2 {flex:1}
+    #company-drivers .rd-head .rd-switch {order:3;width:100%}
+    #company-drivers .rd-switch button {font-size:12px;flex:1;padding:7px 4px;white-space:nowrap}
+    #company-drivers :is(.rd-expand,#driver-close-button) {width:34px;height:34px}
+    #company-drivers .rd-scroll {padding:12px}
+    #company-drivers .rd-cards, #company-drivers .rd-cards:has(button:nth-child(4)) {grid-auto-flow:row;grid-template-columns:1fr;gap:6px}
+    #company-drivers .rd-cards button {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;align-items:center;padding:8px 11px;border-radius:11px}
+    #company-drivers .rd-number {font-size:17px;margin:0;text-align:right}
+    #company-drivers .rd-label {gap:6px;font-size:14px}
+    #company-drivers .rd-date {grid-row:2;padding-left:17px;font-size:12px}
+    #company-drivers .rd-delta {text-align:right;font-size:12px}
+    #company-drivers .rd-tools {margin:14px 0 10px;gap:5px}
+    #company-drivers .rd-tools .rd-switch {flex:1}
+    #company-drivers .rd-caption {font-size:13px;gap:6px;flex-wrap:wrap}
+    #company-drivers .rd-caption strong {font-size:16px}
+    #company-drivers .rd-key {gap:4px 12px}
+    #company-drivers .rd-chart text {font-size:10px}
+}
+@media(max-width:365px){
+    #company-drivers .rd-tools .rd-switch button {white-space:normal;line-height:1.15}
+}
+@keyframes rd-in {from {opacity:.2;transform:translateY(5px)}to {opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce) {
+    #company-drivers[open],#company-drivers * {transition:none!important;animation:none!important;transform:none!important}
+}
+#company-drivers .rd-expand {display:grid;place-items:center}
+.rd-filter,.rd-switch{display:flex;flex-wrap:wrap;gap:6px}
+.rd-filter:not(:empty){margin:12px 0}
+.rd-filter button{font:600 12px system-ui;color:inherit;background:transparent;border:1px solid #8899aa55;padding:7px 10px;border-radius:8px;cursor:pointer}
+.rd-filter [data-part]:before{content:'';display:inline-block;background:var(--swatch);width:10px;height:10px;border-radius:3px;margin-right:5px}
+.rd-filter [aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.rd-filter button:focus-visible{outline:2px solid #4988ed}

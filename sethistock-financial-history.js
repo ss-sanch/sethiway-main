@@ -3,6 +3,10 @@
 // an immediate fallback while the richer SEC history hydrates independently.
 
 (() => {
+    const filing = (url, options, retries) => {
+        const load=()=>fetchJsonWithRetry(url,options,retries);
+        return window.readFiling ? window.readFiling(url,load,options.signal) : load();
+    };
     const PERIOD_LABELS = { annual: 'Annual', quarterly: 'Quarterly', ttm: 'TTM' };
     const SEC_METRICS = [
         'revenue', 'net_income', 'ebitda', 'gross_margin', 'operating_margin', 'net_margin',
@@ -169,7 +173,7 @@
         if (fastEbitdaPromises.has(symbol)) return fastEbitdaPromises.get(symbol);
 
         const query = new URLSearchParams({ period: 'annual', metrics: 'ebitda', limit: '5' });
-        const promise = fetchJsonWithRetry(
+        const promise = filing(
             `${API_URL}/api/sec/${encodeURIComponent(symbol)}/fundamentals/series?${query.toString()}`,
             {},
             1
@@ -2141,7 +2145,7 @@
     async function fetchSecHistoryPayload(ticker, period, signal = null) {
         const request = async metrics => {
             const query = new URLSearchParams({ period, metrics: metrics.join(','), limit: '200' });
-            return fetchJsonWithRetry(
+            return filing(
                 `${API_URL}/api/sec/${encodeURIComponent(ticker)}/fundamentals/series?${query.toString()}`,
                 signal ? { signal } : {},
                 1

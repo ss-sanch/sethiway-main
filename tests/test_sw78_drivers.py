@@ -60,7 +60,32 @@ with sync_playwright() as pw:
     def content(selector):
         return p.locator(selector).inner_text()
     p.focus('#open')
+    # Hold AWS back briefly and delay the annual prefetch through a period change.
+    p.evaluate("""() => {
+        const fetchReal = window.fetch;
+        window.requestIdleCallback = fn => setTimeout(fn, 0);
+        window.annualAWS = 0;
+        window.fetch = async (url, opts) => {
+            if (url.includes('/history/aws_revenue')) {
+                if (url.includes('period=annual')) {
+                    window.annualAWS++;
+                    await new Promise(resolve => {window.releaseAnnual = resolve});
+                } else await new Promise(resolve => setTimeout(resolve, 120));
+            }
+            return fetchReal(url, opts);
+        };
+    }""")
     show('AMZN')
+    assert p.locator('[data-key=aws_revenue]').get_attribute('aria-pressed')=='true'
+    p.wait_for_function("window.annualAWS===1")
+    p.evaluate("() => { SethiStockCompanyDrivers.setPeriod('annual'); window.releaseAnnual() }")
+    p.locator('.rd-caption',has_text='Dec 2025').wait_for()
+    assert p.evaluate('window.annualAWS') == 1
+    p.evaluate("SethiStockCompanyDrivers.setPeriod('quarterly')")
+    click('[data-mode=growth]')
+    assert 'AWS' in content('.rd-note') and 'Advertising' in content('.rd-note')
+    assert '2021' not in content('.rd-chart')
+    click('[data-mode=values]')
     click('[data-key=aws_revenue]')
     assert '+50.0%' in content('[data-key=aws_revenue]')
     assert p.locator('.rd-sources a').count()==0

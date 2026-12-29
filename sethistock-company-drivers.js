@@ -34,6 +34,7 @@
     let latestCoverage = null;
     let prefetchGeneration = 0;
     const historyCache = new Map();
+    const warming = new Map();
     const metaCache = new Map();
 
     const qs = (selector, root = document) => root.querySelector(selector);
@@ -123,6 +124,10 @@
             if (row === latest) continue;
             const type = String(row?.period_type || '').toLowerCase();
             if (latestType && type && type !== latestType) continue;
+            if (row.start && latest.start) {
+                const startDistance = Date.parse(latest.start) - Date.parse(row.start) - 365.25 * day;
+                if (!Number.isFinite(startDistance) || Math.abs(startDistance) > toleranceDays * day) continue;
+            }
             const dateValue = periodDate(row);
             if (!dateValue) continue;
             const date = new Date(`${dateValue}T00:00:00Z`).getTime();
@@ -168,7 +173,7 @@
 
     async function json(url, signal) {
         if (typeof AbortSignal.timeout === 'function' && typeof AbortSignal.any === 'function') {
-            const deadline = AbortSignal.timeout(45000);
+            const deadline = AbortSignal.timeout(75000);
             signal = signal ? AbortSignal.any([signal,deadline]) : deadline;
         }
         if (typeof fetchJsonWithRetry === 'function') return fetchJsonWithRetry(url, { signal }, 1);
@@ -209,6 +214,8 @@
         const cacheKey = `${ticker}|${metricKey}|${period}`;
         const cached = recall(historyCache, cacheKey);
         if (cached) return cached;
+        // A change of frequency may arrive while the idle prefetch is still running.
+        if (warming.has(cacheKey)) return warming.get(cacheKey);
         const query = new URLSearchParams({ filings: '16', period, limit: '40' });
         const payload = await json(`${DRIVER_API}/api/drivers/${encodeURIComponent(ticker)}/history/${encodeURIComponent(metricKey)}?${query.toString()}`, signal);
         if (payload?.verified === false || payload?.ticker !== ticker || payload?.period !== period ||
@@ -236,7 +243,11 @@
         if (!metrics.length) return;
         await mapConcurrent(metrics, PREFETCH_PARALLEL, async metric => {
             if (generation !== prefetchGeneration || activeTicker !== ticker) return null;
-            try { return await getHistory(ticker, metric.key, period); } catch (_) { return null; }
+            const key = `${ticker}|${metric.key}|${period}`;
+            if (activePeriod === period || warming.has(key)) return null;
+            const request = getHistory(ticker, metric.key, period);
+            warming.set(key, request);
+            try { return await request; } finally { warming.delete(key); }
         });
     }
 
@@ -281,13 +292,13 @@
         </div>`;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'sethistock-drivers.css?v=sw78';
+    css.href = 'sethistock-drivers.css?v=sw78c';
     document.head.append(css);
     document.body.append(dialog);
     const el = selector => qs(selector, dialog);
     const esc = escapeHtml;
     const chart = el('.rd-chart');
-    const colours = ['#f59b38','#9971f5','#15b7a5','#488ae9'];
+    const colours = ['var(--rd-orange)','var(--rd-violet)','var(--rd-teal)','var(--rd-blue)'];
     const names = {
         aws_revenue:'AWS', advertising_services_revenue:'Advertising',
         google_search_revenue:'Google Search', youtube_ads_revenue:'YouTube ads',
@@ -368,7 +379,7 @@
     }
 
     function show() {
-        if (!selected && series[0]?.rows.length) selected=series[0].metric.key;
+        if (!selected && series.length) selected=series[0].metric.key;
         if (!current() && !series.some(d => d.loading && d.metric.key === selected))
             selected = series.find(d => d.rows.length)?.metric.key || '';
         status();
@@ -379,23 +390,30 @@
         if (!revenue(d) && mode === 'mix') mode = 'values';
         el('[data-mode=mix]').hidden = !revenue(d);
         qsa('[data-mode]',dialog).forEach(b => b.setAttribute('aria-pressed',b.dataset.mode === mode));
-        const list = mode === 'growth' ? series.filter(item => item.rows.length && rate(item) === rate(d)) : [d];
+        const list = mode === 'growth' ? series.filter(item => item.rows.length &&
+            rate(item) === rate(d) && revenue(item) === revenue(d)) : [d];
         dates = [...new Set(list.flatMap(item => item.rows.map(r => r.date)))].sort();
+        if (mode === 'growth') {
+            // Leave genuine gaps intact but start at the first measurable comparison.
+            const first = dates.findIndex(date => list.some(item => rowAt(item,date)?.change));
+            if (first > 0) dates = dates.slice(first);
+        }
         const plot = mode === 'growth' ? list.map(item => ({
             item, points: dates.map(date => rowAt(item,date)?.change?.value ?? null)
         })) : [{item:d,points:d.rows.map(r => r.value)}];
         const mixes = mode === 'mix' ? d.rows.map(r => mixAt(d,r)) : [];
         const empty = mode === 'mix' ? !mixes.some(Boolean) : !plot.some(s => s.points.some(Number.isFinite));
         const note = el('.rd-note');
-        const ranked = series.filter(item => revenue(item) && latest(item)?.date === dates.at(-1) && latest(item)?.change)
+        const ranked = series.filter(item => revenue(item) && latest(item)?.date === dates.at(-1) &&
+            latest(item)?.start === latest(d).start && latest(item)?.change)
             .sort((a,b) => latest(b).change.value - latest(a).change.value);
         const lead = ranked.length>1 ? latest(ranked[0]).change.value - latest(ranked[1]).change.value : 0;
         note.innerHTML = mode === 'mix' ?
             (['AMZN','MSFT'].includes(activeTicker) ? 'These categories overlap. Each is shown separately against total revenue.' :
             'Other revenue includes any lines without matching figures for the period.') :
             mode === 'growth' && rate(d) ? 'Year-on-year change in percentage points. Only percentage measures are compared.' :
-            revenue(d) && lead >= 0.1 && latest(ranked[0]).change.value > 0 ?
-            `<b>${label(ranked[0])}</b> grew fastest in ${shortDate(dates.at(-1))}, ${lead.toFixed(1)} percentage points ahead of ${label(ranked[1])}.` : '';
+            revenue(d) && !series.some(item => item.loading) && lead >= 0.1 && latest(ranked[0]).change.value > 0 ?
+            `<b>${label(ranked[0])}</b> led the displayed segments in ${shortDate(dates.at(-1))}, ${lead.toFixed(1)} percentage points ahead of ${label(ranked[1])}.` : '';
         draw(plot,mixes,empty);
         sources(d);
     }
@@ -449,7 +467,7 @@
                 <text x="${left-8}" y="${cy+4}" text-anchor="end">${tick(v)}</text>`;
         }
         let last = Infinity;
-        const marker = i => Math.min(right-24,Math.max(left+18,x(i)));
+        const marker = i => Math.min(right-(width<460?26:32),Math.max(left+18,x(i)));
         for (let i=dates.length-1;i>=0;i--) {
             const cx = marker(i);
             if (last-cx < (width<460?67:84)) continue;
@@ -463,7 +481,7 @@
                     if (v===null) return;
                     const join = i && points[i-1]!==null && times[i]-times[i-1]<period*1.5;
                     path += (join?'L':'M')+x(i)+' '+y(v);
-                    dots += `<circle cx="${x(i)}" cy="${y(v)}" r="${width<460?2.3:3.4}" fill="${item.colour}"/>`;
+                    dots += `<circle data-point="${i}" cx="${x(i)}" cy="${y(v)}" r="${width<460?2.3:3.4}" fill="${item.colour}"/>`;
                 });
                 svg += `<path fill="none" stroke="${item.colour}" stroke-width="${item===d?3.5:2.3}" stroke-linejoin="round" d="${path}"/>${dots}`;
             }
@@ -501,6 +519,7 @@
                 <span>${r?.derived?'Derived from filings':esc(d.metric.description || '')}</span>`;
             el('.rd-cursor').setAttribute('transform','translate('+x(index)+' 0)');
             qsa('[data-bar]',chart).forEach(rect => rect.classList.toggle('rd-hot',Number(rect.dataset.bar)===index));
+            qsa('[data-point]',chart).forEach(dot => dot.classList.toggle('rd-hot',Number(dot.dataset.point)===index));
             chart.setAttribute('aria-valuenow',index+1);
             chart.setAttribute('aria-valuetext',caption.textContent+' '+value+' '+key.textContent);
         };
@@ -537,7 +556,7 @@
         requestId++;
         controller?.abort();
         metadataController?.abort();
-        series=[]; totals=[]; inspect=null;
+        series=[]; totals=[]; inspect=null; totalState='';
         el('.rd-cards').replaceChildren();
         el('.rd-panel').hidden=true;
         el('.rd-sources').open=false;
@@ -551,10 +570,18 @@
         const signal=controller.signal;
         activePeriod=period;
         syncPeriodButtons();
-        const metrics=selectedMetrics(registry,coverage);
+        const metrics=selectedMetrics(registry,coverage).sort((a,b) =>
+            REVENUE_DRIVER_KEYS[ticker].indexOf(a.key) - REVENUE_DRIVER_KEYS[ticker].indexOf(b.key));
         series=metrics.map(metric => ({metric, rows:[], loading:true,
             colour:colours[REVENUE_DRIVER_KEYS[ticker].indexOf(metric.key)]}));
         show();
+        // Prefer the first business line, but never block on a slow disclosure.
+        let grace;
+        const fallback = () => {
+            if (id !== requestId || current()) return;
+            const ready = series.find(d => d.rows.length);
+            if (ready) { selected = ready.metric.key; show(); }
+        };
         if (series.some(revenue)) {
             totalState='loading';
             const url=DRIVER_API+'/api/sec/'+ticker+'/fundamentals/series?period='+period+'&metrics=revenue&limit=40';
@@ -580,7 +607,9 @@
             if (id!==requestId) return;
             d.loading=false;
             show();
+            if (!current() && d.rows.length && !grace) grace = setTimeout(fallback, 2200);
         });
+        clearTimeout(grace);
     }
 
     async function loadCompanyDrivers(ticker) {

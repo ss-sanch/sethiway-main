@@ -457,6 +457,252 @@ def run_tests(browser):
 
     record('Light and Dark theme layouts have zero horizontal overflow at 320, 390, and 1440 px', test_responsive_themes)
 
+    # 9. Synthetic Stock document: never activate outside explicit preview targets; activate on preview & loopback
+    def test_activation_guard_synthetic_stock_document():
+        adapter_js = (REPO_ROOT / 'review' / 'data-preview.js').read_text(encoding='utf-8')
+        synthetic_html = (
+            '<!doctype html><html lang="en-GB" data-tool="stock">'
+            '<head><meta charset="utf-8"><title>Synthetic Stock</title>'
+            '<script src="data-preview.js"></script></head>'
+            '<body><main id="synthetic-stock">Synthetic Stock</main></body></html>'
+        )
+        init_probe = """
+            window.__origFetch = window.fetch;
+            window.__docListenerAdds = 0;
+            window.__winListenerAdds = 0;
+            window.__setTimeoutCalls = 0;
+            const origDocAdd = document.addEventListener.bind(document);
+            document.addEventListener = function(...args) {
+                window.__docListenerAdds += 1;
+                return origDocAdd(...args);
+            };
+            const origWinAdd = window.addEventListener.bind(window);
+            window.addEventListener = function(...args) {
+                window.__winListenerAdds += 1;
+                return origWinAdd(...args);
+            };
+            const origSetTimeout = window.setTimeout.bind(window);
+            window.setTimeout = function(...args) {
+                window.__setTimeoutCalls += 1;
+                return origSetTimeout(...args);
+            };
+        """
+
+        negative_origins = [
+            'https://sethiway.com',
+            'https://www.sethiway.com',
+            'https://unrelated.example',
+            'https://unrelated-app.onrender.com',
+        ]
+        allowed_origins = [
+            'https://preview.sethiway.com',
+            'https://sethiway-preview.onrender.com',
+            'http://localhost:4173',
+            'http://127.0.0.1:4173',
+            'http://[::1]:4173',
+        ]
+
+        for origin in negative_origins + allowed_origins:
+            telemetry_hits = []
+            expect_active = origin in allowed_origins
+
+            def handle(route, req, target_origin=origin):
+                parsed = urlsplit(req.url)
+                if req.url.startswith(target_origin):
+                    if parsed.path.endswith('/data-preview.js'):
+                        return route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=adapter_js)
+                    return route.fulfill(status=200, content_type='text/html; charset=utf-8', body=synthetic_html)
+                if '/telemetry/' in parsed.path:
+                    telemetry_hits.append(req.url)
+                    return route.fulfill(status=204, body='')
+                return route.abort('failed')
+
+            ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+            page = ctx.new_page()
+            page.add_init_script(init_probe)
+            page.route('**/*', handle)
+            page.goto(f'{origin}/sethistock.html', wait_until='domcontentloaded')
+
+            state = page.evaluate("""async () => {
+                const fetchUnchanged = window.fetch === window.__origFetch;
+                const hasGlobal = 'SethiWayPreviewData' in window && window.SethiWayPreviewData !== undefined;
+                const hasStyles = document.querySelector('#sw-preview-data-styles') !== null;
+                const headChildCount = document.head.children.length;
+                const res = await window.fetch('https://sethistock-api.onrender.com/api/telemetry/log', { method: 'POST', body: '{}' });
+                return {
+                    fetchUnchanged,
+                    hasGlobal,
+                    hasStyles,
+                    headChildCount,
+                    docListeners: window.__docListenerAdds,
+                    winListeners: window.__winListenerAdds,
+                    timeouts: window.__setTimeoutCalls,
+                    telemetryStatus: res.status
+                };
+            }""")
+
+            if not expect_active:
+                assert state['fetchUnchanged'] is True, f'{origin} replaced window.fetch!'
+                assert state['hasGlobal'] is False, f'{origin} leaked window.SethiWayPreviewData!'
+                assert state['hasStyles'] is False, f'{origin} wrote #sw-preview-data-styles to DOM!'
+                assert state['headChildCount'] == 3, f'{origin} mutated <head>: {state}'
+                assert state['docListeners'] == 0, f'{origin} registered document listeners: {state}'
+                assert state['winListeners'] == 0, f'{origin} registered window listeners: {state}'
+                assert state['timeouts'] == 0, f'{origin} scheduled timers: {state}'
+                assert len(telemetry_hits) == 1, f'{origin} intercepted fetch instead of passing through'
+            else:
+                assert state['fetchUnchanged'] is False, f'{origin} did not activate preview fetch adapter'
+                assert state['hasGlobal'] is True, f'{origin} missing window.SethiWayPreviewData'
+                assert state['hasStyles'] is True, f'{origin} missing #sw-preview-data-styles'
+                assert telemetry_hits == [], f'{origin} leaked telemetry externally: {telemetry_hits}'
+
+            ctx.close()
+
+    record('Synthetic Stock document skips hooks, globals, and DOM writes on negative hosts and activates on preview/loopback', test_activation_guard_synthetic_stock_document)
+
+    # 10. SethiMacro: impossible calendar date on 3 March, stale, and future snapshot provenance
+    def test_macro_impossible_stale_future_provenance():
+        scenarios = [
+            ('2026-03-03T12:00:00Z', '2026-02-31T12:00:00Z', 'invalid', 'snapshot time unavailable', ['03 Mar 2026', 'Live data']),
+            ('2026-12-27T12:00:00Z', '2026-12-20T16:00:00Z', 'stale', '(stale)', ['Live data']),
+            ('2026-12-27T12:00:00Z', '2026-12-28T16:00:00Z', 'future', 'unverified timestamp', ['Live data']),
+        ]
+        for fixed_now_iso, snap_ts, expected_state, expected_text, forbidden_texts in scenarios:
+            snapshot_rows = json.loads(json.dumps(FIXTURES['macro']['snapshot_dated']))
+            for row in snapshot_rows:
+                row['generated_at'] = snap_ts
+                row['updated_at'] = snap_ts
+
+            def api_handler(route, req, url, rows=snapshot_rows):
+                if url.netloc == 'gqqftksplktxfrilltsx.supabase.co':
+                    if 'neq.macro-ai' in req.url:
+                        return route.fulfill(status=200, content_type='application/json', body=json.dumps(rows))
+                    return route.fulfill(status=200, content_type='application/json', body='[]')
+                return route.abort('failed')
+
+            clock_script = f"""
+                (() => {{
+                    const FIXED_NOW = Date.parse('{fixed_now_iso}');
+                    const OrigDate = Date;
+                    function MockDate(...args) {{
+                        if (new.target) {{
+                            return args.length === 0 ? new OrigDate(FIXED_NOW) : new OrigDate(...args);
+                        }}
+                        return new OrigDate(FIXED_NOW).toString();
+                    }}
+                    MockDate.now = () => FIXED_NOW;
+                    MockDate.parse = OrigDate.parse;
+                    MockDate.UTC = OrigDate.UTC;
+                    MockDate.prototype = OrigDate.prototype;
+                    window.Date = MockDate;
+                }})();
+            """
+            state = {'external_requests': [], 'external_telemetry_leaks': [], 'api_handler': api_handler}
+            ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+            page = ctx.new_page()
+            page.add_init_script(clock_script)
+            page.route('**/*', make_router(state))
+            page.goto('https://preview.sethiway.com/sethimacro.html', wait_until='domcontentloaded')
+
+            page.wait_for_selector('#preview-macro-banner[data-tone="warning"]')
+            status_text = page.locator('#macro-data-status').inner_text()
+            banner_text = page.locator('#preview-macro-banner').inner_text()
+            ts_state = page.evaluate('() => window.SethiWayPreviewData.getState().macro.snapshotTimestampState')
+            assert ts_state == expected_state, f'Expected {expected_state} for {snap_ts}, got {ts_state}'
+            assert expected_text in status_text, f'Expected {expected_text!r} in {status_text!r}'
+            assert expected_text in banner_text, f'Expected {expected_text!r} in {banner_text!r}'
+            for bad in forbidden_texts:
+                assert bad not in status_text, f'Unexpected {bad!r} in {status_text!r}'
+                assert bad not in banner_text, f'Unexpected {bad!r} in {banner_text!r}'
+
+            if expected_state == 'invalid':
+                check_raw = page.evaluate("() => window.SethiWayPreviewData.formatProvenanceTimestamp('2026-02-31', Date.parse('2026-03-03T12:00:00Z'))")
+                assert check_raw['valid'] is False and check_raw['state'] == 'invalid', check_raw
+
+            ctx.close()
+
+    record('SethiMacro rejects impossible dates (2026-02-31 on 3 March) and labels stale/future snapshots honestly', test_macro_impossible_stale_future_provenance)
+
+    # 11. Blocked retries across Macro, Portfolio, Stock, and Quant
+    def test_blocked_retries_across_tools():
+        # 11a. Macro total outage blocked keyboard retry + cached snapshot blocked retry
+        macro_mode = {'snapshot': False}
+
+        def macro_handler(route, req, url):
+            if url.netloc == 'gqqftksplktxfrilltsx.supabase.co':
+                if macro_mode['snapshot'] and 'neq.macro-ai' in req.url:
+                    return route.fulfill(status=200, content_type='application/json', body=json.dumps(FIXTURES['macro']['snapshot_dated']))
+                return route.fulfill(status=200, content_type='application/json', body='[]')
+            return route.abort('failed')
+
+        state = {'external_requests': [], 'external_telemetry_leaks': [], 'api_handler': macro_handler}
+        ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+        page = ctx.new_page()
+        page.route('**/*', make_router(state))
+        page.goto('https://preview.sethiway.com/sethimacro.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#preview-macro-retry')
+        retry_btn = page.locator('#preview-macro-retry')
+        retry_btn.focus()
+        retry_btn.press('Enter')
+        page.wait_for_function("() => { const b = document.querySelector('#preview-macro-retry'); return b && !b.disabled && b.textContent === 'Retry Macro Data'; }")
+        assert page.locator('#global-loader').evaluate('el => getComputedStyle(el).display') == 'none'
+        assert page.evaluate('() => document.activeElement?.id') == 'preview-macro-retry'
+        assert 'unavailable' in page.locator('#macro-data-status').inner_text().lower()
+
+        # Now cached snapshot + still-blocked live -> Retry Live Refresh must dismiss loader and stay enabled
+        macro_mode['snapshot'] = True
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_selector('#preview-macro-retry')
+        page.click('#preview-macro-retry')
+        page.wait_for_function("() => { const b = document.querySelector('#preview-macro-retry'); return b && !b.disabled && b.textContent === 'Retry Live Refresh'; }")
+        assert page.locator('#global-loader').evaluate('el => getComputedStyle(el).display') == 'none'
+        assert 'Cached snapshot' in page.locator('#macro-data-status').inner_text()
+        ctx.close()
+
+        # 11b. Portfolio blocked retry keeps placeholders cleared and Retry enabled
+        ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+        page = ctx.new_page()
+        page.route('**/*', make_router({'external_requests': [], 'external_telemetry_leaks': [], 'api_handler': lambda r, q, u: r.abort('failed')}))
+        page.goto('https://preview.sethiway.com/sethiportfolio.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#preview-portfolio-retry')
+        page.click('#preview-portfolio-retry')
+        page.wait_for_function("() => { const b = document.querySelector('#preview-portfolio-retry'); return b && !b.disabled && b.textContent === 'Retry Portfolio'; }")
+        assert page.locator('#portfolio-value').inner_text() == '—'
+        assert 'unavailable' in page.locator('#data-status').inner_text().lower()
+        ctx.close()
+
+        # 11c. Stock blocked retry keeps error banner, hides dashboard, and avoids duplicate preview suffix
+        ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+        page = ctx.new_page()
+        page.route('**/*', make_router({'external_requests': [], 'external_telemetry_leaks': [], 'api_handler': lambda r, q, u: r.abort('failed')}))
+        page.goto('https://preview.sethiway.com/sethistock.html', wait_until='domcontentloaded')
+        page.fill('#ticker-input', 'MSFT')
+        page.click('#search-btn')
+        page.wait_for_selector('#error-banner:not(.hidden)')
+        page.click('#retry-analysis-btn')
+        page.wait_for_selector('#error-banner:not(.hidden)')
+        page.wait_for_function("() => !document.querySelector('#retry-analysis-btn')?.disabled")
+        assert page.locator('#dashboard').evaluate('el => el.classList.contains("hidden")') is True
+        err_msg = page.locator('#error-message').inner_text()
+        assert err_msg.count('blocked in this preview') <= 1, err_msg
+        ctx.close()
+
+        # 11d. Quant blocked import retry preserves positions and keeps retry enabled
+        ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+        page = ctx.new_page()
+        page.route('**/*', make_router({'external_requests': [], 'external_telemetry_leaks': [], 'api_handler': lambda r, q, u: r.abort('failed')}))
+        page.goto('https://preview.sethiway.com/sethiquant.html', wait_until='domcontentloaded')
+        page.click('#risk-import-portfolio')
+        page.wait_for_selector('#preview-quant-import-retry')
+        page.fill('#ticker-0', 'AAPL')
+        page.click('#preview-quant-import-retry')
+        page.wait_for_function("() => { const b = document.querySelector('#preview-quant-import-retry'); return b && !b.disabled && b.textContent === 'Retry import'; }")
+        assert 'blocked in this preview' in page.locator('#portfolio-import-banner').inner_text()
+        assert page.locator('#ticker-0').input_value() == 'AAPL'
+        ctx.close()
+
+    record('Blocked retries across Macro, Portfolio, Stock, and Quant remain accessible and preserve state', test_blocked_retries_across_tools)
+
     print(f"\nALL {len(checks)}/{len(checks)} SW-74 offline Playwright browser checks PASSED.")
 
 

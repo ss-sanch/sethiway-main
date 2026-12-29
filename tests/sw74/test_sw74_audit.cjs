@@ -61,8 +61,14 @@ test('Audit manifest covers every non-CDN external origin referenced by public t
     }
 });
 
-test('Audit reports preview.sethiway.com and Render preview hosts without proxy or origin loosening', () => {
-    for (const source of ['https://preview.sethiway.com', 'https://sethiway-preview.onrender.com']) {
+test('Audit allows only explicit preview and loopback hosts and rejects production, www, unrelated, and unrelated Render hosts', () => {
+    for (const source of [
+        'https://preview.sethiway.com',
+        'https://sethiway-preview.onrender.com',
+        'http://localhost:4173',
+        'http://127.0.0.1:4173',
+        'http://[::1]:4173'
+    ]) {
         const audit = previewData.auditCrossOriginRequests(source);
         assert.equal(audit.isPreviewOrigin, true, `${source} must be classified as preview origin`);
         assert.equal(audit.usesProxy, false);
@@ -70,6 +76,32 @@ test('Audit reports preview.sethiway.com and Render preview hosts without proxy 
         assert.ok(audit.entries.length >= 7);
         assert.ok(audit.entries.every(e => e.crossOriginFromSource === true));
     }
+
+    for (const negative of [
+        'https://sethiway.com',
+        'https://www.sethiway.com',
+        'https://unrelated.example',
+        'https://unrelated-app.onrender.com',
+        'https://sethistock-api.onrender.com',
+        'https://my-sethiway-preview.onrender.com',
+        'https://preview.sethiway.com.evil.example',
+        'https://preview.test',
+        'file:///tmp/sethistock.html'
+    ]) {
+        const audit = previewData.auditCrossOriginRequests(negative);
+        assert.equal(audit.isPreviewOrigin, false, `${negative} must NOT be classified as preview origin`);
+    }
+
+    assert.equal(previewData.isPreviewHost('preview.sethiway.com'), true);
+    assert.equal(previewData.isPreviewHost('sethiway-preview.onrender.com'), true);
+    assert.equal(previewData.isPreviewHost('localhost'), true);
+    assert.equal(previewData.isPreviewHost('127.0.0.1'), true);
+    assert.equal(previewData.isPreviewHost('[::1]'), true);
+    assert.equal(previewData.isPreviewHost('sethiway.com'), false);
+    assert.equal(previewData.isPreviewHost('www.sethiway.com'), false);
+    assert.equal(previewData.isPreviewHost('unrelated.example'), false);
+    assert.equal(previewData.isPreviewHost('unrelated.onrender.com'), false);
+    assert.equal(previewData.isPreviewHost('preview.test'), false);
 });
 
 test('sethiway-members.js preserves strict hostname allowlist excluding preview domains', () => {
@@ -141,7 +173,7 @@ test('Failure classifier distinguishes CORS/network blocks, timeouts, HTTP 403/4
     assert.equal(http503.retryable, true);
 });
 
-test('Provenance timestamp formatter preserves real dates and never fabricates missing or future times', () => {
+test('Provenance timestamp formatter preserves real dates and rejects impossible calendar dates, missing, and future times', () => {
     const nowMs = Date.parse('2026-12-27T12:00:00Z');
 
     const fresh = previewData.formatProvenanceTimestamp('2026-12-26T16:00:00Z', nowMs);
@@ -172,6 +204,41 @@ test('Provenance timestamp formatter preserves real dates and never fabricates m
     const invalid = previewData.formatProvenanceTimestamp('not-a-date', nowMs);
     assert.equal(invalid.valid, false);
     assert.equal(invalid.state, 'invalid');
+
+    // Impossible calendar dates must NEVER roll over (e.g. 2026-02-31 must NOT become 3 March fresh)
+    const march3Ms = Date.parse('2026-03-03T12:00:00Z');
+    for (const impossible of [
+        '2026-02-31',
+        '2026-02-31T12:00:00Z',
+        '2026-02-29T12:00:00Z',
+        '2026-04-31T00:00:00Z',
+        '2026-06-31T00:00:00Z',
+        '2026-09-31T00:00:00Z',
+        '2026-11-31T00:00:00Z',
+        '2026-13-01T00:00:00Z',
+        '2026-00-10T00:00:00Z',
+        '2026-01-00T00:00:00Z',
+        '2026-01-32T00:00:00Z',
+        '2026/02/31',
+        '31 Feb 2026',
+        'Feb 31, 2026',
+        'Thu, 31 Feb 2026 12:00:00 GMT',
+        '2026-12-26T25:00:00Z',
+        '2026-12-26T24:00:00Z',
+        '2026-12-26T12:60:00Z',
+        '2026-12-26T12:00:60Z'
+    ]) {
+        const res = previewData.formatProvenanceTimestamp(impossible, march3Ms);
+        assert.equal(res.valid, false, `${impossible} must be rejected as invalid`);
+        assert.equal(res.state, 'invalid', `${impossible} state must be invalid, got ${res.state}`);
+        assert.equal(res.label, 'snapshot time unavailable');
+    }
+
+    // Valid leap-year date in 2024 must still work
+    const leap = previewData.formatProvenanceTimestamp('2024-02-29T12:00:00Z', Date.parse('2024-03-01T12:00:00Z'));
+    assert.equal(leap.valid, true);
+    assert.equal(leap.state, 'fresh');
+    assert.ok(leap.label.includes('29 Feb 2024'));
 });
 
 test('Adapter never modifies review/build.py or production files and contains no proxy rewrites', () => {

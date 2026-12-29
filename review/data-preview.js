@@ -167,26 +167,44 @@
         }
     ]);
 
+    const EXPLICIT_PREVIEW_HOSTS = new Set([
+        'preview.sethiway.com',
+        'sethiway-preview.onrender.com',
+        'localhost',
+        '127.0.0.1',
+        '[::1]',
+        '::1'
+    ]);
+
     function isPreviewHost(hostname) {
         const host = String(hostname || '').trim().toLowerCase();
         if (!host) return false;
-        if (host === 'preview.sethiway.com' || host === 'preview.test') return true;
-        if (host.endsWith('.onrender.com')) return true;
-        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
-        return false;
+        return EXPLICIT_PREVIEW_HOSTS.has(host);
+    }
+
+    function isExplicitPreviewLocation(loc) {
+        if (!loc) return false;
+        const protocol = String(loc.protocol || '').toLowerCase();
+        if (protocol !== 'http:' && protocol !== 'https:') return false;
+        return isPreviewHost(loc.hostname);
     }
 
     function auditCrossOriginRequests(sourceOrigin) {
         const originText = String(sourceOrigin || 'https://preview.sethiway.com');
         let hostname = '';
+        let protocol = '';
         try {
-            hostname = new URL(originText).hostname;
+            const parsed = new URL(originText);
+            hostname = parsed.hostname;
+            protocol = String(parsed.protocol || '').toLowerCase();
         } catch (_) {
             hostname = originText.replace(/^https?:\/\//i, '').split('/')[0];
+            protocol = /^https:/i.test(originText) ? 'https:' : (/^http:/i.test(originText) ? 'http:' : 'https:');
         }
+        const schemeAllowed = protocol === 'http:' || protocol === 'https:';
         return {
             sourceOrigin: originText,
-            isPreviewOrigin: isPreviewHost(hostname),
+            isPreviewOrigin: schemeAllowed && isPreviewHost(hostname),
             sameOriginFallbackSupported: false,
             usesProxy: false,
             loosensAuthOrOriginControls: false,
@@ -509,13 +527,110 @@
         };
     }
 
+    function daysInMonth(year, month) {
+        if (month === 2) {
+            const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+            return isLeap ? 29 : 28;
+        }
+        if (month === 4 || month === 6 || month === 9 || month === 11) return 30;
+        return 31;
+    }
+
+    function parseStrictTimestamp(rawTimestamp) {
+        if (rawTimestamp === null || rawTimestamp === undefined) return NaN;
+        if (typeof rawTimestamp !== 'string') return NaN;
+        const trimmed = rawTimestamp.trim();
+        if (!trimmed) return NaN;
+
+        // 1. Strict ISO-8601 date or datetime: YYYY-MM-DD([T ]HH:MM(:SS(.sss...)?)?(Z|[+-]HH:?MM)?)?
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|([+-])(\d{2}):?(\d{2}))?)?$/i.exec(trimmed);
+        if (isoMatch) {
+            const year = Number(isoMatch[1]);
+            const month = Number(isoMatch[2]);
+            const day = Number(isoMatch[3]);
+            if (month < 1 || month > 12) return NaN;
+            if (day < 1 || day > daysInMonth(year, month)) return NaN;
+
+            if (isoMatch[4] === undefined) {
+                return Date.UTC(year, month - 1, day, 0, 0, 0, 0);
+            }
+
+            const hour = Number(isoMatch[4]);
+            const minute = Number(isoMatch[5]);
+            const second = isoMatch[6] !== undefined ? Number(isoMatch[6]) : 0;
+            const fracStr = isoMatch[7] || '';
+            const msPart = fracStr ? Number(fracStr.slice(0, 3).padEnd(3, '0')) : 0;
+
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
+                return NaN;
+            }
+
+            const tz = isoMatch[8];
+            if (!tz) {
+                const localDate = new Date(year, month - 1, day, hour, minute, second, msPart);
+                if (
+                    localDate.getFullYear() !== year ||
+                    localDate.getMonth() !== month - 1 ||
+                    localDate.getDate() !== day ||
+                    localDate.getHours() !== hour ||
+                    localDate.getMinutes() !== minute ||
+                    localDate.getSeconds() !== second
+                ) {
+                    return NaN;
+                }
+                return localDate.getTime();
+            }
+
+            let offsetMinutes = 0;
+            if (tz.toUpperCase() !== 'Z') {
+                const sign = isoMatch[9] === '-' ? -1 : 1;
+                const tzHour = Number(isoMatch[10]);
+                const tzMin = Number(isoMatch[11]);
+                if (tzHour > 23 || tzMin > 59) return NaN;
+                offsetMinutes = sign * (tzHour * 60 + tzMin);
+            }
+
+            return Date.UTC(year, month - 1, day, hour, minute, second, msPart) - offsetMinutes * 60 * 1000;
+        }
+
+        // 2. Strict RFC-2822 / HTTP-date with exact calendar day validation
+        const rfcMatch = /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+)?(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?\s+(GMT|UTC|([+-])(\d{2})(\d{2})))?$/i.exec(trimmed);
+        if (rfcMatch) {
+            const months = {
+                jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+                jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+            };
+            const day = Number(rfcMatch[1]);
+            const month = months[rfcMatch[2].toLowerCase()];
+            const year = Number(rfcMatch[3]);
+            if (!month || day < 1 || day > daysInMonth(year, month)) return NaN;
+
+            const hour = rfcMatch[4] !== undefined ? Number(rfcMatch[4]) : 0;
+            const minute = rfcMatch[5] !== undefined ? Number(rfcMatch[5]) : 0;
+            const second = rfcMatch[6] !== undefined ? Number(rfcMatch[6]) : 0;
+            if (hour > 23 || minute > 59 || second > 59) return NaN;
+
+            let offsetMinutes = 0;
+            if (rfcMatch[8]) {
+                const sign = rfcMatch[8] === '-' ? -1 : 1;
+                const tzHour = Number(rfcMatch[9]);
+                const tzMin = Number(rfcMatch[10]);
+                if (tzHour > 23 || tzMin > 59) return NaN;
+                offsetMinutes = sign * (tzHour * 60 + tzMin);
+            }
+            return Date.UTC(year, month - 1, day, hour, minute, second, 0) - offsetMinutes * 60 * 1000;
+        }
+
+        return NaN;
+    }
+
     function formatProvenanceTimestamp(rawTimestamp, nowMs) {
         const now = Number.isFinite(nowMs) ? nowMs : Date.now();
         if (rawTimestamp === null || rawTimestamp === undefined || String(rawTimestamp).trim() === '') {
             return { valid: false, state: 'missing', label: 'snapshot time unknown' };
         }
         const trimmed = String(rawTimestamp).trim();
-        const ms = Date.parse(trimmed);
+        const ms = typeof rawTimestamp === 'string' ? parseStrictTimestamp(trimmed) : NaN;
         if (!Number.isFinite(ms)) {
             return { valid: false, state: 'invalid', label: 'snapshot time unavailable' };
         }
@@ -546,14 +661,21 @@
         VERSION,
         CROSS_ORIGIN_AUDIT,
         isPreviewHost,
+        isExplicitPreviewLocation,
         auditCrossOriginRequests,
         classifyEndpoint,
         classifyFailure,
+        parseStrictTimestamp,
         formatProvenanceTimestamp
     };
 
     if (typeof module !== 'undefined' && module.exports && (typeof window === 'undefined' || typeof document === 'undefined')) {
         module.exports = coreHelpers;
+        return;
+    }
+
+    // Never install hooks, globals, or DOM writes outside explicit preview targets.
+    if (!isExplicitPreviewLocation(root.location)) {
         return;
     }
 
@@ -761,6 +883,14 @@
 
     function scheduleReconcile(stateObj, fn, delayMs) {
         if (stateObj.pendingReconcile) clearTimeout(stateObj.pendingReconcile);
+        const token = {};
+        stateObj.reconcileToken = token;
+        Promise.resolve()
+            .then(() => Promise.resolve())
+            .then(() => {
+                if (stateObj.reconcileToken !== token) return;
+                if (doc.body) fn();
+            });
         stateObj.pendingReconcile = setTimeout(() => {
             stateObj.pendingReconcile = null;
             if (doc.body) fn();
@@ -799,6 +929,20 @@
 
         if (!allCoreSettled) return;
 
+        const dismissMacroLoader = () => {
+            if (typeof root.unlockMacroDashboard === 'function') {
+                root.unlockMacroDashboard();
+            }
+            if (loader) loader.style.display = 'none';
+            if (progContainer) progContainer.classList.add('opacity-0');
+            if (dashContent) {
+                dashContent.classList.remove('opacity-30', 'pointer-events-none');
+                dashContent.classList.add('opacity-100');
+            }
+        };
+
+        dismissMacroLoader();
+
         const hasSnapshot = Boolean(
             macroState.snapshotLoaded ||
             (root.__macroSnapshotData && Object.keys(root.__macroSnapshotData).length > 0 && coreOkCount === 0)
@@ -809,15 +953,6 @@
 
         if (coreOkCount === 0 && !hasSnapshot) {
             // Total outage / CORS block: unlock stuck loader and replace misleading "Partial data" status
-            if (typeof root.unlockMacroDashboard === 'function') {
-                root.unlockMacroDashboard();
-            }
-            if (loader) loader.style.display = 'none';
-            if (progContainer) progContainer.classList.add('opacity-0');
-            if (dashContent) {
-                dashContent.classList.remove('opacity-30', 'pointer-events-none');
-                dashContent.classList.add('opacity-100');
-            }
             if (statusChip) {
                 statusChip.classList.remove(
                     'hidden',
@@ -962,6 +1097,7 @@
     }
 
     function renderMacroBanner(banner, titleText, bodyText, btnLabel, hasExistingData) {
+        const hadRetryFocus = doc.activeElement?.id === 'preview-macro-retry';
         banner.replaceChildren();
         const copy = doc.createElement('div');
         copy.className = 'sw-preview-banner__copy';
@@ -979,6 +1115,7 @@
         retryBtn.textContent = btnLabel;
         retryBtn.addEventListener('click', async () => {
             if (retryBtn.disabled) return;
+            const shouldRestoreFocus = doc.activeElement === retryBtn;
             retryBtn.disabled = true;
             retryBtn.textContent = 'Retrying…';
             macroState.coreOutcomes.clear();
@@ -1003,10 +1140,17 @@
                     retryBtn.textContent = btnLabel;
                 }
                 reconcileMacro();
+                const currentBtn = doc.querySelector('#preview-macro-retry');
+                if (shouldRestoreFocus && currentBtn && !banner.hidden) {
+                    currentBtn.focus();
+                }
             }
         });
 
         banner.append(copy, retryBtn);
+        if (hadRetryFocus && !banner.hidden) {
+            retryBtn.focus();
+        }
     }
 
     // ------------------------------
@@ -1028,6 +1172,7 @@
             btn.className = 'sw-preview-inline-btn';
             btn.addEventListener('click', async () => {
                 if (btn.disabled) return;
+                const shouldRestoreFocus = doc.activeElement === btn;
                 btn.disabled = true;
                 const prev = btn.textContent;
                 btn.textContent = 'Retrying…';
@@ -1036,6 +1181,9 @@
                 } finally {
                     btn.disabled = false;
                     btn.textContent = prev;
+                    if (shouldRestoreFocus && doc.contains(btn) && !wrap.hidden) {
+                        btn.focus();
+                    }
                 }
             });
             wrap.appendChild(btn);
@@ -1394,11 +1542,16 @@
                         const rows = await response.clone().json();
                         if (Array.isArray(rows)) {
                             meta.snapshotCount = rows.length;
-                            const timestamps = rows
-                                .map(r => Date.parse(r?.generated_at || r?.quote_updated_at || r?.updated_at || ''))
+                            const rawCandidates = rows
+                                .map(r => [r?.generated_at, r?.quote_updated_at, r?.updated_at].find(v => typeof v === 'string' && v.trim() !== '') || '')
+                                .filter(Boolean);
+                            const validTimestamps = rawCandidates
+                                .map(raw => parseStrictTimestamp(raw))
                                 .filter(Number.isFinite);
-                            if (timestamps.length) {
-                                meta.snapshotOldestTs = new Date(Math.min(...timestamps)).toISOString();
+                            if (validTimestamps.length) {
+                                meta.snapshotOldestTs = new Date(Math.min(...validTimestamps)).toISOString();
+                            } else if (rawCandidates.length) {
+                                meta.snapshotOldestTs = rawCandidates[0].trim();
                             }
                             meta.provenance = rows.length ? 'cached' : 'unavailable';
                         }

@@ -695,28 +695,94 @@ def run_suite(screenshot_dir: Path | None):
                 page.locator("#holdings-sort-reset").click()
                 assert row_symbols(page) == ["NEGSM", "BRK.B", "TIE1", "MISS1", "ZERO", "TIE2"]
 
-                # Unavailable weight_pct via direct renderHoldings (source index 0 stays finite for untouched largest calc)
+                # Null first holding weight (holdings[0].weight_pct === null) must not throw before rows render
                 page.evaluate(
                     """() => {
-                        const s = {
+                        window.__sw33NullFirst = {
                             base_currency: 'GBP',
                             cash_weight_pct: 5,
                             holdings: [
-                                { symbol: 'A', name: 'A Corp', quantity: 10, weight_pct: 15, average_cost: 10, current_price: 12, unrealised_return_pct: 20, unrealised_pnl: 20, currency: 'GBP' },
-                                { symbol: 'WNULL', name: 'Weight Null', quantity: 5, weight_pct: null, average_cost: 10, current_price: 10, unrealised_return_pct: 0, unrealised_pnl: 0, currency: 'GBP' },
-                                { symbol: 'WNAN', name: 'Weight NaN', quantity: 5, weight_pct: Number.NaN, average_cost: 10, current_price: 10, unrealised_return_pct: -5, unrealised_pnl: -2, currency: 'GBP' },
-                                { symbol: 'B', name: 'B Corp', quantity: 10, weight_pct: 8, average_cost: 10, current_price: 11, unrealised_return_pct: 10, unrealised_pnl: 10, currency: 'GBP' },
+                                { symbol: 'WNULL1', name: 'Weight Null First', quantity: 5, weight_pct: null, average_cost: 10, current_price: 10, unrealised_return_pct: -12.5, unrealised_pnl: -12.5, currency: 'GBP' },
+                                { symbol: 'ZERO', name: 'Zero Weight & Return', quantity: 10, weight_pct: 0, average_cost: 10, current_price: 10, unrealised_return_pct: 0, unrealised_pnl: 0, currency: 'GBP' },
+                                { symbol: 'TIE_A', name: 'Tie Alpha', quantity: 10, weight_pct: 15, average_cost: 10, current_price: 11, unrealised_return_pct: 10, unrealised_pnl: 10, currency: 'GBP' },
+                                { symbol: 'TIE_B', name: 'Tie Beta', quantity: 10, weight_pct: 15, average_cost: 10, current_price: 11, unrealised_return_pct: 10, unrealised_pnl: 10, currency: 'GBP' },
+                                { symbol: 'NEG', name: 'Negative Return', quantity: 8, weight_pct: 8, average_cost: 20, current_price: 14.92, unrealised_return_pct: -25.4, unrealised_pnl: -40.64, currency: 'GBP' },
+                                { symbol: 'WNAN', name: 'Weight NaN', quantity: 5, weight_pct: Number.NaN, average_cost: 10, current_price: 10, unrealised_return_pct: null, unrealised_pnl: null, currency: 'GBP' },
                             ]
                         };
-                        renderHoldings(s);
+                        renderHoldings(window.__sw33NullFirst);
                     }"""
                 )
-                weight_btn.click()  # desc
-                assert row_symbols(page) == ["A", "B", "WNULL", "WNAN"]
-                weight_btn.click()  # asc
-                assert row_symbols(page) == ["B", "A", "WNULL", "WNAN"]
-                w_null_text = page.evaluate("() => document.getElementById('holdings-table').rows[2].cells[1].querySelector('[aria-hidden=\"true\"]')?.textContent")
-                assert w_null_text == "—"
+                assert page.locator("#largest-position").text_content() == "WNULL1 · —"
+                assert page.locator("#holdings-count").text_content() == "6 positions"
+                null_first_default = ["WNULL1", "ZERO", "TIE_A", "TIE_B", "NEG", "WNAN"]
+                assert row_symbols(page) == null_first_default
+                assert visible_row_symbols(page) == null_first_default[:5]
+                w_first_cell = page.evaluate(
+                    """() => {
+                        const cell = document.getElementById('holdings-table').rows[0].cells[1];
+                        return {
+                            dash: cell.querySelector('[aria-hidden="true"]')?.textContent,
+                            sr: cell.querySelector('.holdings-sr-only')?.textContent
+                        };
+                    }"""
+                )
+                assert w_first_cell == {"dash": "—", "sr": "Unavailable"}
+
+                weight_btn.focus()
+                page.keyboard.press("Enter")  # weight desc: 15, 15, 8, 0, null, NaN
+                assert row_symbols(page) == ["TIE_A", "TIE_B", "NEG", "ZERO", "WNULL1", "WNAN"]
+                assert "(unavailable last)" in page.locator("#holdings-sort-label").text_content()
+                page.keyboard.press("Space")  # weight asc: 0, 8, 15, 15, null, NaN
+                assert row_symbols(page) == ["ZERO", "NEG", "TIE_A", "TIE_B", "WNULL1", "WNAN"]
+                page.locator("#holdings-table-toggle").click()
+                assert visible_row_symbols(page) == ["ZERO", "NEG", "TIE_A", "TIE_B", "WNULL1", "WNAN"]
+                search.fill("tie")
+                assert visible_row_symbols(page) == ["TIE_A", "TIE_B"]
+                search.fill("")
+                assert visible_row_symbols(page) == ["ZERO", "NEG", "TIE_A", "TIE_B", "WNULL1", "WNAN"]
+                page.locator("#holdings-table-toggle").click()
+                assert visible_row_symbols(page) == ["ZERO", "NEG", "TIE_A", "TIE_B", "WNULL1"]
+                page.locator("#holdings-sort-reset").click()
+                assert row_symbols(page) == null_first_default
+                assert page.evaluate("() => window.__sw33NullFirst.holdings.map(h => h.symbol)") == null_first_default
+
+                # All holdings missing weights and returns (preserves source order & shows unavailable everywhere)
+                page.evaluate(
+                    """() => {
+                        window.__sw33AllMissing = {
+                            base_currency: 'GBP',
+                            cash_weight_pct: 0,
+                            holdings: [
+                                { symbol: 'M1', name: 'Missing One', quantity: null, weight_pct: null, average_cost: null, current_price: null, unrealised_return_pct: null, unrealised_pnl: null, currency: 'GBP' },
+                                { symbol: 'M2', name: 'Missing Two', quantity: undefined, weight_pct: undefined, average_cost: undefined, current_price: undefined, unrealised_return_pct: '', unrealised_pnl: '', currency: 'GBP' },
+                                { symbol: 'M3', name: 'Missing Three', quantity: '  ', weight_pct: '   ', average_cost: 'N/A', current_price: NaN, unrealised_return_pct: NaN, unrealised_pnl: null, currency: 'GBP' },
+                                { symbol: 'M4', name: 'Missing Four', quantity: 10, weight_pct: NaN, average_cost: 12, current_price: 12, unrealised_return_pct: '  ', unrealised_pnl: undefined, currency: 'GBP' },
+                                { symbol: 'M5', name: 'Missing Five', quantity: 5, weight_pct: '', average_cost: null, current_price: null, unrealised_return_pct: null, unrealised_pnl: null, currency: 'GBP' },
+                                { symbol: 'M6', name: 'Missing Six', quantity: 2, weight_pct: null, average_cost: null, current_price: null, unrealised_return_pct: undefined, unrealised_pnl: null, currency: 'GBP' },
+                            ]
+                        };
+                        renderHoldings(window.__sw33AllMissing);
+                    }"""
+                )
+                assert page.locator("#largest-position").text_content() == "M1 · —"
+                all_missing_syms = ["M1", "M2", "M3", "M4", "M5", "M6"]
+                assert row_symbols(page) == all_missing_syms
+                all_missing_cells = page.evaluate(
+                    """() => Array.from(document.getElementById('holdings-table').rows).every(r =>
+                        r.cells[1].querySelector('[aria-hidden="true"]')?.textContent === '—' &&
+                        r.cells[4].querySelector('[aria-hidden="true"]')?.textContent === '—'
+                    )"""
+                )
+                assert all_missing_cells, "Expected unavailable dash across all rows for weight and return"
+                for btn in (weight_btn, return_btn):
+                    btn.click()  # desc
+                    assert row_symbols(page) == all_missing_syms
+                    assert "(unavailable last)" in page.locator("#holdings-sort-label").text_content()
+                    btn.click()  # asc
+                    assert row_symbols(page) == all_missing_syms
+                    btn.click()  # default
+                    assert row_symbols(page) == all_missing_syms
 
                 # Full page reload resets to default state cleanly
                 state["payload"] = make_fixture_payload()
@@ -784,7 +850,8 @@ def run_suite(screenshot_dir: Path | None):
         "html_escaping_and_sethistock_links",
         "no_source_mutation_or_plotly_redraw",
         "in_page_refresh_and_reload",
-        "unavailable_weight_via_direct_render",
+        "null_first_holding_weight_via_direct_render",
+        "all_missing_holdings_via_direct_render",
         "widths_320_390_1440_zero_page_overflow",
     ])
     print(json.dumps(results, indent=2))

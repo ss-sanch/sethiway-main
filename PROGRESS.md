@@ -68,3 +68,43 @@
    - Use mouse and keyboard (`Tab`, `Enter`, `Space`) on `Weight` and `Return` to cycle high-to-low, low-to-high and default; confirm `Reset order` restores default order and returns focus.
    - Search for a subset matching ties or unavailable values, change sort, clear search, expand/collapse, and refresh data.
    - Verify SethiStock links and confirm no page overflow at 320, 390 and 1440 px.
+
+## SW-33 Revision 1 · SUBMITTED
+
+- **Owner:** Gemini via Antigravity
+- **Output branch:** `gemini/sw-33-holdings`
+- **Previous branch head:** `389619699bf790a2be4334406f7b061e24f00902`
+- **Pinned branch base SHA:** `a3079e0196cfd2ca05afdd69acc8982d3f4608f9`
+- **Compatible integration target verified:** `1c4208e25c953b20fa197594e3bfaa92e5d46230` (`main`)
+- **Management ref read:** `overnight/sethiway-pilot` at `955d0358419debe123376ceae1a9cb1e4dea7a42`
+- **Changed paths:**
+  - `sethiportfolio.html`
+  - `tests/sw33/test_sw33_logic.cjs`
+  - `tests/sw33/test_sw33_holdings_sort.py`
+  - `PROGRESS.md`
+
+### Revision changes
+
+- Added `formatLargestPositionText(largest)` using `finiteHoldingNumber(largest.weight_pct)` and guarded `Array.isArray(snapshot?.holdings)` in `renderHoldings(snapshot)`, so a first holding (`holdings[0]`) with `null`, blank, or non-finite `weight_pct` renders `${symbol} · —` instead of throwing `TypeError` at `largest.weight_pct.toFixed` before `renderHoldingsRows(false)` executes. Finite weights (including `0`) and empty holdings (`Cash`) keep the exact baseline text and calculations.
+- Added scoped `html[data-theme="dark"]` colour overrides for `.holdings-sort-button`, `.holdings-sort-meta`, and `.holdings-sort-reset` so light mode is unchanged and dark mode on `1c4208e25c953b20fa197594e3bfaa92e5d46230` maintains accessible contrast.
+- Expanded `tests/sw33/test_sw33_logic.cjs` and `tests/sw33/test_sw33_holdings_sort.py` to test null-first holding weights (`holdings[0].weight_pct === null`) and all-missing holdings alongside zero, ties, negative returns, keyboard sorting, search, expansion, reset/focus return, and refresh without altering source order or calculations.
+
+### Tests run and results (offline synthetic fixtures only)
+
+1. **`node tests/sw33/test_sw33_logic.cjs`** — **PASS**
+   - Verified `formatLargestPositionText` (`undefined`/`null` → `Cash`, `null`/`undefined`/`NaN`/`'   '` → `SYMBOL · —`, `0` → `ZERO · 0.00%`, `12.5` → `TIE1 · 12.50%`), null-first weight sorting, all-missing holdings preserving source order in both directions, ties, negatives, zero vs unavailable, escaping, and frozen source immutability.
+2. **`python3 tests/sw33/test_sw33_holdings_sort.py`** — **PASS**
+   - Verified at **320, 390 and 1440 CSS px** with zero console/page errors, zero horizontal page overflow (`overflowPx: 0`), 44 px mobile / 36 px desktop sort targets, ≥ 4.5:1 button contrast (`7.25:1` default, `6.41:1` active), null-first `renderHoldings` (`WNULL1 · —`, enabled sort buttons, keyboard Weight/Return sorting, search, expansion, reset, unchanged `holdings` order), all-missing `renderHoldings` (`M1 · —`, `—` across all rows, source order preserved under Weight/Return asc/desc), plus baseline comparison, in-page refresh, reload, empty, error, and blocked `localStorage`.
+3. **Scratch patch application & Light/Dark Playwright check on `1c4208e25c953b20fa197594e3bfaa92e5d46230`** — **PASS**
+   - `git diff a3079e0196cfd2ca05afdd69acc8982d3f4608f9 -- sethiportfolio.html` applied cleanly (`5/5` hunks) to `1c4208e25c953b20fa197594e3bfaa92e5d46230`.
+   - `node tests/sw33/test_sw33_logic.cjs` passed against the patched `1c4208e25c953b20fa197594e3bfaa92e5d46230` HTML.
+   - Offline Chromium Playwright checks at **320, 390 and 1440 CSS px** in both **Light** (`7.25:1` default, `6.41:1` active) and **Dark** (`8.93:1` at 320/390 and `6.20:1` at 1440 default, `8.28:1` active) themes passed with `0 px` page overflow, zero errors, keyboard sorting, and null-first `renderHoldings`.
+
+### Untested areas
+
+- Same offline Tailwind/Plotly CDN stand-ins, synthetic-only portfolio data, and unverified screen-reader audio / physical touch hardware as noted above.
+
+### Preview steps
+
+1. Check out `gemini/sw-33-holdings` (or apply the `a3079e0196cfd2ca05afdd69acc8982d3f4608f9..HEAD` `sethiportfolio.html` diff onto `1c4208e25c953b20fa197594e3bfaa92e5d46230`).
+2. Run `node tests/sw33/test_sw33_logic.cjs` and `python3 tests/sw33/test_sw33_holdings_sort.py`.

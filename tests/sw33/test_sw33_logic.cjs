@@ -32,6 +32,7 @@ const {
   escapeHoldingHtml,
   getHoldingSortValue,
   compareHoldingEntries,
+  formatLargestPositionText,
 } = sandbox;
 
 // finiteHoldingNumber must never substitute zero for missing or invalid values.
@@ -42,6 +43,17 @@ assert.equal(finiteHoldingNumber('  -0.25  '), -0.25);
 for (const invalid of [null, undefined, '', '   ', NaN, Infinity, -Infinity, true, false, {}, [], 'N/A']) {
   assert.equal(finiteHoldingNumber(invalid), null, `Expected null for ${String(invalid)}`);
 }
+
+// formatLargestPositionText must never throw or fabricate 0.00% when holdings[0].weight_pct is unavailable.
+assert.equal(formatLargestPositionText(undefined), 'Cash');
+assert.equal(formatLargestPositionText(null), 'Cash');
+assert.equal(formatLargestPositionText({ symbol: 'WNULL', weight_pct: null }), 'WNULL · —');
+assert.equal(formatLargestPositionText({ symbol: 'WUNDEF' }), 'WUNDEF · —');
+assert.equal(formatLargestPositionText({ symbol: 'WNAN', weight_pct: Number.NaN }), 'WNAN · —');
+assert.equal(formatLargestPositionText({ symbol: 'WBLANK', weight_pct: '   ' }), 'WBLANK · —');
+assert.equal(formatLargestPositionText({ weight_pct: null }), 'Position · —');
+assert.equal(formatLargestPositionText({ symbol: 'ZERO', weight_pct: 0 }), 'ZERO · 0.00%');
+assert.equal(formatLargestPositionText({ symbol: 'TIE1', weight_pct: 12.5 }), 'TIE1 · 12.50%');
 
 // escapeHoldingHtml escapes markup-significant characters.
 assert.equal(
@@ -62,12 +74,16 @@ const source = [
 ];
 Object.freeze(source);
 
-function sortSymbols(key, direction) {
-  const entries = source.map((holding, index) => ({ holding, index }));
+function sortList(list, key, direction) {
+  const entries = list.map((holding, index) => ({ holding, index }));
   if (key && direction) {
     entries.sort((a, b) => compareHoldingEntries(a, b, key, direction));
   }
   return entries.map(e => e.holding.symbol);
+}
+
+function sortSymbols(key, direction) {
+  return sortList(source, key, direction);
 }
 
 // Default order preserved.
@@ -95,7 +111,30 @@ assert.deepEqual(sortSymbols('return', 'asc'), [
   'NEG_BIG', 'NEG_SM', 'ZERO', 'TIE1', 'TIE2', 'MISS1', 'MISS2', 'BLANK',
 ]);
 
+// Null first holding and all-missing holdings preserve source order for missing entries in both directions.
+const nullFirst = [
+  Object.freeze({ symbol: 'FIRST_NULL', weight_pct: null, unrealised_return_pct: -5 }),
+  Object.freeze({ symbol: 'ZERO_W', weight_pct: 0, unrealised_return_pct: 0 }),
+  Object.freeze({ symbol: 'TIE_A', weight_pct: 10, unrealised_return_pct: 4 }),
+  Object.freeze({ symbol: 'TIE_B', weight_pct: 10, unrealised_return_pct: 4 }),
+  Object.freeze({ symbol: 'LAST_NAN', weight_pct: Number.NaN, unrealised_return_pct: null }),
+];
+assert.deepEqual(sortList(nullFirst, 'weight', 'desc'), ['TIE_A', 'TIE_B', 'ZERO_W', 'FIRST_NULL', 'LAST_NAN']);
+assert.deepEqual(sortList(nullFirst, 'weight', 'asc'), ['ZERO_W', 'TIE_A', 'TIE_B', 'FIRST_NULL', 'LAST_NAN']);
+
+const allMissing = [
+  Object.freeze({ symbol: 'M1', weight_pct: null, unrealised_return_pct: null }),
+  Object.freeze({ symbol: 'M2', weight_pct: undefined, unrealised_return_pct: '' }),
+  Object.freeze({ symbol: 'M3', weight_pct: '  ', unrealised_return_pct: Number.NaN }),
+  Object.freeze({ symbol: 'M4', weight_pct: 'N/A', unrealised_return_pct: undefined }),
+];
+for (const key of ['weight', 'return']) {
+  for (const dir of ['desc', 'asc']) {
+    assert.deepEqual(sortList(allMissing, key, dir), ['M1', 'M2', 'M3', 'M4']);
+  }
+}
+
 // getHoldingSortValue returns null for unsupported keys.
 assert.equal(getHoldingSortValue(source[0], 'price'), null);
 
-console.log('SW-33 logic checks passed (inline syntax, finite parsing, escaping, ties, negatives, zero vs unavailable, immutability).');
+console.log('SW-33 logic checks passed (inline syntax, finite parsing, largest formatting, escaping, null-first, all-missing, ties, negatives, zero vs unavailable, immutability).');

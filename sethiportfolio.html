@@ -56,6 +56,13 @@
         .holdings-unavailable { position: relative; display: inline-block; }
         .holdings-sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
         @media (max-width: 639px), (pointer: coarse) { .holdings-sort-button { min-height: 44px; } }
+        html[data-theme="dark"] .holdings-sort-button { color: var(--sw-secondary, #afc0da); }
+        html[data-theme="dark"] .holdings-sort-button:hover:not(:disabled) { color: var(--sw-fg, #eff5ff); background: var(--sw-high, #1b3152); }
+        html[data-theme="dark"] .holdings-sort-button:disabled { color: #64748b; }
+        html[data-theme="dark"] th[aria-sort="ascending"] .holdings-sort-button, html[data-theme="dark"] th[aria-sort="descending"] .holdings-sort-button { color: var(--sw-link, #8abaff); }
+        html[data-theme="dark"] .holdings-sort-meta { color: var(--sw-secondary, #afc0da); }
+        html[data-theme="dark"] .holdings-sort-reset { background: var(--sw-inset, #0d192e); border-color: var(--sw-line, #2b3c56); color: var(--sw-link, #8abaff); }
+        html[data-theme="dark"] .holdings-sort-reset:hover { background: var(--sw-high, #1b3152); border-color: var(--sw-link, #8abaff); }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
@@ -1516,6 +1523,13 @@
         return a.index - b.index;
     }
 
+    function formatLargestPositionText(largest) {
+        if (!largest) return 'Cash';
+        const weight = finiteHoldingNumber(largest.weight_pct);
+        const label = largest.symbol || 'Position';
+        return weight === null ? `${label} · —` : `${label} · ${weight.toFixed(2)}%`;
+    }
+
     function updateHoldingsSortUI(holdings, announce = false) {
         const hasHoldings = Array.isArray(holdings) && holdings.length > 0;
         holdingsSortButtons.forEach(button => {
@@ -1629,17 +1643,16 @@
 
     function renderHoldings(snapshot) {
         holdingsTableSnapshot = snapshot;
-        const holdings = snapshot.holdings || [];
+        const holdings = Array.isArray(snapshot?.holdings) ? snapshot.holdings : [];
         const chartLabels = holdings.map(h => h.symbol);
         const chartValues = holdings.map(h => h.weight_pct);
-        if ((snapshot.cash_weight_pct || 0) > 0.01) { chartLabels.push('Cash'); chartValues.push(snapshot.cash_weight_pct); }
+        if ((snapshot?.cash_weight_pct || 0) > 0.01) { chartLabels.push('Cash'); chartValues.push(snapshot.cash_weight_pct); }
         Plotly.react('weights-chart', [{labels:chartLabels,values:chartValues,type:'pie',hole:.62,textinfo:'label+percent',textposition:'auto',automargin:true,domain:{x:[0.03,0.88],y:[0.03,0.97]},hovertemplate:'%{label}: %{value:.2f}%<extra></extra>'}], {
             margin:{t:12,r:44,l:18,b:12}, paper_bgcolor:'rgba(0,0,0,0)', showlegend:false,
             uniformtext:{minsize:10,mode:'show'}
         }, {displayModeBar:false,responsive:true});
 
-        const largest = holdings[0];
-        document.getElementById('largest-position').textContent = largest ? `${largest.symbol} · ${largest.weight_pct.toFixed(2)}%` : 'Cash';
+        document.getElementById('largest-position').textContent = formatLargestPositionText(holdings[0]);
         document.getElementById('holdings-count').textContent = `${holdings.length} position${holdings.length === 1 ? '' : 's'}`;
         renderHoldingsRows(false);
     }

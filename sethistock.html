@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script defer src="sethistock-peer-groups.js"></script>
     <script src="appearance.js"></script>
     <title>SethiStock | Proprietary Analytics</title>
     <style>
@@ -2599,7 +2600,13 @@
                 setTimeout(() => {
                     if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                     drawFinancials(cleanFin);
-                    loadPeers(Array.isArray(data.peers) ? data.peers : [], analysisSequence, analysisController.signal);
+                    const defaults = Array.isArray(data.peers) ? data.peers : [];
+                    const compare = peers => {
+                        if (analysisSequence === window.__sethiStockAnalysisSequence)
+                            return loadPeers(peers, analysisSequence, analysisController.signal);
+                    };
+                    if (window.configurePeerGroups) window.configurePeerGroups(state.ticker, defaults, compare);
+                    else compare(defaults);
                     loadInsiders(data.insiders);
                     dash.classList.add('opacity-100');
 
@@ -2683,11 +2690,13 @@
                 if (currentPeersRequest !== peersRequestId || analysisSequence !== window.__sethiStockAnalysisSequence) return;
 
                 let results = Array.isArray(peerPayload?.results) ? peerPayload.results : [];
-                results = results.filter(r => r && r.ticker && r.stats);
+                const safe = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+                const received = new Map(results.filter(r => r?.stats && peers.includes(r.ticker)).map(r=>[r.ticker,r]));
+                results = [...new Set(peers)].filter(t=>t!==ownerTicker).map(t=>received.get(t) || {ticker:t,stats:{}});
                 results.unshift({ ticker: ownerTicker, current_price: ownerPrice, stats: ownerStats || {} });
 
                 let th = `<tr><th class="py-3 px-4 border-b text-gray-500 font-bold uppercase tracking-widest text-xs">Metric</th>`;
-                results.forEach(r => th += `<th class="py-3 px-4 border-b font-black text-lg ${r.ticker === ownerTicker ? 'text-blue-600' : 'text-gray-900'}">${r.ticker}</th>`);
+                results.forEach(r => th += `<th class="py-3 px-4 border-b font-black text-lg ${r.ticker === ownerTicker ? 'text-blue-600' : 'text-gray-900'}">${safe(r.ticker)}</th>`);
                 th += `</tr>`;
                 tableHead.innerHTML = th;
 
@@ -2699,9 +2708,9 @@
                     let tr = `<tr class="hover:bg-gray-50 border-b border-gray-100"><td class="py-3 px-4 font-bold text-gray-700 text-sm">${metric}</td>`;
                     results.forEach(r => {
                         let val = idx === 0
-                            ? (Number.isFinite(Number(r.current_price)) ? `$${Number(r.current_price).toFixed(2)}` : 'N/A')
+                            ? (r.current_price != null && String(r.current_price).trim() && Number.isFinite(Number(r.current_price)) ? `$${Number(r.current_price).toFixed(2)}` : 'N/A')
                             : (r.stats?.[keys[idx]] ?? 'N/A');
-                        tr += `<td class="py-3 px-4 text-gray-600 text-sm font-mono">${val}</td>`;
+                        tr += `<td class="py-3 px-4 text-gray-600 text-sm font-mono">${safe(val)}</td>`;
                     });
                     tr += `</tr>`;
                     html += tr;

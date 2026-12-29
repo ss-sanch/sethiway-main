@@ -253,8 +253,11 @@ HOLD pending SW-38, SW-42 and SW-43 combined styling and coordinator base update
 
 ### Owner requests · 29 December 2026
 
-SW-82 | ChatGPT interactive | chatgpt/sw-82-games-paths | Owner preview
-Six finance courses, a placement test, a winding lesson map, review, XP rewards, leaderboards and optional reminders. Keep the existing five games. Separate preview for owner review. Compare with SW-58 before release because both change the Games screen. Leave existing dispatch, holds and other branches intact.
+SW-82 | RELEASED · 29 December 2026 | PR #83 · 65e4d18
+Owner approved. Six courses and the weekly league are live. Progress or placement unlocks future lessons. Weekly Saturday 10:00 UK curriculum preview task covers banking, trading and everyday finance. Avoid duplicate course builds. SW-58 overlaps this release and must be reconciled before any merge.
+
+SW-78 revision | Owner review pending | f1034f8
+Selectable stacked revenue, aggregate growth, six-hour local filing cache and a 24-hour AAPL/AMZN bundle pilot. Before wider release arrange recurring refresh of public filing bundles and expand coverage. Keep separate from live until owner review.
 
 SW-83 | Daily markets quiz | Backlog · later
 Offer a short daily quiz on current market knowledge, major news and significant market moves. Default to a general round. Let players choose areas such as equities, rates, FX, commodities and macroeconomics. Use a dated edition, clear market close or observation times, sources and explanations. Avoid stale questions on quiet days and holidays. Keep this separate from evergreen lessons and fictional scenarios. No deployment or recurring job requested yet.

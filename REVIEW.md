@@ -196,3 +196,8 @@ Main 1c4208e25c953b20fa197594e3bfaa92e5d46230. No publication. All revision requ
 
 - SW-74 4aee1126261a74d2a8fe79ff4ab203a761f4b58b · Antigravity revision SUBMITTED. Accepted for isolated preview testing only. Compared against 320a382b2734c2a5c9f1df113f2883ee725d904c. Adapter, task tests and handover only. Synthetic Stock checks showed no fetch replacement, listeners or adapter global on apex, www or unrelated Render. Both named preview hosts and localhost activated. Impossible, stale, future and fresh dates classified correctly. Browser retry and full-site isolation remain to be verified before hosting or linking.
 - SW-73 1f4e44e397a9a8a4776b244d3fef1c1713c43617 · Antigravity revision SUBMITTED per handover. REVIEW next against cleared disposable builder. No publication.
+
+## 29 December 2026 · SW-83 · LIVE
+
+Owner accepted the early Daily Markets preview 487f9d44a464565d4cd991c2fe462614daf092f7 and requested publication, carousel and flame rewards. Reviewed the 18 production paths against main 39d89914c270d27dd921c62cf3d66fd18edb5876. All 18 matched locally tested Git objects before release. Excluded the handover file and demo shell. Verified 64 quiz settings, 17 calculations, timestamps, rollover, archive handling, duplicate tabs, Home migration, all courses, placement and five games, nine milestones, freeze use and XP multipliers. Confirmed the live carousel opens the 29 December quiz on sethiway.com and the flame opens all nine rewards. No live account writes or changes to league scoring. Browser-local progress remains shared on the device. The next edition has not yet run. The existing preview download includes the launch edition. Direct visitors to the live quiz for subsequent daily editions.
+

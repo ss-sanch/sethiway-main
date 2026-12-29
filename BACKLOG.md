@@ -262,8 +262,8 @@ Owner approved the selectable revenue stacks and aggregate YoY. Includes persist
 SW-84 | Next SethiStock coverage update · Amazon first
 Use Amazon’s [Q3 2026 disclosure](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/R54.htm) as a regression fixture. In USD millions, online stores 68,470, physical stores 5,710, third-party seller services 46,492, advertising 19,637, subscriptions 14,006, AWS 45,984 and reported Other 1,645 sum to 201,944. Separate undisclosed amounts from reported Other. Keep geographic and product views independent. Backfill quarterly and annual history, validate totals and filtered YoY, and display percentage explained. Add more stocks in batches prioritising widely researched companies with clear disclosures. Automate refresh of expiring bundles and verify cold loads before expanding.
 
-SW-83 | Daily markets quiz | Backlog · later
-Offer a short daily quiz on current market knowledge, major news and significant market moves. Default to a general round. Let players choose areas such as equities, rates, FX, commodities and macroeconomics. Use a dated edition, clear market close or observation times, sources and explanations. Avoid stale questions on quiet days and holidays. Keep this separate from evergreen lessons and fictional scenarios. No deployment or recurring job requested yet.
+SW-83 | Daily Markets and streak rewards | LIVE · 29 December 2026
+Owner approved the interactive preview and public release with homepage rotation and prizes. Published 6c7cd54327636335c9a28eed9c9f987344777cd9. See REVIEW and CHANGELOG. Daily editions are a separate, scoped editorial task for one dated file on main each evening. Do not assign duplicate quiz builds. Existing unrelated holds remain in effect.
 
 ### SethiGames expansion · UK build schedule
 

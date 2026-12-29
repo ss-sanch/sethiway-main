@@ -68,3 +68,54 @@ Environment: Google Chrome `158.0.8127.36`, Python `3.12.16` with Playwright, No
    - At `1440 px`, click or press `Enter` on **Financials**, **Comparisons**, **Valuation**, and **More** before searching: confirm the URL hash stays empty, a single `"Choose a stock first"` notice appears beneath the search box, and focus moves to `#ticker-input`.
    - At `320 px` and `390 px`, repeat through the **Menu** popover and test **New Search**.
    - Search a failing ticker (offline/500) and confirm section links stay guarded without overlapping the error banner; then load a valid stock and confirm all four links navigate normally again.
+
+---
+
+## SW-41 · Revision 1 · SUBMITTED · 29 December 2026
+
+- **Task ID:** `SW-41`
+- **Status:** **SUBMITTED**
+- **Owner:** Gemini via Antigravity
+- **Output branch:** `gemini/sw-41-stock-navigation`
+- **Previous branch head:** `985b0d1ae68825af2385fa6245b4151e9cddc8e2`
+- **Compatible target base:** `ec36e8947acbf5186bab68ab3426d8ab33d52ccd` (also applies cleanly onto current `main` `6c7cd54327636335c9a28eed9c9f987344777cd9`)
+- **Review request addressed:** Reapplied only the empty-selection section-link guard onto `ec36e8947acbf5186bab68ab3426d8ab33d52ccd`'s `sethistock.html`, `stock-workspace.css`, and `stock-workspace.js` (preserving `SW-71` layout and `SW-75` data/quote/chart-close handling untouched), added dark-theme contrast rules for `.stock-nav-hint`, cleared stale hint text on `sethistock:analysis-start` (for watchlist/retry starts), and updated `tests/sw41/test_sw41_stock_navigation.py` for `ec36e894` and dark theme.
+
+### Changed paths
+
+- `sethistock.html` — synced with `ec36e8947acbf5186bab68ab3426d8ab33d52ccd:sethistock.html` plus only `<p id="stock-nav-hint" class="stock-nav-hint" role="status" aria-live="polite" aria-atomic="true"></p>` inside `.stock-toolbar` after `</form>`.
+- `stock-workspace.css` — synced with `ec36e8947acbf5186bab68ab3426d8ab33d52ccd:stock-workspace.css` plus `#search-form,#ticker-input,#stock-nav-hint` scroll margin, `.stock-nav-hint` light and `html[data-theme="dark"]` contrast styles, collapsed `:empty` rules, and desktop/mobile `.stock-toolbar` grid placement.
+- `stock-workspace.js` — synced with `ec36e8947acbf5186bab68ab3426d8ab33d52ccd:stock-workspace.js` plus the section-link guard IIFE (`data-stock-required="true"`, single `"Choose a stock first"` live-region update, `#ticker-input` focus with popover re-assert, input/submit/`New Search`/`sethistock:analysis-start`/dashboard-reveal clearing, and `MutationObserver` + `sethistock:*` syncing).
+- `tests/sw41/test_sw41_stock_navigation.py` — updated `BASE_SHA` to `ec36e8947acbf5186bab68ab3426d8ab33d52ccd`, added `--work-dir` support and missing-companion-asset stubs for standalone branch runs, used fresh relative synthetic timestamps for `SW-75` 7-day freshness checks, aligned `/api/chart/` failure mocks for `FAILCO`/`NETERR`/`SLOWCO`, and added `CLOSEONLY` (`SW-75` dated chart-close recovery) plus dark-theme checks at `320`, `390`, and `1440 px`.
+- `PROGRESS.md` — this revision record.
+
+### Checks run (offline synthetic fixtures only)
+
+1. **Patch compatibility on `ec36e894` and current `main` (`6c7cd543`):**
+   - `git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- sethistock.html stock-workspace.css stock-workspace.js | git -C /home/antigravity/ss-sanch/sethiway-main apply --check -` → exited `0` (`PATCH CHECK ON MAIN (6c7cd54): OK`).
+2. **JS syntax check:**
+   - `node --check stock-workspace.js` → PASS.
+3. **Standalone offline Playwright suite on `gemini/sw-41-stock-navigation`:**
+   - `python3 tests/sw41/test_sw41_stock_navigation.py --screenshots /tmp/sw41-shots-rev1` → `PASS: All 795 assertions passed offline.` (`0` page errors, `0` unexpected console errors).
+   - Baseline `ec36e894` confirmed dead jump to `#key-metrics` with `activeElement=''` at `1440 px` and `390 px`.
+4. **Integrated offline Playwright suite against disposable `ec36e894` worktree (with real `visual.css?v=71`, `appearance.css`, `appearance.js`, `home-nav.*`, `footer-year.js`, and `sethiway-members.js?v=71`):**
+   - Applied `git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- sethistock.html stock-workspace.css stock-workspace.js` to a disposable detached worktree of `ec36e894` and ran `python3 tests/sw41/test_sw41_stock_navigation.py --work-dir /tmp/sw41-ec36e89-scratch --screenshots /tmp/sw41-shots-integrated` → `PASS: All 795 assertions passed offline.` (`0` page errors, `0` unexpected console errors).
+   - Verified desktop (`1280`, `1440`), mobile/tablet (`320`, `390` touch, `1020`), keyboard `Enter` in desktop and mobile popover menus, single live-region mutation (`1`), `#ticker-input` focus, no fragment jump, `New Search`, `FAILCO` / `NETERR` failure & `Retry` recovery, `SLOWCO` in-flight guard, `PARTIALCO` live-quote partial dashboard, `CLOSEONLY` `SW-75` dated `Chart close · ...` recovery, `MSFT` normal navigation, and dark theme at `320`, `390`, `1440 px`. Inspected private integrated captures at `320`, `390`, and `1440 px` (light and dark). Disposable worktree removed afterwards.
+
+### Untested behaviour and limitations
+
+- Tailwind CDN (`cdn.tailwindcss.com`), Plotly CDN (`cdn.plot.ly/plotly-2.27.0.min.js`), Supabase, fonts, and live API endpoints were intercepted or aborted offline; on the standalone `gemini/sw-41-stock-navigation` checkout, unrelated `ec36e894` files (`visual.css`, `appearance.css`, `appearance.js`, `home-nav.*`, `footer-year.js`) are not on the branch and are stubbed by the test server (real integration of those files was verified separately via the disposable `ec36e894` worktree run above).
+- Screen readers (VoiceOver, NVDA, TalkBack), Safari/iOS WebKit, Firefox, physical touch hardware, and live member/API requests remain untested.
+- No merges, deployments, edits to `main`/`review/site-preview`/`overnight/sethiway-pilot`, or changes to `SW-75` data handling were performed.
+
+### Preview steps (local only)
+
+1. Check out `gemini/sw-41-stock-navigation` and confirm clean patch against `ec36e8947acbf5186bab68ab3426d8ab33d52ccd` (or `main`):
+   ```bash
+   git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- sethistock.html stock-workspace.css stock-workspace.js | git apply --check -
+   ```
+2. Run the offline verification suite:
+   ```bash
+   python3 tests/sw41/test_sw41_stock_navigation.py
+   ```
+

@@ -17,13 +17,15 @@ import socketserver
 import subprocess
 import tempfile
 import threading
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from playwright.sync_api import Page, Route, sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BASE_SHA = "a3079e0196cfd2ca05afdd69acc8982d3f4608f9"
+BASE_SHA = "ec36e8947acbf5186bab68ab3426d8ab33d52ccd"
 SECTION_LINKS = [
     ("Financials", "#key-metrics"),
     ("Comparisons", "#comparisons"),
@@ -36,6 +38,27 @@ CHROME_CANDIDATES = [
     "/usr/bin/chromium-browser",
 ]
 
+APPEARANCE_FALLBACK_CSS = """
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --sw-bg: #091322; --sw-card: #122137; --sw-fg: #edf4ff; --sw-line: #2a3d56; --sw-link: #8ab6ff;
+    --ink: var(--sw-fg); --muted: #abbdd6; --surface: var(--sw-bg); --paper: var(--sw-card); --quiet: var(--muted);
+    --line: var(--sw-line); --grey: var(--muted); --soft: #1c3555; --light: var(--soft); --wash: var(--sw-bg);
+    --blue-deep: #8abaff;
+}
+html[data-theme="dark"] body { background-color: var(--sw-bg); color: var(--sw-fg); }
+html[data-theme="dark"] .site-header { background: var(--sw-card); box-shadow: 0 1px var(--sw-line); }
+"""
+
+APPEARANCE_FALLBACK_JS = """
+(() => {
+    try {
+        const pref = localStorage.getItem('sw-appearance');
+        if (pref === 'dark' || pref === 'light') document.documentElement.dataset.theme = pref;
+    } catch (_) {}
+})();
+"""
+
 
 def find_chrome() -> str | None:
     for path in CHROME_CANDIDATES:
@@ -44,8 +67,16 @@ def find_chrome() -> str | None:
     return None
 
 
+def fresh_timestamps() -> tuple[str, str]:
+    now = datetime.now(timezone.utc)
+    recent = (now - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    today = now.strftime("%Y-%m-%d")
+    return recent, today
+
+
 def make_synthetic_analysis(ticker: str = "MSFT", price: float = 412.50) -> dict[str, Any]:
     years = ["2022", "2023", "2024", "2025"]
+    recent_ts, today = fresh_timestamps()
     return {
         "ticker": ticker,
         "company_name": f"{ticker} Synthetic Corp",
@@ -95,7 +126,7 @@ def make_synthetic_analysis(ticker: str = "MSFT", price: float = 412.50) -> dict
             "total_equity": [166e9, 206e9, 268e9, 305e9],
         },
         "chart_preview": {
-            "dates": ["2026-01-02", "2026-06-01", "2026-12-22"],
+            "dates": ["2026-01-02", "2026-06-01", today],
             "opens": [380.0, 398.0, 409.0],
             "highs": [385.0, 402.0, 415.0],
             "lows": [378.0, 395.0, 407.0],
@@ -104,23 +135,32 @@ def make_synthetic_analysis(ticker: str = "MSFT", price: float = 412.50) -> dict
         },
         "peers": ["AAPL"],
         "insiders": [],
+        "updated_at": recent_ts,
+        "quote_updated_at": recent_ts,
         "_meta": {
             "served_from_cache": False,
             "analysis_degraded": False,
-            "updated_at": "2026-12-22T15:30:00Z",
+            "updated_at": recent_ts,
+            "quote_updated_at": recent_ts,
         },
     }
 
 
 def make_synthetic_quote(ticker: str = "MSFT", price: float = 412.50) -> dict[str, Any]:
+    recent_ts, _ = fresh_timestamps()
     return {
         "ticker": ticker,
         "current_price": price,
         "change": 3.25,
         "pct_change": 0.79,
         "market_cap": "$3.05T",
-        "updated_at": "2026-12-22T15:30:00Z",
-        "_meta": {"served_from_cache": False, "updated_at": "2026-12-22T15:30:00Z"},
+        "updated_at": recent_ts,
+        "quote_updated_at": recent_ts,
+        "_meta": {
+            "served_from_cache": False,
+            "updated_at": recent_ts,
+            "quote_updated_at": recent_ts,
+        },
     }
 
 
@@ -146,10 +186,31 @@ def extract_base_snapshot(target_dir: Path) -> None:
     subprocess.run(["tar", "-xf", "-", "-C", str(target_dir)], input=archive, check=True)
 
 
-def install_offline_routes(page: Page, state: dict[str, Any], origin: str) -> None:
+def install_offline_routes(page: Page, state: dict[str, Any], origin: str, root_dir: Path | None = None) -> None:
     def handle(route: Route) -> None:
         url = route.request.url
         if url.startswith(origin):
+            if root_dir is not None:
+                rel = urlparse(url).path.lstrip("/") or "index.html"
+                local_file = (root_dir / rel).resolve()
+                try:
+                    local_file.relative_to(root_dir.resolve())
+                    exists = local_file.is_file()
+                except ValueError:
+                    exists = False
+                if not exists:
+                    if rel == "appearance.css":
+                        route.fulfill(status=200, content_type="text/css", body=APPEARANCE_FALLBACK_CSS)
+                        return
+                    if rel == "appearance.js":
+                        route.fulfill(status=200, content_type="application/javascript", body=APPEARANCE_FALLBACK_JS)
+                        return
+                    if rel.endswith(".css"):
+                        route.fulfill(status=200, content_type="text/css", body="")
+                        return
+                    if rel.endswith(".js"):
+                        route.fulfill(status=200, content_type="application/javascript", body="")
+                        return
             route.continue_()
             return
         if "/autocomplete" in url:
@@ -168,7 +229,7 @@ def install_offline_routes(page: Page, state: dict[str, Any], origin: str) -> No
             return
         if "/api/quote/" in url:
             ticker = url.split("/api/quote/")[1].split("?")[0].upper()
-            if ticker == "FAILCO" and not state.get("failco_recover"):
+            if (ticker == "FAILCO" and not state.get("failco_recover")) or ticker == "CLOSEONLY":
                 route.fulfill(
                     status=500,
                     content_type="application/json",
@@ -189,7 +250,7 @@ def install_offline_routes(page: Page, state: dict[str, Any], origin: str) -> No
             return
         if "/api/stock/" in url:
             ticker = url.split("/api/stock/")[1].split("?")[0].upper()
-            if ticker == "FAILCO" and not state.get("failco_recover"):
+            if (ticker == "FAILCO" and not state.get("failco_recover")) or ticker == "CLOSEONLY":
                 route.fulfill(
                     status=500,
                     content_type="application/json",
@@ -220,6 +281,20 @@ def install_offline_routes(page: Page, state: dict[str, Any], origin: str) -> No
             )
             return
         if "/api/chart/" in url:
+            ticker = url.split("/api/chart/")[1].split("?")[0].upper()
+            if ticker == "FAILCO" and not state.get("failco_recover"):
+                route.fulfill(
+                    status=500,
+                    content_type="application/json",
+                    body=json.dumps({"error": "Synthetic chart error"}),
+                )
+                return
+            if ticker == "NETERR":
+                route.abort("failed")
+                return
+            if ticker == "SLOWCO" and not state.get("slow_release", False):
+                state.setdefault("slow_routes", []).append((route, "chart", ticker))
+                return
             route.fulfill(
                 status=200,
                 content_type="application/json",
@@ -379,13 +454,15 @@ def wait_for_dashboard(page: Page, visible: bool = True) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=str, default="", help="Optional private directory outside repo for captures")
+    parser.add_argument("--work-dir", type=str, default="", help="Optional directory to test instead of REPO_ROOT (for integrated worktrees)")
     args = parser.parse_args()
+    work_dir = Path(args.work_dir).resolve() if args.work_dir else REPO_ROOT
     shot_dir = Path(args.screenshots) if args.screenshots else None
     if shot_dir:
         shot_dir.mkdir(parents=True, exist_ok=True)
 
     # Syntax check JS files touched
-    subprocess.run(["node", "--check", str(REPO_ROOT / "stock-workspace.js")], check=True)
+    subprocess.run(["node", "--check", str(work_dir / "stock-workspace.js")], check=True)
     print("PASS: node --check stock-workspace.js")
 
     failures: list[str] = []
@@ -403,7 +480,7 @@ def main() -> int:
         base_dir = Path(tmp)
         extract_base_snapshot(base_dir)
         base_server, base_port = start_server(base_dir)
-        work_server, work_port = start_server(REPO_ROOT)
+        work_server, work_port = start_server(work_dir)
         base_origin = f"http://127.0.0.1:{base_port}"
         work_origin = f"http://127.0.0.1:{work_port}"
 
@@ -420,7 +497,7 @@ def main() -> int:
                 for vw, vh, is_mobile in [(1440, 900, False), (390, 844, True)]:
                     ctx = browser.new_context(viewport={"width": vw, "height": vh})
                     page = ctx.new_page()
-                    install_offline_routes(page, {}, base_origin)
+                    install_offline_routes(page, {}, base_origin, root_dir=base_dir)
                     page.goto(f"{base_origin}/sethistock.html", wait_until="domcontentloaded")
                     if is_mobile:
                         page.click("button[popovertarget='site-header-menu']")
@@ -454,7 +531,7 @@ def main() -> int:
                     errors: list[str] = []
                     attach_error_listeners(page, errors)
                     state: dict[str, Any] = {}
-                    install_offline_routes(page, state, work_origin)
+                    install_offline_routes(page, state, work_origin, root_dir=work_dir)
                     page.goto(f"{work_origin}/sethistock.html", wait_until="load")
                     install_hint_mutation_tracker(page)
 
@@ -568,7 +645,7 @@ def main() -> int:
                     errors = []
                     attach_error_listeners(page, errors)
                     state = {}
-                    install_offline_routes(page, state, work_origin)
+                    install_offline_routes(page, state, work_origin, root_dir=work_dir)
                     page.goto(f"{work_origin}/sethistock.html", wait_until="load")
                     install_hint_mutation_tracker(page)
 
@@ -658,7 +735,7 @@ def main() -> int:
                     page = ctx.new_page()
                     errors = []
                     attach_error_listeners(page, errors)
-                    install_offline_routes(page, {}, work_origin)
+                    install_offline_routes(page, {}, work_origin, root_dir=work_dir)
                     page.add_init_script(f"localStorage.setItem('sethiWatchlist', {json.dumps(json.dumps(wl_items))});")
                     page.goto(f"{work_origin}/sethistock.html", wait_until="load")
                     install_hint_mutation_tracker(page)
@@ -688,7 +765,7 @@ def main() -> int:
                 errors = []
                 attach_error_listeners(page, errors)
                 slow_state: dict[str, Any] = {"slow_release": False, "slow_routes": []}
-                install_offline_routes(page, slow_state, work_origin)
+                install_offline_routes(page, slow_state, work_origin, root_dir=work_dir)
                 page.goto(f"{work_origin}/sethistock.html", wait_until="load")
                 install_hint_mutation_tracker(page)
                 page.fill("#ticker-input", "SLOWCO")
@@ -700,7 +777,12 @@ def main() -> int:
                 assert_hint_visible_and_accessible(check, lm, "slow load in-flight Comparisons", expected_hash="", expected_mutations=1)
                 slow_state["slow_release"] = True
                 for r, kind, ticker in slow_state["slow_routes"]:
-                    payload = make_synthetic_quote(ticker) if kind == "quote" else make_synthetic_analysis(ticker)
+                    if kind == "quote":
+                        payload = make_synthetic_quote(ticker)
+                    elif kind == "chart":
+                        payload = make_synthetic_analysis(ticker)["chart_preview"]
+                    else:
+                        payload = make_synthetic_analysis(ticker)
                     r.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
                 wait_for_dashboard(page, visible=True)
                 page.wait_for_timeout(150)
@@ -717,7 +799,7 @@ def main() -> int:
                 errors = []
                 attach_error_listeners(page, errors)
                 partial_state: dict[str, Any] = {"partial_fail_release": False, "partial_routes": []}
-                install_offline_routes(page, partial_state, work_origin)
+                install_offline_routes(page, partial_state, work_origin, root_dir=work_dir)
                 page.goto(f"{work_origin}/sethistock.html", wait_until="load")
                 page.fill("#ticker-input", "PARTIALCO")
                 page.click("#search-btn")
@@ -737,6 +819,64 @@ def main() -> int:
                 check(not errors, f"partial dashboard: no console/page errors ({errors})")
                 ctx.close()
 
+                # 6b. SW-75 chart-close-only recovery preserves dashboard visibility and normal section navigation
+                ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+                page = ctx.new_page()
+                errors = []
+                attach_error_listeners(page, errors)
+                install_offline_routes(page, {}, work_origin, root_dir=work_dir)
+                page.goto(f"{work_origin}/sethistock.html", wait_until="load")
+                page.fill("#ticker-input", "CLOSEONLY")
+                page.click("#search-btn")
+                wait_for_dashboard(page, visible=True)
+                page.wait_for_function("() => !document.getElementById('error-banner').classList.contains('hidden')")
+                status_text = page.evaluate("() => document.getElementById('market-data-status')?.textContent || ''")
+                check(status_text.startswith("Chart close · "), f"close-only SW-75: dated close preserved (got {status_text!r})")
+                page.locator(".site-header__sections a[href='#key-metrics']").click()
+                page.wait_for_timeout(100)
+                check(page.evaluate("() => window.location.hash") == "#key-metrics", "close-only SW-75: #key-metrics navigates normally")
+                check(get_hint_metrics(page)["text"] == "", "close-only SW-75: no empty-state hint")
+                check(not errors, f"close-only SW-75: no console/page errors ({errors})")
+                ctx.close()
+
+                # 7. Dark theme checks at 320, 390, 1440 px + watchlist chip analysis-start clears hint
+                for vw, vh, is_mobile in [(320, 740, True), (390, 844, True), (1440, 900, False)]:
+                    ctx = browser.new_context(viewport={"width": vw, "height": vh})
+                    page = ctx.new_page()
+                    errors = []
+                    attach_error_listeners(page, errors)
+                    install_offline_routes(page, {}, work_origin, root_dir=work_dir)
+                    page.add_init_script(
+                        "localStorage.setItem('sw-appearance', 'dark');"
+                        "localStorage.setItem('sethiWatchlist', JSON.stringify(['FAILCO']));"
+                    )
+                    page.goto(f"{work_origin}/sethistock.html", wait_until="load")
+                    theme = page.evaluate("() => document.documentElement.dataset.theme")
+                    check(theme == "dark", f"dark {vw}px: data-theme=dark active (got {theme!r})")
+                    install_hint_mutation_tracker(page)
+                    if is_mobile:
+                        page.click("button[popovertarget='site-header-menu']")
+                        page.wait_for_function("() => document.getElementById('site-header-menu').matches(':popover-open')")
+                        loc = page.locator("#site-header-menu a[href='#key-metrics']")
+                        loc.focus()
+                        page.keyboard.press("Enter")
+                    else:
+                        loc = page.locator(".site-header__sections a[href='#key-metrics']")
+                        loc.focus()
+                        page.keyboard.press("Enter")
+                    page.wait_for_timeout(80)
+                    dm = get_hint_metrics(page)
+                    assert_hint_visible_and_accessible(check, dm, f"dark {vw}px empty Financials", expected_hash="", expected_mutations=1)
+                    if shot_dir:
+                        page.screenshot(path=str(shot_dir / f"sw41_{vw}_dark_empty_hint.png"), full_page=False)
+
+                    # Clicking watchlist chip FAILCO triggers sethistock:analysis-start -> clears hint, then error keeps guard
+                    page.locator("#watchlist-container button", has_text="FAILCO").click()
+                    page.wait_for_function("() => !document.getElementById('error-banner').classList.contains('hidden')")
+                    check(get_hint_metrics(page)["text"] == "", f"dark {vw}px: watchlist analysis-start cleared hint")
+                    check(not errors, f"dark {vw}px: no console/page errors ({errors})")
+                    ctx.close()
+
                 browser.close()
         finally:
             base_server.shutdown()
@@ -751,3 +891,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

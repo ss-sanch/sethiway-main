@@ -23,7 +23,7 @@
     </style>
     <script src="sethiway-members.js?v=sw62" defer></script>
     <script src="portfolio-preview.js?v=sw62" defer></script>
-    <script src="workspace-preview.js?v=home-42" defer></script>
+    <script src="workspace-preview.js?v=83" defer></script>
     <link rel="stylesheet" href="home-nav.css?v=57">
     <script src="home-nav.js" defer></script>
     <link rel="stylesheet" href="home.css?v=sw62">
@@ -31,6 +31,9 @@
     <script src="sethiway-account.js?v=sw62" defer></script>
     <link rel="stylesheet" href="appearance.css">
     <link rel="stylesheet" href="visual.css?v=71">
+    <link rel="stylesheet" href="markets/daily.css?v=83">
+    <script defer src="markets/edition.js?v=83"></script>
+    <script defer src="markets/daily.js?v=83"></script>
 </head>
 <body class="home-page bg-gray-50 text-gray-900 font-sans antialiased">
     <nav class="site-header" aria-label="SethiWay navigation">
@@ -125,6 +128,16 @@
             </aside>
             <section aria-label="Markets" id="markets"></section>
             <div id="workspace-modules" class="mt-3 grid items-start gap-3">
+                <div data-module="daily" class="min-w-0">
+                    <section data-module-settings hidden aria-labelledby="settings-daily-title">
+                        <h3 id="settings-daily-title">Daily Markets</h3>
+                        <div data-module-controls></div>
+                    </section>
+                    <div>
+                        <section data-module-content aria-label="Daily Markets" data-daily-card></section>
+                        <p data-module-placeholder hidden>Daily Markets is hidden. Tick Show card to restore it.</p>
+                    </div>
+                </div>
                 <div data-module="portfolio" class="min-w-0 workspace-primary">
                     <section data-module-settings hidden aria-labelledby="settings-portfolio-title" class="rounded-t-2xl border-b border-blue-100 bg-blue-50 px-3 py-2">
                         <h3 id="settings-portfolio-title" class="text-xs font-bold text-blue-900">My Portfolio</h3>

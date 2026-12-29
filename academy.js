@@ -44,11 +44,14 @@
             }
             if (earned) daily.set(+d,earned);
         }
+        // Daily editions use London dates. Count each award on the local day it was earned.
+        const markets = window.DailyMarkets?.awards() || [];
+        for (const localDay of markets) daily.set(localDay,(daily.get(localDay)||0)+10);
+        const marketXP = markets.length*10;
         const done = games.map(([id]) => log[date]?.[id]===true);
         const active = d => daily.has(d);
-        let streak = 0;
-        for (let d=active(date)?date:date-1;active(d);d--) streak++;
-        return {streak,done,totals,total:totals.reduce((a,b)=>a+b,courses),active,daily,courses};
+        const rewards = window.SethiStreak.rewards(daily,date);
+        return {...rewards,done,totals,marketXP,total:totals.reduce((a,b)=>a+b,courses+marketXP+rewards.bonus),active,courses};
     }
     // All games share the same completion record. Persist once per game and local date.
     function complete(i) {
@@ -75,6 +78,7 @@
         const count = done.filter(Boolean).length;
         $('xp').querySelector('span').textContent = total+' XP';
         $('streak').querySelector('span').textContent = streak+' day'+(streak===1?'':'s');
+        window.SethiStreak.draw(stats,today());
         learning.draw(stats);
         $('count').textContent = count+' / 5 today';
         $('course-bar').firstElementChild.style.width = (count*20)+'%';
@@ -87,9 +91,10 @@
           <div class="week">${Array.from({length:7},(_,i)=>{
             const date = new Date();
             date.setDate(date.getDate()+i-6);
+            if (stats.frozen.has(day(date))) return `<span>${date.toLocaleDateString('en-GB',{weekday:'short'})}<b title="Streak freeze used">❄</b></span>`;
             return `<span class="${active(day(date))?'achieved':''}">${date.toLocaleDateString('en-GB',{weekday:'short'})}<b>${active(day(date))?'✓':date.getDate()}</b></span>`;
           }).join('')}</div><p>${active(today())?'Today’s streak is safe. Play again tomorrow.':'Finish any game to earn today’s streak.'}</p>` +
-          `<p>Courses and practice · ${stats.courses} XP</p>` + games.map((g,i)=>`<div class="xp-row">${g[1]}<strong>${totals[i]} XP</strong></div>`).join('');
+          `<p>Streak bonuses · ${stats.bonus} XP</p><p>Daily Markets · ${stats.marketXP} XP</p><p>Courses and practice · ${stats.courses} XP</p>` + games.map((g,i)=>`<div class="xp-row">${g[1]}<strong>${totals[i]} XP</strong></div>`).join('');
     }
     function confetti(n) {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -206,7 +211,10 @@
         const studying=learning.handles(name);
         const replay = current===4;
         $('replay').hidden=!replay;
-        $('lobby').hidden=studying||current>=0;
+        const markets = name==='daily';
+        $('daily').hidden=!markets;
+        $('lobby').hidden=markets||studying||current>=0;
+        if (markets) window.DailyMarkets?.open();
         round.hidden=!studying&&(current<0||replay);
         refresh();
         if(studying) learning.play(name);
@@ -214,7 +222,7 @@
             questions=lesson(current);
             step=correct=0;
             showQuestion();
-        } else if(name==='progress'&&!$('scorecard').open) $('scorecard').showModal();
+        } else if(name==='progress'&&!$('scorecard').open) rewards.open(false);
         window.scrollTo(0,0);
     }
     const openGame = i => {location.hash=games[i][0];};
@@ -323,10 +331,14 @@
         $('resultLabel').textContent=$('replay-award').textContent;
         confetti(55);
     });
-    $('streak').onclick=$('xp').onclick=()=>{refresh();$('scorecard').showModal();};
+    const rewards=window.SethiStreak.init({data,today,refresh,confetti});
     $('hide-score').onclick=()=>$('scorecard').close();
     $('scorecard').onclose=()=>{if(location.hash==='#progress')history.replaceState(null,'','#games');};
     window.addEventListener('hashchange',route);
+    window.addEventListener('markets:progress',e=>{
+        refresh();
+        if(e.detail?.finished && !$('daily').hidden) confetti(36);
+    });
     window.addEventListener('storage',e=>{if(e.key===key)refresh();});
     window.addEventListener('focus',()=>{if(today()!==date)refresh();});
     let date=today();

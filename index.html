@@ -13,13 +13,16 @@
     <link rel="stylesheet" href="sethiway-header.css?v=2">
     <link rel="stylesheet" href="research.css">
     <link rel="stylesheet" href="hub.css?v=games1">
-    <script src="company-example.js?v=71" defer></script>
+    <script src="company-example.js?v=83" defer></script>
     <script src="sethiway-members.js?v=77" defer></script>
     <link rel="stylesheet" href="home-nav.css?v=57">
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
     <script defer src="footer-year.js"></script>
     <link rel="stylesheet" href="visual.css?v=71">
+    <link rel="stylesheet" href="markets/daily.css?v=83">
+    <script defer src="markets/edition.js?v=83"></script>
+    <script defer src="markets/daily.js?v=83"></script>
 </head>
 <body class="hub">
 
@@ -98,6 +101,13 @@
                 </div>
 
                 <section class="company-example" aria-labelledby="example-name">
+                    <div class="dm-spot" hidden>
+                        <div class="dm-spot-date">SethiGames</div>
+                        <h2 id="quiz-slide-name">Daily <span>Markets</span></h2>
+                        <p>Five questions on the stories moving markets.</p>
+                        <div class="dm-spot-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                        <a href="sethigames.html#daily">Play now →</a>
+                    </div>
                     <div class="company-head">
                         <span class="ms-mark" aria-hidden="true"></span>
                         <h2 id="example-name">Microsoft <span>MSFT</span></h2>
@@ -115,10 +125,11 @@
                         <div class="scale" aria-hidden="true"></div>
                         <div class="columns" role="group" aria-label="Financial years 2016 to 2025"></div>
                     </div>
-                    <div class="company-switch" role="group" aria-label="Featured company">
+                    <div class="company-switch" role="group" aria-label="Featured charts and Daily Markets">
                         <button type="button" aria-pressed="true">MSFT</button>
                         <button type="button" aria-pressed="false">AAPL</button>
                         <button type="button" aria-pressed="false">GOOGL</button>
+                        <button type="button" class="daily-switch" aria-pressed="false" aria-label="Daily Markets">Quiz</button>
                         <button type="button" class="rotation" aria-label="Pause company rotation">Ⅱ</button>
                     </div>
                     <div class="source-line">
@@ -183,6 +194,7 @@
             </div>
         </section>
 
+        <div class="hub-width" data-daily-card></div>
         <section class="hub-width game-feature" aria-labelledby="game-title">
             <div class="game-emblem" aria-hidden="true">
                 <svg viewBox="0 0 96 76" width="88" height="70" fill="none">
@@ -336,6 +348,7 @@
         { tool: 'SethiMacro', label: 'Inflation & Rates', detail: 'Inflation, yields and central banks', href: 'sethimacro.html#inflation-rates', keywords: 'inflation rates yields central bank' },
         { tool: 'SethiMacro', label: 'Currencies', detail: 'FX and currency indicators', href: 'sethimacro.html#currencies', keywords: 'fx currency currencies' },
         { tool: 'SethiStock', label: 'Open SethiStock', detail: 'Single-equity analysis', href: 'sethistock.html', keywords: 'stock equity company security' },
+        { tool: 'SethiGames', label: 'Daily Markets', detail: 'Five questions on market news', href: 'sethigames.html#daily', keywords: 'daily quiz markets news today rates fx' },
         { tool: 'SethiGames', label: 'Finance foundations', detail: 'Play five games and track your streak', href: 'sethigames.html', keywords: 'games learn interest chart profit risk points streak xp' },
         { tool: 'SethiGames', label: 'Market Replay', detail: 'Play three quarters with a virtual £100,000', href: 'sethigames.html#replay', keywords: 'games simulator investing practice play portfolio challenge' },
         { tool: 'SethiStock', label: 'Key Metrics', detail: 'Fundamentals and market statistics', href: 'sethistock.html#key-metrics', keywords: 'metrics fundamentals statistics stock' },

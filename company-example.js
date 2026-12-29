@@ -118,6 +118,8 @@
     plot.addEventListener('focusout', () => show(selected));
     const controls = [...card.querySelectorAll('.company-switch button')];
     const toggle = controls.pop();
+    const quiz = card.querySelector('.dm-spot');
+    const stockParts = [head, readingEl, chartBody, sourceLine, card.querySelector('.series-picker')];
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let pausedByUser = false;
     let playing = !motion.matches;
@@ -314,11 +316,23 @@
     }
 
     function selectCompany(index, options = {}) {
-        const animate = Boolean(options.animate && hasInitialized && index !== current && !motion.matches);
+        const showQuiz = quiz && index === companies.length;
+        const wasQuiz = current === companies.length;
+        const animate = Boolean(!showQuiz && !wasQuiz && options.animate && hasInitialized && index !== current && !motion.matches);
         stopTransition();
         const ghost = animate ? buildGhost() : null;
 
         current = index;
+        if (quiz) {
+            quiz.hidden = !showQuiz;
+            stockParts.forEach(part => {part.inert = !!showQuiz;});
+            card.classList.toggle('daily-featured',!!showQuiz);
+            card.setAttribute('aria-labelledby',showQuiz?'quiz-slide-name':'example-name');
+            if (showQuiz) {
+                controls.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+                return;
+            }
+        }
         const company = companies[index];
         const { name, ticker, values } = company;
         measures = values;
@@ -348,7 +362,7 @@
         timer = null;
         if (!playing || document.hidden || (!explicitPlay && card.matches(':hover, :focus-within'))) return;
         timer = setTimeout(() => {
-            selectCompany((current + 1) % companies.length, { animate: true });
+            selectCompany((current + 1) % controls.length, { animate: true });
             schedule();
         }, 12000);
     }

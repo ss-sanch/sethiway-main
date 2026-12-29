@@ -2,6 +2,7 @@
     'use strict';
 
     const modules = {
+        daily: 'Daily Markets',
         portfolio: 'My Portfolio',
         stocks: 'Watchlist',
         macro: 'Macro Briefing',
@@ -76,6 +77,12 @@
             topics: ['inflation', 'rates', 'jobs', 'currencies'],
             tools: ['dcf', 'risk', 'attribution', 'options', 'backtest']
         };
+        // Keep the relative order and hidden cards when upgrading an existing layout.
+        const keys = Object.keys(modules);
+        const known = list => [...new Set((Array.isArray(list) ? list : []).filter(k => keys.includes(k)))];
+        prefs.order = known(prefs.order);
+        prefs.order = [...keys.filter(k => !prefs.order.includes(k)), ...prefs.order];
+        prefs.hidden = known(prefs.hidden);
         const save = () => {
             if (storage) reportSave(storage.save('layout', prefs), 'layout');
             else sessionStorage.setItem(storageKey, JSON.stringify(prefs));

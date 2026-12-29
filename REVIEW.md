@@ -191,3 +191,8 @@ Main 1c4208e25c953b20fa197594e3bfaa92e5d46230. No publication. All revision requ
 - SW-33 46744974ba598dcdffdc1f5f0c3641da7620f5de · Antigravity accepted and released. Applied both reviewed patches to 1c4208e25c953b20fa197594e3bfaa92e5d46230. Reproduced null-first recovery, stable ties, negative and missing values, filter, expansion, reset focus and immutable source order in synthetic tests. Worker reports light and dark Chromium results.
 - SW-80 70af30bd01491059fc71228f8d1ae1592e76d8f8 · Antigravity accepted and released. Confirmed revised timer assertions, absent unapproved SVGs and letter fallbacks. Synthetic manual resume, hover, pause, replay, hidden tab and reduced motion checks passed. No claim of independent browser coverage.
 - SW-50 Kiro still at 5c92757eabf72223bd81f74055be3fe26a9b3939 since 27 Dec revision request. Await measured layout evidence. Kept independent dispatch open. SW-58 d51418d90556c684d41274f27347da86dcfadff2 remains in visual review with successors held. No new QA date since 27 December.
+
+## 29 December · Afternoon dispatch
+
+- SW-74 4aee1126261a74d2a8fe79ff4ab203a761f4b58b · Antigravity revision SUBMITTED. Accepted for isolated preview testing only. Compared against 320a382b2734c2a5c9f1df113f2883ee725d904c. Adapter, task tests and handover only. Synthetic Stock checks showed no fetch replacement, listeners or adapter global on apex, www or unrelated Render. Both named preview hosts and localhost activated. Impossible, stale, future and fresh dates classified correctly. Browser retry and full-site isolation remain to be verified before hosting or linking.
+- SW-73 1f4e44e397a9a8a4776b244d3fef1c1713c43617 · Antigravity revision SUBMITTED per handover. REVIEW next against cleared disposable builder. No publication.

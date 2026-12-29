@@ -10,8 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
-| SW-74 | REVISE | gemini/sw-74-preview-data | 1043a4bfdd4970db6a0ee02a4bcb3919cc215792 | Prevent non-preview activation and reject impossible dates |
-| SW-73 | REVISE | gemini/sw-73-preview-journeys | 0d50096dbbb789b80814ba1cd926716ef480af94 | Isolate build output and rerun with cleared SW-72 |
+| SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
 | SW-55 | REVISE | gemini/sw-55-calendar | 5d3761bdfdf259be455f392393411d67220e1569 | Sparse dates and rollover |
 | SW-41 | REVISE | gemini/sw-41-stock-navigation | 985b0d1ae68825af2385fa6245b4151e9cddc8e2 | Empty search and keyboard flow |
 | SW-38 | REVISE | gemini/sw-38-tool-colours | 0f4785f19ee1e3dc06761c0601dc641c157353e1 | Distinct titles in both themes |
@@ -28,7 +27,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | Follow Current dispatch. SW-72 cleared for isolated tests only. SW-74 and SW-73 need isolated revisions. SW-33 and SW-80 released. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31/32, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | Follow Current dispatch. SW-72 cleared for isolated tests only. SW-74 cleared for disposable tests only. SW-73 awaits review. SW-33 and SW-80 released. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31/32, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. 27 Dec report received. Desktop observations only. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -64,7 +63,7 @@ Owner approved SW-71. Released to main d77ab008e08be9e514ea602c14185dac0d971f31.
 
 ### Preview priority · 27 December afternoon
 
-Owner requests Gemini via Antigravity do most preview work before the 29 December reset. Take the first eligible SW-74 or SW-73 revision ahead of older revisions, one per run. Check actual output SHA before starting. Skip submitted or active work. SW-36 revision 2 reviewed and superseded by SW-75. Do not merge the older page. Resume pending SW-38 revision and SW-66 after these tasks. Work only on the matching gemini/ branch. Never modify review/site-preview, SW-71, main, hosting, DNS, credentials or real accounts. All three tasks are independent. Record tests, files, limitations and SUBMITTED or BLOCKED in PROGRESS.md. Coordinator integrates into review/site-preview only, after review.
+Owner requests Gemini via Antigravity do most preview work before the 29 December reset. Take the first eligible Current dispatch item ahead of older revisions, one per run. Check actual output SHA before starting. Skip submitted or active work. SW-36 revision 2 reviewed and superseded by SW-75. Do not merge the older page. Resume pending SW-38 revision and SW-66 after these tasks. Work only on the matching gemini/ branch. Never modify review/site-preview, SW-71, main, hosting, DNS, credentials or real accounts. All three tasks are independent. Record tests, files, limitations and SUBMITTED or BLOCKED in PROGRESS.md. Coordinator integrates into review/site-preview only, after review.
 
 SW-72 | output gemini/sw-72-preview-build | base review/site-preview at 320a382b2734c2a5c9f1df113f2883ee725d904c
 

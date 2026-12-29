@@ -2,6 +2,10 @@
 
 Major public UI changes require a preview. Each release records its status, scope, checks and rollback reference. Unreleased submissions are tracked in REVIEW.md.
 
+## 29 December 2026
+
+- SW-33 and SW-80 · LIVE. Sort open positions by weight or return, handle unavailable weights, and resume homepage company rotation after interaction. Letter badges retained. Sources 46744974ba598dcdffdc1f5f0c3641da7620f5de and 70af30bd01491059fc71228f8d1ae1592e76d8f8. Production ec36e8947acbf5186bab68ab3426d8ab33d52ccd. Rollback base 1c4208e25c953b20fa197594e3bfaa92e5d46230. Expected-head fast-forward, three runtime files only. Portfolio logic suite and synthetic DOM, timer and fallback checks passed. All three public assets matched Git blobs at normal URLs after cache refresh. No rollback.
+
 ## 27 December 2026
 
 - SW-62 · LIVE. Home indices and watchlist retry, dated stale prices and account-switch cancellation. Source 94241082238a58d28c58d2e10b9adb2d81356492. Production a4c0721830bb68387bad06f1fff9ad9aa0cc0df6. Rollback base e83e1bfb7d680092e12115982308d9ba0f3de305. Node 8/8 and synthetic Chromium Home, SW-62, appearance and Games checks passed. All six public files matched. No live account or provider guarantee.

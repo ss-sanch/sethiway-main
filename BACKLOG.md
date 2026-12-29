@@ -21,7 +21,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 ### Product direction
 
 - Now · Make full-site previews safe and reproducible. Protect stock freshness checks. Restore homepage rotation with accessible controls.
-- Next · SW-78 and SW-79 are proposed only. Improve the existing Revenue Drivers and Comparisons journeys. Avoid repeating the rejected research panel. Keep SW-58 in visual review.
+- Review · SW-78 awaits Sanchit’s visual approval. SW-79 has an isolated Amazon pilot in progress. Both are assigned to ChatGPT interactive. Avoid repeating the rejected research panel. Keep SW-58 in visual review.
 - Explore · A personalised Home briefing explaining what changed for saved companies. Require dated sources and a useful empty state. No permission to access holdings or launch this feature.
 
 ## Assignment board
@@ -56,8 +56,8 @@ Owner approved SW-71. Released to main d77ab008e08be9e514ea602c14185dac0d971f31.
 ### Owner feedback · 27 December
 
 - SW-75 data recovery released at 1c4208e25c953b20fa197594e3bfaa92e5d46230. 27 December 2026 · SW-75 research panel declined. Do not publish the standalone panel. It duplicates existing SethiStock sections. Preserve the released data fixes and SW-77 owner shortcut. Keep production separate from review/site-preview. Follow up provider timestamps, stale snapshot writes, UK price and reporting units, ambiguous earnings dates and wider business coverage. Do not present unverified figures as live.
-- SW-78 · Proposed for visual preview. Simplify existing Revenue Drivers. Show period, value and growth once, distinct accessible colours and aligned charts. Move technical details into Sources, retain filing links, quarterly and annual views. Avoid adding overlapping revenue categories.
-- SW-79 · Proposed for visual preview. Review existing peer selection by business line and scale. Offer peer groups within Comparisons, explain matches, allow replacements and distinguish company financials from segment metrics. Check reporting dates and units. No separate research panel.
+- SW-78 · REVIEW 29 December. chatgpt/sw-78-revenue-drivers at 7cc4762, review/site-preview at e194bf4. [Apple](https://sethiway-preview.onrender.com/sethistock.html?ticker=AAPL&view=drivers) and [Amazon](https://sethiway-preview.onrender.com/sethistock.html?ticker=AMZN&view=drivers) checked. Quarterly advertising only for Amazon. Production unchanged. Simplify existing Revenue Drivers. Show period, value and growth once, distinct accessible colours and aligned charts. Move technical details into Sources, retain filing links, quarterly and annual views. Avoid adding overlapping revenue categories.
+- SW-79 · IN PROGRESS 29 December. chatgpt/sw-79-peer-groups at 04facd2. Amazon pilot only, tested offline. Verify the full competitor research before expanding. No deployment. Review existing peer selection by business line and scale. Offer peer groups within Comparisons, explain matches, allow replacements and distinguish company financials from segment metrics. Check reporting dates and units. No separate research panel.
 - SW-81 · Site-wide motion preview after SW-80. Start with subtle card lift, button press feedback, animated tab highlights and smooth dropdowns. Use consistent 150–250 ms transitions, keyboard and touch equivalents, no layout shift, reduced-motion support and both themes. Preview on Home and one tool before wider rollout.
 - Minor SW-76. Macro section headings should align vertically with AI summaries. Simplify metric chips, align plot areas across columns and centre charts in light and dark modes. Review SW-32 first.
 - SW-77 resolved. Owner confirmed sign-in. Admin dashboard shortcut in the homepage member menu released at d9dceeae33a3c7b73a51fb74251ddbdd27697926. No credential changes.

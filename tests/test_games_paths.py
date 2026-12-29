@@ -66,6 +66,10 @@ def run(browser):
 
     p=page(320)
     p.goto(GAME)
+    assert p.locator('.stop:disabled').count()==11
+    p.goto(GAME+'#learn-festival')
+    p.wait_for_url(GAME+'#games')
+    assert p.is_visible('#lobby')
     ids=p.evaluate("SethiCourses.flatMap(c=>c.units.flatMap(u=>u.lessons.map(l=>l.id)))")
     assert len(set(ids)) == len(ids) == 72
     for ci in range(6):
@@ -186,10 +190,10 @@ def run(browser):
     p.wait_for_function("document.querySelector('#join').textContent.startsWith('Join')")
     p.click('#join')
     p.click('#close-club')
-    p.click('[data-lesson=festival]')
+    p.click('[data-lesson=pay]')
     p.wait_for_selector('.question-mode')
-    p.evaluate(SOLVE,'festival')
-    p.wait_for_function("calls.some(c=>c.operation==='earn'&&c.activity==='learn-festival')")
+    p.evaluate(SOLVE,'pay')
+    p.wait_for_function("calls.some(c=>c.operation==='earn'&&c.activity==='learn-pay')")
     p.close()
     assert not errors,errors
     print('Member board fixture, opt-in, opt-out and activity credit passed')

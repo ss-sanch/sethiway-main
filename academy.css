@@ -358,3 +358,7 @@ html[data-theme=dark] #academy{--purple:#bbabff;--lilac:#2b2650;--yes:#71efc6;--
 #academy .stop:focus-visible{outline-offset:0}
 #activities button{min-height:38px}
 @media(max-width:390px){#activities button{min-height:36px}}
+
+#map .stop:disabled{color:var(--grey);cursor:not-allowed}
+#map .stop:disabled .medal{color:var(--grey);background:var(--wash);border-color:var(--line);box-shadow:0 4px var(--line);outline:none;animation:none;transform:none}
+#map .stop:disabled svg{fill:none;width:22px}

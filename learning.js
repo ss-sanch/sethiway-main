@@ -60,8 +60,13 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
         catch {$('save-warning').textContent='Progress is only available in this tab while browser storage is unavailable.';}
     }
     const club=window.createGameClub({$,today,getState:()=>state,save,refresh});
-    const done=l=>Number.isInteger(state.best[l.id]) && state.best[l.id]>=0 && state.best[l.id]<=5;
+    const done=l=>Number.isInteger(state.best[l.id]) && state.best[l.id]>=3 && state.best[l.id]<=5;
     const missed=()=>Object.keys(state.misses).filter(k=>bank.has(k));
+    const path=tracks.flat();
+    function unlocked(l) {
+        const n=path.indexOf(l);
+        return n===0 || done(l) || done(path[n-1]) || n<=Number(state.unlockedThrough||0);
+    }
     function next(ci) {
         const track=tracks[ci];
         if(state.placed?.ci===ci && state.placed.fresh) {
@@ -69,7 +74,7 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
             if(placed && !done(placed)) return placed;
         }
         const index=track.findIndex(l=>l.id===state.entry[ci]);
-        return track.find(l=>state.saved[l.id]) || track.slice(Math.max(0,index)).find(l=>!done(l)) || track.find(l=>!done(l));
+        return track.find(l=>unlocked(l)&&state.saved[l.id]) || track.slice(Math.max(0,index)).find(l=>!done(l)) || track.find(l=>!done(l));
     }
     const round=$('round');
     const go=slug=>{if(location.hash==='#'+slug) play(slug); else location.hash=slug;};
@@ -85,6 +90,7 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
         $('begin').focus({preventScroll:true});
     }
     const icons={
+        lock:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
         wallet:'M20 7H5a2 2 0 0 1 0-4h12v4M3 5v13a2 2 0 0 0 2 2h15V7M20 11h-6v5h6',
         chart:games[1][3],shop:games[2][3],shield:games[3][3],
         globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2Q3 12 12 22Q21 12 12 2',
@@ -98,6 +104,7 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
         club.draw(stats);
         const ci=state.ci, course=courses[ci], track=tracks[ci], current=next(ci);
         const count=track.filter(done).length, intro=!state.intro;
+        const blocked=!intro && current && !unlocked(current);
         const paused=current && state.saved[current.id];
         const first=state.placed?.ci===ci && !!state.placed.fresh;
         $('unit').textContent=intro?'6 COURSES  ·  72 LESSONS':first?`PLACEMENT  ·  ${state.placed.score} / 12  ·  ${levels[ci].toUpperCase()}`:`COURSE ${ci+1} OF 6  ·  ${levels[ci].toUpperCase()}`;
@@ -105,7 +112,11 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
         $('pitch').textContent=intro?'Try 12 questions, from everyday money to bond prices. We’ll pick your starting lesson.':
             current?`${first?'Start here · ':''}Unit ${current.ui+1}  ·  ${current.title}  ·  ${points.get('learn-'+current.id)} XP`:'Course complete! Try a mixed round or pick another course.';
         $('begin').textContent=intro?(state.saved.place?'Resume test →':'Take the test →'):current?(paused?'Resume lesson →':'Start lesson →'):'Mixed practice →';
-        $('begin').onclick=()=>intro?go('place'):current?start(current):go('mix');
+        if(blocked){
+            $('pitch').textContent='Complete the previous course or take the placement test to skip ahead.';
+            $('begin').textContent='Take the test →';
+        }
+        $('begin').onclick=()=>intro||blocked?go('place'):current?start(current):go('mix');
         $('skip-place').hidden=!intro&&!first;
         $('skip-place').textContent=intro?'Start from scratch':'View test results';
         $('skip-place').onclick=intro?()=>select(0):placementResults;
@@ -125,9 +136,10 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
             ${track.slice(ui*4,ui*4+4).map(l=>{
                 const progress=done(l)?'passed':l===current?'here':'';
                 const id=ui*4+l.i+1;
-                const label=state.saved[l.id]?'Resume':done(l)?`${state.best[l.id]}/5 best`:l===current?'Start':l.caseStudy?'Case study':`+${points.get('learn-'+l.id)} XP`;
-                return `<button class="stop ${progress} ${l.caseStudy?'final-stop':''}" data-lesson="${l.id}" ${l===current?'aria-current="step"':''}>
-                  <span class="medal">${done(l)?icon('tick'):l.caseStudy?icon('trophy'):l===current?icon('play'):id}</span>
+                const locked=!unlocked(l);
+                const label=locked?'Locked':state.saved[l.id]?'Resume':done(l)?`${state.best[l.id]}/5 best`:l===current?'Start':l.caseStudy?'Case study':`+${points.get('learn-'+l.id)} XP`;
+                return `<button class="stop ${progress} ${l.caseStudy?'final-stop':''}" data-lesson="${l.id}" ${locked?'disabled':''} ${l===current?'aria-current="step"':''}>
+                  <span class="medal">${locked?icon('lock'):done(l)?icon('tick'):l.caseStudy?icon('trophy'):l===current?icon('play'):id}</span>
                   <b>${l.title}</b><small>${label}</small></button>`;
             }).join('')}
           </div></div>`).join('')}
@@ -171,6 +183,11 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
     function play(name) {
         const lesson=lessons.get(name.slice(6));
         const mode=lesson?lesson.id:name;
+        if(lesson&&!unlocked(lesson)) {
+            state.ci=lesson.ci;
+            state.intro=true;
+            return escapeRound();
+        }
         if (lesson) {
             state.intro=true;
             state.ci=lesson.ci;
@@ -184,7 +201,7 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
         else if (name==='review') keys=missed().slice(0,5);
         else {
             const studied=[...lessons.values()].filter(done);
-            const pool=studied.length?studied.flatMap(l=>l.keys):tracks[state.ci].slice(0,3).flatMap(l=>l.keys);
+            const pool=studied.length?studied.flatMap(l=>l.keys):path.filter(unlocked).flatMap(l=>l.keys);
             keys=shuffle(pool).slice(0,5);
         }
         if (!keys.length) return escapeRound();
@@ -275,6 +292,7 @@ window.createLearning = function ({$,games,guide,line,shuffle,confetti,today,com
                 if(placing) {
                     const result=placement(hits);
                     state.placed=result;
+                    state.unlockedThrough=Math.max(Number(state.unlockedThrough||0),path.indexOf(lessons.get(result.id)));
                     state.intro=true;
                     state.ci=result.ci;
                     state.entry[result.ci]=result.id;

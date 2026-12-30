@@ -98,3 +98,71 @@ All checks ran offline with local fixtures and zero external network requests.
    - `python3 tests/sw38/test_sw38_browser.py --mode verify --executable-path /usr/bin/google-chrome` (expect `71/71 PASS, 0 FAIL`)
    - Optionally pass `--screenshot-dir /tmp/sw38-preview` to inspect private screenshots without committing them.
 4. For manual visual inspection, serve the repo root locally (`python3 -m http.server 8000`) and open `index.html`, `sethigames.html` (real CSS offline) and the four remaining tool pages, toggling `Tools`/`Menu` and the `Ctrl+K` search palette across `320`, `390` and `1440 px`.
+
+---
+
+## SW-38 • Revision 1 • SUBMITTED • 30 December 2026
+
+- **Task ID**: `SW-38`
+- **Status**: **SUBMITTED**
+- **Owner**: Gemini via Antigravity
+- **Output branch**: `gemini/sw-38-tool-colours`
+- **Previous branch head**: `0f4785f19ee1e3dc06761c0601dc641c157353e1`
+- **Compatible target base**: `ec36e8947acbf5186bab68ab3426d8ab33d52ccd` (`SW-33` + `SW-80` + `SW-71` + `SW-75` + `SW-68` + `SW-42`/`SW-43`)
+- **Review request addressed**: Reapplied only the distinct tool-accent and menu changes onto the `ec36e8947acbf5186bab68ab3426d8ab33d52ccd` versions of the scoped files, preserving the approved `SW-71` layout, `SW-75` data handling, five-games wording (`5 games`), Home navigation, primary blue actions, gain/loss colours, `SW-68` `data-footer-year` footers, and strict `sethigames.html` CSP, while adding distinct tool colours across all menus, hub navigation, Games banner, Try an example cards, and command palette in both **light** and **dark** themes.
+
+### Changed paths
+
+- `visual.css` — added explicit `[data-tool=quant]`, dark-safe tool accents and hover underlines in `.hub .site-header__sections`, tool-coloured `Sethi<span>Tool</span>` links and keyboard/hover `3 px` left accent stripes in `#site-header-menu` and `#home-tools` (both light and dark themes), violet `Games` hover on Home, violet `.games-link::after` dot, violet `.game-feature` banner glow and `5 games` badge border/text, Stock/Portfolio/Quant accents on `#recently-added` ("Try an example"), tool-coloured `[data-tool]` badges and dark-safe `--sw-high` hover in `#command-palette-results`, and dark-mode `.tool > a` divider using `var(--sw-line)`.
+- `sethiway-header.css` — updated standalone fallback `.tool-title` rules (`macro`, `stock`, `portfolio`, `quant`, `games`) and `.site-header__panel .site-header__tool-link` accents (removing `#2563eb` / `#ac6500` overrides).
+- `hub.css` — replaced legacy Macro blue (`#306bce`), Portfolio orange (`#bf671b`), and Quant purple (`#7451cf`) card defaults with `var(--macro)`, `var(--portfolio)`, `var(--quant)`; aligned `.games-link::after`, `.game-feature`, `.game-intro h2 span`, `#recently-added`, and `#command-palette-results` (`min-width: 64px` + `[data-tool]`) with the five-tool palette.
+- `stock-workspace.css` — updated fallback `.stock-toolbar h1 span` from `var(--blue)` to `var(--stock, #00765b)`.
+- `index.html` — wrapped tool suffixes (`Sethi<span>Stock/Macro/Portfolio/Quant</span>`) in desktop `.site-header__sections` and mobile `#site-header-menu`, updated `.game-emblem` SVG strokes/fill from blue to violet (`#a78bfa`, `#4c1d95`, `#c4b5fd`), and tagged command palette badges with `badge.dataset.tool` (`5 games` wording and `SW-68` footer untouched).
+- `sethimacro.html`, `sethistock.html`, `sethiportfolio.html`, `sethiquant.html`, `sethigames.html` — wrapped sibling tool link suffixes (`Sethi<span>Tool</span>`) inside `#site-header-menu` (preserving `data-tool`, `<h1>` markup, `visual.css?v=71`, `SW-75` scripts, and `sethigames.html` CSP).
+- `account.html` — wrapped tool suffixes (`Sethi<span>Stock/Macro/Portfolio/Quant</span>`) inside `#home-tools` popover.
+- `tests/sw38/test_sw38_palette.cjs`, `tests/sw38/test_sw38_browser.py`, `tests/sw38/results/baseline-browser.json`, `tests/sw38/results/verify-browser.json` — updated offline contrast, markup, and Chromium browser suites for `ec36e894` across both `light` and `dark` themes at `320`, `390`, and `1440 px`.
+- `PROGRESS.md` — this revision handover.
+
+No changes were made to `main`, `review/site-preview`, `overnight/sethiway-pilot`, financial calculations, gain/loss colours, `SW-75` data handling, `SW-45`, accounts, secrets, or live endpoints.
+
+### Tests run and results
+
+All tests ran completely offline with synthetic/local fixtures and zero external network calls:
+
+1. **Patch compatibility on `ec36e8947acbf5186bab68ab3426d8ab33d52ccd`:**
+   - `git diff ec36e894 -- visual.css sethiway-header.css hub.css stock-workspace.css index.html sethimacro.html sethistock.html sethiportfolio.html sethiquant.html sethigames.html account.html | git -C /tmp/sw38-ec36e89-ref apply --check -` — **PASS** (exit `0`).
+   - Note: checking the same patch against current `main` (`8a3fbff`) applies cleanly on 10 of 11 files and conflicts only on `sethiportfolio.html` because `SW-85` moved the legacy portfolio page to `portfolio-journal.html`; `ec36e894` is the assigned compatible target in `BACKLOG.md`.
+2. **Offline Node palette, contrast, and markup suite (`node tests/sw38/test_sw38_palette.cjs`):**
+   - **PASS — `8/8 PASS, 0 FAIL`** (exit `0`).
+   - Light theme WCAG contrast across `#ffffff`, `#f3f6fb`, `#f5f8fb`, `#e8f0ff`, `#f3f4f6`: minimum **`4.56:1`** across all 25 pairs (`--macro: #c92f48`, `--stock: #00765b`, `--portfolio: #956200`, `--quant: #205cd4`, `--games: #7141ce`).
+   - Dark theme WCAG contrast across `#080f1e`, `#131f34`, `#1b3152`, `#0c182c`: minimum **`5.10:1`** across all 20 pairs (`--macro: #ff7687`, `--stock: #44deae`, `--portfolio: #ffca62`, `--quant: #77afff`, `--games: #bc9bff`).
+3. **Standalone offline Playwright Chromium suite (`python3 tests/sw38/test_sw38_browser.py --mode verify`):**
+   - Baseline capture (`--mode baseline` on `ec36e894`): **`36/88 PASS, 52 FAIL`** (confirming missing menu accents, plain blue Try an example cards, blue Games banner glow/badge/emblem, plain blue command palette badges, and unaccented `#home-tools` popover in light and dark themes), recorded to `tests/sw38/results/baseline-browser.json`.
+   - Verification (`--mode verify`): **`88/88 PASS, 0 FAIL`** (exit `0`), recorded to `tests/sw38/results/verify-browser.json`.
+4. **Integrated offline Playwright Chromium suite on disposable `ec36e894` worktree (`python3 tests/sw38/test_sw38_browser.py --mode verify --work-dir /tmp/sw38-ec36e89-ref`):**
+   - **PASS — `88/88 PASS, 0 FAIL`** (exit `0`) with 100% real `ec36e894` companion CSS, JS, and image assets (`appearance.js`, `appearance.css`, `home-nav.*`, `footer-year.js`, `company-example.js`, `sethigames.css`, `academy.css`).
+   - Verified both `light` and `dark` themes at `320 × 740`, `390 × 844`, and `1440 × 900` across `index.html`, all five tool pages (`sethimacro.html`, `sethistock.html`, `sethiportfolio.html`, `sethiquant.html`, `sethigames.html`), and `account.html` (`#home-tools`), including keyboard `Tab` `:focus-visible` `3 px` accent stripes, command palette filtering (`Macro`, `Stock`, `Portfolio`, `Quant`, `Games`, zero badge clipping), `0 px` horizontal overflow on `index.html`, `sethigames.html`, and `sethistock.html`, preserved `5 games` and `data-footer-year`, preserved blue `#search-btn`, and `0` page errors on `index.html` and `sethigames.html`.
+   - Visually inspected private integrated screenshots (`hub-light-390.png`, `hub-dark-390.png`, `sethigames-dark-1440.png`, `sethistock-light-1440.png`) stored temporarily outside the repository and cleaned up afterwards.
+5. **Existing `ec36e894` regression suites on patched disposable worktree:**
+   - `python3 tests/test_appearance.py /usr/bin/google-chrome` — **PASS** (`7/7` pages: `account`, `index`, `sethistock`, `sethimacro`, `sethiportfolio`, `sethiquant`, `sethigames`).
+   - `python3 tests/test_home.py /usr/bin/google-chrome` — **PASS**.
+   - `python3 tests/test_academy.py /usr/bin/google-chrome` — **PASS**.
+   - (`tests/test_sw71_visual.py` failed at its pre-existing `SW-71` line 51 `GOOGL` rotation timer assertion, which `SW-80` superseded on `ec36e894`.)
+
+### Untested areas and limitations
+
+- Tailwind CDN (`cdn.tailwindcss.com`), Plotly CDN (`cdn.plot.ly`), Supabase, and live API endpoints were stubbed/aborted offline; inside the lower Tailwind sections of `sethimacro.html`, `sethiportfolio.html`, `sethiquant.html`, and `sethistock.html`, full Tailwind utility layout remains pending real CDN/local assets (`SW-06`/`SW-14`).
+- `tests/test_sw38_browser.py` uses offline `sethiway-members.js` / `appearance.js` fallbacks when run standalone on `gemini/sw-38-tool-colours`; full companion-asset execution was verified via the disposable `ec36e894` worktree run.
+- Safari/iOS WebKit, Firefox, screen readers (VoiceOver/NVDA/TalkBack), and live authenticated member sessions were not tested.
+
+### Preview steps (local only)
+
+1. Check out `gemini/sw-38-tool-colours` and verify clean patch compatibility against `ec36e8947acbf5186bab68ab3426d8ab33d52ccd`:
+   ```bash
+   git diff ec36e8947acbf5186bab68ab3426d8ab33d52ccd -- visual.css sethiway-header.css hub.css stock-workspace.css index.html sethimacro.html sethistock.html sethiportfolio.html sethiquant.html sethigames.html account.html | git apply --check -
+   ```
+2. Run offline verification:
+   ```bash
+   node tests/sw38/test_sw38_palette.cjs
+   python3 tests/sw38/test_sw38_browser.py --mode verify
+   ```

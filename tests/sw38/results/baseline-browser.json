@@ -1,834 +1,2227 @@
 {
-  "checks": [],
+  "checks": [
+    {
+      "name": "Hub light 320px zero overflow and no page errors",
+      "ok": true,
+      "detail": "overflowX=0, errors=0, theme=light"
+    },
+    {
+      "name": "Hub light 320px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
+      "ok": true,
+      "detail": "{\"tool-macro\": \"rgb(201, 47, 72)\", \"tool-stock\": \"rgb(0, 118, 91)\", \"tool-portfolio\": \"rgb(149, 98, 0)\", \"tool-quant\": \"rgb(32, 92, 212)\"}"
+    },
+    {
+      "name": "Hub light 320px Games banner preserves 5 games with violet accents",
+      "ok": false,
+      "detail": "title=SethiGames 5 games, badge=rgb(194, 219, 255)"
+    },
+    {
+      "name": "Hub light 320px Try an example uses Stock/Portfolio/Quant accents",
+      "ok": false,
+      "detail": "[{\"href\": \"sethistock.html?ticker=MSFT\", \"label\": \"SethiStock\", \"color\": \"rgb(29, 78, 216)\"}, {\"href\": \"sethiportfolio.html#attribution\", \"label\": \"SethiPortfolio\", \"color\": \"rgb(29, 78, 216)\"}, {\"href\": \"sethiquant.html#section-var\", \"label\": \"SethiQuant\", \"color\": \"rgb(29, 78, 216)\"}]"
+    },
+    {
+      "name": "Hub light 320px footer preserves SW-68 data-footer-year",
+      "ok": true,
+      "detail": "footerYear=2026"
+    },
+    {
+      "name": "Hub light 320px mobile menu displays all 5 tool accents and focus stripe",
+      "ok": false,
+      "detail": "{\"out\": {\"account.html\": {\"text\": \"Home\", \"spanColor\": null, \"dotBg\": null}, \"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null, \"dotBg\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null, \"dotBg\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null, \"dotBg\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null, \"dotBg\": null}, \"sethigames.html\": {\"text\": \"Games\", \"spanColor\": null, \"dotBg\": \"rgb(100, 156, 255)\"}}, \"focusedHref\": \"sethistock.html\", \"focusedColor\": \"rgb(75, 85, 99)\", \"focusedShadow\": \"none\"}"
+    },
+    {
+      "name": "Hub light 390px zero overflow and no page errors",
+      "ok": true,
+      "detail": "overflowX=0, errors=0, theme=light"
+    },
+    {
+      "name": "Hub light 390px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
+      "ok": true,
+      "detail": "{\"tool-macro\": \"rgb(201, 47, 72)\", \"tool-stock\": \"rgb(0, 118, 91)\", \"tool-portfolio\": \"rgb(149, 98, 0)\", \"tool-quant\": \"rgb(32, 92, 212)\"}"
+    },
+    {
+      "name": "Hub light 390px Games banner preserves 5 games with violet accents",
+      "ok": false,
+      "detail": "title=SethiGames 5 games, badge=rgb(194, 219, 255)"
+    },
+    {
+      "name": "Hub light 390px Try an example uses Stock/Portfolio/Quant accents",
+      "ok": false,
+      "detail": "[{\"href\": \"sethistock.html?ticker=MSFT\", \"label\": \"SethiStock\", \"color\": \"rgb(29, 78, 216)\"}, {\"href\": \"sethiportfolio.html#attribution\", \"label\": \"SethiPortfolio\", \"color\": \"rgb(29, 78, 216)\"}, {\"href\": \"sethiquant.html#section-var\", \"label\": \"SethiQuant\", \"color\": \"rgb(29, 78, 216)\"}]"
+    },
+    {
+      "name": "Hub light 390px footer preserves SW-68 data-footer-year",
+      "ok": true,
+      "detail": "footerYear=2026"
+    },
+    {
+      "name": "Hub light 390px mobile menu displays all 5 tool accents and focus stripe",
+      "ok": false,
+      "detail": "{\"out\": {\"account.html\": {\"text\": \"Home\", \"spanColor\": null, \"dotBg\": null}, \"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null, \"dotBg\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null, \"dotBg\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null, \"dotBg\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null, \"dotBg\": null}, \"sethigames.html\": {\"text\": \"Games\", \"spanColor\": null, \"dotBg\": \"rgb(100, 156, 255)\"}}, \"focusedHref\": \"sethistock.html\", \"focusedColor\": \"rgb(75, 85, 99)\", \"focusedShadow\": \"none\"}"
+    },
+    {
+      "name": "Hub light 1440px zero overflow and no page errors",
+      "ok": true,
+      "detail": "overflowX=0, errors=0, theme=light"
+    },
+    {
+      "name": "Hub light 1440px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
+      "ok": true,
+      "detail": "{\"tool-macro\": \"rgb(201, 47, 72)\", \"tool-stock\": \"rgb(0, 118, 91)\", \"tool-portfolio\": \"rgb(149, 98, 0)\", \"tool-quant\": \"rgb(32, 92, 212)\"}"
+    },
+    {
+      "name": "Hub light 1440px Games banner preserves 5 games with violet accents",
+      "ok": false,
+      "detail": "title=SethiGames 5 games, badge=rgb(194, 219, 255)"
+    },
+    {
+      "name": "Hub light 1440px Try an example uses Stock/Portfolio/Quant accents",
+      "ok": false,
+      "detail": "[{\"href\": \"sethistock.html?ticker=MSFT\", \"label\": \"SethiStock\", \"color\": \"rgb(29, 78, 216)\"}, {\"href\": \"sethiportfolio.html#attribution\", \"label\": \"SethiPortfolio\", \"color\": \"rgb(29, 78, 216)\"}, {\"href\": \"sethiquant.html#section-var\", \"label\": \"SethiQuant\", \"color\": \"rgb(29, 78, 216)\"}]"
+    },
+    {
+      "name": "Hub light 1440px footer preserves SW-68 data-footer-year",
+      "ok": true,
+      "detail": "footerYear=2026"
+    },
+    {
+      "name": "Hub light 1440px desktop header shows all 5 dark-safe tool accents",
+      "ok": false,
+      "detail": "{\"account.html\": {\"text\": \"Home\", \"spanColor\": null, \"dotBg\": null}, \"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null, \"dotBg\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null, \"dotBg\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null, \"dotBg\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null, \"dotBg\": null}, \"sethigames.html\": {\"text\": \"Games\", \"spanColor\": null, \"dotBg\": \"rgb(100, 156, 255)\"}}"
+    },
+    {
+      "name": "Hub light 1440px command palette displays all 5 tool accents without clipping",
+      "ok": false,
+      "detail": "{}"
+    },
+    {
+      "name": "sethimacro.html light 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(201, 47, 72) (exp rgb(201, 47, 72)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethimacro.html light 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(201, 47, 72) (exp rgb(201, 47, 72)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethimacro.html light 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(201, 47, 72) (exp rgb(201, 47, 72)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html light 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(0, 118, 91) (exp rgb(0, 118, 91)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html light 320px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=1"
+    },
+    {
+      "name": "sethistock.html light 320px preserves blue primary search action",
+      "ok": true,
+      "detail": "searchBtnBg=rgb(37, 99, 235)"
+    },
+    {
+      "name": "sethistock.html light 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(0, 118, 91) (exp rgb(0, 118, 91)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html light 390px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=1"
+    },
+    {
+      "name": "sethistock.html light 390px preserves blue primary search action",
+      "ok": true,
+      "detail": "searchBtnBg=rgb(37, 99, 235)"
+    },
+    {
+      "name": "sethistock.html light 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(0, 118, 91) (exp rgb(0, 118, 91)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html light 1440px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=1"
+    },
+    {
+      "name": "sethistock.html light 1440px preserves blue primary search action",
+      "ok": true,
+      "detail": "searchBtnBg=rgb(37, 99, 235)"
+    },
+    {
+      "name": "sethiportfolio.html light 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(149, 98, 0) (exp rgb(149, 98, 0)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiportfolio.html light 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(149, 98, 0) (exp rgb(149, 98, 0)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiportfolio.html light 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(149, 98, 0) (exp rgb(149, 98, 0)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiquant.html light 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(32, 92, 212) (exp rgb(32, 92, 212)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiquant.html light 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(32, 92, 212) (exp rgb(32, 92, 212)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiquant.html light 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(32, 92, 212) (exp rgb(32, 92, 212)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html light 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(113, 65, 206) (exp rgb(113, 65, 206)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html light 320px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=0"
+    },
+    {
+      "name": "sethigames.html light 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(113, 65, 206) (exp rgb(113, 65, 206)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html light 390px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=0"
+    },
+    {
+      "name": "sethigames.html light 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(113, 65, 206) (exp rgb(113, 65, 206)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html light 1440px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=0"
+    },
+    {
+      "name": "Home (account.html) light #home-tools popover displays distinct tool accents",
+      "ok": false,
+      "detail": "{\"dataTheme\": \"light\", \"tools\": {\"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null}}, \"focusedHref\": \"sethistock.html\", \"focusedColor\": \"rgb(16, 29, 49)\", \"focusedShadow\": \"none\"}"
+    },
+    {
+      "name": "Hub dark 320px zero overflow and no page errors",
+      "ok": true,
+      "detail": "overflowX=0, errors=0, theme=dark"
+    },
+    {
+      "name": "Hub dark 320px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
+      "ok": true,
+      "detail": "{\"tool-macro\": \"rgb(255, 118, 135)\", \"tool-stock\": \"rgb(68, 222, 174)\", \"tool-portfolio\": \"rgb(255, 202, 98)\", \"tool-quant\": \"rgb(119, 175, 255)\"}"
+    },
+    {
+      "name": "Hub dark 320px Games banner preserves 5 games with violet accents",
+      "ok": false,
+      "detail": "title=SethiGames 5 games, badge=rgb(194, 219, 255)"
+    },
+    {
+      "name": "Hub dark 320px Try an example uses Stock/Portfolio/Quant accents",
+      "ok": false,
+      "detail": "[{\"href\": \"sethistock.html?ticker=MSFT\", \"label\": \"SethiStock\", \"color\": \"rgb(138, 186, 255)\"}, {\"href\": \"sethiportfolio.html#attribution\", \"label\": \"SethiPortfolio\", \"color\": \"rgb(138, 186, 255)\"}, {\"href\": \"sethiquant.html#section-var\", \"label\": \"SethiQuant\", \"color\": \"rgb(138, 186, 255)\"}]"
+    },
+    {
+      "name": "Hub dark 320px footer preserves SW-68 data-footer-year",
+      "ok": true,
+      "detail": "footerYear=2026"
+    },
+    {
+      "name": "Hub dark 320px mobile menu displays all 5 tool accents and focus stripe",
+      "ok": false,
+      "detail": "{\"out\": {\"account.html\": {\"text\": \"Home\", \"spanColor\": null, \"dotBg\": null}, \"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null, \"dotBg\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null, \"dotBg\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null, \"dotBg\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null, \"dotBg\": null}, \"sethigames.html\": {\"text\": \"Games\", \"spanColor\": null, \"dotBg\": \"rgb(100, 156, 255)\"}}, \"focusedHref\": \"sethistock.html\", \"focusedColor\": \"rgb(239, 245, 255)\", \"focusedShadow\": \"none\"}"
+    },
+    {
+      "name": "Hub dark 390px zero overflow and no page errors",
+      "ok": true,
+      "detail": "overflowX=0, errors=0, theme=dark"
+    },
+    {
+      "name": "Hub dark 390px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
+      "ok": true,
+      "detail": "{\"tool-macro\": \"rgb(255, 118, 135)\", \"tool-stock\": \"rgb(68, 222, 174)\", \"tool-portfolio\": \"rgb(255, 202, 98)\", \"tool-quant\": \"rgb(119, 175, 255)\"}"
+    },
+    {
+      "name": "Hub dark 390px Games banner preserves 5 games with violet accents",
+      "ok": false,
+      "detail": "title=SethiGames 5 games, badge=rgb(194, 219, 255)"
+    },
+    {
+      "name": "Hub dark 390px Try an example uses Stock/Portfolio/Quant accents",
+      "ok": false,
+      "detail": "[{\"href\": \"sethistock.html?ticker=MSFT\", \"label\": \"SethiStock\", \"color\": \"rgb(138, 186, 255)\"}, {\"href\": \"sethiportfolio.html#attribution\", \"label\": \"SethiPortfolio\", \"color\": \"rgb(138, 186, 255)\"}, {\"href\": \"sethiquant.html#section-var\", \"label\": \"SethiQuant\", \"color\": \"rgb(138, 186, 255)\"}]"
+    },
+    {
+      "name": "Hub dark 390px footer preserves SW-68 data-footer-year",
+      "ok": true,
+      "detail": "footerYear=2026"
+    },
+    {
+      "name": "Hub dark 390px mobile menu displays all 5 tool accents and focus stripe",
+      "ok": false,
+      "detail": "{\"out\": {\"account.html\": {\"text\": \"Home\", \"spanColor\": null, \"dotBg\": null}, \"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null, \"dotBg\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null, \"dotBg\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null, \"dotBg\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null, \"dotBg\": null}, \"sethigames.html\": {\"text\": \"Games\", \"spanColor\": null, \"dotBg\": \"rgb(100, 156, 255)\"}}, \"focusedHref\": \"sethistock.html\", \"focusedColor\": \"rgb(239, 245, 255)\", \"focusedShadow\": \"none\"}"
+    },
+    {
+      "name": "Hub dark 1440px zero overflow and no page errors",
+      "ok": true,
+      "detail": "overflowX=0, errors=0, theme=dark"
+    },
+    {
+      "name": "Hub dark 1440px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
+      "ok": true,
+      "detail": "{\"tool-macro\": \"rgb(255, 118, 135)\", \"tool-stock\": \"rgb(68, 222, 174)\", \"tool-portfolio\": \"rgb(255, 202, 98)\", \"tool-quant\": \"rgb(119, 175, 255)\"}"
+    },
+    {
+      "name": "Hub dark 1440px Games banner preserves 5 games with violet accents",
+      "ok": false,
+      "detail": "title=SethiGames 5 games, badge=rgb(194, 219, 255)"
+    },
+    {
+      "name": "Hub dark 1440px Try an example uses Stock/Portfolio/Quant accents",
+      "ok": false,
+      "detail": "[{\"href\": \"sethistock.html?ticker=MSFT\", \"label\": \"SethiStock\", \"color\": \"rgb(138, 186, 255)\"}, {\"href\": \"sethiportfolio.html#attribution\", \"label\": \"SethiPortfolio\", \"color\": \"rgb(138, 186, 255)\"}, {\"href\": \"sethiquant.html#section-var\", \"label\": \"SethiQuant\", \"color\": \"rgb(138, 186, 255)\"}]"
+    },
+    {
+      "name": "Hub dark 1440px footer preserves SW-68 data-footer-year",
+      "ok": true,
+      "detail": "footerYear=2026"
+    },
+    {
+      "name": "Hub dark 1440px desktop header shows all 5 dark-safe tool accents",
+      "ok": false,
+      "detail": "{\"account.html\": {\"text\": \"Home\", \"spanColor\": null, \"dotBg\": null}, \"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null, \"dotBg\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null, \"dotBg\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null, \"dotBg\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null, \"dotBg\": null}, \"sethigames.html\": {\"text\": \"Games\", \"spanColor\": null, \"dotBg\": \"rgb(100, 156, 255)\"}}"
+    },
+    {
+      "name": "Hub dark 1440px command palette displays all 5 tool accents without clipping",
+      "ok": false,
+      "detail": "{}"
+    },
+    {
+      "name": "sethimacro.html dark 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(255, 118, 135) (exp rgb(255, 118, 135)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethimacro.html dark 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(255, 118, 135) (exp rgb(255, 118, 135)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethimacro.html dark 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(255, 118, 135) (exp rgb(255, 118, 135)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html dark 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(68, 222, 174) (exp rgb(68, 222, 174)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html dark 320px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=1"
+    },
+    {
+      "name": "sethistock.html dark 320px preserves blue primary search action",
+      "ok": true,
+      "detail": "searchBtnBg=rgb(37, 99, 235)"
+    },
+    {
+      "name": "sethistock.html dark 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(68, 222, 174) (exp rgb(68, 222, 174)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html dark 390px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=1"
+    },
+    {
+      "name": "sethistock.html dark 390px preserves blue primary search action",
+      "ok": true,
+      "detail": "searchBtnBg=rgb(37, 99, 235)"
+    },
+    {
+      "name": "sethistock.html dark 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(68, 222, 174) (exp rgb(68, 222, 174)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethistock.html dark 1440px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=1"
+    },
+    {
+      "name": "sethistock.html dark 1440px preserves blue primary search action",
+      "ok": true,
+      "detail": "searchBtnBg=rgb(37, 99, 235)"
+    },
+    {
+      "name": "sethiportfolio.html dark 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(255, 202, 98) (exp rgb(255, 202, 98)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiportfolio.html dark 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(255, 202, 98) (exp rgb(255, 202, 98)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiportfolio.html dark 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(255, 202, 98) (exp rgb(255, 202, 98)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiquant.html dark 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(119, 175, 255) (exp rgb(119, 175, 255)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiquant.html dark 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(119, 175, 255) (exp rgb(119, 175, 255)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethiquant.html dark 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(119, 175, 255) (exp rgb(119, 175, 255)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html dark 320px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(188, 155, 255) (exp rgb(188, 155, 255)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html dark 320px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=0"
+    },
+    {
+      "name": "sethigames.html dark 390px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(188, 155, 255) (exp rgb(188, 155, 255)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html dark 390px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=0"
+    },
+    {
+      "name": "sethigames.html dark 1440px distinct title and accented menu",
+      "ok": false,
+      "detail": "span=rgb(188, 155, 255) (exp rgb(188, 155, 255)), menu_ok=False, focus_ok=False"
+    },
+    {
+      "name": "sethigames.html dark 1440px zero overflow and preserved primary action",
+      "ok": true,
+      "detail": "overflowX=0, errors=0"
+    },
+    {
+      "name": "Home (account.html) dark #home-tools popover displays distinct tool accents",
+      "ok": false,
+      "detail": "{\"dataTheme\": \"dark\", \"tools\": {\"sethistock.html\": {\"text\": \"SethiStock\", \"spanColor\": null}, \"sethimacro.html\": {\"text\": \"SethiMacro\", \"spanColor\": null}, \"sethiportfolio.html\": {\"text\": \"SethiPortfolio\", \"spanColor\": null}, \"sethiquant.html\": {\"text\": \"SethiQuant\", \"spanColor\": null}}, \"focusedHref\": \"sethistock.html\", \"focusedColor\": \"rgb(239, 245, 255)\", \"focusedShadow\": \"none\"}"
+    }
+  ],
   "measurements": {
     "mode": "baseline",
-    "base_sha": "a3079e0196cfd2ca05afdd69acc8982d3f4608f9",
-    "hub": {
-      "320": {
-        "cards": {
-          "macro": {
-            "h3Text": "SethiMacro",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(48, 107, 206)",
-            "linkText": "Explore the economy \u2192",
-            "h3Height": 27.5
-          },
-          "stock": {
-            "h3Text": "SethiStock",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(0, 135, 108)",
-            "linkText": "Research a company \u2192",
-            "h3Height": 27.5
-          },
-          "portfolio": {
-            "h3Text": "SethiPortfolio",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(191, 103, 27)",
-            "linkText": "Track a portfolio \u2192",
-            "h3Height": 27.5
-          },
-          "quant": {
-            "h3Text": "SethiQuant",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(116, 81, 207)",
-            "linkText": "Test portfolio risk \u2192",
-            "h3Height": 27.5
-          }
-        },
-        "games": {
-          "titleText": "SethiGames Market Replay",
-          "accentColor": null,
-          "badgeColor": null,
-          "badgeBorder": null,
-          "emblemStroke": "#518cff",
-          "wordmarkGap": null
-        },
-        "examples": {
-          "sethistock.html?ticker=MSFT": {
-            "label": "SethiStock",
-            "color": "rgb(29, 78, 216)"
-          },
-          "sethiportfolio.html#attribution": {
-            "label": "SethiPortfolio",
-            "color": "rgb(29, 78, 216)"
-          },
-          "sethiquant.html#section-var": {
-            "label": "SethiQuant",
-            "color": "rgb(29, 78, 216)"
-          }
-        },
-        "header": {
-          "desktopDot": "rgb(100, 156, 255)",
-          "mobileGames": {
-            "dot": "rgb(100, 156, 255)",
-            "text": "Games"
-          }
-        },
-        "primaryBtnBg": "rgb(37, 99, 235)",
-        "overflowX": 0,
-        "headerHeight": 62
-      },
-      "390": {
-        "cards": {
-          "macro": {
-            "h3Text": "SethiMacro",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(48, 107, 206)",
-            "linkText": "Explore the economy \u2192",
-            "h3Height": 27.5
-          },
-          "stock": {
-            "h3Text": "SethiStock",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(0, 135, 108)",
-            "linkText": "Research a company \u2192",
-            "h3Height": 27.5
-          },
-          "portfolio": {
-            "h3Text": "SethiPortfolio",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(191, 103, 27)",
-            "linkText": "Track a portfolio \u2192",
-            "h3Height": 27.5
-          },
-          "quant": {
-            "h3Text": "SethiQuant",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(116, 81, 207)",
-            "linkText": "Test portfolio risk \u2192",
-            "h3Height": 27.5
-          }
-        },
-        "games": {
-          "titleText": "SethiGames Market Replay",
-          "accentColor": null,
-          "badgeColor": null,
-          "badgeBorder": null,
-          "emblemStroke": "#518cff",
-          "wordmarkGap": null
-        },
-        "examples": {
-          "sethistock.html?ticker=MSFT": {
-            "label": "SethiStock",
-            "color": "rgb(29, 78, 216)"
-          },
-          "sethiportfolio.html#attribution": {
-            "label": "SethiPortfolio",
-            "color": "rgb(29, 78, 216)"
-          },
-          "sethiquant.html#section-var": {
-            "label": "SethiQuant",
-            "color": "rgb(29, 78, 216)"
-          }
-        },
-        "header": {
-          "desktopDot": "rgb(100, 156, 255)",
-          "mobileGames": {
-            "dot": "rgb(100, 156, 255)",
-            "text": "Games"
-          }
-        },
-        "primaryBtnBg": "rgb(37, 99, 235)",
-        "overflowX": 0,
-        "headerHeight": 62,
-        "palette": {
-          "entries": {
-            "macro": {
-              "text": "Macro",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
+    "work_dir": "/tmp/sw38_baseline_h5rdy4r8",
+    "base_sha": "ec36e8947acbf5186bab68ab3426d8ab33d52ccd",
+    "themes": {
+      "light": {
+        "hub": {
+          "320": {
+            "dataTheme": "light",
+            "overflowX": 0,
+            "headerHeight": 58,
+            "cards": {
+              "tool-macro": {
+                "titleText": "SethiMacro",
+                "spanColor": "rgb(201, 47, 72)",
+                "artColor": "rgb(201, 47, 72)",
+                "h3Height": 27.5
+              },
+              "tool-stock": {
+                "titleText": "SethiStock",
+                "spanColor": "rgb(0, 118, 91)",
+                "artColor": "rgb(0, 118, 91)",
+                "h3Height": 27.5
+              },
+              "tool-portfolio": {
+                "titleText": "SethiPortfolio",
+                "spanColor": "rgb(149, 98, 0)",
+                "artColor": "rgb(149, 98, 0)",
+                "h3Height": 27.5
+              },
+              "tool-quant": {
+                "titleText": "SethiQuant",
+                "spanColor": "rgb(32, 92, 212)",
+                "artColor": "rgb(32, 92, 212)",
+                "h3Height": 27.5
+              }
             },
-            "stock": {
-              "text": "Stock",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
+            "examples": [
+              {
+                "href": "sethistock.html?ticker=MSFT",
+                "label": "SethiStock",
+                "color": "rgb(29, 78, 216)"
+              },
+              {
+                "href": "sethiportfolio.html#attribution",
+                "label": "SethiPortfolio",
+                "color": "rgb(29, 78, 216)"
+              },
+              {
+                "href": "sethiquant.html#section-var",
+                "label": "SethiQuant",
+                "color": "rgb(29, 78, 216)"
+              }
+            ],
+            "gameTitleText": "SethiGames 5 games",
+            "gameBColor": "rgb(218, 203, 255)",
+            "gameBadgeColor": "rgb(194, 219, 255)",
+            "gameBannerBg": "radial-gradient(at 85% 5%, rgb(25, 65, 138), rgba(0, 0, 0, 0) 65%), none",
+            "gamePaths": [
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#9cc5ff",
+                "fill": "#1644a3"
+              },
+              {
+                "stroke": "white",
+                "fill": null
+              }
+            ],
+            "desktopLinks": {
+              "account.html": {
+                "text": "Home",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethistock.html": {
+                "text": "SethiStock",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethimacro.html": {
+                "text": "SethiMacro",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiportfolio.html": {
+                "text": "SethiPortfolio",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiquant.html": {
+                "text": "SethiQuant",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethigames.html": {
+                "text": "Games",
+                "spanColor": null,
+                "dotBg": "rgb(100, 156, 255)"
+              }
             },
-            "portfolio": {
-              "text": "Portfolio",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
+            "footerYear": "2026"
+          },
+          "390": {
+            "dataTheme": "light",
+            "overflowX": 0,
+            "headerHeight": 58,
+            "cards": {
+              "tool-macro": {
+                "titleText": "SethiMacro",
+                "spanColor": "rgb(201, 47, 72)",
+                "artColor": "rgb(201, 47, 72)",
+                "h3Height": 27.5
+              },
+              "tool-stock": {
+                "titleText": "SethiStock",
+                "spanColor": "rgb(0, 118, 91)",
+                "artColor": "rgb(0, 118, 91)",
+                "h3Height": 27.5
+              },
+              "tool-portfolio": {
+                "titleText": "SethiPortfolio",
+                "spanColor": "rgb(149, 98, 0)",
+                "artColor": "rgb(149, 98, 0)",
+                "h3Height": 27.5
+              },
+              "tool-quant": {
+                "titleText": "SethiQuant",
+                "spanColor": "rgb(32, 92, 212)",
+                "artColor": "rgb(32, 92, 212)",
+                "h3Height": 27.5
+              }
             },
-            "quant": {
-              "text": "Quant",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
+            "examples": [
+              {
+                "href": "sethistock.html?ticker=MSFT",
+                "label": "SethiStock",
+                "color": "rgb(29, 78, 216)"
+              },
+              {
+                "href": "sethiportfolio.html#attribution",
+                "label": "SethiPortfolio",
+                "color": "rgb(29, 78, 216)"
+              },
+              {
+                "href": "sethiquant.html#section-var",
+                "label": "SethiQuant",
+                "color": "rgb(29, 78, 216)"
+              }
+            ],
+            "gameTitleText": "SethiGames 5 games",
+            "gameBColor": "rgb(218, 203, 255)",
+            "gameBadgeColor": "rgb(194, 219, 255)",
+            "gameBannerBg": "radial-gradient(at 85% 5%, rgb(25, 65, 138), rgba(0, 0, 0, 0) 65%), none",
+            "gamePaths": [
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#9cc5ff",
+                "fill": "#1644a3"
+              },
+              {
+                "stroke": "white",
+                "fill": null
+              }
+            ],
+            "desktopLinks": {
+              "account.html": {
+                "text": "Home",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethistock.html": {
+                "text": "SethiStock",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethimacro.html": {
+                "text": "SethiMacro",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiportfolio.html": {
+                "text": "SethiPortfolio",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiquant.html": {
+                "text": "SethiQuant",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethigames.html": {
+                "text": "Games",
+                "spanColor": null,
+                "dotBg": "rgb(100, 156, 255)"
+              }
             },
-            "games": {
-              "text": "Games",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
+            "footerYear": "2026"
+          },
+          "1440": {
+            "dataTheme": "light",
+            "overflowX": 0,
+            "headerHeight": 66,
+            "cards": {
+              "tool-macro": {
+                "titleText": "SethiMacro",
+                "spanColor": "rgb(201, 47, 72)",
+                "artColor": "rgb(201, 47, 72)",
+                "h3Height": 27.5
+              },
+              "tool-stock": {
+                "titleText": "SethiStock",
+                "spanColor": "rgb(0, 118, 91)",
+                "artColor": "rgb(0, 118, 91)",
+                "h3Height": 27.5
+              },
+              "tool-portfolio": {
+                "titleText": "SethiPortfolio",
+                "spanColor": "rgb(149, 98, 0)",
+                "artColor": "rgb(149, 98, 0)",
+                "h3Height": 27.5
+              },
+              "tool-quant": {
+                "titleText": "SethiQuant",
+                "spanColor": "rgb(32, 92, 212)",
+                "artColor": "rgb(32, 92, 212)",
+                "h3Height": 27.5
+              }
+            },
+            "examples": [
+              {
+                "href": "sethistock.html?ticker=MSFT",
+                "label": "SethiStock",
+                "color": "rgb(29, 78, 216)"
+              },
+              {
+                "href": "sethiportfolio.html#attribution",
+                "label": "SethiPortfolio",
+                "color": "rgb(29, 78, 216)"
+              },
+              {
+                "href": "sethiquant.html#section-var",
+                "label": "SethiQuant",
+                "color": "rgb(29, 78, 216)"
+              }
+            ],
+            "gameTitleText": "SethiGames 5 games",
+            "gameBColor": "rgb(218, 203, 255)",
+            "gameBadgeColor": "rgb(194, 219, 255)",
+            "gameBannerBg": "radial-gradient(at 85% 5%, rgb(25, 65, 138), rgba(0, 0, 0, 0) 65%), none",
+            "gamePaths": [
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#9cc5ff",
+                "fill": "#1644a3"
+              },
+              {
+                "stroke": "white",
+                "fill": null
+              }
+            ],
+            "desktopLinks": {
+              "account.html": {
+                "text": "Home",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethistock.html": {
+                "text": "SethiStock",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethimacro.html": {
+                "text": "SethiMacro",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiportfolio.html": {
+                "text": "SethiPortfolio",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiquant.html": {
+                "text": "SethiQuant",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethigames.html": {
+                "text": "Games",
+                "spanColor": null,
+                "dotBg": "rgb(100, 156, 255)"
+              }
+            },
+            "footerYear": "2026"
+          }
+        },
+        "tools": {
+          "sethimacro.html": {
+            "320": {
+              "dataTheme": "light",
+              "titleText": "SethiMacro",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(201, 47, 72)",
+              "overflowX": 712,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "light",
+              "titleText": "SethiMacro",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(201, 47, 72)",
+              "overflowX": 642,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "light",
+              "titleText": "SethiMacro",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(201, 47, 72)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
             }
           },
-          "focusReturned": true
+          "sethistock.html": {
+            "320": {
+              "dataTheme": "light",
+              "titleText": "SethiStock",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(0, 118, 91)",
+              "overflowX": 0,
+              "searchBtnBg": "rgb(37, 99, 235)",
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "light",
+              "titleText": "SethiStock",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(0, 118, 91)",
+              "overflowX": 0,
+              "searchBtnBg": "rgb(37, 99, 235)",
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "light",
+              "titleText": "SethiStock",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(0, 118, 91)",
+              "overflowX": 0,
+              "searchBtnBg": "rgb(37, 99, 235)",
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            }
+          },
+          "sethiportfolio.html": {
+            "320": {
+              "dataTheme": "light",
+              "titleText": "SethiPortfolio",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(149, 98, 0)",
+              "overflowX": 712,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "light",
+              "titleText": "SethiPortfolio",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(149, 98, 0)",
+              "overflowX": 642,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "light",
+              "titleText": "SethiPortfolio",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(149, 98, 0)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            }
+          },
+          "sethiquant.html": {
+            "320": {
+              "dataTheme": "light",
+              "titleText": "SethiQuant",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(32, 92, 212)",
+              "overflowX": 712,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "light",
+              "titleText": "SethiQuant",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(32, 92, 212)",
+              "overflowX": 642,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "light",
+              "titleText": "SethiQuant",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(32, 92, 212)",
+              "overflowX": 48,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            }
+          },
+          "sethigames.html": {
+            "320": {
+              "dataTheme": "light",
+              "titleText": "SethiGames",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(113, 65, 206)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": "rgb(219, 228, 239)",
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "light",
+              "titleText": "SethiGames",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(113, 65, 206)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": "rgb(219, 228, 239)",
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "light",
+              "titleText": "SethiGames",
+              "h1Color": "rgb(17, 33, 57)",
+              "spanColor": "rgb(113, 65, 206)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": "rgb(219, 228, 239)",
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(75, 85, 99)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(75, 85, 99)",
+                "shadow": "none"
+              }
+            }
+          }
+        },
+        "home": {
+          "dataTheme": "light",
+          "tools": {
+            "sethistock.html": {
+              "text": "SethiStock",
+              "spanColor": null
+            },
+            "sethimacro.html": {
+              "text": "SethiMacro",
+              "spanColor": null
+            },
+            "sethiportfolio.html": {
+              "text": "SethiPortfolio",
+              "spanColor": null
+            },
+            "sethiquant.html": {
+              "text": "SethiQuant",
+              "spanColor": null
+            }
+          },
+          "focusedHref": "sethistock.html",
+          "focusedColor": "rgb(16, 29, 49)",
+          "focusedShadow": "none"
         }
       },
-      "1440": {
-        "cards": {
-          "macro": {
-            "h3Text": "SethiMacro",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(48, 107, 206)",
-            "linkText": "Explore the economy \u2192",
-            "h3Height": 27.5
+      "dark": {
+        "hub": {
+          "320": {
+            "dataTheme": "dark",
+            "overflowX": 0,
+            "headerHeight": 58,
+            "cards": {
+              "tool-macro": {
+                "titleText": "SethiMacro",
+                "spanColor": "rgb(255, 118, 135)",
+                "artColor": "rgb(255, 118, 135)",
+                "h3Height": 27.5
+              },
+              "tool-stock": {
+                "titleText": "SethiStock",
+                "spanColor": "rgb(68, 222, 174)",
+                "artColor": "rgb(68, 222, 174)",
+                "h3Height": 27.5
+              },
+              "tool-portfolio": {
+                "titleText": "SethiPortfolio",
+                "spanColor": "rgb(255, 202, 98)",
+                "artColor": "rgb(255, 202, 98)",
+                "h3Height": 27.5
+              },
+              "tool-quant": {
+                "titleText": "SethiQuant",
+                "spanColor": "rgb(119, 175, 255)",
+                "artColor": "rgb(119, 175, 255)",
+                "h3Height": 27.5
+              }
+            },
+            "examples": [
+              {
+                "href": "sethistock.html?ticker=MSFT",
+                "label": "SethiStock",
+                "color": "rgb(138, 186, 255)"
+              },
+              {
+                "href": "sethiportfolio.html#attribution",
+                "label": "SethiPortfolio",
+                "color": "rgb(138, 186, 255)"
+              },
+              {
+                "href": "sethiquant.html#section-var",
+                "label": "SethiQuant",
+                "color": "rgb(138, 186, 255)"
+              }
+            ],
+            "gameTitleText": "SethiGames 5 games",
+            "gameBColor": "rgb(218, 203, 255)",
+            "gameBadgeColor": "rgb(194, 219, 255)",
+            "gameBannerBg": "radial-gradient(at 85% 5%, rgb(25, 65, 138), rgba(0, 0, 0, 0) 65%), none",
+            "gamePaths": [
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#9cc5ff",
+                "fill": "#1644a3"
+              },
+              {
+                "stroke": "white",
+                "fill": null
+              }
+            ],
+            "desktopLinks": {
+              "account.html": {
+                "text": "Home",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethistock.html": {
+                "text": "SethiStock",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethimacro.html": {
+                "text": "SethiMacro",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiportfolio.html": {
+                "text": "SethiPortfolio",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiquant.html": {
+                "text": "SethiQuant",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethigames.html": {
+                "text": "Games",
+                "spanColor": null,
+                "dotBg": "rgb(100, 156, 255)"
+              }
+            },
+            "footerYear": "2026"
           },
-          "stock": {
-            "h3Text": "SethiStock",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(0, 135, 108)",
-            "linkText": "Research a company \u2192",
-            "h3Height": 27.5
+          "390": {
+            "dataTheme": "dark",
+            "overflowX": 0,
+            "headerHeight": 58,
+            "cards": {
+              "tool-macro": {
+                "titleText": "SethiMacro",
+                "spanColor": "rgb(255, 118, 135)",
+                "artColor": "rgb(255, 118, 135)",
+                "h3Height": 27.5
+              },
+              "tool-stock": {
+                "titleText": "SethiStock",
+                "spanColor": "rgb(68, 222, 174)",
+                "artColor": "rgb(68, 222, 174)",
+                "h3Height": 27.5
+              },
+              "tool-portfolio": {
+                "titleText": "SethiPortfolio",
+                "spanColor": "rgb(255, 202, 98)",
+                "artColor": "rgb(255, 202, 98)",
+                "h3Height": 27.5
+              },
+              "tool-quant": {
+                "titleText": "SethiQuant",
+                "spanColor": "rgb(119, 175, 255)",
+                "artColor": "rgb(119, 175, 255)",
+                "h3Height": 27.5
+              }
+            },
+            "examples": [
+              {
+                "href": "sethistock.html?ticker=MSFT",
+                "label": "SethiStock",
+                "color": "rgb(138, 186, 255)"
+              },
+              {
+                "href": "sethiportfolio.html#attribution",
+                "label": "SethiPortfolio",
+                "color": "rgb(138, 186, 255)"
+              },
+              {
+                "href": "sethiquant.html#section-var",
+                "label": "SethiQuant",
+                "color": "rgb(138, 186, 255)"
+              }
+            ],
+            "gameTitleText": "SethiGames 5 games",
+            "gameBColor": "rgb(218, 203, 255)",
+            "gameBadgeColor": "rgb(194, 219, 255)",
+            "gameBannerBg": "radial-gradient(at 85% 5%, rgb(25, 65, 138), rgba(0, 0, 0, 0) 65%), none",
+            "gamePaths": [
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#9cc5ff",
+                "fill": "#1644a3"
+              },
+              {
+                "stroke": "white",
+                "fill": null
+              }
+            ],
+            "desktopLinks": {
+              "account.html": {
+                "text": "Home",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethistock.html": {
+                "text": "SethiStock",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethimacro.html": {
+                "text": "SethiMacro",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiportfolio.html": {
+                "text": "SethiPortfolio",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiquant.html": {
+                "text": "SethiQuant",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethigames.html": {
+                "text": "Games",
+                "spanColor": null,
+                "dotBg": "rgb(100, 156, 255)"
+              }
+            },
+            "footerYear": "2026"
           },
-          "portfolio": {
-            "h3Text": "SethiPortfolio",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(191, 103, 27)",
-            "linkText": "Track a portfolio \u2192",
-            "h3Height": 27.5
-          },
-          "quant": {
-            "h3Text": "SethiQuant",
-            "h3Color": "rgb(16, 29, 49)",
-            "spanColor": null,
-            "artColor": "rgb(116, 81, 207)",
-            "linkText": "Test portfolio risk \u2192",
-            "h3Height": 27.5
+          "1440": {
+            "dataTheme": "dark",
+            "overflowX": 0,
+            "headerHeight": 66,
+            "cards": {
+              "tool-macro": {
+                "titleText": "SethiMacro",
+                "spanColor": "rgb(255, 118, 135)",
+                "artColor": "rgb(255, 118, 135)",
+                "h3Height": 27.5
+              },
+              "tool-stock": {
+                "titleText": "SethiStock",
+                "spanColor": "rgb(68, 222, 174)",
+                "artColor": "rgb(68, 222, 174)",
+                "h3Height": 27.5
+              },
+              "tool-portfolio": {
+                "titleText": "SethiPortfolio",
+                "spanColor": "rgb(255, 202, 98)",
+                "artColor": "rgb(255, 202, 98)",
+                "h3Height": 27.5
+              },
+              "tool-quant": {
+                "titleText": "SethiQuant",
+                "spanColor": "rgb(119, 175, 255)",
+                "artColor": "rgb(119, 175, 255)",
+                "h3Height": 27.5
+              }
+            },
+            "examples": [
+              {
+                "href": "sethistock.html?ticker=MSFT",
+                "label": "SethiStock",
+                "color": "rgb(138, 186, 255)"
+              },
+              {
+                "href": "sethiportfolio.html#attribution",
+                "label": "SethiPortfolio",
+                "color": "rgb(138, 186, 255)"
+              },
+              {
+                "href": "sethiquant.html#section-var",
+                "label": "SethiQuant",
+                "color": "rgb(138, 186, 255)"
+              }
+            ],
+            "gameTitleText": "SethiGames 5 games",
+            "gameBColor": "rgb(218, 203, 255)",
+            "gameBadgeColor": "rgb(194, 219, 255)",
+            "gameBannerBg": "radial-gradient(at 85% 5%, rgb(25, 65, 138), rgba(0, 0, 0, 0) 65%), none",
+            "gamePaths": [
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#518cff",
+                "fill": null
+              },
+              {
+                "stroke": "#9cc5ff",
+                "fill": "#1644a3"
+              },
+              {
+                "stroke": "white",
+                "fill": null
+              }
+            ],
+            "desktopLinks": {
+              "account.html": {
+                "text": "Home",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethistock.html": {
+                "text": "SethiStock",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethimacro.html": {
+                "text": "SethiMacro",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiportfolio.html": {
+                "text": "SethiPortfolio",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethiquant.html": {
+                "text": "SethiQuant",
+                "spanColor": null,
+                "dotBg": null
+              },
+              "sethigames.html": {
+                "text": "Games",
+                "spanColor": null,
+                "dotBg": "rgb(100, 156, 255)"
+              }
+            },
+            "footerYear": "2026"
           }
         },
-        "games": {
-          "titleText": "SethiGames Market Replay",
-          "accentColor": null,
-          "badgeColor": null,
-          "badgeBorder": null,
-          "emblemStroke": "#518cff",
-          "wordmarkGap": null
-        },
-        "examples": {
-          "sethistock.html?ticker=MSFT": {
-            "label": "SethiStock",
-            "color": "rgb(29, 78, 216)"
+        "tools": {
+          "sethimacro.html": {
+            "320": {
+              "dataTheme": "dark",
+              "titleText": "SethiMacro",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(255, 118, 135)",
+              "overflowX": 712,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "dark",
+              "titleText": "SethiMacro",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(255, 118, 135)",
+              "overflowX": 642,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "dark",
+              "titleText": "SethiMacro",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(255, 118, 135)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            }
           },
-          "sethiportfolio.html#attribution": {
-            "label": "SethiPortfolio",
-            "color": "rgb(29, 78, 216)"
+          "sethistock.html": {
+            "320": {
+              "dataTheme": "dark",
+              "titleText": "SethiStock",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(68, 222, 174)",
+              "overflowX": 0,
+              "searchBtnBg": "rgb(37, 99, 235)",
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "dark",
+              "titleText": "SethiStock",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(68, 222, 174)",
+              "overflowX": 0,
+              "searchBtnBg": "rgb(37, 99, 235)",
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "dark",
+              "titleText": "SethiStock",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(68, 222, 174)",
+              "overflowX": 0,
+              "searchBtnBg": "rgb(37, 99, 235)",
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            }
           },
-          "sethiquant.html#section-var": {
-            "label": "SethiQuant",
-            "color": "rgb(29, 78, 216)"
+          "sethiportfolio.html": {
+            "320": {
+              "dataTheme": "dark",
+              "titleText": "SethiPortfolio",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(255, 202, 98)",
+              "overflowX": 712,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "dark",
+              "titleText": "SethiPortfolio",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(255, 202, 98)",
+              "overflowX": 642,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "dark",
+              "titleText": "SethiPortfolio",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(255, 202, 98)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            }
+          },
+          "sethiquant.html": {
+            "320": {
+              "dataTheme": "dark",
+              "titleText": "SethiQuant",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(119, 175, 255)",
+              "overflowX": 712,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "dark",
+              "titleText": "SethiQuant",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(119, 175, 255)",
+              "overflowX": 642,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "dark",
+              "titleText": "SethiQuant",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(119, 175, 255)",
+              "overflowX": 48,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": null,
+              "menu": {
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethigames.html": {
+                  "text": "SethiGames",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethistock.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            }
+          },
+          "sethigames.html": {
+            "320": {
+              "dataTheme": "dark",
+              "titleText": "SethiGames",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(188, 155, 255)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": "rgb(219, 228, 239)",
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "390": {
+              "dataTheme": "dark",
+              "titleText": "SethiGames",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(188, 155, 255)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": "rgb(219, 228, 239)",
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            },
+            "1440": {
+              "dataTheme": "dark",
+              "titleText": "SethiGames",
+              "h1Color": "rgb(239, 245, 255)",
+              "spanColor": "rgb(188, 155, 255)",
+              "overflowX": 0,
+              "searchBtnBg": null,
+              "gamesPrimaryBg": "rgb(219, 228, 239)",
+              "menu": {
+                "sethimacro.html": {
+                  "text": "SethiMacro",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethistock.html": {
+                  "text": "SethiStock",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiportfolio.html": {
+                  "text": "SethiPortfolio",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                },
+                "sethiquant.html": {
+                  "text": "SethiQuant",
+                  "linkColor": "rgb(239, 245, 255)",
+                  "spanColor": null
+                }
+              },
+              "focused": {
+                "href": "sethimacro.html",
+                "color": "rgb(239, 245, 255)",
+                "shadow": "none"
+              }
+            }
           }
         },
-        "header": {
-          "desktopDot": "rgb(100, 156, 255)"
-        },
-        "primaryBtnBg": "rgb(37, 99, 235)",
-        "overflowX": 0,
-        "headerHeight": 72,
-        "palette": {
-          "entries": {
-            "macro": {
-              "text": "Macro",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
-            },
-            "stock": {
-              "text": "Stock",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
-            },
-            "portfolio": {
-              "text": "Portfolio",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
-            },
-            "quant": {
-              "text": "Quant",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
-            },
-            "games": {
-              "text": "Games",
-              "dataTool": null,
-              "color": "rgb(29, 78, 216)",
-              "scrollWidth": 60,
-              "clientWidth": 60,
-              "height": 18.6
-            }
-          },
-          "focusReturned": true
-        }
-      }
-    },
-    "tools": {
-      "macro": {
-        "320": {
-          "h1Text": "SethiMacro",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "stock": {
+        "home": {
+          "dataTheme": "dark",
+          "tools": {
+            "sethistock.html": {
               "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
+              "spanColor": null
             },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 712,
-          "headerHeight": 64
-        },
-        "390": {
-          "h1Text": "SethiMacro",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 642,
-          "headerHeight": 64
-        },
-        "1440": {
-          "h1Text": "SethiMacro",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64
-        }
-      },
-      "stock": {
-        "320": {
-          "h1Text": "SethiStock",
-          "h1Color": "rgb(16, 29, 49)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
+            "sethimacro.html": {
               "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
+              "spanColor": null
             },
-            "portfolio": {
+            "sethiportfolio.html": {
               "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
+              "spanColor": null
             },
-            "quant": {
+            "sethiquant.html": {
               "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
+              "spanColor": null
             }
           },
-          "overflowX": 0,
-          "headerHeight": 64,
-          "searchBtnBg": "rgb(37, 99, 235)"
-        },
-        "390": {
-          "h1Text": "SethiStock",
-          "h1Color": "rgb(16, 29, 49)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64,
-          "searchBtnBg": "rgb(37, 99, 235)"
-        },
-        "1440": {
-          "h1Text": "SethiStock",
-          "h1Color": "rgb(16, 29, 49)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64,
-          "searchBtnBg": "rgb(37, 99, 235)"
-        }
-      },
-      "portfolio": {
-        "320": {
-          "h1Text": "SethiPortfolio",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(172, 101, 0)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 712,
-          "headerHeight": 64
-        },
-        "390": {
-          "h1Text": "SethiPortfolio",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(172, 101, 0)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 642,
-          "headerHeight": 64
-        },
-        "1440": {
-          "h1Text": "SethiPortfolio",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(172, 101, 0)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64
-        }
-      },
-      "quant": {
-        "320": {
-          "h1Text": "SethiQuant",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 712,
-          "headerHeight": 64
-        },
-        "390": {
-          "h1Text": "SethiQuant",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 642,
-          "headerHeight": 64
-        },
-        "1440": {
-          "h1Text": "SethiQuant",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "games": {
-              "text": "SethiGames",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 48,
-          "headerHeight": 64
-        }
-      },
-      "games": {
-        "320": {
-          "h1Text": "SethiGames",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64,
-          "primaryBtnBg": "rgb(219, 228, 239)",
-          "labelBlueColor": "rgb(30, 85, 203)",
-          "upToken": "#007553",
-          "downToken": "#b33342"
-        },
-        "390": {
-          "h1Text": "SethiGames",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64,
-          "primaryBtnBg": "rgb(219, 228, 239)",
-          "labelBlueColor": "rgb(30, 85, 203)",
-          "upToken": "#007553",
-          "downToken": "#b33342"
-        },
-        "1440": {
-          "h1Text": "SethiGames",
-          "h1Color": "rgb(16, 25, 40)",
-          "spanColor": "rgb(37, 99, 235)",
-          "titleGap": 0,
-          "menuItems": {
-            "macro": {
-              "text": "SethiMacro",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "stock": {
-              "text": "SethiStock",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "portfolio": {
-              "text": "SethiPortfolio",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            },
-            "quant": {
-              "text": "SethiQuant",
-              "linkColor": "rgb(75, 85, 99)",
-              "spanColor": null,
-              "boxShadow": "none"
-            }
-          },
-          "overflowX": 0,
-          "headerHeight": 64,
-          "primaryBtnBg": "rgb(219, 228, 239)",
-          "labelBlueColor": "rgb(30, 85, 203)",
-          "upToken": "#007553",
-          "downToken": "#b33342"
+          "focusedHref": "sethistock.html",
+          "focusedColor": "rgb(239, 245, 255)",
+          "focusedShadow": "none"
         }
       }
     }

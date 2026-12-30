@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-tool="macro" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="appearance.js"></script>
     <title>SethiMacro | Global Terminal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
@@ -27,16 +28,21 @@
             .macro-mini-chart { height: 165px; }
         }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=4">
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
     <script defer src="tool-navigation.js"></script>
+    <link rel="stylesheet" href="home-nav.css">
+    <script defer src="home-nav.js"></script>
+    <link rel="stylesheet" href="appearance.css">
+    <script defer src="footer-year.js"></script>
+    <link rel="stylesheet" href="visual.css?v=71">
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
 
     <!-- SETHIWAY UNIFIED NAVIGATION -->
     <nav class="site-header site-header--high" aria-label="SethiMacro navigation">
         <div class="site-header__row">
-            <a href="index.html" class="site-header__brand" aria-label="SethiWay home">
+            <a href="index.html" class="site-header__brand" aria-label="SethiWay public homepage">
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
@@ -52,7 +58,7 @@
                 <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
                     <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
-                <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
+                <a href="account.html" class="site-header__button site-header__primary">Home</a>
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiMacro navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
@@ -78,7 +84,7 @@
     <div class="flex-grow px-4 md:px-6 pt-5 pb-0">
         <!-- DASHBOARD HEADER -->
         <div class="mb-4">
-            <div class="tool-title tool-title--macro">
+            <div class="tool-title">
                 <h1>Sethi<span>Macro</span></h1>
                 <span id="macro-data-status" role="status" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border"></span>
             </div>
@@ -213,7 +219,7 @@
     <!-- ========================================== -->
     <!-- THE ENDLESS MACRO CATALYST TIMELINE        -->
     <!-- ========================================== -->
-    <div class="w-full bg-white border-y border-gray-200 py-8 mb-8 shadow-sm relative overflow-hidden">
+    <div id="macro-calendar" class="w-full bg-white border-y border-gray-200 py-8 mb-8 shadow-sm relative overflow-hidden">
         <h2 class="absolute top-3.5 w-full text-sm font-black text-gray-400 uppercase tracking-widest text-center">Global Macro Calendar</h2>
         
         <div class="max-w-[1400px] mx-auto relative h-52 mt-6 flex justify-center items-center">
@@ -954,14 +960,14 @@
     <footer class="bg-gray-900 text-white pt-12 pb-8 px-6 md:px-10 w-full mt-auto">
         <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center">
             <div class="mb-6 md:mb-0 flex items-center">
-                <img src="logo.png" alt="Sethiway Logo" class="h-8 w-auto opacity-90 hover:opacity-100 transition">
+                <img src="logo.png" alt="SethiWay Logo" class="h-8 w-auto opacity-90 hover:opacity-100 transition">
             </div>
             <div class="flex space-x-6 text-sm font-bold text-gray-400 uppercase tracking-widest">
                 <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" class="hover:text-white transition">LinkedIn</a>
             </div>
         </div>
         <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center mt-8 pt-8 border-t border-gray-800 text-xs text-gray-500 font-semibold">
-            <p>&copy; 2026 Sethiway. All rights reserved. <span class="mx-2">|</span> Made in the UK.</p>
+            <p>&copy; <span data-footer-year>2026</span> SethiWay. All rights reserved. <span class="mx-2">|</span> Made in the UK.</p>
             <div class="flex space-x-4 mt-4 md:mt-0">
                 <a href="privacy.html" class="hover:text-gray-300 transition">Privacy Policy</a>
                 <a href="terms.html" class="hover:text-gray-300 transition">Terms of Service</a>

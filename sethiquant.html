@@ -1,23 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-tool="quant" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="appearance.js"></script>
     <title>SethiQuant | Quantitative Engine</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="sethiquant-layout.css?v=4">
-    <link rel="stylesheet" href="sethiway-header.css?v=4">
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
     <script src="sethiway-members.js" defer></script>
     <script defer src="tool-navigation.js"></script>
+    <link rel="stylesheet" href="home-nav.css">
+    <script defer src="home-nav.js"></script>
+    <link rel="stylesheet" href="appearance.css">
+    <script defer src="footer-year.js"></script>
+    <script defer src="allocation-view.js?v=71"></script>
+    <link rel="stylesheet" href="visual.css?v=71">
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
 
     <!-- SETHIWAY UNIFIED NAVIGATION (Matching SethiMacro Header) -->
     <nav class="site-header site-header--high" aria-label="SethiQuant navigation">
         <div class="site-header__row">
-            <a href="index.html" class="site-header__brand" aria-label="SethiWay home">
+            <a href="index.html" class="site-header__brand" aria-label="SethiWay public homepage">
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
@@ -30,7 +37,7 @@
                 <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
                     <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
-                <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
+                <a href="account.html" class="site-header__button site-header__primary">Home</a>
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiQuant navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
@@ -47,7 +54,7 @@
     </nav>
 
     <main class="quant-main">
-        <header class="tool-title tool-title--quant">
+        <header class="tool-title">
             <h1>Sethi<span>Quant</span></h1>
         </header>
         <details class="tool-guide">
@@ -132,11 +139,17 @@
                 </div>
                 <div id="risk-workflow" tabindex="-1" class="quant-risk-results lg:order-none">
                     <section id="risk-start" aria-labelledby="risk-start-title" class="grow rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-slate-900 sm:p-6">
-                        <div class="flex h-full flex-col items-start justify-center">
-                            <p class="text-[11px] font-bold uppercase tracking-widest text-blue-700">Market Risk Lab</p>
-                            <h3 id="risk-start-title" class="mt-2 text-xl font-black sm:text-2xl">Risk results</h3>
-                            <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">Run a baseline to see estimated losses and which positions contribute most. After optimising, use <strong>Compare in Risk Lab</strong> to bring your proposed weights back here.</p>
-                            <button id="run-baseline-btn" type="submit" form="risk-form" class="mt-4 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-500 disabled:opacity-60">Run baseline analysis</button>
+                        <div class="allocation-view">
+                            <div class="allocation-copy">
+                                <p class="allocation-label">Before you run the model</p>
+                                <h3 id="risk-start-title">Portfolio mix</h3>
+                                <p>Adjust the weights, then run a baseline to estimate potential losses and see which positions contribute most.</p>
+                                <ul id="allocation-key" aria-label="Current portfolio weights"></ul>
+                                <button id="run-baseline-btn" type="submit" form="risk-form" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-500 disabled:opacity-60">Run baseline analysis</button>
+                            </div>
+                            <div class="allocation-ring">
+                                <div><strong id="allocation-total">—</strong><span id="allocation-caption">Allocated</span></div>
+                            </div>
                         </div>
                     </section>
 
@@ -916,14 +929,14 @@
     <footer class="bg-gray-900 text-white pt-12 pb-8 px-6 md:px-10 w-full mt-auto">
         <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center">
             <div class="mb-6 md:mb-0 flex items-center">
-                <img src="logo.png" alt="Sethiway Logo" class="h-8 w-auto opacity-90 hover:opacity-100 transition">
+                <img src="logo.png" alt="SethiWay Logo" class="h-8 w-auto opacity-90 hover:opacity-100 transition">
             </div>
             <div class="flex space-x-6 text-sm font-bold text-gray-400 uppercase tracking-widest">
                 <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" class="hover:text-white transition">LinkedIn</a>
             </div>
         </div>
         <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center mt-8 pt-8 border-t border-gray-800 text-xs text-gray-500 font-semibold">
-            <p>&copy; 2026 Sethiway. All rights reserved. <span class="mx-2">|</span> Made in the UK.</p>
+            <p>&copy; <span data-footer-year>2026</span> SethiWay. All rights reserved. <span class="mx-2">|</span> Made in the UK.</p>
             <div class="flex space-x-4 mt-4 md:mt-0">
                 <a href="#" class="hover:text-gray-300 transition">Privacy Policy</a>
                 <a href="#" class="hover:text-gray-300 transition">Terms of Service</a>

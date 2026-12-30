@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-tool="stock" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="appearance.js"></script>
     <title>SethiStock | Proprietary Analytics</title>
     <style>
         .hidden { display: none; }
@@ -96,7 +97,6 @@
     </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <link rel="stylesheet" href="style.css">
     <style>
         html { scroll-behavior: smooth; }
         #dashboard, #key-metrics, #comparisons, #valuation, #extra { scroll-margin-top: 80px; }
@@ -109,19 +109,24 @@
         #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
-    <link rel="stylesheet" href="sethiway-header.css?v=4">
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
     <link rel="stylesheet" href="research.css">
-    <link rel="stylesheet" href="stock-workspace.css?v=compact2">
-    <script src="stock-workspace.js" defer></script>
-    <script src="sethiway-members.js" defer></script>
+    <link rel="stylesheet" href="stock-workspace.css?v=71">
+    <script src="stock-workspace.js?v=71" defer></script>
+    <script src="sethiway-members.js?v=71" defer></script>
     <script defer src="tool-navigation.js"></script>
+    <link rel="stylesheet" href="home-nav.css">
+    <script defer src="home-nav.js"></script>
+    <link rel="stylesheet" href="appearance.css">
+    <script defer src="footer-year.js"></script>
+    <link rel="stylesheet" href="visual.css?v=71">
 </head>
 <body class="stock-page bg-gray-50 text-gray-900 font-sans antialiased pb-20">
 
     <!-- SETHIWAY UNIFIED NAVIGATION -->
     <nav class="site-header" aria-label="SethiStock navigation">
         <div class="site-header__row">
-            <a href="index.html" class="site-header__brand" aria-label="SethiWay home">
+            <a href="index.html" class="site-header__brand" aria-label="SethiWay public homepage">
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
@@ -136,7 +141,7 @@
                 <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
                     <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
                 </button>
-                <a href="index.html" class="site-header__button site-header__primary">Back to Hub</a>
+                <a href="account.html" class="site-header__button site-header__primary">Home</a>
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiStock navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
@@ -168,20 +173,43 @@
                 <button type="submit" id="search-btn">Analyse</button>
                 <ul id="search-suggestions" class="hidden"></ul>
             </form>
-            <div id="watchlist-ribbon">
+            <div id="watchlist-ribbon" role="region" aria-label="Saved watchlist">
                 <span>Watchlist</span>
-                <div id="watchlist-container"></div>
+                <div id="watchlist-container" role="group" aria-label="Saved tickers"></div>
             </div>
         </div>
-        <section class="stock-start" aria-labelledby="start-heading">
-            <h2 id="start-heading">Which company are you researching?</h2>
-            <p>Search above or start with a company below to explore its share price, financial history and valuation.</p>
-            <div>
-                <a href="sethistock.html?ticker=MSFT">Microsoft <small>MSFT ↗</small></a>
-                <a href="sethistock.html?ticker=AAPL">Apple <small>AAPL ↗</small></a>
-                <a href="sethistock.html?ticker=NVDA">Nvidia <small>NVDA ↗</small></a>
-                <a href="sethistock.html?ticker=AMZN">Amazon <small>AMZN ↗</small></a>
+        <section class="stock-start" id="stock-start" aria-labelledby="start-heading" data-state="empty">
+            <div class="stock-start__head">
+                <h2 id="start-heading">Start researching</h2>
+                <button type="button" id="start-clear-recent" class="stock-start__text-action" hidden>Clear recent</button>
             </div>
+            <p class="stock-start__lead" id="start-lead">Search above for a share price, financials and valuation, or open an example.</p>
+            <div class="stock-start__groups">
+                <div class="stock-start__group" id="start-recent-group" hidden>
+                    <h3 class="stock-start__label">Recent</h3>
+                    <ul class="stock-start__list" id="start-recent-list"></ul>
+                </div>
+                <div class="stock-start__group" id="start-saved-group" hidden>
+                    <h3 class="stock-start__label">Saved</h3>
+                    <div class="stock-start__saved-bar">
+                        <span id="start-saved-summary" class="stock-start__summary"></span>
+                        <div class="stock-start__saved-actions">
+                            <button type="button" id="start-focus-watchlist" class="stock-start__shortcut" hidden>Go to watchlist</button>
+                            <a href="account.html" id="start-account-link" class="stock-start__link">Sign in to sync <span aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="stock-start__group" id="start-examples-group">
+                    <h3 class="stock-start__label" id="start-examples-label">Examples</h3>
+                    <ul class="stock-start__examples" id="start-examples-list">
+                        <li><a href="sethistock.html?ticker=MSFT"><span>Microsoft</span><small>MSFT <span aria-hidden="true">→</span></small></a></li>
+                        <li><a href="sethistock.html?ticker=AAPL"><span>Apple</span><small>AAPL <span aria-hidden="true">→</span></small></a></li>
+                        <li><a href="sethistock.html?ticker=NVDA"><span>Nvidia</span><small>NVDA <span aria-hidden="true">→</span></small></a></li>
+                        <li><a href="sethistock.html?ticker=AMZN"><span>Amazon</span><small>AMZN <span aria-hidden="true">→</span></small></a></li>
+                    </ul>
+                </div>
+            </div>
+            <p class="stock-start__note" id="start-empty-note">Save a company after searching to pin it to your watchlist.</p>
         </section>
         <div id="error-banner" role="alert" aria-live="assertive" class="hidden mt-4 w-full max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left shadow-sm">
             <div class="sw-error-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -646,14 +674,14 @@
     <footer class="bg-white border-t border-gray-200 pt-12 pb-8 px-6 md:px-10 w-full mt-auto">
         <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center">
             <div class="mb-6 md:mb-0 flex items-center">
-                <img src="logo.png" alt="Sethiway Logo" class="h-8 invert opacity-80">
+                <img src="logo.png" alt="SethiWay Logo" class="h-8 invert opacity-80">
             </div>
             <div class="flex space-x-6 text-sm font-bold text-gray-500 uppercase tracking-widest">
                 <a href="https://linkedin.com/in/sanchit-sethi17" target="_blank" class="hover:text-blue-600 transition">LinkedIn</a>
             </div>
         </div>
         <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center mt-8 pt-8 border-t border-gray-100 text-xs text-gray-400 font-semibold">
-            <p>&copy; 2026 Sethiway. All rights reserved. <span class="mx-2">|</span> Made in the UK.</p>
+            <p>&copy; <span data-footer-year>2026</span> SethiWay. All rights reserved. <span class="mx-2">|</span> Made in the UK.</p>
             <div class="flex space-x-4 mt-4 md:mt-0">
                 <a href="privacy.html" class="hover:text-gray-300 transition">Privacy Policy</a>
                 <a href="terms.html" class="hover:text-gray-300 transition">Terms of Service</a>
@@ -904,6 +932,7 @@
             watchlist = window.SethiWayMembers.readWatchlist();
             renderWatchlist();
             updateWatchlistBtn();
+            window.SethiStockStart?.refresh?.();
         }
         window.addEventListener('sethiway:member-change', refreshStockWatchlist);
         document.addEventListener('DOMContentLoaded', refreshStockWatchlist);
@@ -917,9 +946,53 @@
         const chartMemoryCache = new Map();
         const CHART_MEMORY_TTL_MS = 5 * 60 * 1000;
         const CHART_MEMORY_MAX = 48;
-        const FULL_ANALYSIS_TIMEOUT_MS = 12000;
+        const FULL_ANALYSIS_TIMEOUT_MS = 60000;
         const SERVER_WAKE_TIMEOUT_MS = 8000;
-        const QUOTE_TIMEOUT_MS = 8000;
+        const QUOTE_TIMEOUT_MS = 16000;
+
+        function stockSymbol(ticker) {
+            return (/\.[A-Z]{1,3}$/.test(ticker) && !/^(BRK|BF)\.[AB]$/.test(ticker) ? '' : '$');
+        }
+
+        function stockPrice(price,ticker) {
+            return stockSymbol(ticker) + Number(price).toFixed(2);
+        }
+
+        // A row write or a chart refresh cannot establish the age of a quote.
+        function recentMarketDate(value) {
+            const date = Date.parse(value || '');
+            return date >= Date.now() - 7 * 86400000 && date <= Date.now() + 300000;
+        }
+
+        function chartDay(chart) {
+            return String(chart?.dates?.at(-1) || '').slice(0,10);
+        }
+
+        function currentMarketPayload(payload, ticker) {
+            if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+            if (payload.ticker && String(payload.ticker).toUpperCase() !== ticker) return false;
+            if (payload.stale || payload.is_stale || payload._meta?.stale || payload._meta?.is_stale) return false;
+            const timestamp = extractPayloadTimestamp(payload);
+            const analysisTime = payload.analysis_updated_at || payload._meta?.analysis_updated_at;
+            if (analysisTime && !recentMarketDate(analysisTime)) return false;
+            const cacheTime = payload.cached_at || payload._meta?.cached_at || payload.updated_at || payload._meta?.updated_at;
+            if (isCachedOrStalePayload(payload) && cacheTime && !recentMarketDate(cacheTime)) return false;
+            const day = chartDay(payload.chart_preview);
+            if (timestamp && !recentMarketDate(timestamp)) return false;
+            if (day && !recentMarketDate(day)) return false;
+            if (isCachedOrStalePayload(payload) && !timestamp) {
+                // Undated cached prices can only stand in for a matching recent close.
+                return recentMarketDate(day) && Number(payload.current_price) > 0 &&
+                    Math.round(payload.current_price * 100) === Math.round(payload.chart_preview.closes?.at(-1) * 100);
+            }
+            return true;
+        }
+
+        function upcomingEarnings(value) {
+            const day = String(value || '').slice(0,10);
+            return /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
+                day >= new Date().toISOString().slice(0,10) ? day : null;
+        };
 
         function formatSnapshotAge(rawTimestamp) {
             const ts = Date.parse(rawTimestamp || '');
@@ -1033,38 +1106,7 @@
             ]);
             if (explicitQuoteTs) return explicitQuoteTs;
 
-            const looksLikeSnapshotRow = Boolean(
-                p && (
-                    'quote_payload' in p ||
-                    'analysis_payload' in p ||
-                    'chart_payload' in p ||
-                    ('chart_updated_at' in p && parsePositivePrice(p.current_price) === null) ||
-                    ('analysis_updated_at' in p && parsePositivePrice(p.current_price) === null)
-                )
-            );
-            if (p && !looksLikeSnapshotRow) {
-                const payloadTs = pickFirstValidTimestamp([
-                    p.as_of,
-                    meta.as_of,
-                    p.updated_at,
-                    meta.updated_at,
-                    p.timestamp,
-                    meta.timestamp,
-                    p.fetched_at,
-                    meta.fetched_at,
-                    p.cached_at,
-                    meta.cached_at
-                ]);
-                if (payloadTs) return payloadTs;
-            }
-
-            const row = s || (looksLikeSnapshotRow ? p : null);
-            if (row && !isValidTimestampValue(row.chart_updated_at) && !isValidTimestampValue(row.analysis_updated_at)) {
-                const snapshotRowTs = pickFirstValidTimestamp([row.updated_at]);
-                if (snapshotRowTs) return snapshotRowTs;
-            }
-
-            return null;
+            return pickFirstValidTimestamp([p?.as_of, meta.as_of, p?.timestamp, meta.timestamp]) || null;
         }
 
         function resolveAnalysisMarketState({ analysisPayload, priorQuoteState = null } = {}) {
@@ -1151,6 +1193,15 @@
             const age = formatSnapshotAge(validTs);
             const stampText = formatted ? `${formatted}${age ? ` (${age})` : ''}` : age;
             const unknownQuoteTime = Boolean(options?.unknownQuoteTime);
+            if (mode.includes('live') && (options.delayed || !validTs || Date.now() - Date.parse(validTs) > 15 * 60000)) {
+                chip.dataset.statusMode = 'quote';
+                chip.textContent = (formatted ? 'Price as of ' + formatted : 'Quote time unknown') +
+                    (mode === 'price-live' ? ' · updating' : mode === 'price-live-partial' ? ' · analytics unavailable' : '');
+                chip.classList.add('bg-blue-50','text-blue-700','border-blue-200');
+                delete chip.dataset.timestamp;
+                chip.removeAttribute('title');
+                return;
+            }
             chip.dataset.statusMode = mode;
             if (validTs && (formatted || age)) {
                 chip.dataset.timestamp = validTs;
@@ -1494,7 +1545,7 @@
             injectText('stat-short', display(stats.short_interest));
             injectText('stat-div', display(stats.div_yield));
 
-            injectText('stat-earn', display(stats.next_earnings));
+            injectText('stat-earn', display(upcomingEarnings(stats.next_earnings)));
             injectText('stat-exdiv', display(stats.next_dividend));
         }
 
@@ -1509,6 +1560,13 @@
             const priceFromQuote = quotePrice !== null;
             const price = priceFromQuote ? quotePrice : analysisPrice;
             if (price === null) return null;
+            const snapshotPrice = priceFromQuote ? quote : analysis;
+            const time = extractPayloadTimestamp(snapshotPrice) || (priceFromQuote && snapshot.quote_updated_at);
+            if (ticker !== state.ticker || !recentMarketDate(time) ||
+                !currentMarketPayload({...snapshotPrice, quote_updated_at:time}, ticker) ||
+                (Object.keys(analysis).length && (!recentMarketDate(snapshot.analysis_updated_at) ||
+                  !currentMarketPayload(analysis,ticker))) ||
+                (chart && !recentMarketDate(chartDay(chart)))) return null;
             const change = Number((priceFromQuote ? quote.change : analysis.change) ?? 0);
             const pct = Number((priceFromQuote ? quote.pct_change : analysis.pct_change) ?? 0);
             const stats = analysis.stats && typeof analysis.stats === 'object' ? analysis.stats : {};
@@ -1521,12 +1579,12 @@
 
             document.getElementById('ticker-input').value = ticker;
             document.getElementById('display-ticker').innerText = ticker;
-            document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
+            document.getElementById('display-price').innerText = stockPrice(state.price,state.ticker);
 
             const changeEl = document.getElementById('display-change');
             const pctEl = document.getElementById('display-pct');
             if (changeEl && pctEl) {
-                changeEl.innerText = formatPriceChange(change, '$');
+                changeEl.innerText = formatPriceChange(change, stockSymbol(ticker));
                 pctEl.innerText = change > 0 ? `+${pct.toFixed(2)}%` : `${pct.toFixed(2)}%`;
                 changeEl.className = change >= 0 ? 'text-xl font-semibold text-green-600' : 'text-xl font-semibold text-red-600';
                 pctEl.className = change >= 0 ? 'px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500' : 'px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500';
@@ -1597,9 +1655,7 @@
             }
             updateWatchlistBtn();
 
-            const quoteTimestamp = priceFromQuote
-                ? extractPayloadTimestamp(quote, snapshot)
-                : extractPayloadTimestamp(analysis, snapshot);
+            const quoteTimestamp = time;
             setMarketDataStatus('cached', quoteTimestamp, { unknownQuoteTime: !quoteTimestamp });
             window.dispatchEvent(new CustomEvent('sethistock:snapshot-ready', {
                 detail: { ticker, sequence: analysisSequence, updatedAt: quoteTimestamp }
@@ -1697,7 +1753,7 @@
             throw lastError || new Error('Request failed');
         }
 
-        async function fetchJsonWithDeadline(url, options = {}, timeoutMs = FULL_ANALYSIS_TIMEOUT_MS) {
+        async function fetchJsonWithDeadline(url, options = {}, timeoutMs = FULL_ANALYSIS_TIMEOUT_MS, retries = 0) {
             const controller = new AbortController();
             const upstreamSignal = options.signal;
             let timedOut = false;
@@ -1718,10 +1774,10 @@
             }, timeoutMs);
 
             try {
-                return await fetchJsonWithRetry(url, { ...options, signal: controller.signal }, 0);
+                return await fetchJsonWithRetry(url, { ...options, signal: controller.signal }, retries);
             } catch (error) {
                 if (timedOut && !upstreamAborted) {
-                    const timeoutError = new Error('Detailed analytics exceeded the 30-second first-load budget.');
+                    const timeoutError = new Error('Market data took too long to respond.');
                     timeoutError.code = 'ANALYSIS_TIMEOUT';
                     throw timeoutError;
                 }
@@ -1871,11 +1927,23 @@
 
         function renderWatchlist() {
             const container = document.getElementById('watchlist-container');
-            if(watchlist.length === 0) {
-                container.innerHTML = '<span class="text-sm text-gray-400 italic">Save a ticker to pin it here.</span>';
+            if (watchlist.length === 0) {
+                const empty = document.createElement('span');
+                empty.className = 'text-sm text-gray-500';
+                empty.textContent = 'Save a ticker to pin it here.';
+                container.replaceChildren(empty);
                 return;
             }
-            container.innerHTML = watchlist.map(t => `<button onclick="loadTicker('${t}')" class="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm">${t}</button>`).join('');
+            const buttons = watchlist.map(ticker => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm';
+                btn.setAttribute('aria-label', `Analyse ${ticker}`);
+                btn.textContent = ticker;
+                btn.addEventListener('click', () => loadTicker(ticker));
+                return btn;
+            });
+            container.replaceChildren(...buttons);
         }
 
         function loadTicker(t) {
@@ -1996,10 +2064,6 @@
                 ? window.__sethiStockWakeProbe
                 : null;
             const submitWakeProbe = existingPrewarm || probeRenderState(analysisController.signal);
-            const lastServerReadyAt = Number(window.__sethiStockLastServerReadyAt || 0);
-            const serverIdleMs = lastServerReadyAt ? (Date.now() - lastServerReadyAt) : Infinity;
-            const shouldGateForServer = Boolean(existingPrewarm) || serverIdleMs > (12 * 60 * 1000);
-
             // Consume the page-open probe once; later searches can measure server state afresh.
             window.__sethiStockWakeProbe = null;
             window.__sethiStockWakeProbeStartedAt = 0;
@@ -2051,28 +2115,19 @@
             let snapshotTimestampValue = null;
             let displayedQuote = null;
             let uiWatchdogFired = false;
-            let waitingForServer = shouldGateForServer;
+            // Wake probes are telemetry only. A probe failure must never block a quote.
             const cachedSnapshotPromise = fetchPublicSnapshot(requestedTicker, analysisController.signal);
 
             if (loadingBubbleText) {
-                loadingBubbleText.innerText = waitingForServer
-                    ? 'Starting data service — first load may take longer...'
-                    : loadingPhrases[0];
+                loadingBubbleText.innerText = loadingPhrases[0];
             }
 
             const loadingInterval = setInterval(() => {
                 if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 phraseIndex = (phraseIndex + 1) % loadingPhrases.length;
                 if (loadingBubbleText) {
-                    loadingBubbleText.innerText = snapshotHydrated
-                        ? (waitingForServer
-                            ? 'Cached analysis loaded — starting live data service...'
-                            : 'Cached analysis loaded — updating live data...')
-                        : (waitingForServer
-                            ? 'Starting data service — first load may take longer...'
-                            : (quoteHydrated
-                                ? 'Live data ready — detailed analytics are still building...'
-                                : loadingPhrases[phraseIndex]));
+                    loadingBubbleText.innerText = snapshotHydrated ? 'Refreshing cached analysis…'
+                        : quoteHydrated ? 'Price received. Loading financials…' : loadingPhrases[phraseIndex];
                 }
 
                 if (progress < 90) {
@@ -2092,17 +2147,27 @@
                 const hasLiveQuote = Boolean(fallbackPrice !== null && !displayedQuote?.isCached);
                 const hasCachedFallback = Boolean(fallbackPrice !== null && displayedQuote?.isCached);
 
-                if (hasLiveQuote) {
+                if (displayedQuote?.source === 'close') {
+                    dash.classList.remove('hidden','opacity-50','opacity-0');
+                    dash.classList.add('opacity-100');
+                    setMarketDataStatus('cached-fallback');
+                    document.querySelector('#market-data-status').textContent = 'Chart close · ' + displayedQuote.closeDay;
+                    showRecoveryBanner({title:'Last available close for ' + requestedTicker,
+                        message:'Quote and analysis unavailable. Retry for updated figures.',tone:'warning',retryTicker:requestedTicker});
+                    recordLoadTiming('partial',{error_code:'CHART_CLOSE_ONLY'});
+                    window.dispatchEvent(new CustomEvent('sethistock:analysis-partial',{detail:{ticker:requestedTicker,sequence:analysisSequence,reason:'close_only'}}));
+                } else if (hasLiveQuote) {
                     dash.classList.remove('hidden', 'opacity-50', 'opacity-0');
                     dash.classList.add('opacity-100');
                     setMarketDataStatus('price-live-partial', displayedQuote.timestamp, {
+                        delayed: displayedQuote.delayed,
                         unknownQuoteTime: Boolean(displayedQuote.unknownQuoteTime)
                     });
                     showRecoveryBanner({
                         title: `Partial data loaded for ${requestedTicker}`,
                         message: err?.code === 'ANALYSIS_TIMEOUT' || err?.code === 'UI_WATCHDOG_TIMEOUT'
-                            ? `Live price loaded for ${requestedTicker}, but detailed analytics timed out. Retry to refresh the remaining sections.`
-                            : `Live price loaded for ${requestedTicker}, but detailed analytics are temporarily unavailable. Retry to refresh.`,
+                            ? `Price received for ${requestedTicker}, but detailed analytics timed out. Retry to refresh the remaining sections.`
+                            : `Price received for ${requestedTicker}, but detailed analytics are temporarily unavailable. Retry to refresh.`,
                         tone: 'warning',
                         retryTicker: requestedTicker
                     });
@@ -2173,6 +2238,15 @@
             };
 
             try {
+                // Begin both requests immediately, even if the independent snapshot store is slow.
+                const analysisRequest = fetchJsonWithDeadline(
+                    `${API_URL}/api/stock/${encodeURIComponent(requestedTicker)}`,
+                    {signal:analysisController.signal}, FULL_ANALYSIS_TIMEOUT_MS, 1
+                ).then(data => ({data}), error => ({error}));
+                const quoteRequest = fetchJsonWithDeadline(
+                    `${API_URL}/api/quote/${encodeURIComponent(requestedTicker)}`,
+                    {signal:analysisController.signal}, QUOTE_TIMEOUT_MS
+                ).catch(() => null);
                 const cachedSnapshot = await cachedSnapshotPromise;
                 if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 if (cachedSnapshot) {
@@ -2198,76 +2272,26 @@
                         if (progContainer) progContainer.classList.add('opacity-0');
                         if (loadingBubble) loadingBubble.classList.add('hidden');
 
-                        btn.innerHTML = shouldGateForServer ? 'Starting service…' : 'Updating live…';
+                        btn.innerHTML = 'Updating…';
                     }
-                }
-
-                if (shouldGateForServer) {
-                    btn.innerHTML = 'Starting service…';
-                    if (loadingBubbleText && !snapshotHydrated) loadingBubbleText.innerText = 'Starting data service — first load may take longer...';
-                    const wakeState = await new Promise((resolve) => {
-                        if (analysisController.signal.aborted) {
-                            resolve({ server_state: 'unknown', aborted: true });
-                            return;
-                        }
-                        const onAbort = () => resolve({ server_state: 'unknown', aborted: true });
-                        analysisController.signal.addEventListener('abort', onAbort, { once: true });
-                        Promise.resolve(submitWakeProbe).then(
-                            (res) => {
-                                analysisController.signal.removeEventListener('abort', onAbort);
-                                resolve(res);
-                            },
-                            () => {
-                                analysisController.signal.removeEventListener('abort', onAbort);
-                                resolve({ server_state: 'unknown' });
-                            }
-                        );
-                    });
-                    if (analysisSequence !== window.__sethiStockAnalysisSequence || wakeState?.aborted) return;
-
-                    if (wakeState?.server_state === 'unknown') {
-                        const wakeError = new Error(
-                            wakeState.timed_out
-                                ? `The data service timed out while starting for ${requestedTicker}. Please retry.`
-                                : `The data service could not be reached for ${requestedTicker}. Please retry in a moment.`
-                        );
-                        wakeError.code = wakeState.timed_out ? 'SERVER_WAKE_TIMEOUT' : 'SERVER_UNAVAILABLE';
-                        if (wakeState.status) wakeError.status = wakeState.status;
-                        throw wakeError;
-                    }
-                    waitingForServer = false;
-                    btn.innerHTML = 'Analysing...';
-                    if (loadingBubbleText && !snapshotHydrated) loadingBubbleText.innerText = wakeState?.server_state === 'cold'
-                        ? 'Data service started — loading market data...'
-                        : 'Connecting to market data...';
-                } else {
-                    waitingForServer = false;
                 }
 
                 armAnalysisWatchdog();
 
                 const chartPromise = fetchChart({ signal: analysisController.signal, sequence: analysisSequence }).catch(() => null);
-                const fullDataPromise = fetchJsonWithDeadline(
-                    `${API_URL}/api/stock/${encodeURIComponent(requestedTicker)}`,
-                    { signal: analysisController.signal },
-                    FULL_ANALYSIS_TIMEOUT_MS
-                );
-                const quoteHydrationPromise = fetchJsonWithDeadline(
-                    `${API_URL}/api/quote/${encodeURIComponent(requestedTicker)}`,
-                    { signal: analysisController.signal },
-                    QUOTE_TIMEOUT_MS
-                )
+                const quoteHydrationPromise = quoteRequest
                     .then((quoteData) => {
                         if (!quoteData || analysisSequence !== window.__sethiStockAnalysisSequence) return;
-                        if (fullAnalysisReady) return;
+                        if (fullAnalysisReady || analysisController.signal.aborted || !currentMarketPayload(quoteData,requestedTicker)) return;
                         const qPrice = parsePositivePrice(quoteData.current_price);
                         if (qPrice === null) return;
 
-                        state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
-                        state.price = qPrice;
                         quoteIsCached = isCachedOrStalePayload(quoteData);
                         quoteTimestamp = extractPayloadTimestamp(quoteData);
-                        const quoteUnknownTime = !quoteTimestamp && (quoteIsCached || hasNonQuoteTimestamp(quoteData));
+                        if (displayedQuote?.timestamp && quoteTimestamp && Date.parse(quoteTimestamp) < Date.parse(displayedQuote.timestamp)) return;
+                        state.ticker = String(quoteData.ticker || requestedTicker).toUpperCase();
+                        state.price = qPrice;
+                        const quoteUnknownTime = !quoteTimestamp;
                         const quoteChange = Number(quoteData.change || 0);
                         const quotePct = Number(quoteData.pct_change || 0);
                         displayedQuote = {
@@ -2277,6 +2301,7 @@
                             source: 'quote',
                             isCached: quoteIsCached,
                             timestamp: quoteTimestamp,
+                            delayed: Boolean(quoteData.delayed || quoteData._meta?.delayed),
                             unknownQuoteTime: quoteUnknownTime,
                             marketCap: quoteData.market_cap || null
                         };
@@ -2285,11 +2310,11 @@
                             quoteInputEl.value = state.ticker;
                         }
                         document.getElementById('display-ticker').innerText = state.ticker;
-                        document.getElementById('display-price').innerText = `$${state.price.toFixed(2)}`;
+                        document.getElementById('display-price').innerText = stockPrice(state.price,state.ticker);
 
                         const changeEl = document.getElementById('display-change');
                         const pctEl = document.getElementById('display-pct');
-                        changeEl.innerText = formatPriceChange(quoteChange, '$');
+                        changeEl.innerText = formatPriceChange(quoteChange, stockSymbol(requestedTicker));
                         pctEl.innerText = quoteChange > 0 ? `+${quotePct.toFixed(2)}%` : `${quotePct.toFixed(2)}%`;
                         changeEl.className = quoteChange >= 0 ? "text-xl font-semibold text-green-600" : "text-xl font-semibold text-red-600";
                         pctEl.className = quoteChange >= 0 ? "px-3 py-1 text-sm font-bold text-white rounded-full bg-green-500" : "px-3 py-1 text-sm font-bold text-white rounded-full bg-red-500";
@@ -2302,6 +2327,7 @@
                             : 'Price loaded — building detailed analytics...';
                         quoteHydrated = true;
                         setMarketDataStatus(quoteIsCached ? 'cached' : 'price-live', quoteTimestamp, {
+                            delayed: displayedQuote.delayed,
                             unknownQuoteTime: quoteUnknownTime
                         });
                         if (!quoteIsCached) window.__sethiStockLastServerReadyAt = Date.now();
@@ -2314,7 +2340,7 @@
                         if (summary && (!summary.textContent || summary.textContent === 'Loading profile...')) {
                             summary.textContent = quoteIsCached
                                 ? 'Cached market price loaded. Detailed financial analytics are still building…'
-                                : 'Live market data loaded. Detailed financial analytics are still building…';
+                                : 'Price received. Detailed financial analytics are still building…';
                         }
                         updateWatchlistBtn();
                         window.dispatchEvent(new CustomEvent('sethistock:quote-ready', {
@@ -2323,14 +2349,43 @@
                     })
                     .catch(() => null);
 
-                const data = await fullDataPromise;
-                if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
-                if (!data || typeof data !== 'object') {
-                    throw new Error(`Invalid market data response for ${requestedTicker}.`);
+                // If both quote sources fail, keep a dated close visible without starting valuation.
+                async function recoverClose() {
+                    await quoteHydrationPromise;
+                    if (displayedQuote || analysisController.signal.aborted) return;
+                    const chart = await Promise.race([chartPromise, sleep(6000).then(() => null)]);
+                    if (analysisController.signal.aborted || analysisSequence !== window.__sethiStockAnalysisSequence ||
+                        !chart || state.interval !== '1d' || !recentMarketDate(chartDay(chart))) return;
+                    const price = parsePositivePrice(chart.closes?.at(-1));
+                    if (!price) return;
+                    displayedQuote = {price, source:'close', closeDay:chartDay(chart), isCached:true};
+                    document.querySelector('#display-ticker').textContent = requestedTicker;
+                    document.querySelector('#display-price').textContent = stockPrice(price,requestedTicker);
+                    document.querySelector('#company-summary').textContent = 'Company details unavailable.';
+                    requestAnimationFrame(() => {
+                        if (analysisSequence === window.__sethiStockAnalysisSequence) drawPriceChart();
+                    });
                 }
+                const {data, error} = await analysisRequest;
+                if (error) {
+                    await recoverClose();
+                    throw error;
+                }
+                if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
+                if (!currentMarketPayload(data,requestedTicker)) {
+                    await recoverClose();
+                    throw new Error('No recent analysis available for ' + requestedTicker + '. Please retry.');
+                }
+                const analysisStamp = extractPayloadTimestamp(data) || chartDay(data.chart_preview);
+                if (displayedQuote?.timestamp && analysisStamp && Date.parse(displayedQuote.timestamp) > Date.parse(analysisStamp) &&
+                    (isCachedOrStalePayload(data) || extractPayloadTimestamp(data))) {
+                    data.current_price = null; // Resolve against the newer displayed price.
+                }
+                if (data.stats) data.stats.next_earnings = upcomingEarnings(data.stats.next_earnings);
+
 
                 if (parsePositivePrice(data.current_price) === null && parsePositivePrice(displayedQuote?.price) === null) {
-                    await quoteHydrationPromise.catch(() => null);
+                    await recoverClose();
                     if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                 }
 
@@ -2338,7 +2393,7 @@
                     analysisPayload: data,
                     priorQuoteState: displayedQuote
                 });
-                if (!resolvedMarketState.ok) {
+                if (displayedQuote?.source === 'close' || !resolvedMarketState.ok) {
                     throw new Error(`Quote price is unavailable for ${requestedTicker}. Please retry.`);
                 }
 
@@ -2349,6 +2404,7 @@
                 if (!resolvedMarketState.isCached) window.__sethiStockLastServerReadyAt = Date.now();
 
                 displayedQuote = {
+                    delayed: resolvedMarketState.usedFallbackPrice ? displayedQuote?.delayed : Boolean(data.delayed || data._meta?.delayed),
                     price: resolvedMarketState.price,
                     change: resolvedMarketState.change,
                     pctChange: resolvedMarketState.pctChange,
@@ -2366,9 +2422,15 @@
                 }
 
                 setMarketDataStatus(resolvedMarketState.mode, resolvedMarketState.timestamp, {
+                    delayed: displayedQuote.delayed,
                     unknownQuoteTime: resolvedMarketState.unknownQuoteTime
                 });
 
+                if (!resolvedMarketState.timestamp && !resolvedMarketState.usedFallbackPrice && chartDay(data.chart_preview) &&
+                    Math.round(data.current_price * 100) === Math.round(data.chart_preview.closes?.at(-1) * 100)) {
+                    document.querySelector('#market-data-status').textContent =
+                        (resolvedMarketState.isCached ? 'Cached · ' : '') + 'Chart close · ' + chartDay(data.chart_preview);
+                }
                 // Smart Search: Update input only if user has not edited it for another ticker
                 state.ticker = String(data.ticker || state.ticker).toUpperCase();
                 const tickerInputEl = _originalGetElementById.call(document, 'ticker-input');
@@ -2377,12 +2439,11 @@
                 }
 
                 document.getElementById('display-ticker').innerText = state.ticker;
-                document.getElementById('display-price').innerText = `$${Number(resolvedMarketState.price).toFixed(2)}`;
+                document.getElementById('display-price').innerText = stockPrice(resolvedMarketState.price,state.ticker);
 
                 const changeEl = document.getElementById('display-change');
                 const pctEl = document.getElementById('display-pct');
-                const displayedPriceText = document.getElementById('display-price').innerText;
-                const quoteCurrencySymbol = (displayedPriceText.match(/^[^\d+\-.,\s]+/) || ['$'])[0];
+                const quoteCurrencySymbol = stockSymbol(state.ticker);
                 const changeNum = Number(resolvedMarketState.change) || 0;
                 const pctNum = Number(resolvedMarketState.pctChange) || 0;
                 changeEl.innerText = formatPriceChange(changeNum, quoteCurrencySymbol);
@@ -2897,7 +2958,11 @@
                 upstreamSignal.addEventListener('abort', relayAbort, { once: true });
             }
 
-            const cached = chartMemoryCache.get(key);
+            let cached = chartMemoryCache.get(key);
+            if (cached && interval === '1d' && !recentMarketDate(chartDay(cached.data))) {
+                chartMemoryCache.delete(key);
+                cached = null;
+            }
             if (cached) {
                 state.chartData = cached.data;
                 renderPeriodReturn();
@@ -2919,6 +2984,10 @@
                     return null;
                 }
 
+                if ((raw.ticker && raw.ticker !== ticker) || (interval === '1d' && !recentMarketDate(chartDay(raw)))) {
+                    if (!state.chartData) renderPriceChartFallback('Recent chart unavailable for ' + ticker + '.',true);
+                    return null;
+                }
                 const clean = normaliseChartData(raw);
                 if (!clean.closes.length) {
                     if (!cached) _originalGetElementById.call(document, 'period-pct-pill')?.classList.add('hidden');

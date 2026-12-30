@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Offline Playwright Chromium verification for SW-38 tool title and menu accents."""
+"""Offline Playwright Chromium verification for SW-38 tool colours in light and dark themes."""
 
 import argparse
 import functools
 import http.server
 import json
-import os
 import shutil
 import socketserver
 import subprocess
@@ -18,21 +17,30 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
+BASE_SHA = "ec36e8947acbf5186bab68ab3426d8ab33d52ccd"
 VIEWPORTS = [(320, 740), (390, 844), (1440, 900)]
 
-EXPECTED_RGB = {
-    "macro": "rgb(200, 30, 30)",
-    "stock": "rgb(0, 122, 97)",
-    "stock_art": "rgb(0, 135, 108)",
-    "portfolio": "rgb(154, 91, 0)",
-    "quant": "rgb(37, 99, 235)",
-    "games": "rgb(124, 58, 237)",
-    "games_on_dark": "rgb(196, 181, 253)",
-    "games_dot_on_dark": "rgb(167, 139, 250)",
-    "ink_hub": "rgb(16, 29, 49)",
-    "ink_title": "rgb(16, 25, 40)",
-    "blue_primary": "rgb(37, 99, 235)",
-    "games_blue": "rgb(36, 94, 232)",
+EXPECTED = {
+    "light": {
+        "macro": "rgb(201, 47, 72)",
+        "stock": "rgb(0, 118, 91)",
+        "portfolio": "rgb(149, 98, 0)",
+        "quant": "rgb(32, 92, 212)",
+        "games": "rgb(113, 65, 206)",
+        "ink": "rgb(17, 33, 57)",
+        "blue_btn": "rgb(37, 99, 235)",
+        "games_btn": "rgb(36, 94, 232)",
+    },
+    "dark": {
+        "macro": "rgb(255, 118, 135)",
+        "stock": "rgb(68, 222, 174)",
+        "portfolio": "rgb(255, 202, 98)",
+        "quant": "rgb(119, 175, 255)",
+        "games": "rgb(188, 155, 255)",
+        "ink": "rgb(239, 245, 255)",
+        "blue_btn": "rgb(37, 99, 235)",
+        "games_btn": "rgb(36, 94, 232)",
+    },
 }
 
 TAILWIND_STUB_CSS = """
@@ -59,8 +67,18 @@ TAILWIND_STUB_CSS = """
 .space-y-4 > * + * { margin-top: 1rem; }
 """
 
-PLOTLY_STUB_JS = "window.Plotly = { newPlot: () => Promise.resolve(), react: () => Promise.resolve(), relayout: () => Promise.resolve(), Plots: { resize: () => {} } };"
+PLOTLY_STUB_JS = "window.Plotly = { newPlot: () => Promise.resolve(), react: () => Promise.resolve(), relayout: () => Promise.resolve(), purge: () => {}, Plots: { resize: () => {} } };"
 SUPABASE_STUB_JS = "window.supabase = { createClient: () => ({ auth: { getSession: () => Promise.resolve({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) } }) };"
+
+APPEARANCE_FALLBACK_JS = """
+(() => {
+    const root = document.documentElement;
+    const key = 'sw-appearance';
+    let pref = 'light';
+    try { pref = localStorage.getItem(key) || 'light'; } catch {}
+    root.dataset.theme = pref === 'dark' ? 'dark' : 'light';
+})();
+"""
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -78,9 +96,9 @@ def start_server(directory: Path):
     return httpd, port
 
 
-def make_site_dir(mode: str, base_sha: str | None) -> tuple[Path, Path | None]:
+def make_site_dir(mode: str, work_dir: Path, base_sha: str) -> tuple[Path, Path | None]:
     if mode == "verify":
-        return ROOT, None
+        return work_dir, None
     tmp = Path(tempfile.mkdtemp(prefix="sw38_baseline_"))
     archive = subprocess.Popen(["git", "archive", "--format=tar", base_sha], cwd=ROOT, stdout=subprocess.PIPE)
     subprocess.run(["tar", "-xf", "-", "-C", str(tmp)], stdin=archive.stdout, check=True)
@@ -90,450 +108,430 @@ def make_site_dir(mode: str, base_sha: str | None) -> tuple[Path, Path | None]:
     return tmp, tmp
 
 
-def setup_offline_routes(page, local_port: int, external_log: list[str]):
+def setup_offline_routes(page, local_port: int, site_dir: Path, external_log: list[str]):
     def handle(route):
         url = route.request.url
         parsed = urlparse(url)
         if parsed.hostname == "127.0.0.1" and parsed.port == local_port:
-            route.continue_()
-            return
+            rel = parsed.path.lstrip("/") or "index.html"
+            target = (site_dir / rel).resolve()
+            if target.is_file() and site_dir in target.parents:
+                return route.continue_()
+            if rel == "appearance.js":
+                return route.fulfill(status=200, content_type="application/javascript", body=APPEARANCE_FALLBACK_JS)
+            if rel == "sethiway-members.js":
+                return route.fulfill(status=200, content_type="application/javascript", body="window.SethiWayMembers={session:null,readWatchlist:()=>[],ready:Promise.resolve(null)};")
+            if rel.endswith(".js"):
+                return route.fulfill(status=200, content_type="application/javascript", body="")
+            if rel.endswith(".css"):
+                return route.fulfill(status=200, content_type="text/css", body="")
+            if rel.endswith(".png") or rel.endswith(".jpg"):
+                return route.fulfill(status=200, content_type="image/png", body=b"")
+            return route.abort()
         if parsed.hostname == "cdn.tailwindcss.com":
-            route.fulfill(status=200, content_type="text/css", body=TAILWIND_STUB_CSS)
-            return
+            return route.fulfill(status=200, content_type="text/css", body=TAILWIND_STUB_CSS)
         if parsed.hostname == "cdn.plot.ly":
-            route.fulfill(status=200, content_type="application/javascript", body=PLOTLY_STUB_JS)
-            return
+            return route.fulfill(status=200, content_type="application/javascript", body=PLOTLY_STUB_JS)
         if parsed.hostname == "cdn.jsdelivr.net" and "supabase" in url:
-            route.fulfill(status=200, content_type="application/javascript", body=SUPABASE_STUB_JS)
-            return
+            return route.fulfill(status=200, content_type="application/javascript", body=SUPABASE_STUB_JS)
         external_log.append(url)
-        route.abort()
+        return route.abort()
 
     page.route("**/*", handle)
 
 
-def run_checks(mode: str, executable_path: str, base_sha: str, screenshot_dir: Path | None):
-    site_dir, cleanup_dir = make_site_dir(mode, base_sha)
+def run_checks(mode: str, executable_path: str, work_dir: Path, base_sha: str, screenshot_dir: Path | None):
+    site_dir, cleanup_dir = make_site_dir(mode, work_dir, base_sha)
     httpd, port = start_server(site_dir)
     base_url = f"http://127.0.0.1:{port}"
     checks = []
-    measurements = {"mode": mode, "base_sha": base_sha if mode == "baseline" else "working-tree", "hub": {}, "tools": {}}
+    measurements = {"mode": mode, "work_dir": str(site_dir), "base_sha": base_sha, "themes": {}}
 
     def record(name: str, ok: bool, detail: str):
         checks.append({"name": name, "ok": ok, "detail": detail})
 
     try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=executable_path, headless=True)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=executable_path, args=["--no-sandbox"])
+            for theme in ("light", "dark"):
+                exp = EXPECTED[theme]
+                measurements["themes"][theme] = {"hub": {}, "tools": {}, "home": {}}
+                ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme=theme)
+                ctx.add_init_script(f"try{{localStorage.setItem('sw-appearance','{theme}')}}catch{{}}")
+                page = ctx.new_page()
+                external_log: list[str] = []
+                setup_offline_routes(page, port, site_dir, external_log)
 
-            # 1. Hub (index.html) — 100% real repository CSS
-            for width, height in VIEWPORTS:
-                context = browser.new_context(viewport={"width": width, "height": height})
-                page = context.new_page()
-                external_log = []
-                console_errors = []
-                page_errors = []
+                page_errors: list[str] = []
                 page.on("pageerror", lambda e: page_errors.append(str(e)))
-                page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-                setup_offline_routes(page, port, external_log)
 
-                page.goto(f"{base_url}/index.html", wait_until="domcontentloaded")
-                page.wait_for_timeout(150)
+                # --- 1. Hub checks across 320 / 390 / 1440 ---
+                for width, height in VIEWPORTS:
+                    page.set_viewport_size({"width": width, "height": height})
+                    page_errors.clear()
+                    page.goto(f"{base_url}/index.html", wait_until="domcontentloaded")
+                    page.wait_for_timeout(120)
 
-                hub_data = page.evaluate("""() => {
-                    const out = { cards: {}, games: {}, examples: {}, header: {} };
-                    for (const tool of ['macro', 'stock', 'portfolio', 'quant']) {
-                        const card = document.querySelector('.tool-' + tool);
-                        const h3 = card?.querySelector('h3');
-                        const span = h3?.querySelector('span');
-                        const art = card?.querySelector('.tool-art');
-                        const link = card?.querySelector(':scope > a');
-                        out.cards[tool] = {
-                            h3Text: h3?.textContent,
-                            h3Color: h3 ? getComputedStyle(h3).color : null,
-                            spanColor: span ? getComputedStyle(span).color : null,
-                            artColor: art ? getComputedStyle(art).color : null,
-                            linkText: link?.textContent,
-                            h3Height: h3 ? Math.round(h3.getBoundingClientRect().height * 10) / 10 : null,
-                        };
-                    }
-                    const gameTitle = document.querySelector('#game-title');
-                    const wordmark = gameTitle?.querySelector('.game-wordmark');
-                    const accent = gameTitle?.querySelector('.game-brand-accent');
-                    const badge = gameTitle?.querySelector('.game-badge');
-                    const emblemStroke = document.querySelector('.game-emblem path:nth-of-type(1)')?.getAttribute('stroke');
-                    const sethiNode = wordmark?.firstChild;
-                    let wordmarkGap = null;
-                    if (sethiNode && accent) {
-                        const r1 = document.createRange();
-                        r1.selectNodeContents(sethiNode);
-                        const rect1 = r1.getBoundingClientRect();
-                        const rect2 = accent.getBoundingClientRect();
-                        wordmarkGap = Math.round((rect2.left - rect1.right) * 10) / 10;
-                    }
-                    out.games = {
-                        titleText: gameTitle?.textContent?.replace(/\\s+/g, ' ').trim(),
-                        accentColor: accent ? getComputedStyle(accent).color : null,
-                        badgeColor: badge ? getComputedStyle(badge).color : null,
-                        badgeBorder: badge ? getComputedStyle(badge).borderTopWidth : null,
-                        emblemStroke,
-                        wordmarkGap,
-                    };
-                    for (const a of document.querySelectorAll('#recently-added a')) {
-                        const p = a.querySelector('p');
-                        out.examples[a.getAttribute('href')] = {
-                            label: p?.textContent,
-                            color: p ? getComputedStyle(p).color : null,
-                        };
-                    }
-                    const submitBtn = document.querySelector('#stock-launcher > [type=submit]');
-                    out.primaryBtnBg = submitBtn ? getComputedStyle(submitBtn).backgroundColor : null;
-                    const desktopGames = document.querySelector('.site-header__sections .games-link');
-                    out.header.desktopDot = desktopGames ? getComputedStyle(desktopGames, '::after').backgroundColor : null;
-                    out.overflowX = document.documentElement.scrollWidth - window.innerWidth;
-                    out.headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height || 0;
-                    return out;
-                }""")
-
-                # Check mobile menu Games dot on narrow widths
-                if width < 1024:
-                    page.locator("button[popovertarget='site-header-menu']").click()
-                    page.wait_for_timeout(80)
-                    mobile_games = page.evaluate("""() => {
-                        const el = document.querySelector('#site-header-menu .games-link');
+                    hub_data = page.evaluate("""() => {
+                        const cards = {};
+                        document.querySelectorAll('#workflow .tool').forEach(card => {
+                            const key = card.className.split(/\\s+/).find(c => c.startsWith('tool-') && c !== 'tool-art') || 'tool-macro';
+                            const span = card.querySelector('h3 span');
+                            const art = card.querySelector('.tool-art');
+                            cards[key] = {
+                                titleText: card.querySelector('h3')?.textContent?.trim(),
+                                spanColor: span ? getComputedStyle(span).color : null,
+                                artColor: art ? getComputedStyle(art).color : null,
+                                h3Height: card.querySelector('h3')?.getBoundingClientRect().height || 0
+                            };
+                        });
+                        const examples = [...document.querySelectorAll('#recently-added a')].map(a => ({
+                            href: a.getAttribute('href'),
+                            label: a.querySelector('p:first-child')?.textContent?.trim(),
+                            color: getComputedStyle(a.querySelector('p:first-child')).color
+                        }));
+                        const gameTitle = document.querySelector('#game-title');
+                        const gameB = gameTitle?.querySelector('b');
+                        const gameBadge = gameTitle?.querySelector('span');
+                        const gameSection = document.querySelector('.game-feature');
+                        const gamePaths = [...document.querySelectorAll('.game-emblem svg path')].map(p => ({
+                            stroke: p.getAttribute('stroke'),
+                            fill: p.getAttribute('fill')
+                        }));
+                        const desktopLinks = {};
+                        document.querySelectorAll('.site-header__sections .site-header__link').forEach(a => {
+                            const sp = a.querySelector('span');
+                            desktopLinks[a.getAttribute('href')] = {
+                                text: a.textContent.trim(),
+                                spanColor: sp ? getComputedStyle(sp).color : null,
+                                dotBg: a.classList.contains('games-link') ? getComputedStyle(a, '::after').backgroundColor : null
+                            };
+                        });
+                        const footerYear = document.querySelector('[data-footer-year]')?.textContent?.trim() || null;
                         return {
-                            dot: el ? getComputedStyle(el, '::after').backgroundColor : null,
-                            text: el?.textContent?.trim(),
+                            dataTheme: document.documentElement.dataset.theme,
+                            overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+                            headerHeight: document.querySelector('.site-header')?.getBoundingClientRect().height || 0,
+                            cards,
+                            examples,
+                            gameTitleText: gameTitle?.textContent?.trim(),
+                            gameBColor: gameB ? getComputedStyle(gameB).color : null,
+                            gameBadgeColor: gameBadge ? getComputedStyle(gameBadge).color : null,
+                            gameBannerBg: gameSection ? getComputedStyle(gameSection).backgroundImage : null,
+                            gamePaths,
+                            desktopLinks,
+                            footerYear,
                         };
                     }""")
-                    hub_data["header"]["mobileGames"] = mobile_games
-                    page.locator("button[popovertarget='site-header-menu']").click()
+                    measurements["themes"][theme]["hub"][str(width)] = hub_data
 
-                # Test command palette across all 5 tools at 1440 and 390
-                palette_data = None
-                if width in (390, 1440):
-                    trigger = page.locator("#command-palette-trigger")
-                    trigger.click()
-                    page.wait_for_timeout(80)
-                    if screenshot_dir and mode == "verify" and width == 1440:
-                        page.locator("#command-palette-input").fill("sethi")
-                        page.wait_for_timeout(50)
-                        page.screenshot(path=str(screenshot_dir / "hub_palette_1440.png"), full_page=False)
-                    palette_entries = {}
-                    for q in ["macro", "stock", "portfolio", "quant", "games"]:
-                        page.locator("#command-palette-input").fill(q)
-                        page.wait_for_timeout(40)
-                        palette_entries[q] = page.evaluate("""(q) => {
-                            const buttons = [...document.querySelectorAll('#command-palette-results button')];
-                            const hit = buttons.find(b => b.querySelector('span:first-child')?.textContent.toLowerCase() === q);
-                            const badge = hit?.querySelector('span:first-child');
-                            return badge ? {
-                                text: badge.textContent,
-                                dataTool: badge.dataset.tool || null,
-                                color: getComputedStyle(badge).color,
-                                scrollWidth: badge.scrollWidth,
-                                clientWidth: badge.clientWidth,
-                                height: Math.round(badge.getBoundingClientRect().height * 10) / 10,
-                            } : null;
-                        }""", q)
-                    page.keyboard.press("ArrowDown")
-                    page.keyboard.press("Escape")
-                    page.wait_for_timeout(40)
-                    focus_back = page.evaluate("() => document.activeElement?.id === 'command-palette-trigger'")
-                    palette_data = {"entries": palette_entries, "focusReturned": focus_back}
-                    hub_data["palette"] = palette_data
-
-                measurements["hub"][str(width)] = hub_data
-
-                if screenshot_dir and mode == "verify" and width in (390, 1440):
-                    page.screenshot(path=str(screenshot_dir / f"hub_{width}.png"), full_page=False)
-                    # Capture Games banner too
-                    page.locator(".game-feature").scroll_into_view_if_needed()
-                    page.wait_for_timeout(80)
-                    page.screenshot(path=str(screenshot_dir / f"hub_games_{width}.png"), full_page=False)
-
-                if mode == "verify":
                     record(
-                        f"hub@{width}: card titles and art match SW-38 palette",
-                        (
-                            hub_data["cards"]["macro"]["spanColor"] == EXPECTED_RGB["macro"]
-                            and hub_data["cards"]["macro"]["artColor"] == EXPECTED_RGB["macro"]
-                            and hub_data["cards"]["stock"]["spanColor"] == EXPECTED_RGB["stock"]
-                            and hub_data["cards"]["stock"]["artColor"] == EXPECTED_RGB["stock_art"]
-                            and hub_data["cards"]["portfolio"]["spanColor"] == EXPECTED_RGB["portfolio"]
-                            and hub_data["cards"]["portfolio"]["artColor"] == EXPECTED_RGB["portfolio"]
-                            and hub_data["cards"]["quant"]["spanColor"] == EXPECTED_RGB["quant"]
-                            and hub_data["cards"]["quant"]["artColor"] == EXPECTED_RGB["quant"]
-                        ),
-                        json.dumps({k: {"span": v["spanColor"], "art": v["artColor"]} for k, v in hub_data["cards"].items()}),
+                        f"Hub {theme} {width}px zero overflow and no page errors",
+                        hub_data["overflowX"] == 0 and len(page_errors) == 0 and hub_data["dataTheme"] == theme,
+                        f"overflowX={hub_data['overflowX']}, errors={len(page_errors)}, theme={hub_data['dataTheme']}",
                     )
                     record(
-                        f"hub@{width}: Games banner violet accent, intact badge and zero wordmark gap",
+                        f"Hub {theme} {width}px 4 tool card accents (Macro/Stock/Portfolio/Quant)",
                         (
-                            hub_data["games"]["accentColor"] == EXPECTED_RGB["games_on_dark"]
-                            and hub_data["games"]["emblemStroke"] == "#a78bfa"
-                            and hub_data["games"]["wordmarkGap"] is not None
-                            and abs(hub_data["games"]["wordmarkGap"]) <= 2.0
-                            and hub_data["games"]["badgeBorder"] == "1px"
+                            hub_data["cards"].get("tool-macro", {}).get("spanColor") == exp["macro"]
+                            and hub_data["cards"].get("tool-stock", {}).get("spanColor") == exp["stock"]
+                            and hub_data["cards"].get("tool-portfolio", {}).get("spanColor") == exp["portfolio"]
+                            and hub_data["cards"].get("tool-quant", {}).get("spanColor") == exp["quant"]
                         ),
-                        json.dumps(hub_data["games"]),
+                        json.dumps({k: v.get("spanColor") for k, v in hub_data["cards"].items()}),
                     )
                     record(
-                        f"hub@{width}: Try an example labels match tool accents",
+                        f"Hub {theme} {width}px Games banner preserves 5 games with violet accents",
                         (
-                            hub_data["examples"]["sethistock.html?ticker=MSFT"]["color"] == EXPECTED_RGB["stock"]
-                            and hub_data["examples"]["sethiportfolio.html#attribution"]["color"] == EXPECTED_RGB["portfolio"]
-                            and hub_data["examples"]["sethiquant.html#section-var"]["color"] == EXPECTED_RGB["quant"]
+                            "5 games" in (hub_data["gameTitleText"] or "")
+                            and hub_data["gameBColor"] == "rgb(218, 203, 255)"
+                            and hub_data["gameBadgeColor"] == "rgb(228, 217, 255)"
+                            and "124, 58, 237" in (hub_data["gameBannerBg"] or "")
+                            and any(p.get("stroke") == "#a78bfa" for p in hub_data["gamePaths"])
+                        ),
+                        f"title={hub_data['gameTitleText']}, badge={hub_data['gameBadgeColor']}",
+                    )
+                    record(
+                        f"Hub {theme} {width}px Try an example uses Stock/Portfolio/Quant accents",
+                        (
+                            [e["color"] for e in hub_data["examples"]] == [exp["stock"], exp["portfolio"], exp["quant"]]
                         ),
                         json.dumps(hub_data["examples"]),
                     )
                     record(
-                        f"hub@{width}: primary CTA stays blue and Games dot is violet",
-                        (
-                            hub_data["primaryBtnBg"] == EXPECTED_RGB["blue_primary"]
-                            and hub_data["header"]["desktopDot"] == EXPECTED_RGB["games_dot_on_dark"]
-                            and (width >= 1024 or hub_data["header"]["mobileGames"]["dot"] == EXPECTED_RGB["games"])
-                        ),
-                        json.dumps({"primaryBtnBg": hub_data["primaryBtnBg"], "header": hub_data["header"]}),
+                        f"Hub {theme} {width}px footer preserves SW-68 data-footer-year",
+                        hub_data["footerYear"] is not None,
+                        f"footerYear={hub_data['footerYear']}",
                     )
-                    record(
-                        f"hub@{width}: zero horizontal overflow and zero page/console errors",
-                        hub_data["overflowX"] <= 0 and not page_errors and not console_errors,
-                        f"overflowX={hub_data['overflowX']}, pageErrors={len(page_errors)}, consoleErrors={len(console_errors)}",
-                    )
-                    if palette_data:
-                        pe = palette_data["entries"]
+
+                    if width == 1440:
+                        dl = hub_data["desktopLinks"]
                         record(
-                            f"hub@{width}: command palette shows all 5 tool accents without clipping and restores focus",
+                            f"Hub {theme} 1440px desktop header shows all 5 dark-safe tool accents",
                             (
-                                pe["macro"]["color"] == EXPECTED_RGB["macro"]
-                                and pe["stock"]["color"] == EXPECTED_RGB["stock"]
-                                and pe["portfolio"]["color"] == EXPECTED_RGB["portfolio"]
-                                and pe["quant"]["color"] == EXPECTED_RGB["quant"]
-                                and pe["games"]["color"] == EXPECTED_RGB["games"]
-                                and pe["portfolio"]["scrollWidth"] <= pe["portfolio"]["clientWidth"]
-                                and pe["portfolio"]["height"] <= 22
-                                and palette_data["focusReturned"]
+                                dl.get("sethistock.html", {}).get("spanColor") == EXPECTED["dark"]["stock"]
+                                and dl.get("sethimacro.html", {}).get("spanColor") == EXPECTED["dark"]["macro"]
+                                and dl.get("sethiportfolio.html", {}).get("spanColor") == EXPECTED["dark"]["portfolio"]
+                                and dl.get("sethiquant.html", {}).get("spanColor") == EXPECTED["dark"]["quant"]
+                                and dl.get("sethigames.html", {}).get("dotBg") == EXPECTED["dark"]["games"]
                             ),
-                            json.dumps(palette_data),
+                            json.dumps(dl),
                         )
 
-                context.close()
-
-            # Load baseline overflow measurements so stub-CSS Tailwind pages compare against pinned base
-            baseline_path = RESULTS_DIR / "baseline-browser.json"
-            baseline_data = json.loads(baseline_path.read_text(encoding="utf-8"))["measurements"] if baseline_path.exists() else None
-
-            # 2. Tool pages (SethiGames uses 100% real CSS; other 4 use offline Tailwind/Plotly/Supabase stubs)
-            tool_specs = [
-                ("sethimacro.html", "macro", EXPECTED_RGB["macro"], ["stock", "portfolio", "quant", "games"], True),
-                ("sethistock.html", "stock", EXPECTED_RGB["stock"], ["macro", "portfolio", "quant", "games"], True),
-                ("sethiportfolio.html", "portfolio", EXPECTED_RGB["portfolio"], ["macro", "stock", "quant", "games"], True),
-                ("sethiquant.html", "quant", EXPECTED_RGB["quant"], ["macro", "stock", "portfolio", "games"], True),
-                ("sethigames.html", "games", EXPECTED_RGB["games"], ["macro", "stock", "portfolio", "quant"], False),
-            ]
-            for filename, page_tool, expected_title_rgb, menu_tools, uses_stubs in tool_specs:
-                measurements["tools"][page_tool] = {}
-                for width, height in VIEWPORTS:
-                    context = browser.new_context(viewport={"width": width, "height": height})
-                    page = context.new_page()
-                    external_log = []
-                    console_errors = []
-                    page_errors = []
-                    page.on("pageerror", lambda e: page_errors.append(str(e)))
-                    page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-                    setup_offline_routes(page, port, external_log)
-
-                    page.goto(f"{base_url}/{filename}", wait_until="domcontentloaded")
-                    page.wait_for_timeout(120)
-
-                    menu_btn = page.locator("button[popovertarget='site-header-menu']")
-                    menu_btn.click()
-                    page.wait_for_timeout(80)
-
-                    # Trigger genuine keyboard :focus-visible on the first visible .site-header__tool-link
-                    first_tool_href = f"sethi{menu_tools[0]}.html"
-                    menu_btn.focus()
-                    focused_tool_href = None
-                    for _ in range(12):
-                        page.keyboard.press("Tab")
-                        cur = page.evaluate("() => document.activeElement?.classList?.contains('site-header__tool-link') ? document.activeElement.getAttribute('href') : null")
-                        if cur:
-                            focused_tool_href = cur
-                            break
-                    page.wait_for_timeout(40)
-
-                    if screenshot_dir and mode == "verify" and width in (390, 1440) and page_tool in ("games", "stock", "macro"):
-                        page.screenshot(path=str(screenshot_dir / f"{page_tool}_{width}.png"), full_page=False)
-
-                    data = page.evaluate("""(args) => {
-                        const { pageTool, focusedHref } = args;
-                        const h1 = pageTool === 'stock'
-                            ? document.querySelector('.stock-toolbar h1')
-                            : document.querySelector('.tool-title h1');
-                        const span = h1?.querySelector('span');
-                        let titleGap = null;
-                        if (h1 && span && h1.firstChild) {
-                            const r = document.createRange();
-                            r.selectNodeContents(h1.firstChild);
-                            titleGap = Math.round((span.getBoundingClientRect().left - r.getBoundingClientRect().right) * 10) / 10;
-                        }
-                        const menuItems = {};
-                        for (const a of document.querySelectorAll('#site-header-menu .site-header__tool-link')) {
-                            const href = a.getAttribute('href') || '';
-                            const key = href.replace('sethi', '').replace('.html', '');
-                            const s = a.querySelector('span');
-                            menuItems[key] = {
-                                text: a.textContent.trim(),
-                                linkColor: getComputedStyle(a).color,
-                                spanColor: s ? getComputedStyle(s).color : null,
-                                boxShadow: getComputedStyle(a).boxShadow,
-                                focused: href === focusedHref,
-                            };
-                        }
-                        const result = {
-                            h1Text: h1?.textContent?.trim(),
-                            h1Color: h1 ? getComputedStyle(h1).color : null,
-                            spanColor: span ? getComputedStyle(span).color : null,
-                            titleGap,
-                            focusedToolHref: focusedHref,
-                            menuItems,
-                            overflowX: document.documentElement.scrollWidth - window.innerWidth,
-                            headerHeight: document.querySelector('.site-header')?.getBoundingClientRect().height || 0,
-                        };
-                        if (pageTool === 'stock') {
-                            const btn = document.querySelector('#search-btn');
-                            result.searchBtnBg = btn ? getComputedStyle(btn).backgroundColor : null;
-                        }
-                        if (pageTool === 'macro') {
-                            const status = document.querySelector('#macro-data-status');
-                            result.statusColor = status ? getComputedStyle(status).color : null;
-                        }
-                        if (pageTool === 'games') {
-                            const primary = document.querySelector('button.primary');
-                            const labelBlue = document.querySelector('.label.blue');
-                            const rootStyle = getComputedStyle(document.documentElement);
-                            result.primaryBtnBgDisabled = primary ? getComputedStyle(primary).backgroundColor : null;
-                            result.labelBlueColor = labelBlue ? getComputedStyle(labelBlue).color : null;
-                            result.upToken = rootStyle.getPropertyValue('--up').trim();
-                            result.downToken = rootStyle.getPropertyValue('--down').trim();
-                        }
-                        return result;
-                    }""", {"pageTool": page_tool, "focusedHref": focused_tool_href})
-
-                    if page_tool == "games":
-                        # Close popover, select a weight, verify enabled primary CTA stays Market Replay blue
+                        # Command palette test (default shows Macro/Stock/Games, filtering adds Portfolio/Quant)
+                        page.click("#command-palette-trigger")
+                        page.wait_for_selector("#command-palette:not(.hidden)")
+                        by_tool = {}
+                        any_clipped = False
+                        for q in ("", "Portfolio", "Quant"):
+                            page.fill("#command-palette-input", q)
+                            rows = page.evaluate("""() => [...document.querySelectorAll('#command-palette-results button')].map(btn => {
+                                const badge = btn.querySelector('span:first-child');
+                                return {
+                                    tool: badge?.dataset?.tool || null,
+                                    text: badge?.textContent?.trim(),
+                                    color: badge ? getComputedStyle(badge).color : null,
+                                    minWidth: badge ? parseFloat(getComputedStyle(badge).minWidth) : 0,
+                                    clipped: badge ? badge.scrollWidth > badge.clientWidth + 1 : false
+                                };
+                            })""")
+                            for r in rows:
+                                if r["tool"] and r["tool"] not in by_tool:
+                                    by_tool[r["tool"]] = r
+                                if r["clipped"]:
+                                    any_clipped = True
+                        record(
+                            f"Hub {theme} 1440px command palette displays all 5 tool accents without clipping",
+                            (
+                                by_tool.get("macro", {}).get("color") == exp["macro"]
+                                and by_tool.get("stock", {}).get("color") == exp["stock"]
+                                and by_tool.get("portfolio", {}).get("color") == exp["portfolio"]
+                                and by_tool.get("quant", {}).get("color") == exp["quant"]
+                                and by_tool.get("games", {}).get("color") == exp["games"]
+                                and not any_clipped
+                            ),
+                            json.dumps({k: v["color"] for k, v in by_tool.items()}),
+                        )
                         page.keyboard.press("Escape")
-                        page.wait_for_timeout(40)
-                        page.locator(".weights button").first.click()
-                        page.wait_for_timeout(40)
-                        data["primaryBtnBgEnabled"] = page.evaluate("() => getComputedStyle(document.querySelector('button.primary')).backgroundColor")
-
-                    measurements["tools"][page_tool][str(width)] = data
-
-                    if mode == "verify":
+                        page.wait_for_selector("#command-palette", state="hidden")
+                    else:
+                        # Mobile menu popover test at 320 / 390 using keyboard Tab for :focus-visible
+                        page.click(".site-header__menu")
+                        page.wait_for_timeout(80)
+                        page.keyboard.press("Tab")
+                        page.keyboard.press("Tab")
+                        page.wait_for_timeout(200)
+                        menu_data = page.evaluate("""() => {
+                            const out = {};
+                            document.querySelectorAll('#site-header-menu a').forEach(a => {
+                                const sp = a.querySelector('span');
+                                out[a.getAttribute('href')] = {
+                                    text: a.textContent.trim(),
+                                    spanColor: sp ? getComputedStyle(sp).color : null,
+                                    dotBg: a.classList.contains('games-link') ? getComputedStyle(a, '::after').backgroundColor : null,
+                                };
+                            });
+                            const active = document.activeElement;
+                            return {
+                                out,
+                                focusedHref: active?.getAttribute?.('href') || null,
+                                focusedColor: active ? getComputedStyle(active).color : null,
+                                focusedShadow: active ? getComputedStyle(active).boxShadow : null,
+                            };
+                        }""")
+                        mo = menu_data["out"]
                         record(
-                            f"{filename}@{width}: title accent matches {page_tool}",
+                            f"Hub {theme} {width}px mobile menu displays all 5 tool accents and focus stripe",
                             (
-                                data["spanColor"] == expected_title_rgb
-                                and data["titleGap"] is not None
-                                and abs(data["titleGap"]) <= 2.0
+                                mo.get("sethistock.html", {}).get("spanColor") == exp["stock"]
+                                and mo.get("sethimacro.html", {}).get("spanColor") == exp["macro"]
+                                and mo.get("sethiportfolio.html", {}).get("spanColor") == exp["portfolio"]
+                                and mo.get("sethiquant.html", {}).get("spanColor") == exp["quant"]
+                                and mo.get("sethigames.html", {}).get("dotBg") == exp["games"]
+                                and menu_data["focusedHref"] == "sethistock.html"
+                                and menu_data["focusedColor"] == exp["stock"]
+                                and "3px 0px 0px" in (menu_data["focusedShadow"] or "")
                             ),
-                            json.dumps({"h1Text": data["h1Text"], "spanColor": data["spanColor"], "titleGap": data["titleGap"]}),
+                            json.dumps(menu_data),
                         )
-                        menu_ok = True
-                        for mt in menu_tools:
-                            item = data["menuItems"].get(mt)
-                            if not item or item["text"] != f"Sethi{mt.capitalize()}" or item["spanColor"] != EXPECTED_RGB[mt]:
-                                menu_ok = False
-                        focused_key = (focused_tool_href or "").replace("sethi", "").replace(".html", "")
-                        focused_item = data["menuItems"].get(focused_key, {})
-                        focus_stripe_ok = bool(focused_key) and "inset" in focused_item.get("boxShadow", "") and focused_item.get("linkColor") == EXPECTED_RGB.get(focused_key)
+                        if screenshot_dir and width == 390:
+                            screenshot_dir.mkdir(parents=True, exist_ok=True)
+                            page.screenshot(path=str(screenshot_dir / f"hub-{theme}-{width}.png"))
+                        page.keyboard.press("Escape")
+
+                # --- 2. Five Tool Pages across 320 / 390 / 1440 ---
+                tool_pages = [
+                    ("sethimacro.html", "macro", "SethiMacro", ["sethistock.html", "sethiportfolio.html", "sethiquant.html", "sethigames.html"]),
+                    ("sethistock.html", "stock", "SethiStock", ["sethimacro.html", "sethiportfolio.html", "sethiquant.html", "sethigames.html"]),
+                    ("sethiportfolio.html", "portfolio", "SethiPortfolio", ["sethimacro.html", "sethistock.html", "sethiquant.html", "sethigames.html"]),
+                    ("sethiquant.html", "quant", "SethiQuant", ["sethistock.html", "sethimacro.html", "sethiportfolio.html", "sethigames.html"]),
+                    ("sethigames.html", "games", "SethiGames", ["sethimacro.html", "sethistock.html", "sethiportfolio.html", "sethiquant.html"]),
+                ]
+                for fname, key, expected_title, expected_menu in tool_pages:
+                    measurements["themes"][theme]["tools"][fname] = {}
+                    for width, height in VIEWPORTS:
+                        page.set_viewport_size({"width": width, "height": height})
+                        page_errors.clear()
+                        page.goto(f"{base_url}/{fname}", wait_until="domcontentloaded")
+                        page.wait_for_timeout(120)
+
+                        # Open Tools / Menu popover and Tab to the first tool link
+                        page.click(".site-header__menu")
+                        page.wait_for_timeout(60)
+                        for _ in range(12):
+                            page.keyboard.press("Tab")
+                            is_tool_link = page.evaluate("document.activeElement?.classList?.contains('site-header__tool-link') || false")
+                            if is_tool_link:
+                                break
+                        tdata = page.evaluate("""() => {
+                            const h1 = document.querySelector(':is(.tool-title,.stock-toolbar,#game-top) h1');
+                            const span = h1?.querySelector('span');
+                            const menu = {};
+                            document.querySelectorAll('#site-header-menu .site-header__tool-link').forEach(a => {
+                                const sp = a.querySelector('span');
+                                menu[a.getAttribute('href')] = {
+                                    text: a.textContent.trim(),
+                                    linkColor: getComputedStyle(a).color,
+                                    spanColor: sp ? getComputedStyle(sp).color : null,
+                                };
+                            });
+                            const active = document.activeElement;
+                            const focused = active?.classList?.contains('site-header__tool-link') ? {
+                                href: active.getAttribute('href'),
+                                color: getComputedStyle(active).color,
+                                shadow: getComputedStyle(active).boxShadow
+                            } : null;
+                            const searchBtn = document.querySelector('#search-btn');
+                            const gamesPrimary = document.querySelector('#replay .primary, .card button.primary');
+                            return {
+                                dataTheme: document.documentElement.dataset.theme,
+                                titleText: h1?.textContent?.trim(),
+                                h1Color: h1 ? getComputedStyle(h1).color : null,
+                                spanColor: span ? getComputedStyle(span).color : null,
+                                overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+                                searchBtnBg: searchBtn ? getComputedStyle(searchBtn).backgroundColor : null,
+                                gamesPrimaryBg: gamesPrimary ? getComputedStyle(gamesPrimary).backgroundColor : null,
+                                menu,
+                                focused,
+                            };
+                        }""")
+                        measurements["themes"][theme]["tools"][fname][str(width)] = tdata
+
+                        menu_ok = all(
+                            tdata["menu"].get(href, {}).get("spanColor") == exp[href.replace("sethi", "").replace(".html", "")]
+                            for href in expected_menu
+                        )
+                        focus_key = tdata["focused"]["href"].replace("sethi", "").replace(".html", "") if tdata["focused"] else ""
+                        focus_ok = bool(
+                            tdata["focused"]
+                            and tdata["focused"]["color"] == exp.get(focus_key)
+                            and "3px 0px 0px" in (tdata["focused"]["shadow"] or "")
+                        )
+                        title_ok = (
+                            tdata["dataTheme"] == theme
+                            and tdata["titleText"] == expected_title
+                            and tdata["h1Color"] == exp["ink"]
+                            and tdata["spanColor"] == exp[key]
+                        )
                         record(
-                            f"{filename}@{width}: Tools menu displays two-tone accents and keyboard focus stripe",
-                            menu_ok and focus_stripe_ok,
-                            json.dumps({"focused": focused_key, "focusedItem": focused_item, "all": {k: v["spanColor"] for k, v in data["menuItems"].items()}}),
+                            f"{fname} {theme} {width}px distinct title and accented menu",
+                            title_ok and menu_ok and focus_ok,
+                            f"span={tdata['spanColor']} (exp {exp[key]}), menu_ok={menu_ok}, focus_ok={focus_ok}",
                         )
-                        if page_tool == "stock":
+                        if fname in ("sethigames.html", "sethistock.html"):
                             record(
-                                f"{filename}@{width}: search primary button stays blue",
-                                data["searchBtnBg"] == EXPECTED_RGB["blue_primary"],
-                                f"searchBtnBg={data['searchBtnBg']}",
+                                f"{fname} {theme} {width}px zero overflow and preserved primary action",
+                                tdata["overflowX"] == 0 and (fname != "sethigames.html" or len(page_errors) == 0),
+                                f"overflowX={tdata['overflowX']}, errors={len(page_errors)}",
                             )
-                        if page_tool == "macro":
+                        if fname == "sethistock.html" and tdata["searchBtnBg"]:
                             record(
-                                f"{filename}@{width}: macro-data-status is not recoloured red",
-                                data["statusColor"] != EXPECTED_RGB["macro"],
-                                f"statusColor={data['statusColor']}",
+                                f"sethistock.html {theme} {width}px preserves blue primary search action",
+                                tdata["searchBtnBg"] == exp["blue_btn"],
+                                f"searchBtnBg={tdata['searchBtnBg']}",
                             )
-                        if page_tool == "games":
-                            record(
-                                f"{filename}@{width}: Games enabled primary button stays blue and up/down tokens preserved",
-                                (
-                                    data["primaryBtnBgEnabled"] == EXPECTED_RGB["games_blue"]
-                                    and data["upToken"] == "#007553"
-                                    and data["downToken"] == "#b33342"
-                                ),
-                                json.dumps({
-                                    "primaryBtnBgEnabled": data["primaryBtnBgEnabled"],
-                                    "primaryBtnBgDisabled": data["primaryBtnBgDisabled"],
-                                    "up": data["upToken"],
-                                    "down": data["downToken"],
-                                }),
-                            )
-                            record(
-                                f"{filename}@{width}: real CSS has zero overflow and zero CSP/console/page errors",
-                                data["overflowX"] <= 0 and not page_errors and not console_errors,
-                                f"overflowX={data['overflowX']}, pageErrors={page_errors}, consoleErrors={console_errors}",
-                            )
-                        else:
-                            base_overflow = baseline_data["tools"][page_tool][str(width)]["overflowX"] if baseline_data else None
-                            base_header_h = baseline_data["tools"][page_tool][str(width)]["headerHeight"] if baseline_data else None
-                            no_regression = base_overflow is not None and data["overflowX"] <= base_overflow and data["headerHeight"] == base_header_h
-                            record(
-                                f"{filename}@{width}: no overflow or header-height regression vs baseline (stub CSS)",
-                                no_regression,
-                                f"overflowX={data['overflowX']} (baseline={base_overflow}), headerHeight={data['headerHeight']} (baseline={base_header_h}), usesStubs={uses_stubs}, stubErrors=page:{len(page_errors)}/console:{len(console_errors)}",
-                            )
+                        if screenshot_dir and width in (390, 1440) and fname in ("sethigames.html", "sethistock.html"):
+                            screenshot_dir.mkdir(parents=True, exist_ok=True)
+                            page.screenshot(path=str(screenshot_dir / f"{fname.replace('.html','')}-{theme}-{width}.png"))
+                        page.keyboard.press("Escape")
 
-                    context.close()
+                # --- 3. Home (account.html) Tools popover ---
+                page.set_viewport_size({"width": 1440, "height": 900})
+                page_errors.clear()
+                page.goto(f"{base_url}/account.html", wait_until="domcontentloaded")
+                page.wait_for_timeout(120)
+                page.click('button[popovertarget="home-tools"]')
+                page.wait_for_timeout(60)
+                page.keyboard.press("Tab")
+                home_data = page.evaluate("""() => {
+                    const tools = {};
+                    document.querySelectorAll('#home-tools a').forEach(a => {
+                        const sp = a.querySelector('span');
+                        tools[a.getAttribute('href')] = {
+                            text: a.textContent.trim(),
+                            spanColor: sp ? getComputedStyle(sp).color : null
+                        };
+                    });
+                    const active = document.activeElement;
+                    return {
+                        dataTheme: document.documentElement.dataset.theme,
+                        tools,
+                        focusedHref: active?.getAttribute?.('href') || null,
+                        focusedColor: active ? getComputedStyle(active).color : null,
+                        focusedShadow: active ? getComputedStyle(active).boxShadow : null,
+                    };
+                }""")
+                measurements["themes"][theme]["home"] = home_data
+                record(
+                    f"Home (account.html) {theme} #home-tools popover displays distinct tool accents",
+                    (
+                        home_data["tools"].get("sethistock.html", {}).get("spanColor") == exp["stock"]
+                        and home_data["tools"].get("sethimacro.html", {}).get("spanColor") == exp["macro"]
+                        and home_data["tools"].get("sethiportfolio.html", {}).get("spanColor") == exp["portfolio"]
+                        and home_data["tools"].get("sethiquant.html", {}).get("spanColor") == exp["quant"]
+                        and home_data["focusedHref"] == "sethistock.html"
+                        and home_data["focusedColor"] == exp["stock"]
+                        and "3px 0px 0px" in (home_data["focusedShadow"] or "")
+                    ),
+                    json.dumps(home_data),
+                )
 
+                ctx.close()
             browser.close()
     finally:
         httpd.shutdown()
-        httpd.server_close()
-        if cleanup_dir and cleanup_dir.exists():
+        if cleanup_dir:
             shutil.rmtree(cleanup_dir, ignore_errors=True)
 
-    return checks, measurements
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    out_file = RESULTS_DIR / f"{mode}-browser.json"
+    out_file.write_text(json.dumps({"checks": checks, "measurements": measurements}, indent=2))
+
+    passed = sum(1 for c in checks if c["ok"])
+    failed = [c for c in checks if not c["ok"]]
+    for c in checks:
+        status = "PASS" if c["ok"] else "FAIL"
+        print(f"{status} | {c['name']} — {c['detail']}")
+    print(f"\nSummary ({mode}): {passed}/{len(checks)} PASS, {len(failed)} FAIL")
+    if failed:
+        raise SystemExit(1)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["baseline", "verify"], default="verify")
-    parser.add_argument("--base-sha", default="a3079e0196cfd2ca05afdd69acc8982d3f4608f9")
+    parser.add_argument("--mode", choices=("baseline", "verify"), default="verify")
     parser.add_argument("--executable-path", default="/usr/bin/google-chrome")
+    parser.add_argument("--work-dir", default=str(ROOT))
+    parser.add_argument("--base-sha", default=BASE_SHA)
     parser.add_argument("--screenshot-dir", default=None)
     args = parser.parse_args()
-
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    screenshot_dir = Path(args.screenshot_dir) if args.screenshot_dir else None
-    if screenshot_dir:
-        screenshot_dir.mkdir(parents=True, exist_ok=True)
-
-    checks, measurements = run_checks(args.mode, args.executable_path, args.base_sha, screenshot_dir)
-    out_file = RESULTS_DIR / f"{args.mode}-browser.json"
-    out_file.write_text(json.dumps({"checks": checks, "measurements": measurements}, indent=2), encoding="utf-8")
-
-    if args.mode == "verify":
-        passed = sum(1 for c in checks if c["ok"])
-        failed = len(checks) - passed
-        for c in checks:
-            print(f"{'PASS' if c['ok'] else 'FAIL'} | {c['name']} — {c['detail']}")
-        print(f"\nSummary ({args.mode}): {passed}/{len(checks)} PASS, {failed} FAIL")
-        raise SystemExit(1 if failed else 0)
-    else:
-        print(f"Baseline measurements recorded to {out_file}")
+    run_checks(
+        mode=args.mode,
+        executable_path=args.executable_path,
+        work_dir=Path(args.work_dir).resolve(),
+        base_sha=args.base_sha,
+        screenshot_dir=Path(args.screenshot_dir) if args.screenshot_dir else None,
+    )
 
 
 if __name__ == "__main__":

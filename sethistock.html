@@ -241,7 +241,7 @@
                     </div>
                     <div class="quote-actions">
                         <button type="button" id="watchlist-btn" aria-pressed="false" aria-describedby="stock-watchlist-status" onclick="toggleWatchlist()">☆ Save</button>
-                        <button type="button" onclick="openPortfolioAdminFromStock()" title="Send this ticker to the protected SethiPortfolio admin page">＋ Add to Portfolio</button>
+                        <button type="button" id="add-to-portfolio" onclick="reviewStockAllocation()" title="Preview this holding in a virtual portfolio">＋ Add to Portfolio</button>
                     </div>
                 </div>
                 <p id="stock-watchlist-status" role="status"></p>
@@ -1996,6 +1996,15 @@
                 button.disabled = false;
                 refreshStockWatchlist();
             }
+        }
+
+        function reviewStockAllocation() {
+            const ticker = document.querySelector('#display-ticker').textContent.trim().toUpperCase();
+            if (!ticker || ticker !== state.ticker || !/^[A-Z0-9.-]{1,20}$/.test(ticker)) {
+                document.querySelector('#stock-watchlist-status').textContent = 'Wait for the selected company to finish loading.';
+                return;
+            }
+            location.assign('sethiportfolio.html?add=' + encodeURIComponent(ticker) + '#mine');
         }
 
         function openPortfolioAdminFromStock() {

@@ -58,10 +58,15 @@ const ConnectModel = (P => {
   // Pass only a short-lived reference through this tab. Re-read the authorised
   // saved portfolio in Quant so a switched account never receives another mix.
   const key='sethiway:quant-link:v1';
-  function send(owner,index){
+  async function fingerprint(book){
+    const raw=JSON.stringify([book.name,book.amount,Object.entries(book.w).sort(([a],[b])=>a.localeCompare(b))]);
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(digest)).join('.');
+  }
+  async function send(owner,index,book){
     if(!Number.isInteger(index)||index<0)throw Error('Save a portfolio first.');
     const ticket=crypto.randomUUID();
-    sessionStorage.setItem(key,JSON.stringify({owner,index,ticket,at:Date.now()}));
+    sessionStorage.setItem(key,JSON.stringify({owner,index,ticket,version:await fingerprint(book),at:Date.now()}));
     return 'sethiquant.html?mix='+encodeURIComponent(ticket);
   }
   function read(ticket,owner){
@@ -69,8 +74,8 @@ const ConnectModel = (P => {
     if(!ticket||r?.ticket!==ticket||r.owner!==owner||!Number.isInteger(r.index)||r.index<0||
        !Number.isFinite(r.at)||Date.now()-r.at>600000||Date.now()<r.at)
       throw Error('Open the portfolio again in the same tab and account.');
-    return r.index;
+    return r;
   }
-  return {stock,sources,fund,mix,compare,lab,send,read,key};
+  return {stock,sources,fund,mix,compare,lab,send,read,key,fingerprint};
 })(typeof module==='object'&&module.exports?require('./portfolio-series.js'):PortfolioSeries);
 if(typeof module==='object'&&module.exports)module.exports=ConnectModel;

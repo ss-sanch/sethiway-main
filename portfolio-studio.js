@@ -37,6 +37,50 @@ let bench=['SPY'],view,request,snapshot,filter='All',sortKey='end',dir=-1,unit='
 const active=()=>shelf.list[shelf.index]||sample;
 const kind='virtual_portfolios';
 let workspace,loading=false,saving=false,generation=0;
+let adding=new URLSearchParams(location.search).get('add')?.trim().toUpperCase();
+let receipt=false,guestCopy;
+const guestKey='sw-virtual-85:browser';
+function finishReview(){
+  adding=null;
+  history.replaceState(null,'','sethiportfolio.html#mine');
+  render();
+}
+async function openQuant(){
+  try{
+    const ticket=await ConnectModel.send(owner,shelf.index,active());
+    location.assign(ticket);
+  }catch{toast('Unable to open SethiQuant. Allow tab storage and try again.')}
+}
+function proposalView(signal){
+  const ticker=adding;
+  $('#head h1').textContent=ConnectModel.stock(ticker)?'Add '+ticker:'Add holding';
+  $('#source')?.remove();
+  $('#head .actions').innerHTML='<a class="outline" href="sethistock.html?ticker='+encodeURIComponent(ticker)+'">← Back to SethiStock</a>';
+  if(!owner&&members?.hasStoredSession?.()){
+    content.innerHTML='<div role="status" class="panel empty">Waiting for your account. If sign-in fails, reopen from Home.</div>';
+    return;
+  }
+  reviewAllocation(content,{ticker,list:shelf.list,index:shelf.index,sample,owner,signal,cancel:finishReview,
+    save:async (book,index)=>{
+      if(saving||loading||signal.aborted||!valid(book))throw Error('Check the allocation and retry.');
+      if(!owner&&(!storageOK||members?.hasStoredSession?.()))throw Error('Browser storage unavailable or sign-in pending. Nothing saved.');
+      const next=structuredClone(shelf);
+      next.index=index;next.list[index]=book;
+      if(!await commit(next)||!owner&&!storageOK)throw Error('Not saved. Check storage or reload to get the latest portfolio.');
+      if(signal.aborted)return;
+      bench=['SPY'];receipt=true;finishReview();
+    }});
+}
+function receiptView(){
+  $('#head h1').textContent='Portfolio saved';
+  $('#source')?.remove();
+  $('#head .actions').replaceChildren();
+  const b=active();
+  content.innerHTML=`<section class="cx cx-card cx-done"><div class="cx-badge">${ConnectUI.glyph('tick')}</div>
+    <h2>${esc(b.name)}</h2><p>${money(b.amount)} · ${ConnectModel.mix(b).rows.length} invested holdings · ${money(b.amount*(b.w.CASH||0)/100)} cash</p>
+    <p>Saved ${owner?'to your account':'in this browser'}. Open the same starting allocation in SethiQuant to explore risk.</p>
+    <div class="actions">${btn('dismiss','View portfolio','outline')}${btn('quant','Analyse in SethiQuant '+ConnectUI.glyph('right'),'primary')}</div></section>`;
+}
 function checked(obj){
   if(!Array.isArray(obj?.list)||!obj.list.every(valid)||!Number.isInteger(obj.index)||
     !(obj.list[obj.index]||(!obj.list.length&&obj.index===0)))throw Error();
@@ -55,7 +99,7 @@ async function restore(){
   const token=++generation,id=owner;
   shelf={index:0,list:[]};storageOK=true;workspace=null;saving=false;loading=!!id;
   if(!id){
-    try{shelf=local('browser')}catch{storageOK=false}
+    try{shelf=local('browser');guestCopy=localStorage.getItem(guestKey)}catch{storageOK=false}
     render();return;
   }
   render();
@@ -79,10 +123,14 @@ async function restore(){
 async function commit(next){
   if(saving||loading)return false;
   if(!owner){
-    shelf=next;
     try{
-      if(storageOK)localStorage.setItem('sw-virtual-85:browser',JSON.stringify(next));
-    }catch{storageOK=false}
+      if(storageOK){
+        if(localStorage.getItem(guestKey)!==guestCopy)return false;
+        const raw=JSON.stringify(next);
+        localStorage.setItem(guestKey,raw);guestCopy=raw;
+      }else if(adding)return false;
+    }catch{storageOK=false;if(adding)return false}
+    shelf=next;
     return true;
   }
   if(!workspace){toast(status());return false}
@@ -150,7 +198,7 @@ function renderHead(){
   const title=isMain?btn('switch',esc(active().name)+icon('down',21),'name bare','aria-haspopup="dialog" title="Switch portfolio"'):{compare:'Compare portfolios',explore:'Explore portfolios',sectors:'Sector returns',sanchit:'Sanchit’s portfolio'}[view];
   const sourceMenu=btn('method',icon('data',15)+'Market history','source','id="source"');
   $('#head').innerHTML=`<div class="title"><a class="word" href="#mine">Sethi<span>Portfolio</span></a><h1>${title}</h1>${isBook||view==='sectors'?sourceMenu:''}</div><div class="actions">${isMain?
-    btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
+    (shelf.list.length?btn('quant','Analyse risk','outline'):'')+btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
     view==='compare'?btn('bench',icon('plus')+'Add comparison','primary'):view==='explore'?btn('new',icon('plus')+'Build your own','primary'):
     view==='sectors'?group(['5Y','10Y','20Y'],span+'Y','span'):''}</div>`;
   $('footer').innerHTML=`<span>${icon('lock',14)} <span id="saveStatus" role="status">${status()}</span></span>${btn('method',icon('info',15)+'Data & calculations','bare')}`;
@@ -370,6 +418,8 @@ async function render(force=false){
   if(loading&&['mine','compare'].includes(view)){
     content.innerHTML='<div class="panel empty waiting" role="status">Loading your portfolios…</div>';return;
   }
+  if(view==='mine'&&adding){proposalView(signal);return}
+  if(view==='mine'&&receipt){receiptView();return}
   if(view==='explore'){content.innerHTML=explore();return}
   if(view==='sanchit'){content.innerHTML=founder();return}
   content.setAttribute('aria-busy','true');
@@ -559,7 +609,7 @@ async function save(){
   const next=structuredClone(shelf);
   if(!draft.edit)next.index=next.list.length;
   next.list[next.index]=p;
-  if(!await commit(next))return;
+  if(!await commit(next)){if(!owner)error('This portfolio changed in another tab. Reload to continue.');return;}
   bench=['SPY'];holdTab='Holdings';
   
   go('mine');toast(owner?'Portfolio saved to your account.':storageOK?'Portfolio saved in this browser.':'Temporary portfolio only. Browser storage unavailable.');
@@ -603,6 +653,8 @@ document.addEventListener('click',async e=>{
   if((loading||owner&&!workspace)&&!['close','method','retry'].includes(cmd)){toast(status());return}
   const [action,key,idx]=cmd.split(':'),value=cmd.slice(action.length+1);
   switch(action){
+    case 'quant':return openQuant();
+    case 'dismiss':receipt=false;return render();
     case 'go':return go(key);
     case 'close':return modal.close();
     case 'switch':return switcher();
@@ -675,13 +727,15 @@ function session(){
   const id=members?.session?.user?.id||'';
   if(id!==owner){
     if(modal.open)modal.close();
-    modal.replaceChildren();owner=id;home=[];draft=null;bench=['SPY'];restore();
+    modal.replaceChildren();receipt=false;owner=id;home=[];draft=null;bench=['SPY'];restore();
   }
   if(wantsHome&&id&&!loading&&workspace){wantsHome=false;importHome()}
   else if(wantsHome&&!id&&!members?.hasStoredSession?.()){wantsHome=false;toast('Sign in on Home to copy a paper portfolio.')}
 }
 addEventListener('sethiway:member-change',session);
 addEventListener('hashchange',()=>{
+  receipt=false;
+  if(adding){adding=null;history.replaceState(null,'','sethiportfolio.html'+location.hash)}
   if(modal.open)modal.close();
   render();window.scrollTo(0,0);
   $('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});

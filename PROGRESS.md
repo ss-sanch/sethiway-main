@@ -33,6 +33,7 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
 
 
+
 ## SW-92 · Connect SethiWay
 
-Owner-approved interactive build, 30 December 2026, from b0190407e803d69a17f5373f38a83bf690a35342. Private preview only. No public release. Other scheduled runs should check the latest progress here before continuing. IN PROGRESS at 16:53 London. The interactive session is actively implementing the funded allocation and risk handoff. Do not start a second writer. No tests yet.
+Owner authorised private preview from b0190407e803d69a17f5373f38a83bf690a35342. No public deployment. IN PROGRESS. Active interactive session resumed after reset. 17:15 check should not launch a second writer. Model and synthetic unit tests complete. Ran node tests/sw92/model.cjs successfully. UI, integration and standalone preview in progress.

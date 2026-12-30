@@ -67,7 +67,7 @@ function reviewAllocation(root,{ticker,list,index,sample,owner,signal,save,cance
     if(!proposal)return blank('Enter a valid allocation to compare both mixes.');
     if(!history)return blank(loading?'Matching closing prices…':'No comparison available for these holdings.');
     try{plot=M.compare([book,proposal],history,months)}catch(e){return blank(e.message)}
-    const [a,b]=plot.lines,delta=b.end-a.end;
+    const [a,b]=plot.lines,delta=(Math.round(b.end*100)-Math.round(a.end*100))/100;
     chart.innerHTML=`<div class="cx-totals">${[a,b].map((s,i)=>`<div><span class="cx-key ${i?'cx-after':''}">${i?'After':'Before'}</span>
        <strong>${gbp(s.end)}</strong> <b class="${tone(s.r)}">${plus(s.r)}${pct(s.r*100)}</b></div>`).join('')}
        <div><span>Difference</span><strong class="${tone(delta)}">${plus(delta)}${gbp(delta)}</strong></div></div>${graphBox()}`;

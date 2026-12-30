@@ -36,7 +36,7 @@
 .cx-input:focus-within{border-color:var(--cx-line)}
 .cx-input b,.cx-input input{font-weight:650;font-size:23px;color:var(--cx-ink)}
 .cx-input b{color:var(--cx-muted)}
-.cx-input input{background:none;padding:0;border:0;line-height:1.45}
+.cx-input input{flex:1;min-width:0;width:0;background:transparent!important;padding:0;border:0;line-height:1.45}
 .cx-input button{font-size:13px;padding:5px}
 .cx-controls input[type=range],.cx-risk input[type=range]{width:100%;padding:0;margin:14px 0 6px;accent-color:#3879fa;cursor:pointer;display:block}
 #cx-total{padding-top:5px}
@@ -70,6 +70,7 @@
 .cx-band{gap:12px;font-size:12px;margin:8px 0}
 .cx-band>span{width:44px}
 .cx-band>div{display:flex;flex:1;overflow:hidden;border-radius:5px;height:12px}
+.cx-band i{display:block;flex:0 0 auto;border-radius:0;height:100%;margin:0;padding:0}
 .cx-band i:first-child,.cx-scale span:first-child:before{background:var(--cx-line)}
 .cx-band i:nth-child(2),.cx-scale span:nth-child(2):before{background:#879bb9}
 .cx-band i:last-child,.cx-scale span:last-child:before{background:#e6aa47}
@@ -84,6 +85,10 @@
 .cx-done h2,.cx-done p{text-align:center;overflow-wrap:anywhere;margin:10px auto}
 .cx-done .cx-badge{margin:auto}
 .cx-done .actions{justify-content:center;margin-top:20px}
+.quant-main .tool-title.cx-inline{margin:0 10px 0 0;padding:0 20px 0 0;border-right:1px solid var(--sw-line);display:flex;align-items:center;height:34px}
+html[data-tool] .tool-title.cx-inline h1{margin:0;line-height:1.15;font-size:24px}
+.cx-risk>.cx-between h2{flex:1;min-width:min(240px,100%)}
+.cx-risk>.cx-between .cx-link{margin-left:auto}
 .cx-risk{margin:0 auto 26px;max-width:1296px}
 .cx-risk-grid{grid-template-columns:minmax(0,1.7fr) minmax(315px,1fr)}
 .cx-risk h2{font-size:22px;overflow-wrap:anywhere}
@@ -103,7 +108,11 @@
  .cx-totals,.cx-stats{gap:6px}
 }
 @media(max-width:780px){
- .cx-order{grid-template-columns:1fr}
+ .quant-main .tool-title.cx-inline{border:0;height:auto;margin:0;padding:0}
+ .cx-risk .cx-between h2{font-size:18px;order:3;flex-basis:100%}
+ .cx-order{grid-template-columns:minmax(0,1fr)}
+ .cx-order .cx-controls>*{min-width:0}
+ .cx-risk-grid{grid-template-columns:minmax(0,1fr)}
  .cx-card{border-radius:14px;padding:16px}
  .cx-controls>label,.cx-controls .cx-label{margin-top:12px}
  .cx-input input,.cx-controls select,.cx-controls label input,.cx-risk select{font-size:16px}

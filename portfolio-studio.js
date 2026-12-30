@@ -47,8 +47,9 @@ function finishReview(){
 }
 async function openQuant(){
   try{
+    const {signal}=request;
     const ticket=await ConnectModel.send(owner,shelf.index,active());
-    location.assign(ticket);
+    if(!signal.aborted)location.assign(ticket);
   }catch{toast('Unable to open SethiQuant. Allow tab storage and try again.')}
 }
 function proposalView(signal){
@@ -56,8 +57,12 @@ function proposalView(signal){
   $('#head h1').textContent=ConnectModel.stock(ticker)?'Add '+ticker:'Add holding';
   $('#source')?.remove();
   $('#head .actions').innerHTML='<a class="outline" href="sethistock.html?ticker='+encodeURIComponent(ticker)+'">← Back to SethiStock</a>';
+  if(owner&&!workspace){
+    content.innerHTML='<div role="status" class="panel empty">Account portfolios are unavailable. Refresh to retry before editing.</div>';
+    return;
+  }
   if(!owner&&members?.hasStoredSession?.()){
-    content.innerHTML='<div role="status" class="panel empty">Waiting for your account. If sign-in fails, reopen from Home.</div>';
+    content.innerHTML='<div role="status" class="panel empty waiting-session waiting">Checking your account… If sign-in fails, reopen from Home.</div>';
     return;
   }
   reviewAllocation(content,{ticker,list:shelf.list,index:shelf.index,sample,owner,signal,cancel:finishReview,
@@ -729,10 +734,16 @@ function session(){
     if(modal.open)modal.close();
     modal.replaceChildren();receipt=false;owner=id;home=[];draft=null;bench=['SPY'];restore();
   }
+  if(adding&&!id&&!members?.hasStoredSession?.()&&content.querySelector('.waiting-session'))render();
   if(wantsHome&&id&&!loading&&workspace){wantsHome=false;importHome()}
   else if(wantsHome&&!id&&!members?.hasStoredSession?.()){wantsHome=false;toast('Sign in on Home to copy a paper portfolio.')}
 }
 addEventListener('sethiway:member-change',session);
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.addEventListener('click',e=>{
+  if(!(adding||receipt)||!e.target.closest('a[href="#mine"]')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();receipt=false;finishReview();scrollTo(0,0);
+});
 addEventListener('hashchange',()=>{
   receipt=false;
   if(adding){adding=null;history.replaceState(null,'','sethiportfolio.html'+location.hash)}

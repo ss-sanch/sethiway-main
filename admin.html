@@ -77,21 +77,36 @@
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <h2 id="service-health-title" class="text-lg font-black text-gray-900">Service Health</h2>
-                    <p class="text-xs text-gray-400 mt-1">Backends used by the public SethiWay tools.</p>
+                    <p class="text-xs text-gray-600 mt-1">Backends used by the public SethiWay tools.</p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span id="service-health-updated" class="text-xs font-semibold text-gray-400">Not checked yet</span>
-                    <button id="service-health-recheck" type="button" onclick="checkServiceHealth(true)" class="px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-black hover:bg-blue-600 transition">Recheck</button>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span id="service-health-updated" class="text-xs font-semibold text-gray-600">No successful refresh yet</span>
+                    <button id="service-health-recheck" type="button" onclick="checkServiceHealth(true)" class="px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-black hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition">Recheck</button>
                 </div>
             </div>
+            <p id="service-health-status" role="status" aria-live="polite" class="mt-2 text-xs font-medium text-gray-600">Waiting for first service check.</p>
             <div class="grid gap-2 mt-3">
-                <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex items-center justify-between gap-4">
-                    <div><p class="text-sm font-black text-gray-900">SethiMacro</p><p class="text-xs text-gray-400 mt-0.5">Macro data service</p></div>
-                    <div class="flex items-center gap-2"><span id="service-macro-dot" class="h-2 w-2 rounded-full bg-gray-300"></span><span id="service-macro-label" class="text-xs font-bold text-gray-500">Waiting</span></div>
+                <div id="service-macro-row" data-health-state="waiting" class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-black text-gray-900">SethiMacro</p>
+                        <p class="text-xs text-gray-600 mt-0.5">Macro data service</p>
+                        <p id="service-macro-meta" class="text-[11px] font-medium text-gray-600 mt-1">Not checked yet</p>
+                    </div>
+                    <div id="service-macro-badge" class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 shrink-0">
+                        <span id="service-macro-dot" aria-hidden="true" class="h-2 w-2 rounded-full bg-gray-400"></span>
+                        <span id="service-macro-label" class="text-xs font-bold text-gray-700">Waiting</span>
+                    </div>
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex items-center justify-between gap-4">
-                    <div><p class="text-sm font-black text-gray-900">Markets and portfolio</p><p class="text-xs text-gray-400 mt-0.5">SethiStock, SethiPortfolio and SethiQuant</p></div>
-                    <div class="flex items-center gap-2"><span id="service-markets-dot" class="h-2 w-2 rounded-full bg-gray-300"></span><span id="service-markets-label" class="text-xs font-bold text-gray-500">Waiting</span></div>
+                <div id="service-markets-row" data-health-state="waiting" class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-black text-gray-900">Markets and portfolio</p>
+                        <p class="text-xs text-gray-600 mt-0.5">SethiStock, SethiPortfolio and SethiQuant</p>
+                        <p id="service-markets-meta" class="text-[11px] font-medium text-gray-600 mt-1">Not checked yet</p>
+                    </div>
+                    <div id="service-markets-badge" class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 shrink-0">
+                        <span id="service-markets-dot" aria-hidden="true" class="h-2 w-2 rounded-full bg-gray-400"></span>
+                        <span id="service-markets-label" class="text-xs font-bold text-gray-700">Waiting</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -309,6 +324,7 @@
         let refreshVersion = 0;
 
         function accessDenied(message) {
+            if (typeof cancelServiceHealthChecks === 'function') cancelServiceHealthChecks();
             $('loading-screen').classList.add('hidden');
             $('dashboard-screen').classList.add('hidden');
             $('error-screen').classList.remove('hidden');
@@ -362,87 +378,403 @@
         const SERVICE_HEALTH_CACHE_MS = 5 * 60 * 1000;
         const SERVICE_HEALTH_TARGETS = {
             macro: {
+                name: 'SethiMacro',
                 url: 'https://sethimacro.sethiway.com/api/pillar-jobs',
+                row: () => document.getElementById('service-macro-row'),
+                badge: () => document.getElementById('service-macro-badge'),
                 dot: () => document.getElementById('service-macro-dot'),
-                label: () => document.getElementById('service-macro-label')
+                label: () => document.getElementById('service-macro-label'),
+                meta: () => document.getElementById('service-macro-meta')
             },
             markets: {
+                name: 'Markets and portfolio',
                 url: 'https://sethistock-api.onrender.com/openapi.json',
+                row: () => document.getElementById('service-markets-row'),
+                badge: () => document.getElementById('service-markets-badge'),
                 dot: () => document.getElementById('service-markets-dot'),
-                label: () => document.getElementById('service-markets-label')
+                label: () => document.getElementById('service-markets-label'),
+                meta: () => document.getElementById('service-markets-meta')
             }
         };
 
-        function renderServiceHealthItem(target, status) {
-            const dot = target.dot();
-            const label = target.label();
-            if (!dot || !label) return;
-            const checking = status === 'checking';
-            const up = status === 'up';
-            dot.className = `h-2 w-2 rounded-full ${checking ? 'bg-gray-300' : up ? 'bg-emerald-500' : 'bg-red-500'}`;
-            label.textContent = checking ? 'Checking' : up ? 'Operational' : 'Unavailable';
-            label.className = `text-xs font-bold ${checking ? 'text-gray-500' : up ? 'text-emerald-700' : 'text-red-600'}`;
-        }
-
-        async function pingService(url) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 30000);
-            try {
-                const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
-                return response.ok ? 'up' : 'down';
-            } catch (error) {
-                return 'down';
-            } finally {
-                clearTimeout(timer);
+        const SERVICE_HEALTH_BADGES = {
+            waiting: {
+                text: 'Waiting',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 shrink-0',
+                dotClass: 'h-2 w-2 rounded-full bg-gray-400',
+                labelClass: 'text-xs font-bold text-gray-700'
+            },
+            stale: {
+                text: 'Stale',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 shrink-0',
+                dotClass: 'h-2 w-2 rounded-full bg-amber-500',
+                labelClass: 'text-xs font-bold text-amber-800'
+            },
+            unavailable: {
+                text: 'Unavailable',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 shrink-0',
+                dotClass: 'h-2 w-2 rounded-full bg-red-600',
+                labelClass: 'text-xs font-bold text-red-700'
+            },
+            healthy: {
+                text: 'Healthy',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 shrink-0',
+                dotClass: 'h-2 w-2 rounded-full bg-emerald-600',
+                labelClass: 'text-xs font-bold text-emerald-700'
             }
+        };
+
+        function createEmptyServiceHealthState() {
+            const services = {};
+            for (const key of Object.keys(SERVICE_HEALTH_TARGETS)) {
+                services[key] = { lastSuccessAt: null, lastAttemptAt: null, lastOutcome: null };
+            }
+            return { lastSuccessAt: null, lastAttemptAt: null, services };
         }
 
-        function readServiceHealthCache() {
+        let serviceHealthState = createEmptyServiceHealthState();
+        let serviceHealthHydrated = false;
+        let serviceHealthVersion = 0;
+        let activeServiceHealthController = null;
+        let activeServiceHealthPromise = null;
+        let activeServiceHealthTargets = new Set();
+        let serviceHealthStaleTimer = null;
+
+        function isValidHealthTimestamp(value, now = Date.now()) {
+            return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= now + 60000;
+        }
+
+        function formatServiceHealthTime(timestamp, now = Date.now()) {
+            if (!isValidHealthTimestamp(timestamp, now)) return '';
+            const date = new Date(timestamp);
+            const current = new Date(now);
+            const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const sameDay = date.getFullYear() === current.getFullYear()
+                && date.getMonth() === current.getMonth()
+                && date.getDate() === current.getDate();
+            if (sameDay) return time;
+            const day = date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+            return `${day} ${time}`;
+        }
+
+        function normaliseServiceHealthState(raw, now = Date.now()) {
+            const normalised = createEmptyServiceHealthState();
+            if (!raw || typeof raw !== 'object') return normalised;
+
+            if (raw.services && typeof raw.services === 'object') {
+                if (isValidHealthTimestamp(raw.lastSuccessAt, now)) normalised.lastSuccessAt = raw.lastSuccessAt;
+                if (isValidHealthTimestamp(raw.lastAttemptAt, now)) normalised.lastAttemptAt = raw.lastAttemptAt;
+                for (const key of Object.keys(SERVICE_HEALTH_TARGETS)) {
+                    const entry = raw.services[key];
+                    if (!entry || typeof entry !== 'object') continue;
+                    const outcome = entry.lastOutcome === 'up' || entry.lastOutcome === 'down' ? entry.lastOutcome : null;
+                    const lastSuccessAt = isValidHealthTimestamp(entry.lastSuccessAt, now) ? entry.lastSuccessAt : null;
+                    const lastAttemptAt = isValidHealthTimestamp(entry.lastAttemptAt, now) ? entry.lastAttemptAt : null;
+                    normalised.services[key] = { lastOutcome: outcome, lastSuccessAt, lastAttemptAt };
+                }
+                return normalised;
+            }
+
+            // Support legacy cache shape { results: { macro: 'up'|'down', ... }, checkedAt }
+            if (raw.results && typeof raw.results === 'object' && isValidHealthTimestamp(raw.checkedAt, now)) {
+                normalised.lastAttemptAt = raw.checkedAt;
+                let allUp = true;
+                for (const key of Object.keys(SERVICE_HEALTH_TARGETS)) {
+                    const val = raw.results[key];
+                    if (val === 'up') {
+                        normalised.services[key] = { lastOutcome: 'up', lastSuccessAt: raw.checkedAt, lastAttemptAt: raw.checkedAt };
+                    } else if (val === 'down') {
+                        normalised.services[key] = { lastOutcome: 'down', lastSuccessAt: null, lastAttemptAt: raw.checkedAt };
+                        allUp = false;
+                    } else {
+                        allUp = false;
+                    }
+                }
+                if (allUp) normalised.lastSuccessAt = raw.checkedAt;
+            }
+            return normalised;
+        }
+
+        function readServiceHealthCache(now = Date.now()) {
             try {
-                const cached = JSON.parse(sessionStorage.getItem(SERVICE_HEALTH_CACHE_KEY) || 'null');
-                if (!cached || !cached.checkedAt || !cached.results) return null;
-                return Date.now() - cached.checkedAt < SERVICE_HEALTH_CACHE_MS ? cached : null;
+                const raw = JSON.parse(sessionStorage.getItem(SERVICE_HEALTH_CACHE_KEY) || 'null');
+                if (!raw || typeof raw !== 'object') return null;
+                return normaliseServiceHealthState(raw, now);
             } catch (error) {
                 return null;
             }
         }
 
-        function renderServiceHealthTimestamp(checkedAt) {
-            const el = document.getElementById('service-health-updated');
-            if (!el || !checkedAt) return;
-            const time = new Date(checkedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-            el.textContent = `Last checked ${time}`;
+        function saveServiceHealthState(state) {
+            try {
+                sessionStorage.setItem(SERVICE_HEALTH_CACHE_KEY, JSON.stringify(state));
+            } catch (error) {}
         }
 
-        async function checkServiceHealth(force = false) {
+        function hydrateServiceHealthState(now = Date.now()) {
+            if (serviceHealthHydrated) return;
+            serviceHealthHydrated = true;
+            const cached = readServiceHealthCache(now);
+            if (cached) serviceHealthState = cached;
+        }
+
+        function resolveServiceStatus(entry, now = Date.now()) {
+            if (!entry || entry.lastOutcome === null) return 'waiting';
+            if (entry.lastOutcome === 'up') {
+                if (isValidHealthTimestamp(entry.lastSuccessAt, now) && (now - entry.lastSuccessAt) < SERVICE_HEALTH_CACHE_MS) {
+                    return 'healthy';
+                }
+                return 'stale';
+            }
+            if (isValidHealthTimestamp(entry.lastSuccessAt, now)) {
+                return 'stale';
+            }
+            return 'unavailable';
+        }
+
+        function renderServiceHealthItem(key, now = Date.now()) {
+            const target = SERVICE_HEALTH_TARGETS[key];
+            if (!target) return 'waiting';
+            const entry = serviceHealthState.services[key] || { lastSuccessAt: null, lastAttemptAt: null, lastOutcome: null };
+            const status = resolveServiceStatus(entry, now);
+            const style = SERVICE_HEALTH_BADGES[status];
+            const inFlight = activeServiceHealthTargets.has(key);
+
+            const row = target.row();
+            const badge = target.badge();
+            const dot = target.dot();
+            const label = target.label();
+            const meta = target.meta();
+            if (row) row.dataset.healthState = status;
+            if (badge) badge.className = style.badgeClass;
+            if (dot) dot.className = style.dotClass;
+            if (label) {
+                label.textContent = style.text;
+                label.className = style.labelClass;
+            }
+            if (meta) {
+                const successTime = formatServiceHealthTime(entry.lastSuccessAt, now);
+                const attemptTime = formatServiceHealthTime(entry.lastAttemptAt, now);
+                if (status === 'waiting') {
+                    meta.textContent = inFlight ? 'Checking…' : 'Not checked yet';
+                } else if (status === 'healthy') {
+                    meta.textContent = inFlight ? `Refreshing… · last healthy ${successTime}` : `Checked ${successTime}`;
+                } else if (status === 'stale') {
+                    if (inFlight) {
+                        meta.textContent = successTime ? `Refreshing… · last healthy ${successTime}` : 'Refreshing…';
+                    } else if (entry.lastOutcome === 'down' && successTime) {
+                        meta.textContent = attemptTime
+                            ? `Last healthy ${successTime} · check failed ${attemptTime}`
+                            : `Last healthy ${successTime} · latest check failed`;
+                    } else {
+                        meta.textContent = successTime ? `Last healthy ${successTime} · refresh due` : 'Cached result is stale';
+                    }
+                } else {
+                    meta.textContent = inFlight
+                        ? (attemptTime ? `Retrying… · unavailable since ${attemptTime}` : 'Retrying…')
+                        : (attemptTime ? `Unavailable as of ${attemptTime}` : 'Unavailable');
+                }
+            }
+            return status;
+        }
+
+        function renderServiceHealthSummary(now = Date.now()) {
+            const updatedEl = document.getElementById('service-health-updated');
+            const statusEl = document.getElementById('service-health-status');
             const button = document.getElementById('service-health-recheck');
-            if (!force) {
-                const cached = readServiceHealthCache();
-                if (cached) {
-                    Object.entries(cached.results).forEach(([key, value]) => renderServiceHealthItem(SERVICE_HEALTH_TARGETS[key], value));
-                    renderServiceHealthTimestamp(cached.checkedAt);
-                    return;
+            const checking = activeServiceHealthTargets.size > 0;
+
+            if (button) {
+                button.textContent = checking ? 'Checking…' : 'Recheck';
+                button.setAttribute('aria-busy', checking ? 'true' : 'false');
+            }
+
+            if (updatedEl) {
+                const lastSuccessText = formatServiceHealthTime(serviceHealthState.lastSuccessAt, now);
+                if (lastSuccessText) {
+                    updatedEl.textContent = `Last successful refresh ${lastSuccessText}`;
+                } else {
+                    const anyHealthy = Object.values(serviceHealthState.services).some(item => isValidHealthTimestamp(item.lastSuccessAt, now));
+                    updatedEl.textContent = anyHealthy ? 'No full refresh yet' : 'No successful refresh yet';
                 }
             }
 
-            if (button) {
-                button.disabled = true;
-                button.textContent = 'Checking...';
+            if (!statusEl) return;
+            if (checking) {
+                statusEl.textContent = 'Checking service health…';
+                return;
             }
-            Object.values(SERVICE_HEALTH_TARGETS).forEach(target => renderServiceHealthItem(target, 'checking'));
 
-            const entries = await Promise.all(Object.entries(SERVICE_HEALTH_TARGETS).map(async ([key, target]) => [key, await pingService(target.url)]));
-            const results = Object.fromEntries(entries);
-            const checkedAt = Date.now();
-            Object.entries(results).forEach(([key, value]) => renderServiceHealthItem(SERVICE_HEALTH_TARGETS[key], value));
-            renderServiceHealthTimestamp(checkedAt);
-            try {
-                sessionStorage.setItem(SERVICE_HEALTH_CACHE_KEY, JSON.stringify({ results, checkedAt }));
-            } catch (error) {}
-            if (button) {
-                button.disabled = false;
-                button.textContent = 'Recheck';
+            const statuses = {};
+            for (const key of Object.keys(SERVICE_HEALTH_TARGETS)) {
+                statuses[key] = resolveServiceStatus(serviceHealthState.services[key], now);
             }
+            const values = Object.values(statuses);
+            const attemptTime = formatServiceHealthTime(serviceHealthState.lastAttemptAt, now);
+            const fullSuccessTime = formatServiceHealthTime(serviceHealthState.lastSuccessAt, now);
+
+            if (values.every(s => s === 'waiting')) {
+                statusEl.textContent = 'Waiting for first service check.';
+            } else if (values.every(s => s === 'healthy')) {
+                statusEl.textContent = fullSuccessTime
+                    ? `All services healthy as of ${fullSuccessTime}.`
+                    : 'All services healthy.';
+            } else {
+                const failedNames = Object.entries(SERVICE_HEALTH_TARGETS)
+                    .filter(([key]) => serviceHealthState.services[key]?.lastOutcome === 'down')
+                    .map(([, target]) => target.name);
+                const preservedNames = Object.entries(SERVICE_HEALTH_TARGETS)
+                    .filter(([key]) => serviceHealthState.services[key]?.lastOutcome === 'down' && isValidHealthTimestamp(serviceHealthState.services[key]?.lastSuccessAt, now))
+                    .map(([, target]) => target.name);
+
+                if (failedNames.length > 0 && preservedNames.length === failedNames.length) {
+                    statusEl.textContent = `${failedNames.join(' and ')} failed${attemptTime ? ` at ${attemptTime}` : ''}; preserved last healthy result${fullSuccessTime ? ` from ${fullSuccessTime}` : ''}.`;
+                } else if (failedNames.length > 0 && preservedNames.length > 0) {
+                    statusEl.textContent = `${failedNames.join(' and ')} failed${attemptTime ? ` at ${attemptTime}` : ''}; preserved last healthy result for ${preservedNames.join(' and ')}.`;
+                } else if (failedNames.length > 0) {
+                    statusEl.textContent = `${failedNames.join(' and ')} unavailable${attemptTime ? ` as of ${attemptTime}` : ''}.`;
+                } else {
+                    statusEl.textContent = fullSuccessTime
+                        ? `Showing stale cached results from ${fullSuccessTime}.`
+                        : 'Showing stale cached results.';
+                }
+            }
+        }
+
+        function renderServiceHealthState(now = Date.now()) {
+            for (const key of Object.keys(SERVICE_HEALTH_TARGETS)) {
+                renderServiceHealthItem(key, now);
+            }
+            renderServiceHealthSummary(now);
+        }
+
+        function scheduleServiceHealthStalenessTimer(now = Date.now()) {
+            if (serviceHealthStaleTimer) {
+                clearTimeout(serviceHealthStaleTimer);
+                serviceHealthStaleTimer = null;
+            }
+            let nextExpiryMs = Infinity;
+            for (const entry of Object.values(serviceHealthState.services)) {
+                if (entry.lastOutcome === 'up' && isValidHealthTimestamp(entry.lastSuccessAt, now)) {
+                    const remaining = (entry.lastSuccessAt + SERVICE_HEALTH_CACHE_MS) - now;
+                    if (remaining > 0 && remaining < nextExpiryMs) {
+                        nextExpiryMs = remaining;
+                    }
+                }
+            }
+            if (Number.isFinite(nextExpiryMs)) {
+                serviceHealthStaleTimer = setTimeout(() => {
+                    serviceHealthStaleTimer = null;
+                    renderServiceHealthState(Date.now());
+                }, nextExpiryMs + 25);
+            }
+        }
+
+        function cancelServiceHealthChecks() {
+            serviceHealthVersion++;
+            if (activeServiceHealthController) {
+                activeServiceHealthController.abort();
+                activeServiceHealthController = null;
+            }
+            activeServiceHealthPromise = null;
+            activeServiceHealthTargets.clear();
+            if (serviceHealthStaleTimer) {
+                clearTimeout(serviceHealthStaleTimer);
+                serviceHealthStaleTimer = null;
+            }
+            renderServiceHealthState(Date.now());
+        }
+
+        async function pingService(url, externalSignal) {
+            if (externalSignal?.aborted) return 'aborted';
+            const controller = new AbortController();
+            const onExternalAbort = () => controller.abort();
+            externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
+            const timer = setTimeout(() => controller.abort(), 30000);
+            try {
+                const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                if (externalSignal?.aborted) return 'aborted';
+                return response && response.ok ? 'up' : 'down';
+            } catch (error) {
+                if (externalSignal?.aborted) return 'aborted';
+                return 'down';
+            } finally {
+                clearTimeout(timer);
+                externalSignal?.removeEventListener('abort', onExternalAbort);
+            }
+        }
+
+        async function checkServiceHealth(force = false) {
+            const now = Date.now();
+            hydrateServiceHealthState(now);
+
+            if (!force && activeServiceHealthPromise) {
+                return activeServiceHealthPromise;
+            }
+
+            if (!force && isValidHealthTimestamp(serviceHealthState.lastAttemptAt, now)
+                && (now - serviceHealthState.lastAttemptAt) < SERVICE_HEALTH_CACHE_MS) {
+                renderServiceHealthState(now);
+                scheduleServiceHealthStalenessTimer(now);
+                return;
+            }
+
+            const requestId = ++serviceHealthVersion;
+            if (activeServiceHealthController) {
+                activeServiceHealthController.abort();
+            }
+            const controller = new AbortController();
+            activeServiceHealthController = controller;
+            activeServiceHealthTargets = new Set(Object.keys(SERVICE_HEALTH_TARGETS));
+            if (serviceHealthStaleTimer) {
+                clearTimeout(serviceHealthStaleTimer);
+                serviceHealthStaleTimer = null;
+            }
+
+            renderServiceHealthState(now);
+
+            const run = (async () => {
+                const outcomes = await Promise.all(
+                    Object.entries(SERVICE_HEALTH_TARGETS).map(async ([key, target]) => {
+                        const outcome = await pingService(target.url, controller.signal);
+                        if (requestId !== serviceHealthVersion || outcome === 'aborted') {
+                            return [key, 'aborted'];
+                        }
+                        activeServiceHealthTargets.delete(key);
+                        const settledAt = Date.now();
+                        const prev = serviceHealthState.services[key] || { lastSuccessAt: null, lastAttemptAt: null, lastOutcome: null };
+                        serviceHealthState.services[key] = {
+                            lastOutcome: outcome,
+                            lastAttemptAt: settledAt,
+                            lastSuccessAt: outcome === 'up' ? settledAt : prev.lastSuccessAt
+                        };
+                        renderServiceHealthItem(key, settledAt);
+                        renderServiceHealthSummary(settledAt);
+                        return [key, outcome];
+                    })
+                );
+
+                if (requestId !== serviceHealthVersion) return;
+                if (activeServiceHealthController === controller) {
+                    activeServiceHealthController = null;
+                }
+                if (activeServiceHealthPromise === run) {
+                    activeServiceHealthPromise = null;
+                }
+                activeServiceHealthTargets.clear();
+
+                const finishedAt = Date.now();
+                serviceHealthState.lastAttemptAt = finishedAt;
+                if (outcomes.every(([, outcome]) => outcome === 'up')) {
+                    serviceHealthState.lastSuccessAt = finishedAt;
+                }
+                saveServiceHealthState(serviceHealthState);
+                renderServiceHealthState(finishedAt);
+                scheduleServiceHealthStalenessTimer(finishedAt);
+            })();
+
+            activeServiceHealthPromise = run;
+            return run;
         }
 
         async function refreshDashboard() {

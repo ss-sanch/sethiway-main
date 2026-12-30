@@ -31,3 +31,46 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+## SW-93 · Service Health reliability (`gemini/sw-93-admin-health`)
+
+- **ID:** SW-93
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Base:** `b0190407e803d69a17f5373f38a83bf690a35342` (`gemini/sw-93-admin-health`)
+- **Changed paths:**
+  - `admin.html`
+  - `tests/sw93/test_sw93_admin_health.py`
+  - `PROGRESS.md`
+
+### Summary of changes
+- Distinguished `waiting`, `stale`, `unavailable` and `healthy` states in `#service-health` using `data-health-state`, semantic badge styling, dot indicators, clear labels (`Waiting`, `Stale`, `Unavailable`, `Healthy`) and per-service metadata (`#service-macro-meta`, `#service-markets-meta`).
+- Preserved known good results and `lastSuccessAt` timestamps on partial or full refresh failures (transitioning previously healthy services to `Stale` rather than overwriting them with `Unavailable` or erasing `sessionStorage`).
+- Updated `#service-health-updated` to display `Last successful refresh` (using `en-GB` formatting) only when a full refresh succeeds, and added `#service-health-status` (`role="status"`, `aria-live="polite"`) to announce checking progress, partial failures and preserved fallback states.
+- Added monotonic request versioning (`serviceHealthVersion`), `AbortController` cancellation for superseded checks and `accessDenied`, non-forced coalescing (`activeServiceHealthPromise`), corrupt/legacy `sessionStorage` normalisation, blocked-storage safety, and a UI-only staleness expiry timer (`scheduleServiceHealthStalenessTimer`).
+- Preserved the existing two target URLs only (`No new requests`).
+
+### Reproduction steps (before fix)
+1. Open `admin.html` with a successful Service Health check (`macro` and `markets` return HTTP 200), then click `Recheck` while `markets` returns HTTP 503. Previously, `checkServiceHealth` reset both rows to `Checking`, then overwrote `markets` to `Unavailable` and replaced `sessionStorage` and `Last checked` with the failed check timestamp.
+2. Trigger two overlapping `checkServiceHealth()` calls (e.g. slow initial response followed by a newer faster check). Previously, the late response overwrote the newer result because there was no `AbortController` or request version guard.
+3. Reload with a `sessionStorage` entry older than 5 minutes. Previously, `readServiceHealthCache()` returned `null` and discarded cached results instead of showing `Stale`.
+
+### Tests run (offline with synthetic local fixtures)
+- `node --check` on the inline `<script>` extracted from `admin.html`: **Passed** (0 syntax errors).
+- `python3 tests/sw93/test_sw93_admin_health.py /usr/bin/google-chrome`: **Passed** (all 5 test groups):
+  1. Core states (`Waiting` -> `Healthy` -> partial failure `Healthy` + `Stale` -> full failure `Stale` + `Stale`), `Last successful refresh` preservation, `sessionStorage` cache reuse (`< 5 min`, zero new requests) and keyboard recovery (`Enter` on `#service-health-recheck`).
+  2. Initial partial/full failure without prior good results (`Unavailable`, `No full refresh yet` / `No successful refresh yet`) and expired `sessionStorage` cache (`>= 5 min`) preserving `Stale` during and after failed refresh.
+  3. Rapid clicks (4 rapid clicks on `#service-health-recheck` during pending check #1) verifying `AbortSignal` cancellation of superseded requests and bidirectional late-response protection (late 503 ignored after 200; late 200 ignored after 503).
+  4. Blocked `sessionStorage` (`SecurityError` on get/set) preserving in-memory known good results on failure, plus responsive layout checks at `320px`, `390px` and `1440px` (zero horizontal overflow, no clipped labels).
+  5. Corrupt and legacy `sessionStorage` payloads, non-forced `checkServiceHealth(false)` coalescing onto an active check, `>= 5 min` staleness transition without network requests, and `accessDenied()` aborting active checks.
+
+### Untested behaviour and limitations
+- Live CDN `cdn.tailwindcss.com` and `cdn.plot.ly` assets were replaced with minimal inline CSS/stub JS in the offline Playwright suite; full live Tailwind visual rendering in `admin.html` was not tested.
+- Live Supabase owner authentication, live `/api/admin/telemetry`, and live `sethimacro.sethiway.com` / `sethistock-api.onrender.com` responses were not called (synthetic fixtures only).
+- Real 30-second `AbortController` timeout wait was not exercised in real time.
+
+### Local preview steps
+1. Serve the repository root locally and run `python3 tests/sw93/test_sw93_admin_health.py /path/to/chromium` to exercise all offline Service Health scenarios in headless Chromium.
+2. In a local browser preview with mocked owner session and health endpoints, verify `#service-health` transitions across `Waiting`, `Healthy`, `Stale` (expired cache or failed recheck after success) and `Unavailable` (failed check with no prior success), and confirm `Recheck` keyboard focus and `Last successful refresh` preservation.

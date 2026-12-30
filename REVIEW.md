@@ -226,3 +226,8 @@ Gemini via Antigravity, except where stated. Dispatch checked against GitHub. SW
 SW-87 · Gemini via Antigravity · cb449eb4033ebe954f1810fc4511cfbd41a79473 against 6c7cd54327636335c9a28eed9c9f987344777cd9. Accepted as test evidence only. Diff limited to tests/sw87 and PROGRESS.md. No runtime patch or release. Browser and theme coverage worker-reported only.
 
 Isolated Node suite passed with findings on main b0190407e803d69a17f5373f38a83bf690a35342. Independent synthetic checks confirmed 30 February at noon UTC passes as 2 March alongside valid 2 March. Future validator fix must reject impossible dates, accept valid leap days and preserve UK midnight and DST handling. Five completed days and one missed day retained streak 5. Two missed days reset it to 0 and still spent the freeze on day one. Confirm intended policy before changing it. Static inspection confirms the changed-edition message promises a saved score even for incomplete attempts. Distinguish partial attempts from completed scores in future copy. No new worker assignment.
+
+
+### 30 December 2026 · SW-92 · Approved and released
+
+Owner approved Connect visually. Source 64c07ddf239228b52f76c768c5306dd4ff6c55d5, production d29946e29d3712e4c4c667da477a52bf331e794f, rollback base b0190407e803d69a17f5373f38a83bf690a35342. Nine runtime files only. SethiStock to funded virtual portfolio to SethiQuant. Model and synthetic Chromium journeys passed including conflicts and account isolation. Public MSFT example accepted £500 against £800 cash and disabled saving at £900. No live account writes, remote simulation or fresh quote verification. No rollback.

@@ -35,3 +35,8 @@ Owner approved the seven-page redesign. Source f2d34016d348ae9bef158a0dea264e684
 
 Owner-approved Daily Markets preview 487f9d44a464565d4cd991c2fe462614daf092f7 plus homepage rotation and shared streak rewards. Production 6c7cd54327636335c9a28eed9c9f987344777cd9. Rollback base 39d89914c270d27dd921c62cf3d66fd18edb5876. Includes five sourced questions, topic and difficulty choices, dashboard customisation, personal XP, freezes and multipliers. Four Chromium suites, data and rewards checks passed. Live public quiz, date, flame timeline and carousel link verified. First editorial run scheduled at 22:30 London on 29 December for 30 December, then nightly. No unrelated deployment.
 
+
+
+### 30 December 2026 · SW-92 · LIVE
+
+Owner approved Connect visually. Source 64c07ddf239228b52f76c768c5306dd4ff6c55d5, production d29946e29d3712e4c4c667da477a52bf331e794f, rollback base b0190407e803d69a17f5373f38a83bf690a35342. Nine runtime files only. SethiStock to funded virtual portfolio to SethiQuant. Model and synthetic Chromium journeys passed including conflicts and account isolation. Public MSFT example accepted £500 against £800 cash and disabled saving at £900. No live account writes, remote simulation or fresh quote verification. No rollback.

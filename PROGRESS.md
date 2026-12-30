@@ -31,3 +31,60 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-87 · Daily Markets & streak offline regression suite
+
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Output branch:** `gemini/sw-87-daily-regression`
+- **Tested base SHA:** `6c7cd54327636335c9a28eed9c9f987344777cd9`
+- **Changed paths:** `tests/sw87/fixtures.js`, `tests/sw87/test_sw87_logic.js`, `tests/sw87/test_sw87_browser.py`, `PROGRESS.md` (no production edits or dated content)
+
+## Tests run and results
+
+All tests ran completely offline with synthetic fixtures and mocked member data:
+
+1. `node tests/sw87/test_sw87_logic.js` — **PASSED** (and recorded 2 edge-case findings below).
+   - Verified `markets/edition.js` UK midnight & DST transitions (29 Mar 2026 spring forward, 25 Oct 2026 autumn fall-back, 31 Dec 2026 -> 1 Jan 2027 year-end), `validDay` calendar bounds, BST/GMT cut-off validation, weekend recap enforcement, 15 invalid payload rejections, and all 64 focus/level `build()` combinations.
+   - Verified `streaks.js` `calculate()` across multi-day freeze bridging (e.g. 30-day streak earning 4 freezes across milestones 5/20/30, bridging a 2-day gap and pending day), pre-launch (`< 2026-12-29`) gap protection, one XP multiplier per day, earlier and later same-day play aggregation, zero-base-XP multiplier rejection, and tampered/out-of-balance `spent` guards.
+2. `python3 tests/sw87/test_sw87_browser.py /usr/bin/google-chrome` — **PASSED** (6/6 groups, zero page errors, zero overflow/clipping, zero contrast failures).
+   - **Group 1 (UK midnight, DST & non-UK timezones):** Spring-forward (`2026-03-29T22:59:50Z` -> `2026-03-29T23:00:05Z`, `BST` label), autumn fall-back (`2026-10-25` 25-hour London day -> `2026-10-26`, `GMT` label), year-end (`2026-12-31` -> `2027-01-01`) including mid-round rollover blocking completion of stale rounds, plus `America/New_York` (UTC-5) and `Pacific/Auckland` (UTC+13) local-day streak/XP consistency.
+   - **Group 2 (Slow, missing & invalid issues):** `>7.5s` fetch timeout falling back to yesterday's archive practice and recovering on manual retry; slow prior-day response superseded by UK midnight (`generation` guard); missing today + missing yesterday (no practice button) vs valid yesterday (archive practice earns 0 XP and preserves storage); HTTP 503, malformed JSON, HTML 200 error response, oversized (`>110 KB`) response, wrong `day`, future `cutoff` recovering once past cut-off, weekend `mode: "daily"` rejection, `http://` source URL rejection, duplicate prompt rejection, XSS string escaping, and corrupted/tampered/mismatched `localStorage` records.
+   - **Group 3 (Duplicate tabs):** Simultaneous Start, Answer, Finish, and `2x` multiplier spend across concurrent tabs via `storage` sync and `navigator.locks`, plus live `.dm-strap` / `.dm-spot` updates on `index.html` and `account.html` without reload.
+   - **Group 4 (Return from Home):** Mid-quiz navigation from `sethigames.html#daily` to `account.html` (Home) showing `Resume` and `2 of 5 answered`, Customise card reordering, return via `.dm-strap`, completion -> Home `Recap` -> return via `.dm-strap`, browser Back/Forward (`pageshow`), `#profile-menu` `Learning progress` shortcut (`#scorecard`), `#customise` return, and public Hub `.daily-switch` / `.dm-spot` navigation.
+   - **Group 5 (Multiple freezes & one XP multiplier per day):** 30-day streak bridging 2 missed days (`2` freezes remaining, `'A freeze protected your streak yesterday.'` caption, two `❄` days in `#breakdown`), unbridgeable gap resetting streak to `0`, `Play first` disabled state before play, `2x` lock preventing `3x` on the same day (`Active today` / `Tomorrow`), later same-day quick game automatically receiving active `2x` bonus, next-day unlock of `3x` multiplier, and blocked `localStorage` warnings.
+   - **Group 6 (Mobile & desktop, both themes):** `320x720`, `390x844`, and `1440x900` in both `light` and `dark` themes across Hub (`.dm-strap`, `.dm-spot`), Home (normal and Customise), Daily Markets (pending, intro, question, interactive theme toggle mid-quiz, report, recap), and `#scorecard` (`Streak` and `XP breakdown` tabs), checking `scrollWidth <= innerWidth + 1`, element bounds, and sampled WCAG contrast ratios.
+3. Baseline checks run prior to SW-87 tests on `6c7cd54327636335c9a28eed9c9f987344777cd9`:
+   - `node markets/check.js markets/2026-12-29.json` — **PASSED**
+   - `node tests/test_daily_edition.js` — **PASSED**
+   - `node tests/test_streaks.js` — **PASSED**
+   - `python3 tests/test_daily_markets.py /usr/bin/google-chrome` — **PASSED**
+   - `python3 tests/test_streak_journey.py /usr/bin/google-chrome` — **PASSED**
+
+## Findings and minimal reproducible cases
+
+1. **SW87-F1 (`markets/edition.js` `validate()`): Impossible calendar date in `cutoff` accepted via `Date.parse` overflow.**
+   - *Cause:* `validate()` checks `/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/`, `stamp <= now`, and `[date, offset(date, -1)].includes(day(stamp))`, without checking that `e.cutoff.slice(0, 10)` matches `new Date(stamp).toISOString().slice(0, 10)`.
+   - *Minimal reproducible case:* Call `E.validate(edition, '2026-03-02', Date.parse('2026-03-02T15:00:00Z'))` where `edition.day === '2026-03-02'`, `edition.cutoff === '2026-02-30T12:00:00Z'`, and valid source dates `'2026-03-02'`. `Date.parse('2026-02-30T12:00:00Z')` overflows to `2026-03-02T12:00:00.000Z`, so `validate()` returns the edition instead of throwing. (Reproduced in `tests/sw87/test_sw87_logic.js`.)
+
+2. **SW87-F2 (`streaks.js` `calculate()`): Unbridgeable gap consumes freezes and marks days frozen before resetting streak to zero.**
+   - *Cause:* `bridge(until)` decrements `freezes` and populates `frozen` in a `while` loop before checking `if (d < until) streak = 0`.
+   - *Minimal reproducible case:* Call `calculate(new Map([0..4].map(i => [launch + i, 10])), launch + 7)` (5-day streak earns `1` freeze, followed by `2` missed days `launch+5` and `launch+6`). Result: `streak === 0` (reset), yet `freezes === 0` and `frozen.has(launch + 5) === true`. (Reproduced in `tests/sw87/test_sw87_logic.js`.)
+
+3. **Minor UX note (`markets/daily.js` `draw()`):** When an edition's `cutoff` changes while a player has an *incomplete* attempt (`r.picks.length < 5`), `draw()` still displays `"This edition has changed. Your saved score is safe. A fresh round opens tomorrow."` even though `history()` does not credit incomplete rounds. Completed rounds (`r.picks.length === 5`) do preserve XP and streak safely.
+
+## Untested areas and limitations
+
+- All browser and Home tests used synthetic JSON fixtures and the mocked `tests/home-member.js` member session; live Supabase authentication, `sethiway_is_owner` preview mode, and live weekly league RPCs were not exercised.
+- Real network latency/TLS behaviour and physical mobile touch/bfcache behaviour were not tested (browser tests used headless Chromium with Playwright route interception and `page.clock`).
+
+## Preview and verification steps
+
+From a clean checkout of `gemini/sw-87-daily-regression`, run:
+
+```bash
+node tests/sw87/test_sw87_logic.js
+python3 tests/sw87/test_sw87_browser.py /usr/bin/google-chrome
+```

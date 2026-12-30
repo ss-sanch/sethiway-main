@@ -10,11 +10,21 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
+| SW-90 | READY | gemini/sw-90-history-tests | b0190407e803d69a17f5373f38a83bf690a35342 | 30 Dec only. Saved prices and sector reliability |
+| SW-91 | READY | gemini/sw-91-session-tests | b0190407e803d69a17f5373f38a83bf690a35342 | 30 Dec only. Account isolation and save conflicts |
 | SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |
-| SW-87 | READY | gemini/sw-87-daily-regression | 6c7cd54327636335c9a28eed9c9f987344777cd9 | Independent overnight Daily Markets reliability tests |
+| SW-87 | REVIEW | gemini/sw-87-daily-regression | cb449eb4033ebe954f1810fc4511cfbd41a79473 | Inspect submitted tests and findings |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
 | SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |
-| SW-38 | REVISE | gemini/sw-38-tool-colours | 0f4785f19ee1e3dc06761c0601dc641c157353e1 | Distinct titles in both themes |
+| SW-38 | REVIEW | gemini/sw-38-tool-colours | c95f116dd6ecdb20f946239d075c3a8b876bc6ed | Check against current header, hold visual changes |
+
+### Afternoon checks · 30 December 2026
+
+Antigravity only, one assignment per run. Start from b0190407e803d69a17f5373f38a83bf690a35342. Only start before 18:00 London today. No production edits or UI changes. Use synthetic data in isolated tests. Record tests run, results and minimal reproducible failures in PROGRESS.md. No credentials, spending, publication or real accounts.
+
+SW-90 · gemini/sw-90-history-tests · Only tests/sw90/ and PROGRESS.md. Add automated browser checks with market requests held and failed. Verify the Growth example and all six model portfolios show dated saved history, that all 11 sectors render without requests for completed years, and that year rollover, stale data and a delayed response after switching views never mislabel data. Use a fixed clock and cover mobile and desktop.
+
+SW-91 · gemini/sw-91-session-tests · Only tests/sw91/ and PROGRESS.md. Exercise guest import, mocked member A and B, sign-out during pending save and restore, rejected writes and two-tab revision conflicts. Ensure no cross-account content, false saved message or silent overwrites. Use local mocks only.
 
 ### Overnight assignments · 30 December 2026
 

@@ -213,3 +213,9 @@ Gemini via Antigravity, except where stated. Dispatch checked against GitHub. SW
 - SW-73 1f4e44e397a9a8a4776b244d3fef1c1713c43617 · test changes against 320a382b2734c2a5c9f1df113f2883ee725d904c use a copy and explicit output. Worker reports seven journeys with SW-72 and four findings. Pending independent checkout isolation and findings review. Keep SW-72 and SW-74 restricted to disposable tests.
 - SW-58 d51418d90556c684d41274f27347da86dcfadff2 · HOLD from 30 December. Reconcile lesson and progress overlap with six live courses before preview. SW-59–61 remain held.
 - Gemini Chat 30 December · advisory static review only. Games developer should remove stray markup in invalid-start return, guard non-finite changes and test inclusive ±0.1% boundaries for rounding. Expect 100 to 105 up 5%, 100 to 96 down 4%, unchanged a push when flat is disabled. No execution or integration. Muse unchanged since 27 December.
+
+
+### 30 December afternoon dispatch
+
+- SW-87 cb449eb4033ebe954f1810fc4511cfbd41a79473 and SW-38 c95f116dd6ecdb20f946239d075c3a8b876bc6ed advanced. Both await independent review. No release authorised by this entry.
+- SW-90 and SW-91 are isolated Antigravity test assignments. Gemini Chat provides synthetic QA cases only. No main feature work until the owner gives the go-ahead.

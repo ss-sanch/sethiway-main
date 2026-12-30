@@ -63,9 +63,9 @@ function reviewAllocation(root,{ticker,list,index,sample,owner,signal,save,cance
     plot=null;
     for(const b of root.querySelectorAll('[data-month]'))b.setAttribute('aria-pressed',Number(b.dataset.month)===months);
     $('#cx-dates').textContent='';
-    function blank(msg){chart.innerHTML='<div class="cx-blank">'+esc(msg)+'</div>'}
+    function blank(msg,busy=false){chart.innerHTML='<div class="cx-blank" role="status" aria-busy="'+busy+'">'+esc(msg)+'</div>'}
     if(!proposal)return blank('Enter a valid allocation to compare both mixes.');
-    if(!history)return blank(loading?'Matching closing prices…':'No comparison available for these holdings.');
+    if(!history)return blank(loading?'Matching closing prices…':'No comparison available for these holdings.',loading);
     try{plot=M.compare([book,proposal],history,months)}catch(e){return blank(e.message)}
     const [a,b]=plot.lines,delta=(Math.round(b.end*100)-Math.round(a.end*100))/100;
     chart.innerHTML=`<div class="cx-totals">${[a,b].map((s,i)=>`<div><span class="cx-key ${i?'cx-after':''}">${i?'After':'Before'}</span>
@@ -136,7 +136,12 @@ function reviewAllocation(root,{ticker,list,index,sample,owner,signal,save,cance
       draw();
     },note=>{loading=false;$('#cx-fresh').textContent=note;if(!history)draw()});
   }
-  $('#cx-capital').oninput=()=>{book.amount=$('#cx-capital').valueAsNumber;update()};
+  $('#cx-capital').oninput=()=>{
+    const initial=val()===display(20);
+    book.amount=$('#cx-capital').valueAsNumber;
+    if(initial&&Number.isFinite(book.amount))$('#cx-value').value=display(20);
+    update();
+  };
   $('#cx-book').onchange=select;$('#cx-from').onchange=chooseSource;
   $('#cx-value').oninput=update;
   $('#cx-slider').oninput=e=>{$('#cx-value').value=display(limit*Number(e.target.value)/1000);update()};

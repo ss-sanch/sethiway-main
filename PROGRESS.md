@@ -36,4 +36,4 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
 
 ## SW-92 · Connect SethiWay
 
-Owner authorised private preview from b0190407e803d69a17f5373f38a83bf690a35342. No public deployment. IN PROGRESS · Build active, do not start a parallel writer. Connected Quant reopens the saved mix using an expiring reference, checks account and version, displays historical GBP risk with cash and pre-fills the invested portion of Market Risk Lab. Model and pre-existing studio journey checks passed, as did the offline Microsoft → save → risk setup flow. Verifying mobile, storage conflicts and stale links on branch files.
+Owner authorised private preview from b0190407e803d69a17f5373f38a83bf690a35342. No public deployment. IN PROGRESS · Private visual preview being verified. Branch journeys and model checks passed, including simulated guest and member saves, rejected writes, changed account, expired links, missing history, normalised risk setup, matched GBP dates and small screens. History is only requested for linked Quant visits. Do not start another build or merge.

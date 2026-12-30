@@ -3,6 +3,9 @@
   'use strict';
   const ticket=new URLSearchParams(location.search).get('mix');
   if(!ticket)return;
+  // Standalone Quant avoids the history download. Once linked, race the
+  // existing price service against the packaged set of closes.
+  const historyReady=window.PortfolioHistory?null:import('./portfolio-history.js?v=87').catch(()=>{});
   const P=PortfolioSeries,M=ConnectModel,member=window.SethiWayMembers;
   const {esc,gbp,pct,num,tone,plus,sector,glyph,options,load,graph,graphBox,dateRange}=ConnectUI;
   const top=document.createElement('section');
@@ -40,10 +43,10 @@
     top.innerHTML=`<div class="cx-between"><h2>${esc(book.name)} · Portfolio risk</h2>${back}</div>
     <div class="cx-risk-grid"><div class="cx-card">
       <div class="cx-between"><h3>Full allocation</h3><span>${gbp(book.amount)} starting value</span></div>
-      <div id="cx-history" class="cx-history" role="status">Matching closing prices…</div>
+      <div id="cx-history" class="cx-history" role="status" aria-busy="true">Matching closing prices…</div>
       <div class="cx-between cx-note"><span id="cx-days"></span><span id="cx-status"></span></div>
-      <details><summary>How risk is measured</summary><p>Historical returns use the saved starting weights, including cash, with no rebalancing. Volatility uses the sample standard deviation of daily GBP returns multiplied by √252 if there are enough observations. Drawdown is the largest percentage fall from an earlier peak. Worst interval is the biggest loss between consecutive shared closing dates. These measures describe the displayed period.</p></details>
-      <details open><summary>Starting holdings · ${sorted.length}</summary><table><thead><tr><th>Holding</th><th>Category</th><th>Weight</th><th>Value</th></tr></thead><tbody>
+      <details><summary>How risk is measured</summary><p>Historical returns use the saved starting weights, including cash, with no rebalancing. Volatility uses the sample standard deviation of daily GBP returns multiplied by √252. A dash means fewer than 20 returns or gaps in the history. Drawdown is the largest percentage fall from an earlier peak. Worst interval is the biggest loss between consecutive shared closing dates. These measures describe the displayed period.</p></details>
+      <details ${matchMedia('(max-width:780px)').matches?'':'open'}><summary>Starting holdings · ${sorted.length}</summary><table><thead><tr><th>Holding</th><th>Category</th><th>Weight</th><th>Value</th></tr></thead><tbody>
       ${sorted.map(([t,w])=>`<tr><th>${esc(t)}</th><td>${esc(sector(t))}</td><td>${pct(w)}</td><td>${gbp(book.amount*w/100)}</td></tr>`).join('')}</tbody></table></details>
     </div>
     <div class="cx-right"><section class="cx-card">
@@ -60,7 +63,8 @@
       <button type="button" class="cx-primary" id="cx-lab">Open simulation setup ${glyph('right')}</button>`}
     </section></div></div>`;
     title.classList.add('cx-inline');top.firstElementChild.prepend(title);
-    if(!rows.length){$('#cx-history').textContent='All cash · no market risk modelled.';return}
+    const ready=()=>$('#cx-history').setAttribute('aria-busy','false');
+    if(!rows.length){ready();$('#cx-history').textContent='All cash · no market risk modelled.';return}
     const shift=()=>{
       const k=$('#cx-stress').value,v=+$('#cx-shift').value;
       const loss=book.amount*(k==='all'?invested:book.w[k])*v/10000;
@@ -92,7 +96,7 @@
     const paint=()=>{if(plot&&$('.cx-plot'))graph($('.cx-plot'),plot,['Return'])};
     resize=new ResizeObserver(paint);resize.observe($('#cx-history'));
     load(Object.keys(book.w),controller.signal,(data,saved)=>{
-      plot=M.compare([book],data);
+      plot=M.compare([book],data);ready();
       const a=plot.lines[0],worst=Math.min(...a.path.slice(1).map((v,i)=>v/a.path[i]-1));
       $('#cx-history').innerHTML=`<div class="cx-totals">
         <div><span>Annualised volatility</span><strong>${a.vol==null?'—':pct(a.vol*100)}</strong></div>
@@ -102,7 +106,7 @@
       $('#cx-days').textContent=dateRange(plot.days,12);
       $('#cx-status').textContent=saved?'Saved prices · updating':'Closing prices';
       paint();
-    },note=>{if(!plot)$('#cx-history').textContent='Performance unavailable.';$('#cx-status').textContent=note});
+    },note=>{ready();if(!plot)$('#cx-history').textContent='Performance unavailable.';$('#cx-status').textContent=note},historyReady);
   }
   async function open(){
     if(user!==undefined&&identity()===user)return;

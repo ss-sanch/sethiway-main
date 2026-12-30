@@ -22,3 +22,21 @@ assert.equal(r.days.length,2);
 assert(Math.abs(r.lines[1].end-(7500+2500*1.1*.8/.75))<1e-7);
 assert.throws(()=>M.compare([cash],{MSFT:new Map([['2026-01-01',1],['2026-01-25',1]])}));
 console.log('PASS funded changes, validation, cash, precision, matched GBP/FX dates and gaps');
+
+// A Quant link is scoped to one account, one saved version and a short time window.
+(async()=>{
+  const store=new Map();
+  global.sessionStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};
+  const url=await M.send('test-A',0,p);
+  const ticket=new URL(url,'https://preview.invalid').searchParams.get('mix');
+  assert(!/Core|MSFT|AAPL|test-A/.test(url));
+  assert.throws(()=>M.read(ticket,'test-B'));
+  const ref=M.read(ticket,'test-A');
+  assert.equal(ref.version,await M.fingerprint(p));
+  assert.notEqual(ref.version,await M.fingerprint(b));
+  store.set(M.key,JSON.stringify({...ref,at:Date.now()-600001}));
+  assert.throws(()=>M.read(ticket,'test-A'));
+  await M.send('test-A',0,p);
+  assert.throws(()=>M.read(ticket,'test-A'));
+  console.log('PASS link expiry, replacement, owner and saved version');
+})().catch(e=>{console.error(e);process.exitCode=1});

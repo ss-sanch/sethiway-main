@@ -16,8 +16,7 @@ const ConnectUI=(()=>{
     refresh:'M3 11a9 9 0 1 1 3 8M3 4v7h7',arrow:'M6 18 18 6M6 6h12v12'
   })[name]+'"/></svg>';
   const options=(pairs,selected)=>pairs.map(([id,name])=>`<option value="${esc(id)}" ${id===selected?'selected':''}>${esc(name)}</option>`).join('');
-  function load(tickers,signal,show,notice){
-    const saved=P.saved(tickers,'daily');
+  function load(tickers,signal,show,notice,historyReady){
     let last='';
     const accept=(data,cached)=>{
       const days=P.align(data,12);
@@ -25,9 +24,19 @@ const ConnectUI=(()=>{
       show(data,cached);
       last=days.at(-1);
     };
-    if(saved)try{accept(saved,true)}catch{}
+    let failed=false;
+    const missing=()=>notice(last?'Saved prices · refresh unavailable':'No matching prices. Allocation details are still available.');
+    const cached=()=>{
+      if(signal.aborted||last)return;
+      const saved=P.saved(tickers,'daily');
+      if(saved)try{accept(saved,true)}catch{}
+      if(failed)missing();
+    };
+    cached();
+    historyReady?.then(cached);
     P.prices(tickers,signal).then(({data})=>{if(!signal.aborted)accept(data,false)}).catch(()=>{
-      if(!signal.aborted)notice(last?'Saved prices · refresh unavailable':'No matching prices. Allocation details are still available.');
+      if(signal.aborted)return;
+      failed=true;missing();
     });
   }
   // An index on one shared calendar keeps crosshairs and comparisons aligned.
@@ -73,7 +82,8 @@ const ConnectUI=(()=>{
   }
   function dateRange(days,months){
     const n=(Date.parse(days.at(-1))-Date.parse(days[0]))/86400000;
-    return date(days[0])+' – '+date(days.at(-1))+(n<months*30.44-7?' · Partial period':'')+(Date.now()-Date.parse(days.at(-1))>7*86400000?' · Older prices':'');
+    const partial=n<months*30.44-7||days.some((d,i)=>i&&Date.parse(d)-Date.parse(days[i-1])>5*86400000);
+    return date(days[0])+' – '+date(days.at(-1))+(partial?' · Partial period':'')+(Date.now()-Date.parse(days.at(-1))>7*86400000?' · Older prices':'');
   }
   return {esc,gbp,pct,num,tone,plus,sector,glyph,options,load,graph,compareGrid,graphBox,dateRange};
 })();

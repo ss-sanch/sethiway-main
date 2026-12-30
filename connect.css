@@ -5,7 +5,7 @@
  font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif;color:var(--cx-ink);font-variant-numeric:tabular-nums;
 }
 [data-theme=dark] .cx {--cx-line:#619bff;--cx-old:#a3b4ca;--cx-accent:#90b7ff}
-.cx *{box-sizing:border-box}
+.quant-main:has(.cx-risk),.cx,.cx *{box-sizing:border-box}
 .cx [hidden]{display:none!important}
 .cx h2,.cx h3,.cx p{margin:0;text-align:left}
 .cx h2{font-size:19px;line-height:1.26;font-weight:720;letter-spacing:-.035em}
@@ -40,6 +40,12 @@
 .cx-input button{font-size:13px;padding:5px}
 .cx-controls input[type=range],.cx-risk input[type=range]{width:100%;padding:0;margin:14px 0 6px;accent-color:#3879fa;cursor:pointer;display:block}
 #cx-total{padding-top:5px}
+.cx-blank[aria-busy=true]::before,.cx-history[aria-busy=true]::before{
+ content:"";display:inline-block;height:20px;width:20px;border-radius:50%;border:2px solid var(--sw-line);
+ border-top-color:var(--cx-line);vertical-align:middle;margin-right:8px;animation:cx-spin .9s linear infinite
+}
+@keyframes cx-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cx-blank[aria-busy=true]::before,.cx-history[aria-busy=true]::before{animation:none}}
 #cx-total b{font-size:13px}
 .cx .cx-toggle{padding:3px;gap:2px;background:var(--cx-lite);border:1px solid var(--sw-line);border-radius:9px}
 .cx .cx-toggle button{background:none;color:var(--cx-muted);font-size:12px;padding:6px 10px;min-width:33px;border-radius:6px}
@@ -120,6 +126,7 @@ html[data-tool] .tool-title.cx-inline h1{margin:0;line-height:1.15;font-size:24p
  .cx-totals strong{font-size:clamp(14px,4.1vw,20px)}
  .cx-stats>div>div{font-size:13px;gap:3px}
  .cx-stats svg{width:13px}
+ .cx-risk .cx-totals span{display:block;min-height:2.9em}
  .cx .cx-toggle button{padding:6px}
  .cx .cx-note span,.cx-stats>div>span,.cx-totals>div>span,.cx-scale{font-size:11.5px}
  .cx-scale{gap:9px}

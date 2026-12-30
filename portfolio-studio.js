@@ -149,7 +149,7 @@ function renderHead(){
   $('#tabs').innerHTML=Object.entries(tabs).map(([id,label])=>`<a href="#${id}" ${view===id?'aria-current="page"':''}>${id==='sanchit'?'<img src="profile.jpg" alt="">':icon(id,18)}${id==='sanchit'?'<b>'+label+'</b><span>Sanchit</span>':label}</a>`).join('');
   const title=isMain?btn('switch',esc(active().name)+icon('down',21),'name bare','aria-haspopup="dialog" title="Switch portfolio"'):{compare:'Compare portfolios',explore:'Explore portfolios',sectors:'Sector returns',sanchit:'Sanchit’s portfolio'}[view];
   const sourceMenu=btn('method',icon('data',15)+'Market history','source','id="source"');
-  $('#head').innerHTML=`<div class="title"><h1>${title}</h1>${isBook||view==='sectors'?sourceMenu:''}</div><div class="actions">${isMain?
+  $('#head').innerHTML=`<div class="title"><a class="word" href="#mine">Sethi<span>Portfolio</span></a><h1>${title}</h1>${isBook||view==='sectors'?sourceMenu:''}</div><div class="actions">${isMain?
     btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
     view==='compare'?btn('bench',icon('plus')+'Add comparison','primary'):view==='explore'?btn('new',icon('plus')+'Build your own','primary'):
     view==='sectors'?group(['5Y','10Y','20Y'],span+'Y','span'):''}</div>`;

@@ -20,7 +20,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .subbar .wrap,#tabs,#tabs a,.row,.actions,.title,.keys,.key,.readout,.caption,footer span,.intro,.compareRow,.position,.choice{display:flex;align-items:center;gap:10px}
 .subbar .wrap{gap:clamp(24px,4vw,72px)}
 .word{font-size:24px;font-weight:800;letter-spacing:-1.1px}
-.word span{color:var(--gold)}
+.word span{color:var(--identity)}
 #tabs{gap:clamp(22px,2.5vw,42px);flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 #tabs a{height:65px;color:var(--muted);font-weight:600;gap:8px;white-space:nowrap;position:relative;outline-offset:-3px}
 #tabs a:is(:hover,[aria-current]){color:var(--link)}
@@ -197,7 +197,6 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
 }
 @media(max-width:960px){
  .subbar .wrap{display:block}
- .word{display:block;padding-top:12px}
  #tabs a{height:50px}
  .overview{grid-template-columns:minmax(0,1fr)}
  .allocation{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:8px 18px}
@@ -210,7 +209,6 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
 @media(max-width:690px){
  :root{--pad:15px;--gap:13px}
  .wrap{width:calc(100% - 24px)}
- .word{font-size:21px}
  #tabs a{font-size:13px;gap:5px;height:45px}
  #tabs{gap:18px}
  #head{padding:16px 0 13px}
@@ -306,11 +304,21 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
 
 .subbar{background:none;border:0}
 .subbar .wrap{display:block}
-.subbar .tool-title{margin:20px auto 0}
 @media(min-width:1280px){
  .site-header:not(:has(.condensed)) + .subbar #tabs{display:none}
 }
 @media(max-width:1279px){
  .subbar{border-bottom:1px solid var(--border)}
  #tabs a{height:53px}
+}
+#head .word{font:780 clamp(24px,2vw,29px)/1.1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.052em;color:var(--ink);padding-right:18px;border-right:1px solid var(--border)}
+#head :is(h1,.name){font-size:clamp(19px,1.55vw,23px);font-weight:650;max-width:100%}
+@media(max-width:760px){
+ #head .title{display:contents}
+ #head{justify-content:flex-start;gap:12px 10px}
+ #head .word{font-size:clamp(17px,5vw,22px);padding-right:10px}
+ #head :is(h1,.name){font-size:clamp(15px,4.25vw,19px)}
+ #head h1{flex:1 1 44%}
+ #head .actions{margin-left:auto}
+ #head .source{font-size:11px;padding:6px 8px}
 }

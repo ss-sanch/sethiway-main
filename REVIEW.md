@@ -231,3 +231,37 @@ Isolated Node suite passed with findings on main b0190407e803d69a17f5373f38a83bf
 ### 30 December 2026 · SW-92 · Approved and released
 
 Owner approved Connect visually. Source 64c07ddf239228b52f76c768c5306dd4ff6c55d5, production d29946e29d3712e4c4c667da477a52bf331e794f, rollback base b0190407e803d69a17f5373f38a83bf690a35342. Nine runtime files only. SethiStock to funded virtual portfolio to SethiQuant. Model and synthetic Chromium journeys passed including conflicts and account isolation. Public MSFT example accepted £500 against £800 cash and disabled saving at £900. No live account writes, remote simulation or fresh quote verification. No rollback.
+
+### 30 December 2026 · 18:15 UK · Afternoon QA
+
+Pinned baseline `b0190407e803d69a17f5373f38a83bf690a35342`. Both afternoon assignments have expired. No further worker action or release authorised here. Gemini Chat showed a CAPTCHA, so both case tables below were prepared independently. Tests used disposable local copies, headless Chromium, synthetic responses and mocked sessions.
+
+- **SW-90 · accepted as diagnostic evidence only, defects open.** Gemini via Antigravity submitted [f09b8f0](https://github.com/ss-sanch/sethiway-main/commit/f09b8f046d4a699afb18b17be0e68bc5a4deb630) on `gemini/sw-90-history-tests`. One commit ahead, zero behind. Reviewed the 546-line Playwright test and 54-line PROGRESS.md addition. No runtime changes. The default run permits findings. The independent `--strict` rerun exited 1 with two distinct findings on both widths. The QQQ observation needed a separate reproduction.
+- **SW-91 · no worker submission, independent checks completed with findings.** `gemini/sw-91-session-tests` still equals the baseline. No diff or new evidence. The tests below ran against the original portfolio, Home and membership scripts with a mock auth client and shared revision-checked storage.
+
+#### SW-90 · history and outages
+
+| Synthetic case | Independent result |
+| --- | --- |
+| Hold prices then return 503 on 30 December | Pass. Growth and all six model copies and comparisons retained dated charts. Growth and Across the Atlantic ended 24 Dec, the other five copies 28 Dec. Node history suite passed. |
+| 31 December, 5/10/20 years, sort and inspect | Pass. All 11 sectors rendered with zero additional market requests. |
+| 1 January 2027, fail refresh or just USD/GBP or XLK | Pass. Kept 2016–2025 and the stale warning. Complete December 2026 data advanced to 2017–2026. |
+| 1 January, return all 12 series ending December 2024 | **Fail.** Market history replaced newer saved 2016–2025 with 2015–2024. Keep the newest complete window on an older response. |
+| Older daily data, partial bars, stale dates and late replies after navigation | Pass for the tested cases. Global core retained 28 Dec against 18 Dec. Independently confirmed its stale warning on 5 January. The submitted January check itself reopens Growth. Delayed replies did not replace the selected view. |
+| Open VT after Global core falls back | **Fail.** Detail says “Market history” while the page says “Saved history”. Use the same source and dates. |
+| Add uncached QQQ in Compare, return to My portfolio, fail prices | **Availability issue confirmed.** QQQ carries over and Growth shows “History unavailable” despite the default comparison having saved data. Preserve a usable saved view and explain any excluded benchmark. |
+
+Full submitted paths ran at 390 and 1440 px. Narrow coverage at 320 px was Growth and sectors. The submitted dark runs set `sethiway-theme`, which left both pages light. Repeated the delayed-switch cases locally with `sw-appearance` and asserted the dark theme at 390 and 1440 px. Both passed.
+
+#### SW-91 · sessions and failed writes
+
+| Synthetic case | Independent result |
+| --- | --- |
+| Save as guest, cancel then copy into A, switch to B, guest and A | Portfolio contents isolated. Guest original unchanged. No A holdings or draft in B. Watchlists isolated and duplicate guest tickers imported once. |
+| Hold A restore or save acknowledgement, sign out, stay guest or enter B, release | Pass. No stale portfolio, late success or write into B or guest. An already accepted write can persist for A. A delayed rejection also stayed isolated. |
+| Reject insert, update or removal, deny guest storage or fail account read | Pass in isolation. Insert and update retained the draft and retried successfully. Removal left the original. Guest saw a temporary warning. A failed read blocked edits. |
+| Two tabs edit the same revision or create the first document together | Pass. First write survived, stale tab warned and repeat blocked until reload. Home layout first-write conflict also warned. |
+| Save successfully as A, then sign out and enter B within 3.7 seconds | **Fail.** Guest and B still see “Portfolio saved to your account.” It can overlap B’s “Not saved” error. An unavailable-storage message also carried across. Clear transient messages and timers on identity change. |
+| Hold A’s Home watchlist import acknowledgement, sign out or enter B, release | **Fail.** Guest or B sees “Tickers from this browser added to your account.” Only A gained META. B kept JPM. Discard feedback from earlier sessions. Same-account rejection and retry worked. |
+
+Core portfolio session, write and two-tab checks ran at 320, 390 and 1440 px. Additional failure and Home cases ran at 390 and 1440 px. No cross-account data transfer or silent overwrite observed in these cases. Prioritise stale account feedback and sector date regression when fixes are authorised. No live services, real identities, physical devices or later production revisions tested. No changes to main, worker branches or the public site.

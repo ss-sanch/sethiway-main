@@ -23,7 +23,6 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-101 | READY | gemini/sw-101-admin-retention | b0190407e803d69a17f5373f38a83bf690a35342 | Retention analysis |
 | SW-102 | READY | gemini/sw-102-admin-accessibility | b0190407e803d69a17f5373f38a83bf690a35342 | Admin accessibility |
 | SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |
-| SW-87 | REVIEW | gemini/sw-87-daily-regression | cb449eb4033ebe954f1810fc4511cfbd41a79473 | Inspect submitted tests and findings |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
 | SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |
 | SW-38 | REVIEW | gemini/sw-38-tool-colours | c95f116dd6ecdb20f946239d075c3a8b876bc6ed | Check against current header, hold visual changes |
@@ -70,7 +69,7 @@ SW-85 · ChatGPT one-off 01:00 preview, chatgpt/sw-85-portfolio-drivers. Authori
 
 SW-86 · Gemini via Antigravity, gemini/sw-86-concentration. Only portfolio-exposure/ and tests/sw86/ plus PROGRESS.md. Build a standalone reusable vanilla JS and CSS portfolio concentration panel and runnable demo for integration into SW-85. Input synthetic holdings with ids, GBP market values, sectors, currency and cash. Show largest holding, top five share, exposure by sector and currency, unknown coverage and effective number of positions. Explain denominators and aggregate duplicate tickers. Allow a user to reduce a position into cash and see before and after. Preserve total value. No edits to existing pages. Test sums, zero, missing, duplicate, invalid and all-cash cases, keyboard and responsive light/dark at 320, 390 and 1440px. Record public API, evidence and SUBMITTED in PROGRESS.md.
 
-SW-87 · Gemini via Antigravity, gemini/sw-87-daily-regression. Only tests/sw87/ and PROGRESS.md. Independently test Daily Markets and streak paths with local synthetic data. Simulate UK midnight and DST, slow/missing/invalid issues, duplicate tabs, return from Home, multiple freezes and one XP multiplier per day. Test mobile and desktop, both themes. Record failures with minimal reproducible cases, no production edits or dated content.
+SW-87 · Test evidence accepted 30 December. Follow-up for the Daily Markets maintainer when authorised. Reject impossible UTC cutoff dates while retaining valid London rollover. Confirm freeze policy before changing rewards. See REVIEW.md. Original brief · Gemini via Antigravity, gemini/sw-87-daily-regression. Only tests/sw87/ and PROGRESS.md. Independently test Daily Markets and streak paths with local synthetic data. Simulate UK midnight and DST, slow/missing/invalid issues, duplicate tabs, return from Home, multiple freezes and one XP multiplier per day. Test mobile and desktop, both themes. Record failures with minimal reproducible cases, no production edits or dated content.
 
 Gemini Chat · Existing active Wednesday 01:00 SethiWay Dev helper with synthetic tests. Check private SethiWay Dev 2026-12-30 handover if available. No repository access or publication.
 

@@ -219,3 +219,10 @@ Gemini via Antigravity, except where stated. Dispatch checked against GitHub. SW
 
 - SW-87 cb449eb4033ebe954f1810fc4511cfbd41a79473 and SW-38 c95f116dd6ecdb20f946239d075c3a8b876bc6ed advanced. Both await independent review. No release authorised by this entry.
 - SW-90 and SW-91 are isolated Antigravity test assignments. Gemini Chat provides synthetic QA cases only. No main feature work until the owner gives the go-ahead.
+
+
+### 30 December 2026 · 14:00 UK
+
+SW-87 · Gemini via Antigravity · cb449eb4033ebe954f1810fc4511cfbd41a79473 against 6c7cd54327636335c9a28eed9c9f987344777cd9. Accepted as test evidence only. Diff limited to tests/sw87 and PROGRESS.md. No runtime patch or release. Browser and theme coverage worker-reported only.
+
+Isolated Node suite passed with findings on main b0190407e803d69a17f5373f38a83bf690a35342. Independent synthetic checks confirmed 30 February at noon UTC passes as 2 March alongside valid 2 March. Future validator fix must reject impossible dates, accept valid leap days and preserve UK midnight and DST handling. Five completed days and one missed day retained streak 5. Two missed days reset it to 0 and still spent the freeze on day one. Confirm intended policy before changing it. Static inspection confirms the changed-edition message promises a saved score even for incomplete attempts. Distinguish partial attempts from completed scores in future copy. No new worker assignment.

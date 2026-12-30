@@ -1,0 +1,610 @@
+{
+  "day": "2026-12-30",
+  "mode": "daily",
+  "cutoff": "2026-12-30T01:02:58Z",
+  "sources": {
+    "indices": {
+      "name": "S&P Dow Jones Indices",
+      "date": "2026-12-28",
+      "url": "https://press.spglobal.com/2026-12-28-C-O-R-R-E-C-T-I-O-N-S-P-Dow-Jones-Indices"
+    },
+    "wallStreet": {
+      "name": "Reuters · Wall Street",
+      "date": "2026-12-29",
+      "url": "https://www.reuters.com/business/us-stock-futures-slip-ai-trade-cuba-jitters-persist-yields-jump-2026-12-29/"
+    },
+    "europe": {
+      "name": "Reuters · European shares",
+      "date": "2026-12-29",
+      "url": "https://www.reuters.com/markets/europe/european-shares-climb-cuba-does-not-retaliate-us-strikes-2026-12-29/"
+    },
+    "gilts": {
+      "name": "Reuters via London South East",
+      "date": "2026-12-29",
+      "url": "https://www.lse.co.uk/news/uk-gilts-head-for-sharpest-daily-selloff-in-months-after-us-strikes-cuba-vjv9w1naqkui45h.html"
+    },
+    "london": {
+      "name": "Reuters · UK markets",
+      "date": "2026-12-29",
+      "url": "https://www.reuters.com/markets/europe/sterling-edges-up-market-reaction-cuba-strike-eases-2026-12-29/"
+    },
+    "curve": {
+      "name": "US Treasury",
+      "date": "2026-12-29",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?field_tdr_date_value_month=202612&type=daily_treasury_yield_curve"
+    },
+    "parYields": {
+      "name": "Sherpl · Treasury curve",
+      "date": "2026-12-29",
+      "url": "https://sherpl.com/bonds"
+    },
+    "loan": {
+      "name": "Bank of Japan · Lending rates",
+      "date": "2026-12-29",
+      "url": "https://www.boj.or.jp/en/statistics/dl/loan/yaku/yaku2611.pdf#page=1"
+    },
+    "dollar": {
+      "name": "Reuters via MarketScreener UK",
+      "date": "2026-12-29",
+      "url": "https://uk.marketscreener.com/news/dollar-reaches-22-month-high-as-fed-minutes-loom-ce7959d8dd8df722"
+    },
+    "rupee": {
+      "name": "Reuters · Mumbai",
+      "date": "2026-12-29",
+      "url": "https://www.reuters.com/world/india/rupee-may-deepen-slide-with-year-end-dollar-bids-oil-prices-focus-2026-12-29/"
+    },
+    "yen": {
+      "name": "Bank of Japan · Tokyo FX",
+      "date": "2026-12-29",
+      "url": "https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261229.pdf#page=1"
+    },
+    "oil": {
+      "name": "Reuters · Oil",
+      "date": "2026-12-29",
+      "url": "https://www.reuters.com/business/energy/oil-edges-up-hormuz-attacks-stoke-supply-concern-2026-12-29/"
+    },
+    "gas": {
+      "name": "Barchart via Nasdaq",
+      "date": "2026-12-29",
+      "url": "https://www.nasdaq.com/articles/nat-gas-prices-rebound-ahead-expiration-jan-nymex-contract"
+    },
+    "metals": {
+      "name": "Reuters · Precious metals",
+      "date": "2026-12-29",
+      "url": "https://www.reuters.com/world/india/gold-inches-higher-investors-await-fed-minutes-rate-clues-2026-12-29/"
+    },
+    "agcm": {
+      "name": "Italian Competition Authority",
+      "date": "2026-12-29",
+      "url": "https://en.agcm.it/en/media/press-releases/2026/12/I873"
+    },
+    "prysmian": {
+      "name": "Prysmian",
+      "date": "2026-12-29",
+      "url": "https://www.prysmian.com/en/media/press-releases/prysmian-granted-immunity-fines-leniency-program-agcm-I873"
+    },
+    "industry": {
+      "name": "Thailand Office of Industrial Economics",
+      "date": "2026-12-28",
+      "url": "https://www.oie.go.th/assets/portals/1/fileups/2/files/news_oiepr/press_MPI_November2026.pdf#page=3"
+    },
+    "poll": {
+      "name": "Reuters via The Edge Malaysia",
+      "date": "2026-12-28",
+      "url": "https://theedgemalaysia.com/node/831133"
+    },
+    "dallas": {
+      "name": "Federal Reserve Bank of Dallas",
+      "date": "2026-12-28",
+      "url": "https://www.dallasfed.org/research/surveys/tmos/2026/2612"
+    }
+  },
+  "topics": {
+    "Equities": [
+      {
+        "name": "A new index member",
+        "asof": "29 Dec 2026 · New York close, following the 28 Dec index notice",
+        "sources": [
+          "indices",
+          "wallStreet"
+        ],
+        "headline": "IonQ rose 8.4% ahead of its planned entry into the S&P MidCap 400",
+        "figures": {
+          "IonQ": "+8.4%",
+          "S&P 500": "−0.34%",
+          "Effective": "Before 4 Jan 2027 open"
+        },
+        "standard": {
+          "prompt": "Which quantum computing company jumped 8.4% on Tuesday after S&P announced a place for it in the MidCap 400?",
+          "options": [
+            "IonQ",
+            "Rigetti Computing",
+            "D-Wave Quantum",
+            "Quantum Computing Inc."
+          ],
+          "why": "IonQ gained 8.4% even as the S&P 500 slipped 0.34%. S&P scheduled the change for before trading opens on 4 January 2027."
+        },
+        "advanced": {
+          "prompt": "A fund holds every S&P MidCap 400 member in index weights. Which trade would match the change S&P announced for 4 January 2027?",
+          "options": [
+            "Sell Equitable Holdings and buy IonQ",
+            "Sell IonQ and buy Equitable Holdings",
+            "Sell Equitable Holdings and buy Corebridge Financial",
+            "Sell Corebridge Financial and buy IonQ"
+          ],
+          "why": "Corebridge is the proposed buyer of Equitable Holdings. S&P chose IonQ to fill Equitable’s index slot, so a tracker needs to buy IonQ when it removes Equitable."
+        }
+      },
+      {
+        "name": "Europe’s winning run",
+        "asof": "29 Dec 2026 · European equity close",
+        "sources": [
+          "europe"
+        ],
+        "headline": "Energy led as the STOXX Europe 600 squeezed out an eighth straight gain",
+        "figures": {
+          "STOXX Europe 600": "662.01 (+0.07%)",
+          "Energy": "+1.5%",
+          "Food and drink": "−0.8%"
+        },
+        "standard": {
+          "prompt": "The STOXX Europe 600 extended its winning streak to eight sessions. Which sector led Tuesday’s gains?",
+          "options": [
+            "Energy",
+            "Healthcare",
+            "Food and drink",
+            "Travel and leisure"
+          ],
+          "why": "Energy gained 1.5%. Healthcare fell 0.6% and food and drink lost 0.8%, leaving the wider index just 0.07% higher."
+        },
+        "advanced": {
+          "prompt": "A European fund had 4 percentage points more in energy and 4 percentage points less in food and drink than its benchmark. Energy gained 1.5% and food and drink lost 0.8%. What did these two active weights add before costs?",
+          "options": [
+            "9.2 basis points",
+            "2.8 basis points",
+            "6.0 basis points",
+            "23.0 basis points"
+          ],
+          "why": "The fund held more of the winner and less of the loser. Multiplying the 4% weight shift by the 2.3 percentage point return gap gives 0.092% of fund value, or 9.2 basis points."
+        }
+      },
+      {
+        "name": "Wall Street turnover",
+        "asof": "29 Dec 2026 · US exchanges, full session",
+        "sources": [
+          "wallStreet"
+        ],
+        "headline": "US share volume fell well short of its 20-day average",
+        "figures": {
+          "Shares traded": "14.06bn",
+          "20-day average": "18.30bn",
+          "S&P 500 close": "7,393.40"
+        },
+        "standard": {
+          "prompt": "The S&P 500 closed at 7,393.40. With 14.06 billion shares traded across US exchanges against a recent average of 18.30 billion, how busy was Tuesday?",
+          "options": [
+            "About a quarter quieter than average",
+            "About a third busier than average",
+            "About half as busy as average",
+            "Within 5% of average"
+          ],
+          "why": "The shortfall was 18.30 − 14.06 = 4.24 billion shares. That is 4.24 ÷ 18.30 ≈ 23% of the average. Volume counts shares changing hands, irrespective of the direction of prices."
+        },
+        "advanced": {
+          "prompt": "If US exchange volume returned from Tuesday’s 14.06 billion shares to the reported 20-day average of 18.30 billion, what percentage increase would that require?",
+          "options": [
+            "30.2%",
+            "23.2%",
+            "76.8%",
+            "4.2%"
+          ],
+          "why": "The extra 4.24 billion shares would come on top of Tuesday’s lower base. Divide 4.24 by 14.06 and multiply by 100 to get 30.2%."
+        }
+      }
+    ],
+    "Rates": [
+      {
+        "name": "London after Christmas",
+        "asof": "29 Dec 2026 · Reuters report at 11:05 GMT, versus the 24 Dec close",
+        "sources": [
+          "gilts",
+          "london"
+        ],
+        "headline": "The 30-year gilt yield reached 5.67% as UK bonds sold off",
+        "figures": {
+          "30-year yield": "5.67%",
+          "10-year move": "+9 bp",
+          "2-year move": "+6.5 bp"
+        },
+        "standard": {
+          "prompt": "As London traders returned after Christmas, the 30-year gilt yield climbed more than 10 basis points to 5.67%. What happened to the price of that fixed-rate bond?",
+          "options": [
+            "It fell",
+            "It rose",
+            "It stayed fixed until the next coupon",
+            "It moved to its face value"
+          ],
+          "why": "The bond still promises the same cash payments. A buyer paying less for those payments earns a higher yield. The 5.67% was a morning reading on 29 December."
+        },
+        "advanced": {
+          "prompt": "From the Christmas Eve close to Tuesday morning, two-year gilt yields rose 6.5 basis points and ten-year yields rose 9. How would a trader describe the change between those maturities?",
+          "options": [
+            "Bear steepening of 2.5 bp",
+            "Bear flattening of 2.5 bp",
+            "Bull steepening of 2.5 bp",
+            "Bear steepening of 15.5 bp"
+          ],
+          "why": "Both yields rose as bonds sold off, hence “bear”. The ten-year yield rose further, so the ten-year minus two-year spread widened by 9 − 6.5 = 2.5 basis points."
+        }
+      },
+      {
+        "name": "The US Treasury curve",
+        "asof": "29 Dec 2026 · US Treasury daily par yields, around 15:30 ET",
+        "sources": [
+          "curve",
+          "parYields"
+        ],
+        "headline": "The US ten-year par yield stood 22 basis points above the two-year",
+        "figures": {
+          "2 years": "4.85%",
+          "10 years": "5.07%",
+          "30 years": "5.46%"
+        },
+        "standard": {
+          "prompt": "The US Treasury put the two-year par yield at 4.85% and the ten-year at 5.07%. What extra annual yield did the ten-year offer?",
+          "options": [
+            "22 basis points",
+            "2.2 basis points",
+            "45 basis points",
+            "220 basis points"
+          ],
+          "why": "The difference is 5.07% − 4.85% = 0.22 percentage points. One percentage point contains 100 basis points, so the extra yield was 22 basis points."
+        },
+        "advanced": {
+          "prompt": "US par yields were 4.85% at two years, 5.07% at ten and 5.46% at thirty. How far was the ten-year yield from the simple average of the other two?",
+          "options": [
+            "8.5 bp below",
+            "8.5 bp above",
+            "17 bp below",
+            "30.5 bp above"
+          ],
+          "why": "The two outer yields average (4.85% + 5.46%) ÷ 2 = 5.155%. The ten-year was 0.085 percentage points lower, equivalent to 8.5 basis points."
+        }
+      },
+      {
+        "name": "Borrowing in Japan",
+        "asof": "29 Dec 2026 · Bank of Japan release at 08:50 JST, November averages",
+        "sources": [
+          "loan"
+        ],
+        "headline": "New long-term loans at Japan’s domestically licensed banks averaged 2.328%",
+        "figures": {
+          "October long-term": "2.209%",
+          "November long-term": "2.328%",
+          "November short-term": "1.736%"
+        },
+        "standard": {
+          "prompt": "Japan’s domestically licensed banks charged an average 2.328% on new long-term loans in November, up from 2.209%. Which statement fits the Bank of Japan figures?",
+          "options": [
+            "New long-term borrowing became dearer on average",
+            "New long-term borrowing became cheaper on average",
+            "The central bank set its policy rate at 2.328%",
+            "Every outstanding loan repriced to 2.328%"
+          ],
+          "why": "The figures cover rates agreed on new lending, including renewals. They describe what banks charged on average during each month. Existing fixed-rate borrowers can still be paying different rates."
+        },
+        "advanced": {
+          "prompt": "At Japan’s domestically licensed banks, new long-term rates moved from 2.209% to 2.328% and short-term rates from 1.726% to 1.736%. How did the long-minus-short gap change in November?",
+          "options": [
+            "Widened by 10.9 bp",
+            "Narrowed by 10.9 bp",
+            "Widened by 12.9 bp",
+            "Widened by 11.9 bp"
+          ],
+          "why": "The October gap was 2.209% − 1.726% = 0.483 percentage points. November’s was 2.328% − 1.736% = 0.592 points. The difference is 0.109 points, or 10.9 basis points."
+        }
+      }
+    ],
+    "FX": [
+      {
+        "name": "Sterling in New York",
+        "asof": "29 Dec 2026 · Reuters New York report published at 19:31 GMT",
+        "sources": [
+          "dollar"
+        ],
+        "headline": "Sterling slipped to $1.2729 while the dollar index rose to 106.76",
+        "figures": {
+          "GBP/USD": "1.2729 (−0.33%)",
+          "Dollar index": "106.76 (+0.36%)"
+        },
+        "standard": {
+          "prompt": "The dollar index rose 0.36% and the pound fell 0.33% against the dollar. Who benefited directly from that currency move, assuming no hedging?",
+          "options": [
+            "A UK exporter due to receive dollars",
+            "A UK retailer paying a dollar invoice",
+            "A British tourist about to buy dollars",
+            "A UK student paying US tuition in dollars"
+          ],
+          "why": "When a pound buys fewer dollars, a dollar buys more pounds. The exporter can convert the same dollar payment into more sterling. All three other buyers need to spend more pounds."
+        },
+        "advanced": {
+          "prompt": "Reuters put sterling down 0.33% at $1.2729. A UK investor’s US shares were flat in dollars. Roughly how did their unhedged sterling value change, ignoring fees?",
+          "options": [
+            "Up 0.331%",
+            "Down 0.330%",
+            "Up 0.360%",
+            "Down 0.359%"
+          ],
+          "why": "The investor translates dollars back into pounds by dividing by GBP/USD. The sterling return is 1 ÷ (1 − 0.0033) − 1 ≈ 0.331%. The dollar index tracks a wider basket."
+        }
+      },
+      {
+        "name": "The rupee’s afternoon recovery",
+        "asof": "29 Dec 2026 · Mumbai currency close and intraday extreme",
+        "sources": [
+          "rupee"
+        ],
+        "headline": "The rupee recovered much of its intraday loss but still closed weaker",
+        "figures": {
+          "Previous close": "₹93.4950 per $",
+          "Rupee low": "₹93.7825 per $",
+          "Close": "₹93.5725 per $"
+        },
+        "standard": {
+          "prompt": "One dollar cost ₹93.4950 at Monday’s close, ₹93.7825 at Tuesday’s most expensive point and ₹93.5725 at the close. How did the rupee finish?",
+          "options": [
+            "Off its weakest point but weaker than Monday",
+            "At its weakest point of the day",
+            "Stronger than Monday after a full recovery",
+            "Exactly level with Monday"
+          ],
+          "why": "A higher rupee price for a dollar means a weaker rupee. The closing quote came back down from 93.7825 but remained above Monday’s 93.4950."
+        },
+        "advanced": {
+          "prompt": "USD/INR climbed from 93.4950 to 93.7825 before closing at 93.5725. What fraction of the rise in the quoted rate had reversed by the close?",
+          "options": [
+            "About 73%",
+            "About 27%",
+            "About 37%",
+            "About 97%"
+          ],
+          "why": "The dollar rose by ₹0.2875 at its peak and then gave back ₹0.2100. The retracement was 0.2100 ÷ 0.2875 ≈ 73%."
+        }
+      },
+      {
+        "name": "Two Tokyo quotes",
+        "asof": "29 Dec 2026 · Bank of Japan spot quotes at 09:00 and 17:00 JST",
+        "sources": [
+          "yen"
+        ],
+        "headline": "The dollar’s bid–offer spread in Tokyo halved to one hundredth of a yen",
+        "figures": {
+          "09:00 USD/JPY": "162.58–162.60",
+          "17:00 USD/JPY": "162.68–162.69"
+        },
+        "standard": {
+          "prompt": "Tokyo dealers quoted ¥162.68 to buy a dollar and ¥162.69 to sell one at 17:00. A customer needs dollars. Which rate would the customer pay before fees?",
+          "options": [
+            "¥162.69",
+            "¥162.68",
+            "¥162.685",
+            "¥162.60"
+          ],
+          "why": "The customer buys at the dealer’s selling price, known as the offer. The lower figure is the bid, which the dealer pays to someone selling dollars."
+        },
+        "advanced": {
+          "prompt": "USD/JPY was 162.58–162.60 at 09:00 and 162.68–162.69 at 17:00 in Tokyo. Buying $100,000 at the morning offer and selling at the afternoon bid would have earned how many yen before fees?",
+          "options": [
+            "¥8,000",
+            "¥9,500",
+            "¥11,000",
+            "¥10,000"
+          ],
+          "why": "Buy at ¥162.60 and sell at ¥162.68. The difference of ¥0.08 per dollar gives ¥8,000 on $100,000. Trading at the two midpoints would overstate the gain."
+        }
+      }
+    ],
+    "Commodities": [
+      {
+        "name": "Oil’s change of direction",
+        "asof": "29 Dec 2026 · Brent and US West Texas Intermediate futures settlements",
+        "sources": [
+          "oil"
+        ],
+        "headline": "Both crude benchmarks gave up early gains and settled lower",
+        "figures": {
+          "Brent": "$89.37 a barrel (−$0.78)",
+          "WTI": "$78.93 a barrel (−$0.96)"
+        },
+        "standard": {
+          "prompt": "Brent and US crude both traded more than 1% higher after reports of attacks on shipping near the Strait of Hormuz. Where did they settle relative to Monday?",
+          "options": [
+            "Both lower",
+            "Both higher",
+            "Brent higher and US crude lower",
+            "US crude higher and Brent lower"
+          ],
+          "why": "The early rally faded. Brent settled 78 cents lower at $89.37 a barrel and US West Texas Intermediate lost 96 cents to $78.93. An intraday gain can disappear before settlement."
+        },
+        "advanced": {
+          "prompt": "Brent settled at $89.37, down $0.78, and WTI at $78.93, down $0.96. What happened to the Brent premium per barrel?",
+          "options": [
+            "It widened by $0.18 to $10.44",
+            "It narrowed by $0.18 to $10.44",
+            "It widened by $1.74 to $10.26",
+            "It narrowed by $0.18 to $10.26"
+          ],
+          "why": "The previous settlements were $90.15 and $79.89, a gap of $10.26. Tuesday’s gap was $89.37 − $78.93 = $10.44. WTI fell further, so the premium grew by 18 cents."
+        }
+      },
+      {
+        "name": "US natural gas at expiry",
+        "asof": "29 Dec 2026 · NYMEX January 2027 natural gas settlement",
+        "sources": [
+          "gas"
+        ],
+        "headline": "January gas rebounded 3.11% as traders covered short positions",
+        "figures": {
+          "January gas": "+3.11%",
+          "Price change": "+$0.093 per million Btu"
+        },
+        "standard": {
+          "prompt": "Barchart reported short covering as January US natural gas futures rebounded on Tuesday. What trade does a short seller make to close the position?",
+          "options": [
+            "Buy back the same futures contract",
+            "Sell more of the same futures contract",
+            "Buy the next month and keep the January short",
+            "Sell the next month and keep the January short"
+          ],
+          "why": "A short seller has already sold the contract. Buying back the same quantity for the same delivery month closes the position. Those purchases can add to demand during a rebound."
+        },
+        "advanced": {
+          "prompt": "January natural gas rose $0.093 per million British thermal units at settlement. A trader was short an exposure of 30,000 million British thermal units throughout the move. What was the result before costs?",
+          "options": [
+            "A $2,790 loss",
+            "A $2,790 gain",
+            "A $279 loss",
+            "A $27,900 loss"
+          ],
+          "why": "The quoted rise is 9.3 cents per unit. A short position loses when the price rises, so the result is −$0.093 × 30,000 = −$2,790."
+        }
+      },
+      {
+        "name": "Precious metals diverge",
+        "asof": "29 Dec 2026 · Reuters New York spot report, gold observed at 19:28 GMT",
+        "sources": [
+          "metals"
+        ],
+        "headline": "Platinum edged higher while silver and palladium lost ground",
+        "figures": {
+          "Platinum": "+0.2%",
+          "Silver": "−2.1%",
+          "Palladium": "−0.9%"
+        },
+        "standard": {
+          "prompt": "Gold was down 1.5% in Tuesday’s New York spot report. Which precious metal was moving in the opposite direction?",
+          "options": [
+            "Platinum",
+            "Silver",
+            "Palladium",
+            "None of the three"
+          ],
+          "why": "Platinum gained 0.2% to $1,378.34 an ounce. Silver fell 2.1% and palladium fell 0.9%, so the weakness in precious metals was widespread but not universal."
+        },
+        "advanced": {
+          "prompt": "Spot platinum rose 0.2% and silver fell 2.1%. Using those rounded moves, how much did the number of silver ounces needed to buy one ounce of platinum change?",
+          "options": [
+            "Up 2.35%",
+            "Up 2.30%",
+            "Down 2.30%",
+            "Up 1.90%"
+          ],
+          "why": "Divide the platinum price by the silver price to get ounces of silver per ounce of platinum. The ratio changed by (1.002 ÷ 0.979 − 1) × 100 ≈ 2.35%."
+        }
+      }
+    ],
+    "Macro": [
+      {
+        "name": "Italy’s competition ruling",
+        "asof": "29 Dec 2026 · Italian Competition Authority decision announced",
+        "sources": [
+          "agcm",
+          "prysmian",
+          "europe"
+        ],
+        "headline": "Italy announced about €218m in fines over a copper cable cartel",
+        "figures": {
+          "Product": "Low-voltage copper cables",
+          "Total fines": "About €218m",
+          "Full immunity": "Prysmian"
+        },
+        "standard": {
+          "prompt": "Italy announced roughly €218 million in cartel fines on Tuesday. What had rival manufacturers agreed to do when selling copper cables to distributors?",
+          "options": [
+            "Use common price lists and discounts",
+            "Pool orders to buy copper from mines",
+            "Build a shared recycling plant",
+            "Adopt a common safety test"
+          ],
+          "why": "The regulator found that rivals coordinated the prices and discounts they offered distributors. That limited the scope for buyers to secure a better deal by shopping around."
+        },
+        "advanced": {
+          "prompt": "Italy’s competition authority gave Prysmian full immunity from fines for helping uncover the cable cartel. How can that policy make a cartel harder to sustain?",
+          "options": [
+            "Members have a reason to report the agreement before rivals do",
+            "The first company to report can set the remaining fines",
+            "The reporting firm decides which rivals must leave the market",
+            "All members avoid fines as soon as one reports the cartel"
+          ],
+          "why": "A participant can reduce its own penalty by providing evidence. Each member then has to reckon with the possibility that a rival will go to the regulator first. Three other firms received reductions."
+        }
+      },
+      {
+        "name": "Thai factory output",
+        "asof": "28 Dec 2026 · Thailand’s November manufacturing release",
+        "sources": [
+          "industry",
+          "poll"
+        ],
+        "headline": "Thai manufacturing output beat expectations with 7.66% annual growth",
+        "figures": {
+          "November index": "102.08",
+          "Year-on-year growth": "+7.66%",
+          "Reuters poll": "+4.80%"
+        },
+        "standard": {
+          "prompt": "Thai factory output rose 7.66% year on year in November. What did the industry ministry say helped production at vehicle plants?",
+          "options": [
+            "Car factories made up for shutdowns after floods",
+            "Carmakers brought forward orders ahead of a tax rise",
+            "New assembly plants began full production",
+            "Exporters filled orders delayed by a port strike"
+          ],
+          "why": "Some vehicle producers made up for time lost during October’s floods. The industry ministry also cited demand for electronics used in AI and cloud computing."
+        },
+        "advanced": {
+          "prompt": "Thai factory output grew 7.66% year on year against a Reuters poll of 4.80%. If both rates start from the same base, how far above the forecast level was actual output?",
+          "options": [
+            "About 2.73%",
+            "About 2.86%",
+            "About 7.66%",
+            "About 59.58%"
+          ],
+          "why": "Set last November to 100. The forecast implies 104.80 and the release implies 107.66. The difference is 2.86 index points, or 2.86 ÷ 104.80 × 100 ≈ 2.73% of the forecast level."
+        }
+      },
+      {
+        "name": "Pricing power in Texas",
+        "asof": "28 Dec 2026 · Dallas Fed December manufacturing survey",
+        "sources": [
+          "dallas"
+        ],
+        "headline": "Texas factories reported broader input price rises but less widespread selling price increases",
+        "figures": {
+          "Raw materials index": "41.7 → 45.8",
+          "Finished goods index": "29.4 → 25.7"
+        },
+        "standard": {
+          "prompt": "In the Dallas Fed’s December factory survey, the raw materials price index rose while the selling price index slipped but stayed positive. What did manufacturers report?",
+          "options": [
+            "Input price rises spread while selling price rises became less widespread",
+            "More firms cut selling prices than raised them",
+            "Both price balances turned negative",
+            "Selling price rises spread faster than input price rises"
+          ],
+          "why": "The raw materials balance rose to 45.8 and the finished goods balance eased to 25.7. Both remained positive, meaning more firms reported price rises than cuts in each category."
+        },
+        "advanced": {
+          "prompt": "The Texas factory input price index rose from 41.7 to 45.8 while the finished goods price index fell from 29.4 to 25.7. How did the gap between the two survey balances change?",
+          "options": [
+            "It widened by 7.8 index points",
+            "It widened by 0.4 index points",
+            "It narrowed by 7.8 index points",
+            "It widened by 20.1 index points"
+          ],
+          "why": "The old gap was 41.7 − 29.4 = 12.3. The new gap was 45.8 − 25.7 = 20.1. That is 7.8 points wider. The survey measures how widespread price changes were, so it cannot tell us the change in profit margins."
+        }
+      }
+    ]
+  }
+}

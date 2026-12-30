@@ -303,3 +303,14 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
 .waiting:before{content:"";width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .85s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.waiting:before{animation:none}}
+
+.subbar{background:none;border:0}
+.subbar .wrap{display:block}
+.subbar .tool-title{margin:20px auto 0}
+@media(min-width:1280px){
+ .site-header:not(:has(.condensed)) + .subbar #tabs{display:none}
+}
+@media(max-width:1279px){
+ .subbar{border-bottom:1px solid var(--border)}
+ #tabs a{height:53px}
+}

@@ -95,13 +95,40 @@ const PortfolioSeries = (() => {
     }
     return rows;
   }
-  async function prices(tickers,signal,isSector=false,force=false,longPeriod=false){
+  function symbols(tickers){
     const requested=new Set(tickers);
     requested.delete('CASH');
     for(const t of [...requested]){
       if(!Object.hasOwn(assets,t))throw Error('Unsupported symbol.');
       if(pair(t))requested.add(pair(t));
     }
+    return requested;
+  }
+  // Show a complete matching set immediately. Do not substitute it for live import prices.
+  function saved(tickers,group){
+    const source=globalThis.PortfolioHistory;
+    if(!source)return;
+    const today=iso(new Date()),data={};
+    try{
+      for(const t of symbols(tickers)){
+        const key=t+(group==='daily'?':d':':m');
+        // Reuse a more recent validated series from this tab when available.
+        let rows=cache.get(key)?.rows;
+        if(!rows)try{
+          const entry=JSON.parse(sessionStorage.getItem('sw-history-v1:'+key));
+          if(entry)rows=parseHistory(entry.payload,t,group!=='daily',today);
+        }catch{}
+        if(rows&&(!source?.[group]?.[t]||[...rows.keys()].at(-1)>=source.dates[source[group][t][0]].at(-1))){
+          data[t]=rows;continue;
+        }
+        const [i,closes]=source[group][t];
+        data[t]=parseHistory({dates:source.dates[i],closes},t,group!=='daily',today);
+      }
+      return data;
+    }catch{return}
+  }
+  async function prices(tickers,signal,isSector=false,force=false,longPeriod=false){
+    const requested=symbols(tickers);
     const data={},missing=[];
     await Promise.all([...requested].map(async t=>{
       try{data[t]=await history(t,isSector||longPeriod,force,signal)}
@@ -172,6 +199,6 @@ const PortfolioSeries = (() => {
     });
     return {rows,years};
   }
-  return {assets,models,sectors,prices,align,series,heatmap,valid,sum,currency,pair,fx,permitted,parseHistory};
+  return {assets,models,sectors,prices,saved,align,series,heatmap,valid,sum,currency,pair,fx,permitted,parseHistory};
 })();
 if(typeof module!=='undefined')module.exports=PortfolioSeries;

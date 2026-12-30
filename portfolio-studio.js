@@ -141,6 +141,10 @@ function group(opts,val,cmd){
   return `<div class="segment">${opts.map(k=>btn(cmd+':'+k,esc(k),'',`aria-pressed="${val===k}"`)).join('')}</div>`;
 }
 function renderHead(){
+  for(const a of document.querySelectorAll('.site-header a[href^="#"]')){
+    if(a.hash==='#'+view)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
   const isMain=view==='mine',isBook=isMain||view==='compare';
   $('#tabs').innerHTML=Object.entries(tabs).map(([id,label])=>`<a href="#${id}" ${view===id?'aria-current="page"':''}>${id==='sanchit'?'<img src="profile.jpg" alt="">':icon(id,18)}${id==='sanchit'?'<b>'+label+'</b><span>Sanchit</span>':label}</a>`).join('');
   const title=isMain?btn('switch',esc(active().name)+icon('down',21),'name bare','aria-haspopup="dialog" title="Switch portfolio"'):{compare:'Compare portfolios',explore:'Explore portfolios',sectors:'Sector returns',sanchit:'Sanchit’s portfolio'}[view];
@@ -349,6 +353,7 @@ function detail(t){
 function method(){
   show('Data & calculations',`<h3>Market history</h3><p>Prices come from Yahoo Finance via SethiStock. We use provider-adjusted closing prices and convert USD and EUR quotes to pounds at the corresponding exchange rate. London prices quoted in pence are divided by 100. The currency view groups listings by quote currency. A fund can hold investments in other currencies.</p>
   <p>The Growth portfolio is an example allocation. Returns use market history. SPY, QQQ, ISF.L and VWRP.L track equity indices and may differ from the indices. No extra dividends, tax, trading costs or charges are added. The journal uses its own recorded transactions and fees.</p>
+  <p>When available, saved closing prices appear first. Check the dates below the chart. “Saved history” means the latest refresh was unavailable. Sector rankings use completed years only.</p>
   <h3>Portfolio model</h3><p>Starting amounts buy fractional units on the first shared date. These units and any GBP cash are held to the last shared date. Changing the period resets the starting mix. Deposits, withdrawals and actual trading records are outside this model. The currency effect includes the interaction with price moves. All end weights include cash.</p>
   <h3>Comparison</h3><p>Each line starts at the active portfolio’s initial capital. Annualised return uses elapsed calendar days for periods of about a year or more. Drawdown is the worst decline from a running peak. Longer market comparisons use completed monthly bars, labelled by month end. Sanchit’s record is available on the daily view up to one year. Volatility and Sharpe use at least 20 changes, 252 trading days or 12 months a year and a 0% risk-free rate. We omit risk estimates when there are too few observations or large gaps. Drawdown uses the displayed daily or monthly observations.</p>
   <h3>Sector returns</h3><p>US sector ETF proxies use December-to-December prices converted to pounds using the same December’s USD/GBP rate. Annualised and cumulative results require every year in the window. Figures use adjusted closes, with no extra distributions added. A dash means the ETF or exchange rate lacks sufficient history.</p>`);
@@ -369,28 +374,54 @@ async function render(force=false){
   if(view==='sanchit'){content.innerHTML=founder();return}
   content.setAttribute('aria-busy','true');
   content.innerHTML='<div class="panel empty waiting" role="status">Loading matching prices…</div>';
+  let displayed=false;
+  const source=message=>{if($('#source'))$('#source').innerHTML=icon('data',15)+message};
   try{
     if(view==='sectors'){
+      const annual=PortfolioSeries.saved(Object.keys(sectors),'annual');
+      if(annual&&!force){
+        snapshot={...heatmap(annual,span),missing:[]};
+        content.innerHTML=quilt(snapshot,[]);
+        displayed=true;
+        if(snapshot.years.at(-1)===new Date().getUTCFullYear()-1)return;
+        source('Updating history…');
+      }
       const {data,missing}=await prices(Object.keys(sectors),signal,true,force);
       if(signal.aborted)return;
+      if(displayed&&missing.length)throw Error();
       snapshot={...heatmap(data,span),missing};
+      source('Market history');
       content.innerHTML=quilt(snapshot,missing);
     }else{
       const portfolios=[active(),...bench.map(pick)];
       const long=period>12;
-      const {data}=await prices(portfolios.flatMap(p=>Object.keys(p.w)),signal,false,force,long);
+      const tickers=portfolios.flatMap(p=>Object.keys(p.w));
+      function draw(data){
+        const days=align(data,period);
+        if(days.some((d,i)=>i&&Date.parse(d)-Date.parse(days[i-1])>(long?31:10)*86400000))
+          throw Error('There are gaps in the shared history. Change the period or comparison.');
+        if(displayed&&days.at(-1)<snapshot.days.at(-1))throw Error();
+        const list=portfolios.map(p=>series(p,data,days,long?12:252));
+        snapshot={list,days};
+        content.innerHTML=view==='mine'?`<div class="overview">${chart(list,days)}${allocation(list[0])}</div>${holdings(list[0])}`:
+          `<div class="compareRow">${btn('switch',esc(active().name)+icon('down'),'outline')}${bench.map((k,j)=>btn('remove:'+k,dot(palette[j+1])+esc(pick(k).name)+icon('x',15),'chip',`aria-label="Remove ${esc(pick(k).name)}"`)).join('')}</div>${chart(list,days)}${metrics(list)}`;
+        observer.disconnect();observer.observe($('#plot'));plot();
+      }
+      const saved=!force&&PortfolioSeries.saved(tickers,long?'monthly':'daily');
+      if(saved){
+        draw(saved);
+        displayed=true;
+        source('Updating prices…');
+        content.setAttribute('aria-busy','false');
+      }
+      const {data}=await prices(tickers,signal,false,force,long);
       if(signal.aborted)return;
-      const days=align(data,period);
-      if(days.some((d,i)=>i&&Date.parse(d)-Date.parse(days[i-1])>(long?31:10)*86400000))
-        throw Error('There are gaps in the shared history. Change the period or comparison.');
-      const list=portfolios.map(p=>series(p,data,days,long?12:252));
-      snapshot={list,days};
-      content.innerHTML=view==='mine'?`<div class="overview">${chart(list,days)}${allocation(list[0])}</div>${holdings(list[0])}`:
-        `<div class="compareRow">${btn('switch',esc(active().name)+icon('down'),'outline')}${bench.map((k,j)=>btn('remove:'+k,dot(palette[j+1])+esc(pick(k).name)+icon('x',15),'chip',`aria-label="Remove ${esc(pick(k).name)}"`)).join('')}</div>${chart(list,days)}${metrics(list)}`;
-      observer.observe($('#plot'));plot();
+      draw(data);
+      source('Market history');
     }
   }catch(err){
     if(signal.aborted)return;
+    if(displayed){source('Saved history');return}
     content.innerHTML=`<section class="panel empty"><h2>History unavailable</h2><p role="alert">${esc(err.message)}</p><div class="actions">${btn('retry','Retry','primary')}${view!=='sectors'?btn('bench','Change comparison','outline'):''}${view!=='sectors'&&period>12?btn('period:1Y','Try one year','outline'):''}</div></section>`;
   }finally{if(!signal.aborted)content.setAttribute('aria-busy','false')}
 }

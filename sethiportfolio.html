@@ -11,40 +11,54 @@
 </script>
 <script src="appearance.js"></script>
 <link rel="preconnect" href="https://sethistock-api.onrender.com" crossorigin>
-<link rel="stylesheet" href="portfolio-studio.css">
-<link rel="stylesheet" href="sethiway-header.css">
+<link rel="stylesheet" href="portfolio-studio.css?v=87">
+<link rel="stylesheet" href="sethiway-header.css?v=3">
 <link rel="stylesheet" href="home-nav.css">
 <link rel="stylesheet" href="appearance.css">
 
+<link rel="stylesheet" href="visual.css?v=71">
 <script defer src="sethiway-members.js"></script>
 <script defer src="home-nav.js"></script>
+<script defer src="portfolio-history.js?v=87"></script>
 <script defer src="portfolio-preview.js"></script>
-<script defer src="portfolio-series.js"></script>
-<script defer src="portfolio-studio.js"></script>
+<script defer src="portfolio-series.js?v=87"></script>
+<script defer src="portfolio-studio.js?v=87"></script>
 </head>
 <body>
-<nav class="site-header" aria-label="SethiWay">
- <div class="site-header__row">
-  <a class="site-header__brand" href="index.html"><img alt="SethiWay" src="logo.png"></a>
-  <div class="site-header__sections">
-    <a href="sethistock.html" class="site-header__link">SethiStock</a>
-    <a href="sethimacro.html" class="site-header__link">SethiMacro</a>
-    <a href="sethiportfolio.html" aria-current="page" class="site-header__link">SethiPortfolio</a>
-    <a href="sethiquant.html" class="site-header__link">SethiQuant</a>
-    <a href="sethigames.html" class="site-header__link">SethiGames</a>
-  </div>
-  <div class="site-header__actions">
-    <button class="site-header__button site-header__menu" popovertarget="tools">Tools</button>
-    <a class="site-header__button site-header__primary" href="account.html">Home</a>
-  </div>
-  <div class="site-header__panel" popover id="tools">
-    <a href="sethistock.html">SethiStock</a><a href="sethimacro.html">SethiMacro</a>
-    <a href="sethiquant.html">SethiQuant</a><a href="sethigames.html">SethiGames</a>
-  </div>
- </div>
-</nav>
+<nav class="site-header site-header--high" aria-label="SethiPortfolio navigation">
+        <div class="site-header__row">
+            <a href="index.html" class="site-header__brand" aria-label="SethiWay public homepage">
+                <img src="logo.png" alt="" width="40" height="40">
+            </a>
+            <div class="site-header__sections">
+                <a href="#mine" class="site-header__link">My portfolio</a>
+                <a href="#compare" class="site-header__link">Compare</a>
+                <a href="#explore" class="site-header__link">Explore</a>
+                <a href="#sectors" class="site-header__link">Sectors</a>
+                <a href="#sanchit" class="site-header__link">Sanchit’s portfolio</a>
+            </div>
+            <div class="site-header__actions">
+                <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
+                    <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
+                </button>
+                <a href="account.html" class="site-header__button site-header__primary">Home</a>
+            </div>
+            <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiPortfolio navigation links"
+                onclick="if (event.target.closest('a, button')) this.hidePopover()">
+                <a href="#mine" class="site-header__mobile-link">My portfolio</a>
+                <a href="#compare" class="site-header__mobile-link">Compare</a>
+                <a href="#explore" class="site-header__mobile-link">Explore</a>
+                <a href="#sectors" class="site-header__mobile-link">Sectors</a>
+                <a href="#sanchit" class="site-header__mobile-link">Sanchit’s portfolio</a>
+                <a href="sethistock.html" class="site-header__tool-link">SethiStock</a>
+                <a href="sethimacro.html" class="site-header__tool-link">SethiMacro</a>
+                <a href="sethiquant.html" class="site-header__tool-link">SethiQuant</a>
+                <a href="sethigames.html" class="site-header__tool-link">SethiGames</a>
+            </div>
+        </div>
+    </nav>
 <div class="subbar"><div class="wrap">
- <a class="word" href="#mine">Sethi<span>Portfolio</span></a>
+ <div class="tool-title"><h1>Sethi<span>Portfolio</span></h1></div>
  <nav aria-label="Portfolio sections" id="tabs"></nav>
 </div></div>
 <main class="wrap" tabindex="-1">

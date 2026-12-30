@@ -2,6 +2,10 @@
 
 Major public UI changes require a preview. Each release records its status, scope, checks and rollback reference. Unreleased submissions are tracked in REVIEW.md.
 
+## 30 December 2026
+
+- SW-41 · LIVE. Empty SethiStock section links now announce the need to choose a stock and focus search. Source 99b2852d2431c8648b45f91376445c6ff0930286. Production 8a3fbffd945ce7e9d738105865b42671909bac32. Rollback base 22103f62fec1985c9172f2aaa3d3c7b4c3a74e3b. Syntax and four synthetic empty/loaded link checks passed. Public HTML, JS and CSS matched byte for byte and public JS passed the same fixture.
+
 ## 29 December 2026
 
 - SW-33 and SW-80 · LIVE. Sort open positions by weight or return, handle unavailable weights, and resume homepage company rotation after interaction. Letter badges retained. Sources 46744974ba598dcdffdc1f5f0c3641da7620f5de and 70af30bd01491059fc71228f8d1ae1592e76d8f8. Production ec36e8947acbf5186bab68ab3426d8ab33d52ccd. Rollback base 1c4208e25c953b20fa197594e3bfaa92e5d46230. Expected-head fast-forward, three runtime files only. Portfolio logic suite and synthetic DOM, timer and fallback checks passed. All three public assets matched Git blobs at normal URLs after cache refresh. No rollback.

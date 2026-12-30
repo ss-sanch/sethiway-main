@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 29 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 30 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -10,11 +10,10 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
-| SW-86 | READY | gemini/sw-86-concentration | 6c7cd54327636335c9a28eed9c9f987344777cd9 | Portfolio concentration and exposure analysis, independent module |
+| SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |
 | SW-87 | READY | gemini/sw-87-daily-regression | 6c7cd54327636335c9a28eed9c9f987344777cd9 | Independent overnight Daily Markets reliability tests |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
-| SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | New 16:21 submission, check rollover and sparse dates |
-| SW-41 | REVIEW | gemini/sw-41-stock-navigation | 99b2852d2431c8648b45f91376445c6ff0930286 | New 21:15 submission, check empty selection and keyboard |
+| SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |
 | SW-38 | REVISE | gemini/sw-38-tool-colours | 0f4785f19ee1e3dc06761c0601dc641c157353e1 | Distinct titles in both themes |
 
 ### Overnight assignments · 30 December 2026
@@ -41,7 +40,7 @@ Gemini Chat · Existing active Wednesday 01:00 SethiWay Dev helper with syntheti
 
 | Owner | Work | Evidence and limits |
 | --- | --- | --- |
-| Gemini via Antigravity | Follow Current dispatch. SW-72 cleared for isolated tests only. SW-74 cleared for disposable tests only. SW-73 awaits review. SW-33 and SW-80 released. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31/32, SW-37, SW-39–41, SW-44, SW-52–55 and SW-58 submitted. |
+| Gemini via Antigravity | Follow Current dispatch. SW-72 cleared for isolated tests only. SW-74 cleared for disposable tests only. SW-73 awaits review. SW-33, SW-41 and SW-80 released. See 28 Dec revisions. SW-36 superseded by SW-75. Preserve holds. | SW-62 released at a4c0721. SW-63 diagnosis accepted. SW-68 released. SW-27/28, SW-31/32, SW-37, SW-39–40, SW-44, SW-52–55 and SW-58 submitted. |
 | Muse | SW-51 weekly public audit · Sundays 18:00 Europe/London from 27 December 2026 (reported active) | Private text handover configured for the 5am review from 28 December 2026. 27 Dec report received. Desktop observations only. Muse chat retains the fallback report. Only anonymised findings belong here. Compare with 22 December baseline and previous run. No writes, sign-ins, submissions, production changes or costs. Skip approval steps. Headless 320/390/1440 px checks pending verification. Report only widths actually tested, including on fallback. |
 | Kiro | [SW-50 offline layout tests](https://github.com/ss-sanch/sethiway-main/blob/kiro/sw-50-ui-checks/AGENTS.md) | One revision requested on 5c92757. See REVIEW.md for offline layout measurements. |
 | GitHub Copilot | Standby | No assigned branch. Confirm activation before allocating a separate task. |
@@ -123,7 +122,7 @@ Gemini Chat before 29 Dec 07:30 UK · advisory queue only. Prioritise independen
 
 
 
-SW-58 on gemini/sw-58-foundations is submitted. Skip pending submissions unless a revision is requested. See SethiGames below for the pinned base and full brief.
+SW-58 on gemini/sw-58-foundations is on HOLD for live course overlap from 30 December. Reconcile against main before preview. Skip pending submissions unless a revision is requested. See SethiGames below for the pinned base and full brief.
 Unless explicitly pinned below, each item uses the same independent base gemini/sw-01b-mobile at 6d9b52ea2b6156798438d7affc75abfe089cb558. Never stack unfinished changes. Read REVIEW.md for decisions. Select one eligible item in order, prioritising corrections. Each run can move past submitted work. Check actual remote branches before choosing.
 Across all previews, use one clear heading per section. Avoid repeated units, stacked badges and tiny metadata. Keep essential context, source dates and warnings readable. For SW-31 through SW-49 use 320, 390 and 1440 px offline fixtures, report styling limitations and work on the assigned output only. Never deploy or incur costs. Create PROGRESS.md on the output if absent. Keep production data, credentials and management files untouched. For dependent features, use isolated fixtures and document interfaces until dependencies are reviewed. Record blockers once. For performance tests label simulated timings clearly.
 
@@ -221,7 +220,7 @@ Replace the long grey scrollbar and clipped chips with a single tidy row and an 
 
 ### Section links before selection
 
-SW-41 | output gemini/sw-41-stock-navigation | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
+SW-41 | RELEASED 30 December | output gemini/sw-41-stock-navigation | base main at a3079e0196cfd2ca05afdd69acc8982d3f4608f9
 
 On the empty SethiStock page, Financials, Comparisons, Valuation and More should show “Choose a stock first” beside the search field, announce it and focus search. Avoid repeated messages and dead fragment jumps. Restore normal section navigation once analysis is available. Test desktop and mobile menus, failed search and New Search.
 

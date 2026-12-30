@@ -201,3 +201,15 @@ Main 1c4208e25c953b20fa197594e3bfaa92e5d46230. No publication. All revision requ
 
 Owner accepted the early Daily Markets preview 487f9d44a464565d4cd991c2fe462614daf092f7 and requested publication, carousel and flame rewards. Reviewed the 18 production paths against main 39d89914c270d27dd921c62cf3d66fd18edb5876. All 18 matched locally tested Git objects before release. Excluded the handover file and demo shell. Verified 64 quiz settings, 17 calculations, timestamps, rollover, archive handling, duplicate tabs, Home migration, all courses, placement and five games, nine milestones, freeze use and XP multipliers. Confirmed the live carousel opens the 29 December quiz on sethiway.com and the flame opens all nine rewards. No live account writes or changes to league scoring. Browser-local progress remains shared on the device. The next edition has not yet run. The existing preview download includes the launch edition. Direct visitors to the live quiz for subsequent daily editions.
 
+
+
+## 30 December 2026 · morning UK
+
+Gemini via Antigravity, except where stated. Dispatch checked against GitHub. SW-87 still at starter, SW-38 revision remains eligible. SW-33 and Kiro SW-50 unchanged.
+
+- SW-41 99b2852d2431c8648b45f91376445c6ff0930286 · accepted and released at 8a3fbffd945ce7e9d738105865b42671909bac32. Compared with ec36e8947acbf5186bab68ab3426d8ab33d52ccd and applied only three runtime files to 22103f62fec1985c9172f2aaa3d3c7b4c3a74e3b. Worker reports 795 assertions. Independent synthetic DOM checks passed before and after release for four links, focus and normal loaded navigation. No independent device coverage.
+- SW-86 4e9ce87ed39efebaee68323f7b3ec19bed59710c · submitted against 6c7cd54327636335c9a28eed9c9f987344777cd9. Scoped module, tests and handover. 13 checks passed in isolation. Independent duplicate holdings 20+20, second holding 40 and cash 20 gave two positions, HHI 0.5, effective count 2 and 80% total exposure. SW-85 may test a disposable copy only. Integrated review pending.
+- SW-55 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 · calendar patch compatible against ec36e89. 15 isolated checks passed including sparse dates and year rollover. Worker reports 45 browser passes. Full-site visual check pending before owner preview.
+- SW-73 1f4e44e397a9a8a4776b244d3fef1c1713c43617 · test changes against 320a382b2734c2a5c9f1df113f2883ee725d904c use a copy and explicit output. Worker reports seven journeys with SW-72 and four findings. Pending independent checkout isolation and findings review. Keep SW-72 and SW-74 restricted to disposable tests.
+- SW-58 d51418d90556c684d41274f27347da86dcfadff2 · HOLD from 30 December. Reconcile lesson and progress overlap with six live courses before preview. SW-59–61 remain held.
+- Gemini Chat 30 December · advisory static review only. Games developer should remove stray markup in invalid-start return, guard non-finite changes and test inclusive ±0.1% boundaries for rounding. Expect 100 to 105 up 5%, 100 to 96 down 4%, unchanged a push when flat is disabled. No execution or integration. Muse unchanged since 27 December.

@@ -11,12 +11,48 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
 | SW-90 | READY | gemini/sw-90-history-tests | b0190407e803d69a17f5373f38a83bf690a35342 | 30 Dec only. Saved prices and sector reliability |
+| SW-93 | READY | gemini/sw-93-admin-health | b0190407e803d69a17f5373f38a83bf690a35342 | Service health |
 | SW-91 | READY | gemini/sw-91-session-tests | b0190407e803d69a17f5373f38a83bf690a35342 | 30 Dec only. Account isolation and save conflicts |
+| SW-94 | READY | gemini/sw-94-admin-activity | b0190407e803d69a17f5373f38a83bf690a35342 | Activity trends |
+| SW-95 | READY | gemini/sw-95-admin-members | b0190407e803d69a17f5373f38a83bf690a35342 | Member management |
+| SW-96 | READY | gemini/sw-96-admin-load | b0190407e803d69a17f5373f38a83bf690a35342 | Admin refresh reliability |
+| SW-97 | READY | gemini/sw-97-admin-search | b0190407e803d69a17f5373f38a83bf690a35342 | Search insights |
+| SW-98 | READY | gemini/sw-98-admin-quality | b0190407e803d69a17f5373f38a83bf690a35342 | Data quality |
+| SW-99 | READY | gemini/sw-99-admin-funnel | b0190407e803d69a17f5373f38a83bf690a35342 | Activation analysis |
+| SW-100 | READY | gemini/sw-100-admin-speed | b0190407e803d69a17f5373f38a83bf690a35342 | Dashboard performance |
+| SW-101 | READY | gemini/sw-101-admin-retention | b0190407e803d69a17f5373f38a83bf690a35342 | Retention analysis |
+| SW-102 | READY | gemini/sw-102-admin-accessibility | b0190407e803d69a17f5373f38a83bf690a35342 | Admin accessibility |
 | SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |
 | SW-87 | REVIEW | gemini/sw-87-daily-regression | cb449eb4033ebe954f1810fc4511cfbd41a79473 | Inspect submitted tests and findings |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
 | SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |
 | SW-38 | REVIEW | gemini/sw-38-tool-colours | c95f116dd6ecdb20f946239d075c3a8b876bc6ed | Check against current header, hold visual changes |
+
+### Private dashboard queue · 30 December 2026
+
+Owner-approved ongoing work for Gemini in Antigravity. Use existing runs, one eligible job per pass. Skip SW-90 and SW-91 from 18:00 London on 30 December. The separate 18:15 QA review covers unsubmitted cases. This expiry does not apply to SW-93 through SW-102. These private changes require coordinator checks, not owner visual review. No changes to public pages, backend, permissions, access checks, sign-in, credentials, individual records or production. No spending. Use synthetic local fixtures exclusively. Keep branches isolated against b0190407e803d69a17f5373f38a83bf690a35342. Scope is the named file or folder plus tests/sw<ID>/ and PROGRESS.md. Record reproduction steps, tests, untested behaviour, submitted SHA separately. Changes to admin.html in separate branches must be independently reconciled before release.
+
+SW-93 · gemini/sw-93-admin-health · Improve the private Service Health section in admin.html. Distinguish waiting, stale, unavailable and healthy. Show last successful refresh and preserve known good results on failure. Test rapid clicks, late responses and partial failures. No new requests.
+
+SW-94 · gemini/sw-94-admin-activity · Build a standalone admin-activity/ module and demo. Compare the last two complete seven-day windows from synthetic daily activity aggregates. Handle missing dates, zero baselines, time zones and partial windows. Include a compact accessible table and test trend calculations.
+
+SW-95 · gemini/sw-95-admin-members · Improve the existing private Members section in admin.html with local filtering by existing non-sensitive status and sorting by already displayed fields. Include an empty state and clear filters. No new fields, identifiers, role actions, exports or requests. Test keyboard use and synthetic empty data.
+
+SW-96 · gemini/sw-96-admin-load · In tests/sw96/ only, reproduce overlapping and failed refreshes with mocked owner responses. Assert that late data cannot replace newer results and errors have a retry path. Document minimal failing cases.
+
+SW-97 · gemini/sw-97-admin-search · Create an admin-search/ standalone breakdown of existing aggregate most-searched ticker counts. Handle ties, missing counts and small samples. Include a synthetic fixture, tests and an accessible table. No individual user histories.
+
+SW-98 · gemini/sw-98-admin-quality · Create admin-quality/ with a pure JS validator and synthetic demo for duplicate daily aggregates, malformed timestamps, missing counts and stale snapshots. Include a per-metric warning and recovery action. Do not alter data.
+
+SW-99 · gemini/sw-99-admin-funnel · Create admin-funnel/ prototype with synthetic aggregate counts for visits, tool opens, first watchlist save and return visits. Distinguish same-cohort conversion from unrelated event counts. Disable impossible ratios. No telemetry collection.
+
+SW-100 · gemini/sw-100-admin-speed · Under tests/sw100/ measure the private dashboard locally with mocked data for large tables and slow responses. Report request duplication, render bottlenecks, reproducible timings and prioritised fixes. No live requests.
+
+SW-101 · gemini/sw-101-admin-retention · Build admin-retention/ standalone demo and tests for week-one and week-four return rates using synthetic aggregate cohorts. Mark immature cohorts, missing data and tiny samples. No user tracking.
+
+SW-102 · gemini/sw-102-admin-accessibility · Review admin.html with synthetic owner fixtures. Improve keyboard focus, form labels and status announcements only. Test 320px, 390px and desktop with both themes. Keep authentication and layout unchanged.
+
+SW-92 is reserved exclusively for the owner's 16:50 ChatGPT Connect preview on chatgpt/sw-92-connect. Do not begin before 16:50 Europe/London on 30 December. No worker may touch that branch. Gemini Chat handles research separately with no repository access.
 
 ### Afternoon checks · 30 December 2026
 

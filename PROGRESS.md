@@ -36,4 +36,4 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
 
 ## SW-92 · Connect SethiWay
 
-Owner authorised private preview from b0190407e803d69a17f5373f38a83bf690a35342. No public deployment. IN PROGRESS · 17:13 London. Interactive build is active after reset. Restart check should leave branch alone. Stock button, planner and allocation logic wired. Styling and risk view still being implemented. JS syntax and initial model tests passed. No public release.
+Owner authorised private preview from b0190407e803d69a17f5373f38a83bf690a35342. No public deployment. IN PROGRESS at 17:14 London. Interactive build actively resumed after reset and is still running. 17:15 reminder should avoid a second writer. Funded comparison UI, styling and model wired, risk handoff and testing underway. node tests/sw92/model.cjs passed.

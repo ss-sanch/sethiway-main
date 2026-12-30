@@ -42,6 +42,10 @@ with sync_playwright() as w:
     assert not errors,errors
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),(p.url,p.viewport_size)
  p.goto(url);wait()
+ count=len(requests)
+ p.reload();wait()
+ assert count==len(requests)
+ print('Reload cache hit',count)
  assert 'Market history' in text('#source') and 'Example allocation' in text('.caption')
  print('Initial',text('.readout'))
  p.focus('#plot');p.keyboard.press('Home')
@@ -114,11 +118,18 @@ with sync_playwright() as w:
  p.evaluate("localStorage.setItem('sw-virtual-85:browser','not valid')")
  p.reload();wait();assert 'unavailable' in text('footer')
  if name.name=='sethiportfolio.html':
-    p.add_init_script("""window.SethiWayMembers={session:{user:{id:'fixture'}},openWorkspaceStorage:async()=>({get:()=>({portfolios:[{name:'From Home',cash:100,positions:{MSFT:10}}]})})}""")
+    p.add_init_script("""window.SethiWayMembers={session:{user:{id:'fixture'}},openWorkspaceStorage:async()=>({save:async(k,v)=>{if(window.rejectSave)throw Error('Refresh before editing again.');localStorage.setItem('mock:'+k,JSON.stringify(v))},get:k=>k==='virtual_portfolios'?JSON.parse(localStorage.getItem('mock:'+k)):({portfolios:[{name:'From Home',cash:100,positions:{MSFT:10}}]})})}""")
     p.route('**/sethiway-members.js',lambda route:route.fulfill(body='',content_type='text/javascript'))
     p.goto(url+'?from=home');click('import:0');assert p.input_value('#pname')=='From Home'
     assert p.input_value('#capital')=='1191.20'
     p.click('#editor .primary');wait()
+    p.wait_for_function("localStorage.getItem('mock:virtual_portfolios')!==null")
+    p.goto(url+'?returning');wait()
+    assert 'From Home' in text('h1')
+    click('edit');p.fill('#pname','Rejected');p.evaluate('window.rejectSave=true')
+    p.click('#editor .primary');assert 'Not saved' in text('#err')
+    p.keyboard.press('Escape')
+    assert 'From Home' in text('h1')
     p.evaluate("window.SethiWayMembers.session=null;dispatchEvent(new Event('sethiway:member-change'))")
     assert 'From Home' not in text('main')
     p.route('**/portfolio-journal.html',lambda r:r.fulfill(body='OK',content_type='text/html'))

@@ -74,12 +74,25 @@ const PortfolioSeries = (() => {
     const today=iso(new Date()),key=t+(monthly?':m':':d');
     const prev=cache.get(key);
     if(!force&&prev?.today===today&&prev.expires>Date.now())return prev.rows;
+    const storageKey='sw-history-v1:'+key;
+    if(!force)try{
+      const entry=JSON.parse(sessionStorage.getItem(storageKey));
+      if(entry?.today===today&&entry.expires>Date.now()){
+        const rows=parseHistory(entry.payload,t,monthly,today);
+        cache.set(key,{today,rows,expires:entry.expires});
+        return rows;
+      }
+    }catch{}
     const path=t==='founder'?'portfolio/fundamental/performance':
       'chart/'+encodeURIComponent(t)+(monthly?'?period=max&interval=1mo':'?period=1y&interval=1d');
     const res=await fetch(api+path,{signal:AbortSignal.any([signal,AbortSignal.timeout(60000)])});
     if(!res.ok)throw Error();
-    const rows=parseHistory(await res.json(),t,monthly,today);
-    if(!signal.aborted)cache.set(key,{today,rows,expires:Date.now()+(monthly?900000:300000)});
+    const payload=await res.json(),rows=parseHistory(payload,t,monthly,today);
+    if(!signal.aborted){
+      const expires=Date.now()+(monthly?900000:300000);
+      cache.set(key,{today,rows,expires});
+      try{sessionStorage.setItem(storageKey,JSON.stringify({today,expires,payload}))}catch{}
+    }
     return rows;
   }
   async function prices(tickers,signal,isSector=false,force=false,longPeriod=false){

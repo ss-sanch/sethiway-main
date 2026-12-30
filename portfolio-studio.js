@@ -35,24 +35,80 @@ const journal=hash=>link('portfolio-journal.html#'+hash);
 let owner=members?.session?.user?.id||'',shelf,storageOK,period=12,span=10,by='Holding',holdTab='Holdings';
 let bench=['SPY'],view,request,snapshot,filter='All',sortKey='end',dir=-1,unit='£',toastTimer,home=[],draft,editorUnit;
 const active=()=>shelf.list[shelf.index]||sample;
-function restore(){
-  shelf={index:0,list:[]};storageOK=true;
-  try{
-    const raw=localStorage.getItem('sw-virtual-85:'+(owner||'browser'));
-    if(raw!==null){
-      const obj=JSON.parse(raw);
-      if(!Array.isArray(obj.list)||!obj.list.every(valid)||!Number.isInteger(obj.index)||!obj.list[obj.index])throw Error();
-      shelf=obj;
-    }
-  }catch{storageOK=false}
+const kind='virtual_portfolios';
+let workspace,loading=false,saving=false,generation=0;
+function checked(obj){
+  if(!Array.isArray(obj?.list)||!obj.list.every(valid)||!Number.isInteger(obj.index)||
+    !(obj.list[obj.index]||(!obj.list.length&&obj.index===0)))throw Error();
+  return obj;
 }
-function persist(){
+function local(id){
+  return checked(JSON.parse(localStorage.getItem('sw-virtual-85:'+id))??{index:0,list:[]});
+}
+function status(){
+  if(!owner)return storageOK?'Saved in this browser. Sign in to save to your account.':'Storage unavailable. Changes are temporary.';
+  if(loading)return 'Loading your portfolios…';
+  if(!workspace)return 'Account storage unavailable. Refresh to retry.';
+  return saving?'Saving to your account…':'Portfolios save to your account.';
+}
+async function restore(){
+  const token=++generation,id=owner;
+  shelf={index:0,list:[]};storageOK=true;workspace=null;saving=false;loading=!!id;
+  if(!id){
+    try{shelf=local('browser')}catch{storageOK=false}
+    render();return;
+  }
+  render();
   try{
-    if(!storageOK)throw Error();
-    const key='sw-virtual-85:'+(owner||'browser');
-    if(shelf.list.length)localStorage.setItem(key,JSON.stringify(shelf));else localStorage.removeItem(key);
+    const db=await members.openWorkspaceStorage(id);
+    if(token!==generation)return;
+    const saved=db.get(kind);
+    if(saved==null){
+      let previous;
+      try{previous=local(id)}catch{}
+      if(previous?.list.length){
+        await db.save(kind,previous);
+        if(token!==generation)return;
+        shelf=previous;
+      }
+    }else shelf=checked(saved);
+    workspace=db;
+  }catch{if(token===generation)toast('Could not load account portfolios. Refresh to retry.')}
+  if(token===generation){loading=false;render();if(workspace&&wantsHome)session()}
+}
+async function commit(next){
+  if(saving||loading)return false;
+  if(!owner){
+    shelf=next;
+    try{
+      if(storageOK)localStorage.setItem('sw-virtual-85:browser',JSON.stringify(next));
+    }catch{storageOK=false}
     return true;
-  }catch{storageOK=false;return false}
+  }
+  if(!workspace){toast(status());return false}
+  const token=generation;
+  saving=true;
+  const button=modal.querySelector('#editor .primary,[data-do="confirm"]');
+  const label=button?.textContent;
+  if(button){button.disabled=true;button.textContent='Saving…'}
+  const note=$('#saveStatus');
+  if(note)note.textContent=status();
+  try{
+    await workspace.save(kind,next);
+    if(token!==generation)return false;
+    shelf=next;return true;
+  }catch(err){
+    if(token===generation){
+      const message='Not saved. '+err.message;
+      if($('#err'))$('#err').textContent=message;
+      else if(modal.open){const p=modal.querySelector('p');if(p)p.textContent=message}
+      else toast(message);
+    }
+    return false;
+  }finally{
+    if(button){button.disabled=false;button.textContent=label}
+    if(token===generation){saving=false;if($('#saveStatus'))$('#saveStatus').textContent=status()}
+  }
 }
 function toast(msg){
   $('#toast').textContent=msg;clearTimeout(toastTimer);
@@ -93,7 +149,7 @@ function renderHead(){
     btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
     view==='compare'?btn('bench',icon('plus')+'Add comparison','primary'):view==='explore'?btn('new',icon('plus')+'Build your own','primary'):
     view==='sectors'?group(['5Y','10Y','20Y'],span+'Y','span'):''}</div>`;
-  $('footer').innerHTML=`<span>${icon('lock',14)} ${storageOK?'Virtual portfolios are saved only in this browser.':'Storage unavailable. Changes last until you leave this page.'}</span>${btn('method',icon('info',15)+'Data & calculations','bare')}`;
+  $('footer').innerHTML=`<span>${icon('lock',14)} <span id="saveStatus" role="status">${status()}</span></span>${btn('method',icon('info',15)+'Data & calculations','bare')}`;
 }
 function chart(seriesList,days){
   const s=seriesList[0], compare=view==='compare', b=seriesList[1];
@@ -306,10 +362,13 @@ async function render(force=false){
   if(bench.includes('founder'))period=Math.min(period,12);
   normaliseBench();renderHead();
   content.setAttribute('aria-busy','false');
+  if(loading&&['mine','compare'].includes(view)){
+    content.innerHTML='<div class="panel empty waiting" role="status">Loading your portfolios…</div>';return;
+  }
   if(view==='explore'){content.innerHTML=explore();return}
   if(view==='sanchit'){content.innerHTML=founder();return}
   content.setAttribute('aria-busy','true');
-  content.innerHTML='<div class="panel empty" role="status">Loading matching prices…</div>';
+  content.innerHTML='<div class="panel empty waiting" role="status">Loading matching prices…</div>';
   try{
     if(view==='sectors'){
       const {data,missing}=await prices(Object.keys(sectors),signal,true,force);
@@ -347,10 +406,12 @@ function comparisons(){
     <div class="sticky"><div role="alert" id="err"></div><button class="primary">Apply comparison</button></div></form>`);
 }
 function switcher(){
-  show('My portfolios',`<p>${storageOK?'Stored in this browser only. Use a private device.':'Browser storage is unavailable. Changes are temporary.'}</p>
+  let copies=[];
+  if(owner)try{copies=local('browser').list}catch{}
+  show('My portfolios',`<p>${status()}</p>
     ${shelf.list.length?shelf.list.map((p,i)=>`<div class="line row">${btn('pick:'+i,esc(p.name)+(i===shelf.index?' ✓':''),'bare')}<span>${money(p.amount,Number.isInteger(p.amount)?0:2)}</span></div>`).join(''):'<p>Growth portfolio is an example. Create your own or customise a ready-made mix.</p>'}
     <div class="actions end">${btn('go:explore','Explore','outline')}${btn('new','New portfolio','primary')}</div>
-    ${shelf.list.length?btn('delete','Remove selected portfolio','link danger'):''}${owner?btn('home','Copy from Home','link'):''}`);
+    ${shelf.list.length?btn('delete','Remove selected portfolio','link danger'):''}${copies.length?'<p>Copy a guest portfolio from this browser</p>'+copies.map((p,i)=>btn('guest:'+i,esc(p.name),'link')).join(''):''}${owner?btn('home','Copy from Home','link'):''}`);
 }
 async function copyFounder(){
   const ctrl=new AbortController();
@@ -387,7 +448,7 @@ async function importHome(){
     if(owner!==id||!modal.open||$('#modalTitle').textContent!=='Copy from Home')return;
     home=state?.portfolios||[];
     if(!home.length)throw Error();
-    show('Copy from Home',`<p>Choose a portfolio. We’ll convert its share quantities to GBP amounts at the latest common close. Check before saving a local copy. Home stays unchanged.</p>${home.map((p,i)=>btn('import:'+i,esc(p.name)+icon('next'),'line bare row')).join('')}`);
+    show('Copy from Home',`<p>Choose a portfolio. We’ll convert its share quantities to GBP amounts at the latest common close. Check before saving a copy. Home stays unchanged.</p>${home.map((p,i)=>btn('import:'+i,esc(p.name)+icon('next'),'line bare row')).join('')}`);
   }catch{if(owner===id&&modal.open&&$('#modalTitle').textContent==='Copy from Home')show('Copy from Home','<p>No saved paper portfolios could be loaded. Check Home and retry.</p>')}
 }
 async function importPaper(p){
@@ -424,7 +485,7 @@ function editor(p,edit=false,fromHome=''){
     <div id="results"></div>
     <div class="row flex">${btn('equal','Split equally','link')}${!p?btn('go:explore','Start from a template '+icon('next',15),'link'):''}</div>
     <div class="sticky"><div class="row"><b>Cash remaining</b><b id="rest"></b></div><div class="track"><i></i></div>
-    <p>Unallocated money stays in GBP cash. ${storageOK?'Saved only in this browser.':'Storage unavailable. Changes are temporary.'}</p>
+    <p>Unallocated money stays in GBP cash. ${status()}</p>
     <div id="err" role="alert"></div><div class="actions">${btn('close','Cancel','outline')}<button class="primary">${edit?'Save changes':'Save portfolio'}</button></div></div></form>`);
   editorRows();suggest();
   $('#pname').focus();
@@ -452,7 +513,7 @@ function remaining(){
   $('#err').textContent=left< -1e-8?'The allocation exceeds the starting amount.':'';
   return left;
 }
-function save(){
+async function save(){
   const left=remaining(),name=$('#pname').value.trim(),amount=capital();
   function error(msg){$('#err').textContent=msg}
   if(!name)return error('Enter a portfolio name.');
@@ -464,11 +525,13 @@ function save(){
   if(left>1e-8)w.CASH=100*left/limit();
   const p={name,amount,w};
   if(!valid(p))return error('Check your weights and amount.');
-  if(!draft.edit)shelf.index=shelf.list.length;
-  shelf.list[shelf.index]=p;
+  const next=structuredClone(shelf);
+  if(!draft.edit)next.index=next.list.length;
+  next.list[next.index]=p;
+  if(!await commit(next))return;
   bench=['SPY'];holdTab='Holdings';
-  const ok=persist();
-  go('mine');toast(ok?'Portfolio saved in this browser.':'Temporary portfolio only. Browser storage unavailable.');
+  
+  go('mine');toast(owner?'Portfolio saved to your account.':storageOK?'Portfolio saved in this browser.':'Temporary portfolio only. Browser storage unavailable.');
 }
 document.addEventListener('input',e=>{
   if(e.target.id==='whatif'){
@@ -503,15 +566,17 @@ function focusCmd(cmd){
 document.addEventListener('change',e=>{
   if(e.target.id==='group'){by=e.target.value;$('.allocation').outerHTML=allocation(snapshot.list[0]);$('#group').focus({preventScroll:true})}
 });
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const cmd=e.target.closest('[data-do]')?.dataset.do;
-  if(!cmd)return;
+  if(!cmd||saving)return;
+  if((loading||owner&&!workspace)&&!['close','method','retry'].includes(cmd)){toast(status());return}
   const [action,key,idx]=cmd.split(':'),value=cmd.slice(action.length+1);
   switch(action){
     case 'go':return go(key);
     case 'close':return modal.close();
     case 'switch':return switcher();
     case 'founderCopy':return copyFounder();
+    case 'guest':if(owner)try{return editor(local('browser').list[+key],false)}catch{toast('Guest portfolio unavailable.')}return;
     case 'home':return importHome();
     case 'import':return importPaper(home[+key]);
     case 'method':return method();
@@ -534,11 +599,12 @@ document.addEventListener('click',e=>{
     case 'remove':
       if(bench.length===1)return comparisons();
       bench=bench.filter(k=>k!==value);break;
-    case 'pick':shelf.index=+key;persist();modal.close();break;
+    case 'pick':shelf.index=+key;modal.close();break;
     case 'delete':
-      return show('Remove '+esc(active().name)+'?',`<p>This deletes the local copy from this browser. It leaves Home unchanged.</p><div class="actions end">${btn('switch','Cancel','outline')}${btn('confirm','Remove portfolio','outline danger')}</div>`);
+      return show('Remove '+esc(active().name)+'?',`<p>This deletes ${owner?'this portfolio from your account':'the local copy from this browser'}. It leaves Home unchanged.</p><div class="actions end">${btn('switch','Cancel','outline')}${btn('confirm','Remove portfolio','outline danger')}</div>`);
     case 'confirm':
-      shelf.list.splice(shelf.index,1);shelf.index=0;bench=['SPY'];if(!persist())toast('Browser storage unavailable. The saved copy may remain.');modal.close();break;
+      if(!await commit({index:0,list:shelf.list.filter((_,i)=>i!==shelf.index)}))return;
+      bench=['SPY'];modal.close();break;
     case 'drop':draft.rows.splice(+key,1);editorRows();suggest();$('#lookup').focus();return;
     case 'add':
       draft.rows.push({t:key,v:''});$('#lookup').value='';editorRows();suggest();
@@ -578,10 +644,10 @@ function session(){
   const id=members?.session?.user?.id||'';
   if(id!==owner){
     if(modal.open)modal.close();
-    modal.replaceChildren();owner=id;home=[];draft=null;bench=['SPY'];restore();render();
+    modal.replaceChildren();owner=id;home=[];draft=null;bench=['SPY'];restore();
   }
-  if(wantsHome&&id){wantsHome=false;importHome()}
-  else if(wantsHome&&!members?.hasStoredSession?.()){wantsHome=false;toast('Sign in on Home to copy a paper portfolio.')}
+  if(wantsHome&&id&&!loading&&workspace){wantsHome=false;importHome()}
+  else if(wantsHome&&!id&&!members?.hasStoredSession?.()){wantsHome=false;toast('Sign in on Home to copy a paper portfolio.')}
 }
 addEventListener('sethiway:member-change',session);
 addEventListener('hashchange',()=>{
@@ -589,5 +655,5 @@ addEventListener('hashchange',()=>{
   render();window.scrollTo(0,0);
   $('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 });
-restore();render();session();
+restore();session();
 })();

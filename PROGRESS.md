@@ -31,3 +31,71 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-86 · Portfolio concentration & exposure module
+
+- **ID:** SW-86
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Branch:** `gemini/sw-86-concentration`
+- **Base SHA:** `6c7cd54327636335c9a28eed9c9f987344777cd9`
+- **Date (UK):** 30 December 2026
+
+## Paths changed
+
+- `portfolio-exposure/exposure-panel.js`
+- `portfolio-exposure/exposure-panel.css`
+- `portfolio-exposure/fixtures.js`
+- `portfolio-exposure/index.html`
+- `tests/sw86/test_exposure_logic.cjs`
+- `tests/sw86/test_exposure_browser.py`
+- `PROGRESS.md`
+
+No existing pages, stylesheets, shared scripts or management files were modified.
+
+## Public API (for SW-85 integration)
+
+Include `portfolio-exposure/exposure-panel.css` and `portfolio-exposure/exposure-panel.js` (zero external dependencies; exposes `window.SethiPortfolioExposure` in browsers and CommonJS exports in Node):
+
+- `analysePortfolio(input)`
+  - Input: `{ holdings: Array<{ id?, ticker|symbol, name?, marketValueGbp|market_value_gbp|valueGbp|value, sector?, currency? }>, cashGbp|cash_gbp|cash?, cashCurrency? }`
+  - Aggregates duplicate tickers (case-insensitive, trimmed), preserves constituent `ids` and `lotCount`, and excludes invalid/negative/non-numeric/missing-ticker rows into `invalidHoldings` and `warnings` without corrupting sums.
+  - Conflicting sectors or currencies across lots of the same ticker are flagged in `warnings` and classified as `Unknown` (`null`).
+  - Returns `{ version, totals, status, largestHolding, top5Share, concentration: { hhi, effectivePositions, denominator }, sectorExposure, currencyExposure, unknownCoverage, positions, duplicateTickers, invalidHoldings, warnings, denominators }`.
+  - Denominator rules:
+    - **Invested book (`totals.investedValueGbp`)**: excludes cash; used for `largestHolding`, `top5Share`, `effectivePositions` (inverse-HHI $1 / \sum w_i^2$), and `sectorExposure`.
+    - **Total portfolio incl. cash (`totals.totalValueGbp`)**: `investedValueGbp + cashGbp`; used for `cashPctOfTotal`, `currencyExposure` (cash added to `cashCurrency`, default `GBP`), `unknownCoverage.currency`, and `weightOfTotalPct`.
+- `simulateReduceToCash(input, { ticker, reduceGbp?, reducePct? })`
+  - Returns `{ before, after, reduction }` where the target aggregated position is reduced (proportionally across lots if duplicated) and `cashGbp` increases by the exact `appliedGbp`, preserving `totalValueGbp`.
+- `mountConcentrationPanel(container, options)` / `createConcentrationPanel(options)`
+  - Options: `{ container?, portfolio?, title?, onSimulationChange?(simResult) }`.
+  - Returns controller `{ element, setPortfolio(nextPortfolio, opts?), resetSimulation(), getState(), destroy() }`.
+  - All dynamic strings are rendered via `.textContent` (no `innerHTML` interpolation).
+- `formatGbp(value)` and `formatPct(value, digits?)`
+
+## Tests run & evidence
+
+1. **Offline Node logic suite:** `node tests/sw86/test_exposure_logic.cjs`
+   - Result: **13/13 passed**.
+   - Verified: sums (`invested + cash = total`, sector sum = 100% of invested, currency sum = 100% of total), duplicate ticker aggregation and ID tracking, conflicting metadata warnings, equal-weight $N_{\text{eff}} = N$, single holding $N_{\text{eff}} = 1$, tie-breaking, zero-value and empty portfolios (no `NaN` or division by zero), missing sector/currency unknown coverage per denominator, invalid rows/cash exclusion, all-cash state, partial and 100% reduce-to-cash simulation with total value preservation.
+2. **Offline Playwright Chromium suite:** `python3 tests/sw86/test_exposure_browser.py /usr/bin/google-chrome`
+   - Result: **Passed** (zero external network requests, zero console errors, zero page errors).
+   - Verified: responsive layout with zero horizontal overflow and no clipped elements at `320`, `390` and `1440` CSS px in both `light` and `dark` (`data-theme`) modes, WCAG AA contrast (`>= 4.5:1`) on panel surface, `prefers-color-scheme: dark` fallback when `data-theme` is unset, `prefers-reduced-motion: reduce` (`0s` bar transition), keyboard navigation (`Tab`, `Enter`, `ArrowRight`), denominator `<details>` disclosure, all five synthetic presets, interactive reduce-to-cash controls (select, GBP numeric input, range slider, 50% preset, Reset), and XSS payload escaping via `setPortfolio`.
+
+## Untested areas & limitations
+
+- Live integration inside `sethiportfolio.html` / SW-85 (`chatgpt/sw-85-portfolio-drivers`) is not tested because SW-85 is a separate concurrent task and existing pages are out of scope.
+- Assumes GBP market values are supplied by the host portfolio layer; live FX conversion and quote fetching are out of scope.
+- No live member accounts, network APIs or production deployments were tested.
+
+## Preview steps
+
+1. From the repository root on `gemini/sw-86-concentration`:
+   - Run `node tests/sw86/test_exposure_logic.cjs`
+   - Run `python3 tests/sw86/test_exposure_browser.py /usr/bin/google-chrome`
+2. To inspect the runnable demo locally over HTTP:
+   - Run `python3 -m http.server 8000`
+   - Open `http://localhost:8000/portfolio-exposure/` and switch between the five synthetic presets, Light/Dark themes, and the **Reduce a position into cash** controls.
+

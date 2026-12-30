@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SethiPortfolio · Concentration &amp; Exposure Demo (SW-86)</title>
+    <link rel="stylesheet" href="exposure-panel.css">
+    <style>
+        :root {
+            --demo-bg: #f3f6fb;
+            --demo-card: #ffffff;
+            --demo-fg: #112139;
+            --demo-muted: #475973;
+            --demo-line: #dae3ef;
+            --demo-blue: #205cd4;
+            --demo-blue-soft: #e8f0ff;
+            --demo-portfolio: #956200;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --demo-bg: #080f1e;
+            --demo-card: #131f34;
+            --demo-fg: #eff5ff;
+            --demo-muted: #afc0da;
+            --demo-line: #2b3c56;
+            --demo-blue: #8abaff;
+            --demo-blue-soft: #1b3152;
+            --demo-portfolio: #ffca62;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--demo-bg);
+            color: var(--demo-fg);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .demo-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px clamp(12px, 3vw, 28px) 48px;
+            display: grid;
+            gap: 16px;
+        }
+        .demo-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: var(--demo-card);
+            border: 1px solid var(--demo-line);
+        }
+        .demo-brand {
+            display: grid;
+            gap: 2px;
+            min-width: 0;
+        }
+        .demo-brand h1 {
+            margin: 0;
+            font-size: clamp(18px, 2.2vw, 24px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .demo-brand h1 span {
+            color: var(--demo-portfolio);
+        }
+        .demo-brand p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--demo-muted);
+        }
+        .demo-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .demo-btn {
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--demo-line);
+            background: var(--demo-card);
+            color: var(--demo-fg);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .demo-btn:hover {
+            background: var(--demo-blue-soft);
+        }
+        .demo-btn[aria-pressed="true"] {
+            background: #205cd4;
+            border-color: #205cd4;
+            color: #ffffff;
+        }
+        :root[data-theme="dark"] .demo-btn[aria-pressed="true"] {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .demo-btn:focus-visible {
+            outline: 3px solid #649ffd;
+            outline-offset: 2px;
+        }
+        .demo-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: var(--demo-card);
+            border: 1px solid var(--demo-line);
+            align-items: center;
+        }
+        .demo-presets-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--demo-muted);
+            margin-right: 4px;
+        }
+        .demo-preset-note {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--demo-muted);
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <main class="demo-shell">
+        <header class="demo-bar">
+            <div class="demo-brand">
+                <h1><span>Sethi</span>Portfolio · Exposure Module Demo</h1>
+                <p>Standalone synthetic preview for SW-85 integration (zero live data or external requests).</p>
+            </div>
+            <div class="demo-controls" role="group" aria-label="Appearance theme">
+                <button type="button" class="demo-btn" id="theme-light" data-theme-choice="light" aria-pressed="true">Light theme</button>
+                <button type="button" class="demo-btn" id="theme-dark" data-theme-choice="dark" aria-pressed="false">Dark theme</button>
+            </div>
+        </header>
+
+        <section class="demo-presets" aria-label="Synthetic portfolio presets">
+            <span class="demo-presets-label">Synthetic fixture:</span>
+            <div class="demo-controls" id="preset-buttons" role="group" aria-label="Choose synthetic portfolio"></div>
+            <p class="demo-preset-note" id="preset-description"></p>
+        </section>
+
+        <div id="exposure-mount"></div>
+    </main>
+
+    <script src="fixtures.js"></script>
+    <script src="exposure-panel.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const fixtures = window.SethiPortfolioExposureFixtures;
+            const api = window.SethiPortfolioExposure;
+            const mount = document.getElementById('exposure-mount');
+            const presetContainer = document.getElementById('preset-buttons');
+            const presetDesc = document.getElementById('preset-description');
+            const themeButtons = document.querySelectorAll('[data-theme-choice]');
+
+            const params = new URLSearchParams(window.location.search);
+            const initialTheme = params.get('theme') === 'dark' ? 'dark' : 'light';
+            const initialPreset = fixtures[params.get('preset')] ? params.get('preset') : 'balancedGlobal';
+
+            function applyTheme(theme) {
+                document.documentElement.dataset.theme = theme;
+                themeButtons.forEach(function (btn) {
+                    btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === theme));
+                });
+            }
+
+            themeButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    applyTheme(btn.dataset.themeChoice);
+                });
+            });
+
+            const panel = api.mountConcentrationPanel(mount, {
+                portfolio: fixtures[initialPreset].portfolio
+            });
+
+            let activePreset = initialPreset;
+
+            function selectPreset(key) {
+                activePreset = key;
+                const entry = fixtures[key];
+                panel.setPortfolio(entry.portfolio);
+                presetDesc.textContent = entry.description;
+                presetContainer.querySelectorAll('button').forEach(function (btn) {
+                    btn.setAttribute('aria-pressed', String(btn.dataset.preset === key));
+                });
+            }
+
+            Object.keys(fixtures).forEach(function (key) {
+                const entry = fixtures[key];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'demo-btn';
+                btn.dataset.preset = key;
+                btn.textContent = entry.label;
+                btn.setAttribute('aria-pressed', String(key === initialPreset));
+                btn.addEventListener('click', function () {
+                    selectPreset(key);
+                });
+                presetContainer.append(btn);
+            });
+
+            applyTheme(initialTheme);
+            selectPreset(initialPreset);
+            window.__sw86Demo = { panel: panel, selectPreset: selectPreset, applyTheme: applyTheme };
+        })();
+    </script>
+</body>
+</html>

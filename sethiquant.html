@@ -18,6 +18,11 @@
     <script defer src="footer-year.js"></script>
     <script defer src="allocation-view.js?v=71"></script>
     <link rel="stylesheet" href="visual.css?v=71">
+    <link rel="stylesheet" href="connect.css">
+    <script defer src="portfolio-series.js?v=87"></script>
+    <script defer src="connect-model.js"></script>
+    <script defer src="connect-ui.js"></script>
+    <script defer src="connect-risk.js"></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased flex flex-col min-h-screen">
 
@@ -112,7 +117,7 @@
                     <p id="portfolio-import-banner" role="status" hidden class="mb-2 text-[11px] leading-snug text-slate-600"></p>
                     <form id="risk-form">
                         <div class="grid grid-cols-2 gap-2">
-                            <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Value (£)</label><input id="portfolio-value" type="number" value="100000" min="1" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"></div>
+                            <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Value (£)</label><input id="portfolio-value" step="0.01" type="number" value="100000" min="1" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"></div>
                             <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Confidence</label><select id="confidence" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="0.95">95%</option><option value="0.99" selected>99%</option></select></div>
                             <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Horizon</label><select id="horizon" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="1">1 day</option><option value="10" selected>10 days</option><option value="30">30 days</option></select></div>
                             <div><label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Lookback</label><select id="lookback" class="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 font-bold outline-none focus:border-blue-500"><option value="1y">1 year</option><option value="2y" selected>2 years</option><option value="5y">5 years</option></select></div>

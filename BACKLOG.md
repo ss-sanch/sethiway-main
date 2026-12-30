@@ -10,9 +10,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
-| SW-90 | READY | gemini/sw-90-history-tests | b0190407e803d69a17f5373f38a83bf690a35342 | 30 Dec only. Saved prices and sector reliability |
-| SW-93 | READY | gemini/sw-93-admin-health | b0190407e803d69a17f5373f38a83bf690a35342 | Service health |
-| SW-91 | READY | gemini/sw-91-session-tests | b0190407e803d69a17f5373f38a83bf690a35342 | 30 Dec only. Account isolation and save conflicts |
+| SW-93 | REVIEW | gemini/sw-93-admin-health | 9806628493a76721bfd78437a1e579b49fcf2c1a | Verify owner isolation, stale results and late responses before integration |
 | SW-94 | READY | gemini/sw-94-admin-activity | b0190407e803d69a17f5373f38a83bf690a35342 | Activity trends |
 | SW-95 | READY | gemini/sw-95-admin-members | b0190407e803d69a17f5373f38a83bf690a35342 | Member management |
 | SW-96 | READY | gemini/sw-96-admin-load | b0190407e803d69a17f5373f38a83bf690a35342 | Admin refresh reliability |

@@ -265,3 +265,9 @@ Full submitted paths ran at 390 and 1440 px. Narrow coverage at 320 px was Growt
 | Hold A’s Home watchlist import acknowledgement, sign out or enter B, release | **Fail.** Guest or B sees “Tickers from this browser added to your account.” Only A gained META. B kept JPM. Discard feedback from earlier sessions. Same-account rejection and retry worked. |
 
 Core portfolio session, write and two-tab checks ran at 320, 390 and 1440 px. Additional failure and Home cases ran at 390 and 1440 px. No cross-account data transfer or silent overwrite observed in these cases. Prioritise stale account feedback and sector date regression when fixes are authorised. No live services, real identities, physical devices or later production revisions tested. No changes to main, worker branches or the public site.
+
+
+### 30 December 2026 · 23:00 UK
+
+- Antigravity SW-93 9806628493a76721bfd78437a1e579b49fcf2c1a · REVIEW pending. Compared with b0190407e803d69a17f5373f38a83bf690a35342. Only admin.html, tests/sw93/test_sw93_admin_health.py and PROGRESS.md changed. Base admin.html matches main f03a05494abe331612011ecb476a0c95c946d6d6. Inspected session cache and synthetic browser assertions for partial failures. Worker results only. Independently check session changes, retained timestamps, late responses and request counts in isolation before reconciling other admin.html patches. No release.
+- Removed expired Antigravity rows per 18:00 cut-off. SW-90 f09b8f046d4a699afb18b17be0e68bc5a4deb630 retains the 18:15 evidence decision. SW-91 remained at starter b0190407e803d69a17f5373f38a83bf690a35342 without submission. SW-94 onwards remain independently eligible.

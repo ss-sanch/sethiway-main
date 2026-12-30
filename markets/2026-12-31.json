@@ -1,0 +1,601 @@
+{
+  "day": "2026-12-31",
+  "mode": "daily",
+  "cutoff": "2026-12-30T22:27:30Z",
+  "sources": {
+    "rsr": {
+      "name": "RS Group via RNS",
+      "url": "https://6ix.com/news/statement-regarding-cyber-security-incident",
+      "date": "2026-12-30"
+    },
+    "eurr": {
+      "name": "Reuters · Europe",
+      "url": "https://www.reuters.com/markets/europe/european-shares-set-best-month-since-april-fed-minutes-eyed-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "world": {
+      "name": "Reuters · global markets",
+      "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "fm": {
+      "name": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf#page=2",
+      "date": "2026-12-30"
+    },
+    "fr": {
+      "name": "Reuters · Fed minutes",
+      "url": "https://www.reuters.com/business/fed-minutes-detail-debate-over-inflation-longer-term-economic-changes-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "ukr": {
+      "name": "Reuters · sterling",
+      "url": "https://www.reuters.com/world/uk/sterling-slips-dollar-firms-ahead-fed-minutes-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "bund": {
+      "name": "Investing.com",
+      "url": "https://www.investing.com/news/forex-news/euro-yields-hover-near-1month-highs-capping-inflationscarred-2026-5107181",
+      "date": "2026-12-30"
+    },
+    "ec": {
+      "name": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "date": "2026-12-30"
+    },
+    "bo": {
+      "name": "Bank of Japan",
+      "url": "https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261230.pdf#page=1",
+      "date": "2026-12-30"
+    },
+    "fxr": {
+      "name": "Reuters · New York FX",
+      "url": "https://www.reuters.com/world/africa/dollar-perched-near-22-month-high-ahead-fed-minutes-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "oilr": {
+      "name": "Reuters · oil",
+      "url": "https://www.reuters.com/business/energy/oil-prices-dip-despite-fresh-houthi-strikes-saudi-energy-facilities-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "eia3": {
+      "name": "US Energy Information Administration",
+      "url": "https://www.eia.gov/dnav/pet/PET_STOC_WSTK_A_EPC0_SAX_MBBL_W.htm",
+      "date": "2026-12-30"
+    },
+    "gr": {
+      "name": "Reuters · gold",
+      "url": "https://www.reuters.com/world/india/gold-holds-steady-markets-await-fed-minutes-rate-clues-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "house": {
+      "name": "Nationwide",
+      "url": "https://www.nationwide.co.uk/media/hpi/reports/annual-house-price-growth-grinds-to-a-halt-in-2026",
+      "date": "2026-12-30"
+    },
+    "ir": {
+      "name": "INE · Spain",
+      "url": "https://www.ine.es/dyngs/Prensa/adIPC1226.htm",
+      "date": "2026-12-30"
+    },
+    "kpr": {
+      "name": "Korean Ministry of Data and Statistics",
+      "url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156795930",
+      "date": "2026-12-30"
+    },
+    "kr": {
+      "name": "Yonhap",
+      "url": "https://en.yna.co.kr/view/AEN20261230001352320",
+      "date": "2026-12-30"
+    }
+  },
+  "topics": {
+    "Equities": [
+      {
+        "name": "RS Group’s trading update",
+        "asof": "30 Dec 2026 · London close and company statement",
+        "sources": [
+          "rsr",
+          "eurr"
+        ],
+        "headline": "RS Group fell 7.7% after a cyber incident disrupted online ordering.",
+        "figures": {
+          "Share price": "−7.7%",
+          "Analysts’ FY 2027 profit range": "£242m to £286m"
+        },
+        "standard": {
+          "prompt": "RS Group was the biggest faller in the STOXX 600. What prompted the components supplier to warn about disruption to orders?",
+          "options": [
+            "A cyber incident",
+            "A warehouse strike",
+            "A product recall",
+            "A shortage of semiconductors"
+          ],
+          "why": "RS took websites offline in parts of Europe, the Middle East, Africa and Asia Pacific. Distribution centres stayed open and customers could order through other channels."
+        },
+        "advanced": {
+          "prompt": "RS said the one-off revenue hit was unlikely to exceed £100m. What did the board say about adjusted profit before tax for FY 2027?",
+          "options": [
+            "Near the low end of £242m–£286m before insurance",
+            "Exactly £100m below the previous forecast",
+            "Near £286m after an agreed insurance payout",
+            "Below £242m even after insurance"
+          ],
+          "why": "The £100m estimate concerned sales. The board pointed to the lower end of analysts’ profit forecasts before counting any insurance recovery."
+        }
+      },
+      {
+        "name": "Travel shares in Europe",
+        "asof": "30 Dec 2026 · European close",
+        "sources": [
+          "eurr",
+          "world"
+        ],
+        "headline": "Travel and leisure gained 0.7% as the STOXX 600 finished at 663.04.",
+        "figures": {
+          "Travel and leisure": "+0.7%",
+          "STOXX 600": "+0.2%"
+        },
+        "standard": {
+          "prompt": "European travel shares advanced as oil fell. Which expense could fall most directly for an airline buying at current fuel prices?",
+          "options": [
+            "Jet fuel",
+            "Landing fees",
+            "Aircraft lease payments",
+            "Cabin crew wages"
+          ],
+          "why": "Jet fuel is refined from crude. Refining margins and existing hedges can affect how much of an oil price fall reaches an airline."
+        },
+        "advanced": {
+          "prompt": "A £10,000 position tracking European travel and leisure gained 0.7%. An equally sized short on the STOXX 600 faced a 0.2% index rise. What was the combined result before costs and FX?",
+          "options": [
+            "£50 gain",
+            "£90 gain",
+            "£50 loss",
+            "£20 loss"
+          ],
+          "why": "The travel position earned £70. The short lost £20 as the broad index rose, leaving £50."
+        }
+      },
+      {
+        "name": "Wall Street milestones",
+        "asof": "30 Dec 2026 · New York cash close",
+        "sources": [
+          "world"
+        ],
+        "headline": "The Dow slipped below 50,000 as all three major US indices fell.",
+        "figures": {
+          "Dow": "49,962.51",
+          "S&P 500": "7,331.44",
+          "Nasdaq Composite": "24,729.82"
+        },
+        "standard": {
+          "prompt": "Which US index ended Wednesday just 37.49 points below 50,000?",
+          "options": [
+            "Dow Jones Industrial Average",
+            "Nasdaq Composite",
+            "S&P 500",
+            "Russell 2000"
+          ],
+          "why": "The Dow finished at 49,962.51. The Nasdaq Composite closed below 25,000 and the S&P 500 below 7,400."
+        },
+        "advanced": {
+          "prompt": "The Dow lost 0.98%, the S&P 500 lost 0.84% and the Nasdaq Composite lost 0.83%. What was the gap between the strongest and weakest returns?",
+          "options": [
+            "15 basis points",
+            "1 basis point",
+            "14 basis points",
+            "15 percentage points"
+          ],
+          "why": "The Nasdaq fell least. Subtracting −0.98% from −0.83% gives 0.15 percentage points, or 15 basis points."
+        }
+      }
+    ],
+    "Rates": [
+      {
+        "name": "Inside the Fed meeting",
+        "asof": "30 Dec 2026 · Minutes released for 8–9 December",
+        "sources": [
+          "fm",
+          "fr"
+        ],
+        "headline": "Almost all Fed participants thought further rate rises would probably be needed.",
+        "figures": {
+          "December increase": "25 basis points",
+          "Target range": "4.00% to 4.25%"
+        },
+        "standard": {
+          "prompt": "What did almost all Fed participants think would be appropriate if the economy developed as they expected?",
+          "options": [
+            "Further rate rises",
+            "A sequence of rate cuts",
+            "Holding rates throughout 2027",
+            "An immediate return to near-zero rates"
+          ],
+          "why": "The minutes described an expectation of further tightening. The committee left the timing and size of future decisions open."
+        },
+        "advanced": {
+          "prompt": "Several Fed participants raised their estimate of the neutral interest rate. With inflation expectations and the policy rate unchanged, what does that imply?",
+          "options": [
+            "Policy is less restrictive than they thought",
+            "Policy is more restrictive than they thought",
+            "The real policy rate has risen",
+            "The inflation target has risen"
+          ],
+          "why": "The neutral rate is the level that neither stimulates nor restrains demand. Raising that estimate narrows the gap between a higher real policy rate and neutral."
+        }
+      },
+      {
+        "name": "February in Threadneedle Street",
+        "asof": "30 Dec 2026 · Reuters UK report before the Fed minutes",
+        "sources": [
+          "ukr"
+        ],
+        "headline": "Traders put a 78% chance on a quarter-point Bank Rate rise in February.",
+        "figures": {
+          "Bank Rate": "4.00%",
+          "Next decision": "4 February 2027"
+        },
+        "standard": {
+          "prompt": "Bank Rate stood at 4%. Which outcome did traders favour for the Bank of England’s February meeting in Wednesday’s UK report?",
+          "options": [
+            "A rise to 4.25%",
+            "A hold at 4%",
+            "A cut to 3.75%",
+            "A rise to 4.50%"
+          ],
+          "why": "Reuters reported a 78% implied chance of a 25 basis point rise. Adding a quarter of a percentage point takes Bank Rate to 4.25%."
+        },
+        "advanced": {
+          "prompt": "Assume only two outcomes for February, a 78% chance of a 25 basis point rise and a 22% chance of no change. What increase does that imply on average?",
+          "options": [
+            "19.5 basis points",
+            "5.5 basis points",
+            "22 basis points",
+            "25 basis points"
+          ],
+          "why": "Weight each change by its probability. The average is 0.78 × 25 + 0.22 × 0 = 19.5 basis points."
+        }
+      },
+      {
+        "name": "Two-year Treasuries",
+        "asof": "30 Dec 2026 · Investing.com intraday report before the Fed minutes",
+        "sources": [
+          "bund",
+          "world",
+          "fr"
+        ],
+        "headline": "The two-year Treasury yielded 4.866% before the minutes. Yields later eased.",
+        "figures": {
+          "Two-year yield": "4.866%",
+          "Fed upper bound": "4.25%"
+        },
+        "standard": {
+          "prompt": "The two-year US Treasury yielded 4.866% before the minutes. Why might it trade above the Fed’s 4.25% upper limit?",
+          "options": [
+            "Its yield reflects expectations over two years",
+            "The limit only applies to ten-year bonds",
+            "The Fed caps Treasury coupons but allows higher yields",
+            "Its coupon resets after every Fed meeting"
+          ],
+          "why": "The Fed targets an overnight interest rate. A two-year note reflects expected short rates over its life as well as a term premium."
+        },
+        "advanced": {
+          "prompt": "How far above the midpoint of the Fed’s 4.00% to 4.25% range was the two-year yield of 4.866% in Wednesday’s pre-minutes report?",
+          "options": [
+            "74.1 basis points",
+            "61.6 basis points",
+            "86.6 basis points",
+            "73.1 basis points"
+          ],
+          "why": "The midpoint was 4.125%. The difference of 0.741 percentage points equals 74.1 basis points."
+        }
+      }
+    ],
+    "FX": [
+      {
+        "name": "A euro shopping bill",
+        "asof": "30 Dec 2026 · ECB daily reference rates",
+        "sources": [
+          "ec"
+        ],
+        "headline": "The ECB valued €1 at 83.448p and just under $1.06.",
+        "figures": {
+          "EUR/GBP": "0.83448",
+          "EUR/USD": "1.0597"
+        },
+        "standard": {
+          "prompt": "A UK shopper has a €100 bill. At the ECB reference rate of £0.83448 per euro, roughly how much is that before fees?",
+          "options": [
+            "£83.45",
+            "£119.84",
+            "£105.97",
+            "£94.37"
+          ],
+          "why": "Each euro costs £0.83448 at this reference rate. Multiplying by 100 gives £83.448, which rounds to £83.45."
+        },
+        "advanced": {
+          "prompt": "The ECB quoted €1 at £0.83448 and $1.0597. What dollar value for £1 do those rates imply?",
+          "options": [
+            "$1.2699",
+            "$0.7875",
+            "$0.8843",
+            "$1.2252"
+          ],
+          "why": "The same euro buys $1.0597 or £0.83448. Divide the dollar amount by the sterling amount to get $1.2699 per pound."
+        }
+      },
+      {
+        "name": "Tokyo’s trading range",
+        "asof": "30 Dec 2026 · Bank of Japan daily range and 17:00 JST quote",
+        "sources": [
+          "bo"
+        ],
+        "headline": "The dollar traded across a 74-sen range against the yen in Tokyo.",
+        "figures": {
+          "Day’s high": "¥162.79",
+          "Day’s low": "¥162.05",
+          "17:00 JST": "¥162.45–162.48"
+        },
+        "standard": {
+          "prompt": "The dollar traded between ¥162.05 and ¥162.79 in Tokyo. At which end was the yen strongest?",
+          "options": [
+            "¥162.05 per dollar",
+            "¥162.79 per dollar",
+            "Equally strong at both ends",
+            "It depends on the euro rate"
+          ],
+          "why": "A stronger yen buys more dollars. At the lower quote it takes fewer yen to buy one dollar."
+        },
+        "advanced": {
+          "prompt": "USD/JPY ranged from 162.05 to 162.79. Where did the midpoint of the 17:00 quote of 162.45–162.48 sit relative to the centre of that range?",
+          "options": [
+            "4.5 sen above",
+            "4.5 sen below",
+            "9 sen above",
+            "3 sen below"
+          ],
+          "why": "The range centre was 162.42 and the quote midpoint was 162.465. The difference was ¥0.045, or 4.5 sen at 100 sen per yen."
+        }
+      },
+      {
+        "name": "Sterling against the Aussie",
+        "asof": "30 Dec 2026 · Reuters New York FX snapshot after the Fed minutes",
+        "sources": [
+          "fxr"
+        ],
+        "headline": "Sterling lost ground to the US dollar but gained against the Australian dollar.",
+        "figures": {
+          "GBP/USD": "−0.18%",
+          "AUD/USD": "−0.32%"
+        },
+        "standard": {
+          "prompt": "In the same New York report, sterling fell 0.18% against the US dollar and the Australian dollar fell 0.32%. What happened to the number of Australian dollars a pound could buy?",
+          "options": [
+            "It rose",
+            "It fell",
+            "It stayed the same",
+            "It fell by the sum of the two declines"
+          ],
+          "why": "The pound lost less against their common benchmark. It therefore bought slightly more Australian dollars than before."
+        },
+        "advanced": {
+          "prompt": "Sterling fell 0.18% and the Australian dollar fell 0.32% against the US dollar. Using those rounded changes, what was the approximate percentage move in GBP/AUD?",
+          "options": [
+            "Up 0.14%",
+            "Down 0.14%",
+            "Up 0.50%",
+            "Down 0.50%"
+          ],
+          "why": "Divide the remaining sterling value by the remaining Australian dollar value. The ratio 0.9982 ÷ 0.9968 is about 1.0014, a gain of 0.14%."
+        }
+      }
+    ],
+    "Commodities": [
+      {
+        "name": "Wednesday’s oil sell-off",
+        "asof": "30 Dec 2026 · Brent and WTI futures settlements",
+        "sources": [
+          "oilr",
+          "world"
+        ],
+        "headline": "US crude dropped 3.26% to $76.36, a bigger percentage fall than Brent’s.",
+        "figures": {
+          "WTI": "$76.36 per barrel",
+          "Brent": "$87.03 per barrel"
+        },
+        "standard": {
+          "prompt": "Brent lost 2.62% and US West Texas Intermediate lost 3.26%. Which benchmark fell more for each £100 of equal starting exposure, ignoring currency moves?",
+          "options": [
+            "WTI by 64p",
+            "Brent by 64p",
+            "WTI by £5.88",
+            "Brent by £2.34"
+          ],
+          "why": "A £100 exposure lost £3.26 on WTI and £2.62 on Brent. The difference was £0.64."
+        },
+        "advanced": {
+          "prompt": "WTI settled at $76.36 after losing $2.57 per barrel. What percentage gain would take it back to the previous settlement?",
+          "options": [
+            "3.37%",
+            "3.26%",
+            "2.95%",
+            "3.15%"
+          ],
+          "why": "The rebound starts from the lower price. Divide $2.57 by $76.36 and multiply by 100 to get 3.37% to two decimal places."
+        }
+      },
+      {
+        "name": "US oil storage",
+        "asof": "30 Dec 2026 · EIA release for the week ending 25 December",
+        "sources": [
+          "eia3",
+          "oilr"
+        ],
+        "headline": "US commercial crude stocks rose by nearly five million barrels against expectations of a fall.",
+        "figures": {
+          "18 December": "423.309m barrels",
+          "25 December": "428.269m barrels",
+          "Poll forecast": "−2.1m barrels"
+        },
+        "standard": {
+          "prompt": "Analysts expected US commercial crude stocks to fall by 2.1 million barrels. What did the EIA report for Christmas week?",
+          "options": [
+            "A rise of about 5 million barrels",
+            "A fall of about 5 million barrels",
+            "A rise of about 2.1 million barrels",
+            "A fall of about 7.1 million barrels"
+          ],
+          "why": "Commercial stocks excluding the strategic reserve rose from 423.309 million to 428.269 million barrels, a build of 4.960 million."
+        },
+        "advanced": {
+          "prompt": "US commercial crude stocks began at 423.309 million barrels. The poll implied a 2.1 million barrel draw. How far was the reported 428.269 million above the implied ending stock?",
+          "options": [
+            "7.06 million barrels",
+            "2.86 million barrels",
+            "4.96 million barrels",
+            "9.16 million barrels"
+          ],
+          "why": "The poll implied 423.309 − 2.1 = 421.209 million barrels. The reported total exceeded that by 428.269 − 421.209 = 7.060 million."
+        }
+      },
+      {
+        "name": "Gold’s afternoon recovery",
+        "asof": "30 Dec 2026 · Spot at 19:05 GMT and February futures settlement",
+        "sources": [
+          "gr",
+          "world"
+        ],
+        "headline": "Spot gold recovered from a five-week low but remained down on the day.",
+        "figures": {
+          "Spot low": "$3,513.48/oz",
+          "Spot at 19:05 GMT": "$3,528.97/oz",
+          "February settlement": "$3,533.60/oz"
+        },
+        "standard": {
+          "prompt": "Gold touched $3,513.48 and traded at $3,528.97 by 19:05 GMT, down 0.4% on the day. How can both moves be true?",
+          "options": [
+            "It recovered from its low but remained below the prior reference price",
+            "The low had to be the previous close",
+            "The daily change was measured from the low",
+            "The recovery erased the entire daily loss"
+          ],
+          "why": "The recovery of $15.49 per ounce starts at the day’s low. The daily percentage change uses an earlier reference price."
+        },
+        "advanced": {
+          "prompt": "February gold futures settled at $3,533.60 per ounce. Spot was $3,528.97 at 19:05 GMT. Why is the $4.63 difference insufficient to establish a tradable futures premium at that instant?",
+          "options": [
+            "The two prices need not be simultaneous",
+            "Futures are always quoted per contract",
+            "Spot must equal the futures settlement every day",
+            "The difference must be divided by the spot price first"
+          ],
+          "why": "The settlement and the spot snapshot refer to different pricing windows. A trader needs simultaneous executable prices to assess the spread."
+        }
+      }
+    ],
+    "Macro": [
+      {
+        "name": "Britain’s housing market",
+        "asof": "30 Dec 2026 · Nationwide December index and Q4 breakdown",
+        "sources": [
+          "house",
+          "ukr"
+        ],
+        "headline": "UK house prices edged down 0.1% over the year as flats lagged terraced homes.",
+        "figures": {
+          "UK annual change": "−0.1%",
+          "Terraced homes": "+0.7%",
+          "Flats": "−1.2%"
+        },
+        "standard": {
+          "prompt": "Nationwide reported the first annual fall in UK house prices since January 2024. Which type of home still gained 0.7% over the year?",
+          "options": [
+            "Terraced houses",
+            "Flats",
+            "Detached houses",
+            "Semi-detached houses"
+          ],
+          "why": "Terraced houses were the strongest category. Their prices rose 0.7% while flats fell 1.2%, even as the UK average barely moved."
+        },
+        "advanced": {
+          "prompt": "Nationwide said a typical flat cost 83% of the price of a terraced house. If the house price stayed fixed, how much would the flat need to appreciate to catch up?",
+          "options": [
+            "About 20.5%",
+            "17%",
+            "About 14.5%",
+            "About 22.9%"
+          ],
+          "why": "Set the house price to 100 and the flat to 83. The gap of 17 is measured against 83, giving 17 ÷ 83 × 100 ≈ 20.5%."
+        }
+      },
+      {
+        "name": "Spain’s inflation estimate",
+        "asof": "30 Dec 2026 · INE flash figures for December",
+        "sources": [
+          "ir"
+        ],
+        "headline": "Spain’s annual CPI inflation slowed to 3.5% while core inflation held at 2.6%.",
+        "figures": {
+          "November CPI": "4.0%",
+          "December CPI estimate": "3.5%",
+          "Core estimate": "2.6%"
+        },
+        "standard": {
+          "prompt": "Spain’s annual inflation rate eased from 4.0% to an estimated 3.5%. What does that say about the December consumer basket?",
+          "options": [
+            "It cost more than a year earlier, but price growth slowed",
+            "It cost 0.5% less than a year earlier",
+            "It cost 3.5% less than in November",
+            "Its price was unchanged from a year earlier"
+          ],
+          "why": "A positive annual rate means prices were above the previous December’s level. Spain’s statistics office highlighted cheaper motor fuels as a reason for the slowdown."
+        },
+        "advanced": {
+          "prompt": "Spanish national CPI inflation slowed from 4.0% to 3.5% while core inflation stayed at 2.6%. What happened to the headline premium over core?",
+          "options": [
+            "It narrowed from 1.4 to 0.9 percentage points",
+            "It widened from 0.9 to 1.4 percentage points",
+            "It narrowed from 1.4 to 0.8 percentage points",
+            "It stayed at 0.9 percentage points"
+          ],
+          "why": "Subtract 2.6% from each national rate. December’s separate EU harmonised estimate of 3.4% uses a different measure."
+        }
+      },
+      {
+        "name": "South Korean demand",
+        "asof": "30 Dec 2026 · November activity release, month on month",
+        "sources": [
+          "kpr",
+          "kr"
+        ],
+        "headline": "South Korean output rose 0.6% in November while retail sales fell 1.8%.",
+        "figures": {
+          "All-industry output": "+0.6%",
+          "Services output": "+1.0%",
+          "Retail sales": "−1.8%"
+        },
+        "standard": {
+          "prompt": "South Korean mining and manufacturing output slipped in November, yet total output rose. Which part of the economy grew by 1% and helped offset the fall?",
+          "options": [
+            "Services",
+            "Car manufacturing",
+            "Semiconductor production",
+            "Retail sales"
+          ],
+          "why": "Services expanded, helped by wholesale and retail trade and transport. The separate retail sales measure fell, so the rise in overall output masked weaker spending on goods."
+        },
+        "advanced": {
+          "prompt": "Set South Korean retail sales in October to 100. After November’s 1.8% fall, what December rise would restore October’s level?",
+          "options": [
+            "About 1.83%",
+            "Exactly 1.80%",
+            "About 1.77%",
+            "About 2.44%"
+          ],
+          "why": "November’s index would be 98.2. Gaining 1.8 index points from that lower base requires 1.8 ÷ 98.2 × 100 ≈ 1.83%."
+        }
+      }
+    ]
+  }
+}

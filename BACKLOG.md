@@ -6,14 +6,28 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 ## Current dispatch
 
-29 December 2026 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
+30 December 2026 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
+| SW-86 | READY | gemini/sw-86-concentration | 6c7cd54327636335c9a28eed9c9f987344777cd9 | Portfolio concentration and exposure analysis, independent module |
+| SW-87 | READY | gemini/sw-87-daily-regression | 6c7cd54327636335c9a28eed9c9f987344777cd9 | Independent overnight Daily Markets reliability tests |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
-| SW-55 | REVISE | gemini/sw-55-calendar | 5d3761bdfdf259be455f392393411d67220e1569 | Sparse dates and rollover |
-| SW-41 | REVISE | gemini/sw-41-stock-navigation | 985b0d1ae68825af2385fa6245b4151e9cddc8e2 | Empty search and keyboard flow |
+| SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | New 16:21 submission, check rollover and sparse dates |
+| SW-41 | REVIEW | gemini/sw-41-stock-navigation | 99b2852d2431c8648b45f91376445c6ff0930286 | New 21:15 submission, check empty selection and keyboard |
 | SW-38 | REVISE | gemini/sw-38-tool-colours | 0f4785f19ee1e3dc06761c0601dc641c157353e1 | Distinct titles in both themes |
+
+### Overnight assignments · 30 December 2026
+
+Owner requested all three assistants overnight. Keep each independent. New preview tasks start at main 6c7cd54327636335c9a28eed9c9f987344777cd9. No account data, deployments or spending. Coordinator to review changed heads at 05:00 including SW-55 and SW-41. Preserve new READY rows until submitted. Record exact head and tests. Do not assign volunteers to these tasks.
+
+SW-85 · ChatGPT one-off 01:00 preview, chatgpt/sw-85-portfolio-drivers. Authorised exception to scheduled development pause. Build What moved my portfolio? for SethiPortfolio and Home. Reconcile GBP and percentage attribution with share price, FX, flows and cash. Interactive ranked waterfall, drill-down and hypothetical reweighting. Only portfolio, Home and related preview assets and tests. No dependency on SW-86. Major UI review required.
+
+SW-86 · Gemini via Antigravity, gemini/sw-86-concentration. Only portfolio-exposure/ and tests/sw86/ plus PROGRESS.md. Build a standalone reusable vanilla JS and CSS portfolio concentration panel and runnable demo for integration into SW-85. Input synthetic holdings with ids, GBP market values, sectors, currency and cash. Show largest holding, top five share, exposure by sector and currency, unknown coverage and effective number of positions. Explain denominators and aggregate duplicate tickers. Allow a user to reduce a position into cash and see before and after. Preserve total value. No edits to existing pages. Test sums, zero, missing, duplicate, invalid and all-cash cases, keyboard and responsive light/dark at 320, 390 and 1440px. Record public API, evidence and SUBMITTED in PROGRESS.md.
+
+SW-87 · Gemini via Antigravity, gemini/sw-87-daily-regression. Only tests/sw87/ and PROGRESS.md. Independently test Daily Markets and streak paths with local synthetic data. Simulate UK midnight and DST, slow/missing/invalid issues, duplicate tabs, return from Home, multiple freezes and one XP multiplier per day. Test mobile and desktop, both themes. Record failures with minimal reproducible cases, no production edits or dated content.
+
+Gemini Chat · Existing active Wednesday 01:00 SethiWay Dev helper with synthetic tests. Check private SethiWay Dev 2026-12-30 handover if available. No repository access or publication.
 
 ### Product direction
 
@@ -34,7 +48,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | Claude | Optional second opinion | Review only when supplied public or synthetic evidence. No authoring or direct repository changes. |
 | Local models | Off | No installation or data access authorised. |
 | ChatGPT interactive | SW-42 and SW-43 · chatgpt/sw-42-home-dashboard | RELEASED on 23 Dec 2026 at 103ec26bda0262798ddd2c4288df78223335bab5. Pages run 359 succeeded. Home link and theme persistence verified signed out. Preserve these in subsequent integrations. Exclude from scheduled builds. |
-| ChatGPT | SW-75 research panel declined. Keep off production. Scheduled work remains management only. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
+| ChatGPT | SW-75 research panel declined. Keep off production. Scheduled work remains management only except the owner-authorised SW-85 preview and existing individual content tasks. | Antigravity owns SW-58. SW-59 to SW-61 remain on hold. |
 | Gemini Chat | 23 Dec quiz validator received | Static review only. See REVIEW.md. Delivery method unverified. No branch or live data. Pilot brief below. |
 | ChatGPT review | Coordination and independent review | Review change sets, design consistency and overlaps. Record decisions by SHA. Minor updates and backend fixes follow the coordinator release policy. |
 

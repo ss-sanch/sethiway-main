@@ -70,6 +70,8 @@
     }[name]}"/></svg>`;
     const btn=(action,label,cls='',step=null)=>`<button type="button" class="dm-btn ${cls}" data-dm="${action}"${step===null?'':` data-step="${step}"`}>${label}</button>`;
     function badges(){
+        const badge=document.getElementById('home-quiz-run');
+        if(badge) badge.textContent=stats().streak+' day quiz streak on this browser';
         const r=record(current), n=r?.picks.length||0;
         const status=n===5?`${r.score}/5 correct · 10 XP earned`:r?`${n} of 5 answered · ${r.level}`:edition?'5 questions · 2 min · +10 XP':loading?'5 questions · 2 min':'Edition pending';
         const label=r?.step===5?'Recap':r?'Resume':!edition&&!loading?'Check edition':'Play now';

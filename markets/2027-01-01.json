@@ -1,0 +1,611 @@
+{
+  "day": "2027-01-01",
+  "mode": "holiday",
+  "cutoff": "2026-12-31T22:29:01Z",
+  "sources": {
+    "us": {
+      "name": "Reuters · Wall Street",
+      "url": "https://www.reuters.com/business/wall-st-set-weakest-year-since-2022-ai-jitters-rate-hikes-dent-appetite-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "policy": {
+      "name": "White House · copper proclamation",
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/",
+      "date": "2026-12-30"
+    },
+    "uk": {
+      "name": "Reuters · London",
+      "url": "https://www.reuters.com/business/finance/londons-ftse-muted-year-end-trade-heads-sixth-straight-annual-gain-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "home": {
+      "name": "Freddie Mac · weekly survey",
+      "url": "https://www.freddiemac.com/pmms",
+      "date": "2026-12-31"
+    },
+    "ap": {
+      "name": "Associated Press",
+      "url": "https://apnews.com/article/0a23087bbe2ba052b7a3fb2ff46c5bd3",
+      "date": "2026-12-31"
+    },
+    "bond": {
+      "name": "Stock Analysis",
+      "url": "https://stockanalysis.com/news/10-year-treasury-yield-year-end-above-5-1-percent/",
+      "date": "2026-12-31"
+    },
+    "global": {
+      "name": "Reuters · global markets",
+      "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "inb": {
+      "name": "Reuters · Indian bonds",
+      "url": "https://www.reuters.com/markets/asia/india-bonds-indian-bonds-suffer-worst-year-since-2022-oil-shock-rate-hikes-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "ecb": {
+      "name": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "date": "2026-12-31"
+    },
+    "fi": {
+      "name": "Bank of Finland",
+      "url": "https://reports.suomenpankki.fi/WebForms/ReportViewerPage.aspx?output=&report=%2Ftilastot%2Fvaluuttakurssit%2Fvaluuttakurssit_today_en",
+      "date": "2026-12-31"
+    },
+    "cn": {
+      "name": "Reuters · yuan",
+      "url": "https://www.reuters.com/markets/asia/chinas-yuan-poised-best-year-since-2020-exports-fx-inflows-fuel-gains-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "inr": {
+      "name": "Reuters · rupee",
+      "url": "https://www.reuters.com/world/india/hawkish-fed-minutes-higher-oil-prices-weigh-indian-rupee-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "oil": {
+      "name": "Reuters · crude futures",
+      "url": "https://www.reuters.com/business/energy/oil-prices-rise-more-than-2-after-fresh-houthi-strikes-riyadh-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "raw": {
+      "name": "Reuters · commodities review",
+      "url": "https://www.reuters.com/business/energy/oil-top-gainer-among-commodities-2026-precious-metals-take-beating-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "lab": {
+      "name": "US Department of Labor",
+      "url": "https://www.dol.gov/ui/data.pdf",
+      "date": "2026-12-31"
+    },
+    "jobs": {
+      "name": "Reuters · jobless claims",
+      "url": "https://www.reuters.com/world/us/us-weekly-jobless-claims-edged-up-last-week-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "nbs": {
+      "name": "National Bureau of Statistics of China",
+      "url": "https://www.stats.gov.cn/sj/zxfb/202612/t20261231_1966220.html",
+      "date": "2026-12-31"
+    },
+    "factory": {
+      "name": "Reuters · China PMI",
+      "url": "https://www.reuters.com/world/chinas-factory-sector-extends-contraction-december-pmi-shows-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "budget": {
+      "name": "Reuters · Indian public finances",
+      "url": "https://www.reuters.com/world/india/indias-april-november-fiscal-deficit-632-2026-27-target-2026-12-31/",
+      "date": "2026-12-31"
+    }
+  },
+  "topics": {
+    "Equities": [
+      {
+        "name": "A bright spot on Wall Street",
+        "asof": "31 Dec 2026 · US close · 30 Dec proclamation",
+        "sources": [
+          "us",
+          "policy"
+        ],
+        "headline": "Freeport gained 12.5% as the US announced a 15% duty on refined copper imports.",
+        "figures": {
+          "Freeport": "+12.5%",
+          "Southern Copper": "+4.5%",
+          "S&P 500": "−0.90%"
+        },
+        "standard": {
+          "prompt": "Freeport-McMoRan jumped while the S&P 500 fell on New Year’s Eve. Which metal was at the centre of the new US tariff announcement?",
+          "options": [
+            "Copper",
+            "Aluminium",
+            "Nickel",
+            "Silver"
+          ],
+          "why": "The proclamation scheduled a 15% duty on covered refined copper imports from 1 January 2027. Both Freeport and Southern Copper rose."
+        },
+        "advanced": {
+          "prompt": "At the US close, how much did Freeport beat an equal-weight basket of Southern Copper (+4.5%) and the S&P 500 (−0.9%) by? Freeport gained 12.5%.",
+          "options": [
+            "10.7 percentage points",
+            "8.0 percentage points",
+            "13.4 percentage points",
+            "9.8 percentage points"
+          ],
+          "why": "The basket gained (4.5 − 0.9) ÷ 2 = 1.8%. Freeport finished 12.5 − 1.8 = 10.7 percentage points ahead."
+        }
+      },
+      {
+        "name": "London’s short session",
+        "asof": "31 Dec 2026 · London half-day close",
+        "sources": [
+          "uk"
+        ],
+        "headline": "The FTSE 100 edged up to 10,954.1 while the FTSE 250 slipped to 24,743.4.",
+        "figures": {
+          "FTSE 100": "+0.05%",
+          "FTSE 250": "−0.14%"
+        },
+        "standard": {
+          "prompt": "How did London’s two main share indices finish the last session of 2026?",
+          "options": [
+            "FTSE 100 up, FTSE 250 down",
+            "Both up",
+            "FTSE 100 down, FTSE 250 up",
+            "Both down"
+          ],
+          "why": "The blue chips gained 0.05% while the mid-caps lost 0.14%. Both indices still gained more than 10% over the year."
+        },
+        "advanced": {
+          "prompt": "If 70% of a portfolio tracked the FTSE 100 (+0.05%) and the rest tracked the FTSE 250 (−0.14%), what was its return for the short session before costs?",
+          "options": [
+            "−0.7 basis points",
+            "+0.7 basis points",
+            "−4.5 basis points",
+            "+1.9 basis points"
+          ],
+          "why": "The two contributions were +3.5 and −4.2 basis points. Together they gave a loss of 0.7 basis points."
+        }
+      },
+      {
+        "name": "The chip trade",
+        "asof": "31 Dec 2026 · US close · calendar year and fourth quarter",
+        "sources": [
+          "us"
+        ],
+        "headline": "Nvidia lost 27.7% in 2026 even as the Philadelphia Semiconductor Index gained 31.9%.",
+        "figures": {
+          "Nvidia": "−27.7% in 2026",
+          "Chip index": "+31.9% in 2026",
+          "Nvidia in Q4": "−41%"
+        },
+        "standard": {
+          "prompt": "Which result best describes Nvidia and the Philadelphia Semiconductor Index over 2026?",
+          "options": [
+            "Nvidia fell and the index rose",
+            "Nvidia rose and the index fell",
+            "Both lost more than 25%",
+            "Both gained more than 25%"
+          ],
+          "why": "Nvidia lost 27.7% while the chip index gained 31.9%. A single large constituent can move very differently from the wider sector."
+        },
+        "advanced": {
+          "prompt": "Nvidia fell 41% in the last quarter and 27.7% over 2026. Using those rounded changes, roughly how much had it gained by the end of September?",
+          "options": [
+            "22.5%",
+            "13.3%",
+            "18.4%",
+            "31.9%"
+          ],
+          "why": "Start at 100. The final value of 72.3 was 59% of the September value. Dividing 72.3 by 0.59 gives about 122.5."
+        }
+      }
+    ],
+    "Rates": [
+      {
+        "name": "US home loans",
+        "asof": "31 Dec 2026 · Freddie Mac weekly survey",
+        "sources": [
+          "home",
+          "ap"
+        ],
+        "headline": "The average US 30-year fixed mortgage rate climbed to 7.25%, a six-week high.",
+        "figures": {
+          "30-year": "7.25%",
+          "15-year": "6.63%",
+          "30-year a year ago": "6.15%"
+        },
+        "standard": {
+          "prompt": "What average rate did Freddie Mac report for a new US 30-year fixed mortgage in its final survey of 2026?",
+          "options": [
+            "7.25%",
+            "6.63%",
+            "7.21%",
+            "6.15%"
+          ],
+          "why": "The 30-year average rose from 7.21% to 7.25%. The shorter 15-year loan averaged 6.63%."
+        },
+        "advanced": {
+          "prompt": "The 30-year and 15-year averages were 7.25% and 6.63%, against 6.15% and 5.44% a year earlier. How did the gap change?",
+          "options": [
+            "Narrowed by 9 bp",
+            "Widened by 9 bp",
+            "Narrowed by 62 bp",
+            "Widened by 71 bp"
+          ],
+          "why": "The gap fell from 71 to 62 basis points. The shorter mortgage rate rose by more over the year."
+        }
+      },
+      {
+        "name": "Early Treasury trading",
+        "asof": "31 Dec 2026 · US 10-year · 05:41 ET report, early trading",
+        "sources": [
+          "bond",
+          "global"
+        ],
+        "headline": "The US ten-year yield rose nine basis points to 5.15% in early trading.",
+        "figures": {
+          "Earlier yield": "5.06%",
+          "Early quote": "5.15%"
+        },
+        "standard": {
+          "prompt": "The US ten-year yield climbed from 5.06% to 5.15% early on Thursday. What would normally happen to the price of an existing fixed-coupon Treasury as its yield rises?",
+          "options": [
+            "It falls",
+            "It rises",
+            "It stays at face value",
+            "It rises by the coupon rate"
+          ],
+          "why": "A buyer paying less for the same future cash flows earns a higher yield. The 5.15% figure was an early quote."
+        },
+        "advanced": {
+          "prompt": "For a Treasury with modified duration of 8 years, what price change does the early move from 5.06% to 5.15% imply, ignoring convexity?",
+          "options": [
+            "−0.72%",
+            "+0.72%",
+            "−0.09%",
+            "−7.20%"
+          ],
+          "why": "The change in yield was 0.0009 in decimal terms. Multiplying by minus eight gives −0.0072, or −0.72%."
+        }
+      },
+      {
+        "name": "India’s yield curve",
+        "asof": "31 Dec 2026 · Indian government bond close · annual changes",
+        "sources": [
+          "inb"
+        ],
+        "headline": "Five-year Indian yields rose more than ten-year yields during 2026.",
+        "figures": {
+          "Five-year": "+89 bp",
+          "Ten-year": "+71 bp",
+          "2036 benchmark yield": "7.3040%"
+        },
+        "standard": {
+          "prompt": "Which part of India’s government bond market saw the larger yield rise in 2026?",
+          "options": [
+            "Five-year bonds",
+            "Ten-year bonds",
+            "Both rose equally",
+            "Neither rose"
+          ],
+          "why": "Five-year yields added 89 basis points over the year, compared with 71 for ten-year bonds."
+        },
+        "advanced": {
+          "prompt": "India’s benchmark bond due in 2036 carries a 6.94% coupon and ended at a 7.3040% yield. How far above the coupon was the yield?",
+          "options": [
+            "36.4 bp",
+            "3.64 bp",
+            "71 bp",
+            "364 bp"
+          ],
+          "why": "Subtracting 6.94% from 7.3040% gives 0.364 percentage points. Each percentage point contains 100 basis points."
+        }
+      }
+    ],
+    "FX": [
+      {
+        "name": "A Nordic city break",
+        "asof": "31 Dec 2026 · ECB euro reference rates",
+        "sources": [
+          "ecb",
+          "fi"
+        ],
+        "headline": "One euro bought 11.2275 Swedish kronor or 10.5930 Norwegian kroner.",
+        "figures": {
+          "EUR/SEK": "11.2275",
+          "EUR/NOK": "10.5930"
+        },
+        "standard": {
+          "prompt": "Using the ECB’s final 2026 reference rates, which would €100 buy more of in numerical terms, Swedish kronor or Norwegian kroner?",
+          "options": [
+            "Swedish kronor",
+            "Norwegian kroner",
+            "Exactly the same number",
+            "It depends on a dollar rate"
+          ],
+          "why": "At the reference rates, €100 bought 1,122.75 Swedish kronor or 1,059.30 Norwegian kroner. That tells us nothing about local shopping costs."
+        },
+        "advanced": {
+          "prompt": "A traveller exchanges €2,000 into Swedish kronor at the ECB rate of 11.2275 per euro. After a 1.5% fee on the proceeds, how many kronor remain to the nearest whole krona?",
+          "options": [
+            "22,118",
+            "22,455",
+            "22,792",
+            "21,186"
+          ],
+          "why": "The gross proceeds are 2,000 × 11.2275 = 22,455 kronor. Keeping 98.5% leaves 22,118.175 kronor."
+        }
+      },
+      {
+        "name": "Beijing’s daily fixing",
+        "asof": "31 Dec 2026 · PBOC midpoint and 02:53 GMT spot quotes",
+        "sources": [
+          "cn"
+        ],
+        "headline": "Onshore and offshore yuan quotes were just one pip apart at 02:53 GMT.",
+        "figures": {
+          "Onshore per US$": "6.6646",
+          "Offshore per US$": "6.6647",
+          "Midpoint": "6.6988"
+        },
+        "standard": {
+          "prompt": "At 02:53 GMT a dollar bought 6.6646 yuan onshore and 6.6647 offshore. Where was the yuan marginally stronger?",
+          "options": [
+            "Onshore",
+            "Offshore",
+            "Exactly equal",
+            "The quotes cannot be compared"
+          ],
+          "why": "A dollar bought slightly fewer yuan onshore. The gap of 0.0001 yuan per dollar was one pip."
+        },
+        "advanced": {
+          "prompt": "The onshore yuan could trade 2% either side of the 6.6988 midpoint. Which USD/CNY quote marked the stronger-yuan edge, to four decimals?",
+          "options": [
+            "6.5648",
+            "6.8328",
+            "6.6788",
+            "6.6646"
+          ],
+          "why": "A stronger yuan means fewer yuan per dollar. Multiply 6.6988 by 0.98 to get 6.564824."
+        }
+      },
+      {
+        "name": "The rupee’s year-end finish",
+        "asof": "31 Dec 2026 · Indian FX close · comparison with May 2026",
+        "sources": [
+          "inr"
+        ],
+        "headline": "The rupee firmed on the last day but lost about 4% against the dollar in 2026.",
+        "figures": {
+          "Close per US$": "₹93.46",
+          "May extreme per US$": "₹96.96"
+        },
+        "standard": {
+          "prompt": "Which description fits the Indian rupee against the dollar at the end of 2026?",
+          "options": [
+            "Up on the day, down on the year",
+            "Down on the day, up on the year",
+            "Up over both periods",
+            "Down over both periods"
+          ],
+          "why": "The rupee strengthened to ₹93.46 per dollar on Thursday. It still recorded its ninth consecutive annual loss."
+        },
+        "advanced": {
+          "prompt": "In May a dollar bought ₹96.96. At year-end it bought ₹93.46. By what percentage did the dollar value of one rupee rise between those observations?",
+          "options": [
+            "3.74%",
+            "3.61%",
+            "3.50%",
+            "3.88%"
+          ],
+          "why": "Invert the quotes to value a rupee in dollars. The gain is (96.96 ÷ 93.46 − 1) × 100 ≈ 3.74%."
+        }
+      }
+    ],
+    "Commodities": [
+      {
+        "name": "A year-end oil rally",
+        "asof": "31 Dec 2026 · Brent and WTI futures · end-of-session report",
+        "sources": [
+          "oil",
+          "raw"
+        ],
+        "headline": "Brent climbed $6.01 to $90.33 a barrel as WTI reached $80.87.",
+        "figures": {
+          "Brent": "$90.33",
+          "WTI": "$80.87",
+          "Brent daily rise": "7.1%"
+        },
+        "standard": {
+          "prompt": "Which crude benchmark broke above $90 a barrel in the final session of 2026 as traders weighed renewed supply risks?",
+          "options": [
+            "Brent only",
+            "US WTI only",
+            "Both Brent and WTI",
+            "Neither benchmark"
+          ],
+          "why": "Brent rose from $84.32 to $90.33. US West Texas Intermediate also rallied but finished at $80.87."
+        },
+        "advanced": {
+          "prompt": "Brent gained $6.01 to $90.33 and WTI gained $4.51 to $80.87. What was Brent’s premium per barrel before those moves?",
+          "options": [
+            "$7.96",
+            "$9.46",
+            "$10.96",
+            "$1.50"
+          ],
+          "why": "The earlier prices were $84.32 and $76.36. Subtracting gives $7.96. The premium then widened by $1.50."
+        }
+      },
+      {
+        "name": "Precious metals in reverse",
+        "asof": "31 Dec 2026 · Reuters year-end review · January peak comparison",
+        "sources": [
+          "raw"
+        ],
+        "headline": "Gold was roughly 37% below its January record in the year-end review.",
+        "figures": {
+          "January peak": "$5,594.82 per oz",
+          "Drawdown": "About 37%"
+        },
+        "standard": {
+          "prompt": "Reuters put gold about 37% below its January high in its year-end review. What does that figure measure?",
+          "options": [
+            "A fall from the peak",
+            "A calendar-year loss",
+            "A one-day fall",
+            "A discount to silver"
+          ],
+          "why": "The starting point was January’s record of $5,594.82 an ounce. A calendar-year return would use the previous year’s closing price."
+        },
+        "advanced": {
+          "prompt": "Gold’s January record was $5,594.82 an ounce. Using a 37% drawdown, roughly how much value did ten ounces lose from that peak?",
+          "options": [
+            "$20,701",
+            "$35,247",
+            "$2,070",
+            "$15,110"
+          ],
+          "why": "Ten ounces were worth $55,948.20 at the peak. Multiplying by 0.37 gives a loss of about $20,701. The remaining value was about $35,247."
+        }
+      },
+      {
+        "name": "Crops and weather",
+        "asof": "31 Dec 2026 · Reuters 2026 commodity review · rounded gains",
+        "sources": [
+          "raw"
+        ],
+        "headline": "Cotton’s roughly 30% gain outpaced soyabeans, palm oil and sugar.",
+        "figures": {
+          "Cotton": "+30%",
+          "Palm oil": "About +18%",
+          "Sugar": "+13%"
+        },
+        "standard": {
+          "prompt": "Which crop recorded the biggest 2026 price gain of these four in the Reuters year-end review?",
+          "options": [
+            "Cotton",
+            "Sugar",
+            "Palm oil",
+            "Soyabeans"
+          ],
+          "why": "Cotton gained 30%, ahead of soyabeans at about 20%, palm oil at about 18% and sugar at 13%."
+        },
+        "advanced": {
+          "prompt": "Using the review’s rounded changes, a cotton price index rose 30% and a sugar index rose 13%. By how much did the cotton-to-sugar price ratio rise?",
+          "options": [
+            "About 15%",
+            "About 17%",
+            "About 23%",
+            "About 43%"
+          ],
+          "why": "Divide the two growth factors. The ratio increased by (1.30 ÷ 1.13 − 1) × 100 ≈ 15%."
+        }
+      }
+    ],
+    "Macro": [
+      {
+        "name": "America’s benefits queue",
+        "asof": "31 Dec 2026 · US release · week ending 26 Dec 2026",
+        "sources": [
+          "lab",
+          "jobs"
+        ],
+        "headline": "Initial US claims rose by 6,000 to 188,000, with cyberattacks complicating the count.",
+        "figures": {
+          "Initial claims": "188,000",
+          "Revised prior week": "182,000",
+          "Four-week average": "186,250"
+        },
+        "standard": {
+          "prompt": "Why did economists have trouble reading the latest rise in US jobless claims as a clear signal about layoffs?",
+          "options": [
+            "Cyberattacks disrupted state filing systems",
+            "The US stopped adjusting for seasonal patterns",
+            "The release combined two weeks",
+            "The figures excluded first-time applicants"
+          ],
+          "why": "Disruption to state systems could affect when people filed. The seasonally adjusted tally rose by 6,000, but the timing of claims matters."
+        },
+        "advanced": {
+          "prompt": "The four-week average rose by 1,750 as 188,000 claims entered the window. With no change to the three overlapping weeks, what count dropped out?",
+          "options": [
+            "181,000",
+            "182,000",
+            "186,250",
+            "195,000"
+          ],
+          "why": "The four-week total rose by 4 × 1,750 = 7,000. The outgoing count was therefore 188,000 − 7,000 = 181,000."
+        }
+      },
+      {
+        "name": "China’s factory floor",
+        "asof": "31 Dec 2026 · Official December 2026 PMI release",
+        "sources": [
+          "nbs",
+          "factory"
+        ],
+        "headline": "Chinese factory output expanded while new orders contracted in December.",
+        "figures": {
+          "Manufacturing PMI": "49.5",
+          "Production": "51.2",
+          "New orders": "49.3"
+        },
+        "standard": {
+          "prompt": "China’s official factory PMI edged up from 49.4 to 49.5 in December. What did that signal?",
+          "options": [
+            "A slightly slower contraction",
+            "A return to expansion",
+            "A sharper contraction",
+            "A 0.1% rise in factory output"
+          ],
+          "why": "The survey stayed below the neutral level of 50 but moved closer to it. The index does not measure the percentage change in output."
+        },
+        "advanced": {
+          "prompt": "China’s production index rose from 50.5 to 51.2 while new orders slipped from 49.4 to 49.3. What happened to the production-minus-orders gap?",
+          "options": [
+            "Widened by 0.8 points",
+            "Widened by 0.6 points",
+            "Narrowed by 0.8 points",
+            "Widened by 1.9 points"
+          ],
+          "why": "The November gap was 1.1 points and the December gap was 1.9. The difference was 0.8 points."
+        }
+      },
+      {
+        "name": "India’s budget progress",
+        "asof": "31 Dec 2026 · April–November 2026 figures released",
+        "sources": [
+          "budget"
+        ],
+        "headline": "India’s deficit reached 63.2% of its budget target for the year ending March 2027.",
+        "figures": {
+          "Deficit": "₹10.7 trillion",
+          "Full-year target": "₹16.96 trillion",
+          "Net tax receipts": "₹15 trillion"
+        },
+        "standard": {
+          "prompt": "India reported a fiscal deficit of ₹10.7 trillion for April to November. What did the accompanying 63.2% figure refer to?",
+          "options": [
+            "Share of the annual deficit target used",
+            "Deficit as a share of GDP",
+            "Annual growth in tax receipts",
+            "Share of spending financed by borrowing"
+          ],
+          "why": "The figure compares the cumulative shortfall with the full-year budget target. The target itself was 4.3% of GDP."
+        },
+        "advanced": {
+          "prompt": "Net tax receipts rose from ₹13.9 trillion to ₹15 trillion and non-tax revenue from ₹5.2 trillion to ₹5.4 trillion. Using those rounded figures, what was their combined growth rate?",
+          "options": [
+            "6.8%",
+            "7.9%",
+            "3.8%",
+            "11.7%"
+          ],
+          "why": "The total rose from ₹19.1 trillion to ₹20.4 trillion. Dividing the ₹1.3 trillion increase by ₹19.1 trillion gives about 6.8%."
+        }
+      }
+    ]
+  }
+}

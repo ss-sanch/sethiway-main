@@ -34,3 +34,9 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
 
 ## Personalised SethiHome · ChatGPT · 31 December 2026
 IN PROGRESS · owner exception · base d6d2feb4d4b78ec72543e1fd40a4ec8ccba5d319. Private branch only. Synthetic tests pending. No publication.
+
+### SUBMITTED for private visual review · 31 December 2026
+ChatGPT · Personalised Home · implementation f88cc7bfd8c3495599766da070f70a769ad8bbcf
+Paths: account.html, home-brief.js, home.js, portfolio-preview.js, workspace-preview.js, sethiway-account.js, sethiway-members.js, markets/daily.js.
+Open private SethiHome.html locally. Switch scenarios, swap cards, change criteria, expand AI and toggle appearance. Fictional data and demo quiz only. Branch uses the existing browser-based Daily Markets streak and quiz, no new awards.
+Node syntax checks passed for changed scripts. Chromium offline synthetic tests passed for +1.08% (+160 and −52 GBP), empty/stale/failed quotes, criteria across identities, keyboard expansion, rejected and delayed AI, hide and reload workspace setting. Briefing width fitted at 320/390/768/1440 px with Home CSS. Used isolated markup, scripts and mocked services. No live account, database schema, date format coverage, actual AI text, quiz completion or full authenticated journey verified. Earnings require ISO dates. Research interests are explicit saved tickers and a positive P/E ceiling stored per member on this browser. No release approved.

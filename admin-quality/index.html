@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SethiWay Admin Data Quality · Standalone Demo</title>
+    <link rel="stylesheet" href="admin-quality.css">
+</head>
+<body class="swq-demo-body">
+    <main class="swq-shell">
+        <header class="swq-header">
+            <div>
+                <h1 class="swq-title">SethiWay <span>Admin Quality</span></h1>
+                <p class="swq-lead">Standalone offline validator for duplicate daily aggregates, malformed timestamps, missing counts and stale snapshots using synthetic fixtures. Source data is never altered.</p>
+            </div>
+            <div class="swq-controls">
+                <div class="swq-control-group">
+                    <label for="demo-fixture">Synthetic fixture</label>
+                    <select id="demo-fixture" class="swq-select"></select>
+                </div>
+                <button id="demo-theme" type="button" class="swq-btn" aria-pressed="false">Dark theme</button>
+            </div>
+        </header>
+
+        <div id="admin-quality-mount"></div>
+    </main>
+
+    <script src="validator.js"></script>
+    <script src="admin-quality.js"></script>
+    <script src="fixtures.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const fixtures = window.SethiWayAdminQualityFixtures || {};
+            const fixtureSelect = document.getElementById('demo-fixture');
+            const themeButton = document.getElementById('demo-theme');
+            const mount = document.getElementById('admin-quality-mount');
+
+            const keys = Object.keys(fixtures);
+            keys.forEach(function (key) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = fixtures[key].label;
+                fixtureSelect.appendChild(option);
+            });
+
+            const initialKey = keys[0] || 'mixed_defects';
+            const initial = fixtures[initialKey] || { payload: { metrics: {} }, now: '2026-12-31T08:00:00Z' };
+            const panel = window.SethiWayAdminQuality.createAdminQualityPanel(
+                mount,
+                initial.payload,
+                { now: initial.now }
+            );
+
+            fixtureSelect.addEventListener('change', function () {
+                const chosen = fixtures[fixtureSelect.value];
+                if (!chosen) return;
+                panel.update(chosen.payload, { now: chosen.now });
+            });
+
+            themeButton.addEventListener('click', function () {
+                const root = document.documentElement;
+                const nextDark = root.getAttribute('data-theme') !== 'dark';
+                root.setAttribute('data-theme', nextDark ? 'dark' : 'light');
+                themeButton.setAttribute('aria-pressed', nextDark ? 'true' : 'false');
+                themeButton.textContent = nextDark ? 'Light theme' : 'Dark theme';
+            });
+        }());
+    </script>
+</body>
+</html>

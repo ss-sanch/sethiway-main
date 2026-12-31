@@ -31,3 +31,53 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-98 · Standalone Admin Data Quality Validator & Demo
+
+- **ID:** SW-98
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Date:** 31 December 2026
+- **Branch:** `gemini/sw-98-admin-quality`
+- **Base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Changed paths:**
+  - `admin-quality/validator.js`
+  - `admin-quality/admin-quality.js`
+  - `admin-quality/admin-quality.css`
+  - `admin-quality/fixtures.js`
+  - `admin-quality/index.html`
+  - `tests/sw98/test_admin_quality_logic.cjs`
+  - `tests/sw98/test_admin_quality_browser.py`
+  - `PROGRESS.md`
+
+## Implementation summary
+
+- Built a pure, non-mutating JS validator (`admin-quality/validator.js`) exposed via UMD (`SethiWayAdminQualityValidator` / CommonJS) that inspects admin telemetry payloads without altering source data (`dataMutated: false`).
+- Detects all four data-quality defect categories:
+  1. **Duplicate daily aggregates:** Normalises calendar dates in `Europe/London` (`toLondonDateKey`) to detect exact and conflicting daily duplicates (including BST/GMT midnight rollover collisions) while keeping separate `metric` series isolated.
+  2. **Malformed timestamps:** Rejects impossible calendar dates (such as `2026-02-29` and `2026-04-31`), missing timezone offsets, blank/non-ISO strings and future timestamps beyond clock-skew tolerance while permitting valid leap days (`2024-02-29`).
+  3. **Missing counts:** Distinguishes genuine `0` values (preserved and counted under `validZeroCounts`) from `null`, `undefined`, blank strings, `NaN`, non-numeric strings, negative numbers and non-integers.
+  4. **Stale snapshots:** Evaluates per-metric capture timestamps against configurable SLA thresholds and flags missing/unverifiable snapshot timestamps separately.
+- Generates a structured **per-metric warning** and non-destructive **recovery action** (`recoveryAction` with priority category, button label, operator steps and affected locations) for each metric.
+- Built an offline synthetic demo (`admin-quality/index.html`, `admin-quality/admin-quality.js`, `admin-quality/admin-quality.css`, `admin-quality/fixtures.js`) with category filter cards, an accessible table (`<caption>`, `<th scope="col">`, `<th scope="row">`), keyboard-navigable per-metric recovery panels, read-only untouched JSON inspection, a session recovery request log and light/dark themes.
+
+## Reproduction and preview steps
+
+1. Run offline Node syntax and unit checks:
+   `node --check admin-quality/validator.js && node --check admin-quality/admin-quality.js && node --check admin-quality/fixtures.js && node --test tests/sw98/test_admin_quality_logic.cjs`
+2. Run offline headless Chromium checks:
+   `python3 tests/sw98/test_admin_quality_browser.py /opt/ms-playwright/chromium-1255/chrome-linux64/chrome`
+3. Preview locally over HTTP (e.g. `python3 -m http.server 8000` and open `/admin-quality/index.html`).
+
+## Tests run and results
+
+- `node --check admin-quality/validator.js`, `admin-quality/admin-quality.js`, `admin-quality/fixtures.js` — passed.
+- `node --test tests/sw98/test_admin_quality_logic.cjs` — **8/8 passed**: verified deep-frozen payload immutability across all six synthetic fixtures, preservation of genuine zeros (`healthy_with_zeros` and `missing_counts_vs_zero`), mixed-defect reporting across all four categories, BST boundary & conflicting duplicate daily aggregates, impossible calendar dates & missing timezones, per-metric SLA staleness thresholds, and safe handling of non-object payloads.
+- `python3 tests/sw98/test_admin_quality_browser.py /opt/ms-playwright/chromium-1255/chrome-linux64/chrome` — **passed**: offline Playwright route interception (0 external requests, 0 console/page errors), accessible table markup, keyboard category filtering and `Show all metrics`, keyboard-triggered per-metric recovery panel with untouched raw JSON disclosure and non-destructive recovery request logging, focus restoration on close, byte-for-byte payload non-mutation in browser memory, all six synthetic fixtures, and responsive layout checks at `320`, `390` and `1440` CSS pixels in both light and dark themes with zero horizontal overflow or clipping.
+
+## Untested areas and limitations
+
+- Standalone `admin-quality/` module and synthetic offline demo only; not integrated into `admin.html` or connected to live Supabase/telemetry endpoints (per SW-98 scope).
+- No live owner/member authentication, production data or physical mobile device checks were performed.

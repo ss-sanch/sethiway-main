@@ -409,6 +409,7 @@
             const benchmark = Object.hasOwn(benchmarks, state.benchmark) ? benchmarks[state.benchmark] : benchmarks.sp500;
             comparator.value = benchmark === benchmarks.founder ? 'founder' : 'sp500';
             const holdings = Object.entries(portfolio.positions).map(([ticker, shares]) => ({ ticker, shares }));
+            window.HomeBrief?.portfolio(holdings);
             const viewKey = JSON.stringify([state.selected, comparator.value, portfolio.cash, holdings]);
             if (lastGoodView && lastGoodView.key !== viewKey) lastGoodView = null;
             const keepingLastGood = Boolean(isRetry && lastGoodView && lastGoodView.key === viewKey);
@@ -473,6 +474,7 @@
             const benchmarkGain = benchmarkPath.at(-1) - 100;
             const lagging = tickers.filter(ticker => isStaleDay(histories.get(ticker).at(-1)[0]));
             const stale = isStaleDay(last.date) || lagging.length > 0;
+            window.HomeBrief?.portfolio(holdings, points, stale);
             lastStaleTickers = lagging;
             const summaryText = 'My Portfolio ' + signed(gain, '%') + ' · ' + benchmark.label + ' ' + signed(benchmarkGain, '%')
                 + ' · As of ' + dateLabel.format(new Date(last.date))

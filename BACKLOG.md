@@ -14,8 +14,8 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-94 | REVIEW | gemini/sw-94-admin-activity | ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 | Logic passed. Verify standalone table and keyboard controls in isolated Chromium |
 | SW-95 | REVIEW | gemini/sw-95-admin-members | e7d476359bc27b1dfdba4ae63089bdffa7fe0b01 | Check filters and reconcile admin.html with SW-93 |
 | SW-96 | REVIEW | gemini/sw-96-admin-load | fd467d74e3aa1ebcf856f60251ad05d75c5a278f | Health race confirmed. Check retry cases and retest with SW-93 |
-| SW-97 | READY | gemini/sw-97-admin-search | b0190407e803d69a17f5373f38a83bf690a35342 | Search insights |
-| SW-98 | READY | gemini/sw-98-admin-quality | b0190407e803d69a17f5373f38a83bf690a35342 | Data quality |
+| SW-97 | REVIEW | gemini/sw-97-admin-search | 2efe06fdb57d572ff2a626e67418835799b3d309 | Check ties, missing counts and small samples |
+| SW-98 | REVIEW | gemini/sw-98-admin-quality | e29ba25c2a7f9fe639ff72ca09c1ab5f2a7da801 | Logic passed. Verify keyboard recovery and non-mutation in browser |
 | SW-99 | READY | gemini/sw-99-admin-funnel | b0190407e803d69a17f5373f38a83bf690a35342 | Activation analysis |
 | SW-100 | READY | gemini/sw-100-admin-speed | b0190407e803d69a17f5373f38a83bf690a35342 | Dashboard performance |
 | SW-101 | READY | gemini/sw-101-admin-retention | b0190407e803d69a17f5373f38a83bf690a35342 | Retention analysis |

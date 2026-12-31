@@ -293,3 +293,11 @@ Both compared against b0190407e803d69a17f5373f38a83bf690a35342.
 
 - SW-96 fd467d74e3aa1ebcf856f60251ad05d75c5a278f · diagnostic evidence only, review pending. Tests, findings and progress only. Main d6d2feb4d4b78ec72543e1fd40a4ec8ccba5d319 has identical admin.html to baseline. Isolated Node fixture using its checkServiceHealth with synthetic promises confirmed an older down result overwrites a newer up result on screen and in cache. Ordinary refresh reused down without another ping. Test SW-93 with reversed completion order and failed-cache retry before integration. Remaining browser and retry findings worker-reported. Use strict mode for regression checks.
 - SW-95 e7d476359bc27b1dfdba4ae63089bdffa7fe0b01 · submitted, pending independent review. Paths limited to admin.html, tests/sw95 and progress. Reconcile shared admin.html with SW-93 separately. SW-97 onwards remain eligible.
+
+
+### 31 December 2026 · evening UK · Gemini via Antigravity
+
+Both compared against b0190407e803d69a17f5373f38a83bf690a35342. Separate standalone folders, tests and handovers only. No runtime integration.
+
+- SW-98 e29ba25c2a7f9fe639ff72ca09c1ab5f2a7da801 · eight isolated Node tests passed, including input preservation. Independent fixtures rejected 29 February 2026, accepted 29 February 2028 and mapped 31 December 2026 23:30 at UTC−01 to 1 January 2027 in London. Browser results worker-reported only. Verify recovery actions, focus and unchanged input before acceptance.
+- SW-97 2efe06fdb57d572ff2a626e67418835799b3d309 · submitted, scope checked only. Independent aggregate and table checks pending. SW-99 to SW-102 remain eligible.

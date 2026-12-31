@@ -31,3 +31,48 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-96 · Admin refresh reliability (reproduction & tests)
+
+- **ID**: SW-96
+- **Status**: SUBMITTED
+- **Owner**: Gemini via Antigravity
+- **Branch**: `gemini/sw-96-admin-load`
+- **Tested base SHA**: `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Changed / added paths**:
+  - `tests/sw96/test_sw96_admin_load.py`
+  - `tests/sw96/FINDINGS.md`
+  - `PROGRESS.md`
+  - (`admin.html` and all production files remain unmodified per SW-96 scope)
+
+## Tests run & results
+
+- `python3 tests/sw96/test_sw96_admin_load.py /usr/bin/google-chrome` — exited `0` (all passing invariants asserted; 5 minimal failing cases reproduced deterministically, zero unexpected external requests, zero uncaught page errors).
+- `python3 tests/sw96/test_sw96_admin_load.py /usr/bin/google-chrome --strict` — exited `1` on baseline `b0190407e803d69a17f5373f38a83bf690a35342` due to the 5 reproduced findings below.
+
+### Passing invariants verified
+- Overlapping `refreshDashboard()` calls during `fetch('/api/admin/telemetry')`, `client.rpc('sethiway_owner_metrics')`, and `SethiWayMembers.connect()` discard late stale `200`, late `42501`, and late `503` / rejected responses via `refreshVersion` without overwriting newer results or `#refresh-btn` state.
+- When owner RPC succeeds and `/api/admin/telemetry` fails (`503` or network abort), `#admin-telemetry-status` displays `"Service diagnostics are temporarily unavailable."` and `#refresh-btn` (`Refresh Data`) recovers cleanly via click and keyboard `Enter` at `390px` and `1440px`.
+- When `Service Health` pings fail (`503` / abort), keyboard `Enter` on `#service-health-recheck` (`Recheck`) runs `checkServiceHealth(true)` and recovers to `Operational`.
+
+### Minimal failing cases reproduced
+- **F1 (Overlapping Service Health overwrite)**: `checkServiceHealth()` (`admin.html:417-446`) has no sequence guard, and `refreshDashboard()` (`admin.html:503`) does not `await` it. Clicking `Refresh Data` while initial health pings are pending lets stale `503` responses overwrite newer `Operational` labels and `sessionStorage['sethiwayAdminServiceHealth']` with `Unavailable`.
+- **F2 (Failed refresh clears prior diagnostics)**: On a subsequent `Refresh Data` failure, `refreshDashboard()` (`admin.html:458-466`) resets `#total-events` and summary figures to `'—'` and hides `#admin-telemetry` before the fetch rather than preserving last known-good diagnostics.
+- **F3 (Owner RPC error lacks retry button)**: Transient `sethiway_owner_metrics` failure (`admin.html:477-480`) displays `"Owner access could not be checked. Please try again."` on `#error-screen` (`320px` and `1440px`) while hiding `#refresh-btn` and offering zero retry buttons.
+- **F4 (`connect()` failure lacks in-page retry)**: Rejected `SethiWayMembers.connect()` (`admin.html:504-511`) shows `#error-screen` with no in-page retry button.
+- **F5 (Failed Service Health cached across `Refresh Data`)**: `checkServiceHealth()` caches `'down'` results for 5 minutes; clicking `Refresh Data` reuses the cached `Unavailable` state without re-pinging until `Recheck` is clicked.
+
+## Reproduction & preview steps
+
+1. From a clean checkout of `gemini/sw-96-admin-load`:
+   - `python3 tests/sw96/test_sw96_admin_load.py /usr/bin/google-chrome`
+   - `python3 tests/sw96/test_sw96_admin_load.py /usr/bin/google-chrome --strict` (expected to exit `1` while baseline findings F1–F5 remain open in `admin.html`)
+2. See `tests/sw96/FINDINGS.md` for line-by-line reproduction steps and suggested fixes.
+
+## Untested areas & limitations
+
+- All network responses (`SethiWayMembers`, `/api/admin/telemetry`, `sethimacro.sethiway.com`, `sethistock-api.onrender.com`) were synthetic offline mocks; no live Supabase, production endpoints, real owner credentials, or real user accounts were used.
+- CDN dependencies (`cdn.tailwindcss.com` and `cdn.plot.ly`) were replaced with minimal offline stubs (`.hidden { display: none !important; }` and a `window.Plotly` no-op recorder), so real Tailwind visual layout and real Plotly chart rendering on `admin.html` were not tested.
+- Physical mobile devices, legacy `sethiway_vault_key` fallback, and cross-tab `sessionStorage` interactions were not executed in this suite.

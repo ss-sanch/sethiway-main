@@ -2,6 +2,7 @@
     'use strict';
 
     const modules = {
+        brief: 'Your briefing',
         daily: 'Daily Markets',
         portfolio: 'My Portfolio',
         stocks: 'Watchlist',
@@ -104,7 +105,7 @@
         }
 
         function renderOrder() {
-            for (const key of prefs.order) workspace.append(panels.get(key));
+            for (const key of prefs.order) if (panels.has(key)) workspace.append(panels.get(key));
         }
 
         function setEditing(next) {
@@ -119,6 +120,7 @@
 
         function renderOrderControls(focusKey, focusOffset) {
             for (const [index, key] of prefs.order.entries()) {
+                if (!panels.has(key)) continue;
                 const container = panels.get(key).querySelector('[data-module-controls]');
                 const visibility = checkbox('Show card', !prefs.hidden.includes(key), checked => {
                     prefs.hidden = prefs.hidden.filter(item => item !== key);

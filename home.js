@@ -233,6 +233,7 @@
         calendarRequest?.abort();
         const list = el('releases');
         list.replaceChildren();
+        window.HomeBrief?.macro(topics.length ? 'Calendar unavailable.' : 'Choose macro topics.');
         if (!topics.length || userId === 'member-preview') return;
         const request = calendarRequest = new AbortController();
         try {
@@ -246,6 +247,7 @@
             const matches = future.filter(e => releases[e.release_id] && topics.includes(releases[e.release_id][0]) &&
                 typeof e.date === 'string' && /^\d{4}-\d\d-\d\d/.test(e.date) && isFinite(Date.parse(e.date)) && e.date.slice(0,10)>=today)
                 .sort((a,b) => Date.parse(a.date)-Date.parse(b.date)).slice(0,3);
+            window.HomeBrief?.macro(matches.map(e => releases[e.release_id][1]+' '+e.date.slice(0,10)).join(' / ') || 'No upcoming topic releases.');
             for (const e of matches) {
                 const li = make('li','');
                 li.append(make('time',short(e.date)),make('b',releases[e.release_id][1]));

@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
+global.window=global;
+require('../../portfolio-history.js');
 const S = require('../../macro-model.js');
 const P = require('../../portfolio-series.js');
 const approx = (a,b) => assert.ok(Math.abs(a-b)<1e-7, a+' != '+b);
@@ -63,4 +65,16 @@ test('every supported holding and model reconciles in each preset',()=>{
       assert(!r.edited);
     }
   }
+});
+test('monthly endpoints, reciprocal FX and price-only event defaults',()=>{
+  const cases=[['crisis',-24.4,-11.2],['brexit',.3,-8],['covid',-19.4,-5.7],['rebound',36.1,8],['inflation',-23.9,-17.3]];
+  for (const [id,eq,fx] of cases){
+    const s=S.preset(book,id);
+    assert.equal(s.fx.USD,fx);
+    assert.equal(s.fx.EUR,0);
+    assert.equal(s.prices.XLK,eq);
+    const r=S.calculate(book,s);
+    approx(r.end,1000+(4500/(1+fx/100)+4500)*(1+eq/100));
+  }
+  assert.throws(()=>S.historical('crisis',{monthly:{}}));
 });

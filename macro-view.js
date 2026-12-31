@@ -1,8 +1,8 @@
-/* The same calculation and attribution are rendered in Macro and Quant. */
+/* Display only. Portfolio data stays in the current workspace. */
 const MacroView = (() => {
   'use strict';
   const {esc,gbp,num,glyph}=ConnectUI;
-  const S=MacroModel, key='sw:macro-case:v1';
+  const S=MacroModel;
   const amount=x=>Math.abs(x)<.005?0:x;
   const signed=x=>(amount(x)>0?'+':'')+gbp(amount(x)).replace('-','−');
   const change=x=>(amount(x)>0?'+':'')+num(amount(x),2).replace('-','−')+'%';
@@ -19,15 +19,6 @@ const MacroView = (() => {
       lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
       right:'M9 6l6 6-6 6'
     }[k]}"/></svg>`;
-  function restore(book,ticket) {
-    const link=JSON.parse(sessionStorage.getItem(key));
-    if(!ticket || link?.ticket!==ticket) throw Error('Reopen the scenario.');
-    S.calculate(book,link.scenario);
-    return link.scenario;
-  }
-  function remember(ticket,scenario) {
-    sessionStorage.setItem(key,JSON.stringify({ticket,scenario}));
-  }
   function summary(r) {
     return `<div class="ms-numbers">
       <div><span>Starting value</span><strong data-amount="base">${gbp(r.base)}</strong></div>
@@ -80,23 +71,5 @@ const MacroView = (() => {
     };
     return r=>{result=r;paint()};
   }
-  function assumptions(s) {
-    return [...Object.entries(s.fx).map(([c,v])=>['GBP/'+c,v]),
-      ...Object.entries(s.prices).map(([g,v])=>[S.label(g),v])]
-      .map(([name,v])=>`<span>${esc(name)} <b>${move(v)}</b></span>`).join('')||'Cash only';
-  }
-  function inQuant(el,book,s,ticket) {
-    const r=S.calculate(book,s);
-    el.innerHTML=`<section class="ms-card">
-      <div class="ms-between"><h3>${S.presets[s.id]}${r.edited?' · Edited':''}</h3>
-        <a class="ms-edit" href="macro-scenarios.html?mix=${encodeURIComponent(ticket)}&amp;scenario=1">Edit in SethiMacro ${glyph('right')}</a></div>
-      ${summary(r)}
-      <div class="ms-assumptions">${assumptions(s)}</div>
-      <p>A positive FX input means a stronger pound. Historical risk uses starting weights. The simulation setup uses the original investments and excludes cash.</p>
-      <details class="ms-breakdown"><summary>Explore scenario impact</summary>
-        ${tabs()}<div class="ms-rows"></div></details>
-    </section>`;
-    wire(el)(r);
-  }
-  return {icon,summary,tabs,wire,remember,restore,inQuant};
+  return {icon,summary,tabs,wire,move,change,signed,tone};
 })();

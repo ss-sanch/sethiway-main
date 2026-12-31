@@ -68,9 +68,37 @@
             <p class="mt-3 text-sm text-gray-600">Member counts exclude the owner. Recorded browsers count browser IDs, including signed-out visits.</p>
         </section>
         <div class="mb-4 grid items-stretch gap-3 lg:grid-cols-3">
-        <section id="membership-panel" class="hidden scroll-mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-labelledby="membership-title">
-            <h2 id="membership-title" class="text-lg font-black">Members</h2>
+        <section id="membership-panel" class="hidden min-w-0 scroll-mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-labelledby="membership-title">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <h2 id="membership-title" class="text-lg font-black">Members</h2>
+                    <p id="members-summary" class="mt-0.5 text-xs font-semibold text-gray-600" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+            <div class="mt-3 flex flex-wrap items-end gap-2" role="group" aria-label="Filter and sort members">
+                <label for="members-status-filter" class="grid min-w-[7.5rem] flex-1 gap-1 text-xs font-semibold text-gray-700">
+                    <span>Status</span>
+                    <select id="members-status-filter" class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+                        <option value="">All statuses</option>
+                    </select>
+                </label>
+                <label for="members-sort" class="grid min-w-[8.5rem] flex-1 gap-1 text-xs font-semibold text-gray-700">
+                    <span>Sort by</span>
+                    <select id="members-sort" class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+                        <option value="default">Default order</option>
+                        <option value="email-asc">Email (A–Z)</option>
+                        <option value="email-desc">Email (Z–A)</option>
+                        <option value="status-asc">Status (A–Z)</option>
+                        <option value="status-desc">Status (Z–A)</option>
+                    </select>
+                </label>
+                <button id="members-clear-filters" type="button" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50" disabled>Clear filters</button>
+            </div>
             <ul id="recent-members" class="mt-3 divide-y divide-gray-100 text-sm" aria-label="Recent sample sign-ups"></ul>
+            <div id="members-empty-state" class="hidden mt-3 rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-5 text-center text-sm text-gray-600">
+                <p id="members-empty-message">No member sign-ups to display.</p>
+                <button id="members-empty-clear" type="button" class="hidden mt-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">Clear filters</button>
+            </div>
         </section>
         <!-- SERVICE HEALTH -->
         <section id="service-health" aria-labelledby="service-health-title" class="scroll-mt-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
@@ -308,28 +336,211 @@
         let activeUserId;
         let refreshVersion = 0;
 
+        const memberState = {
+            rows: [],
+            status: '',
+            statusLabel: '',
+            sort: 'default',
+            ownerId: undefined,
+            bound: false
+        };
+
+        function resetMemberState() {
+            memberState.rows = [];
+            memberState.status = '';
+            memberState.statusLabel = '';
+            memberState.sort = 'default';
+            memberState.ownerId = undefined;
+            if ($('members-status-filter')) $('members-status-filter').value = '';
+            if ($('members-sort')) $('members-sort').value = 'default';
+            if ($('recent-members')) $('recent-members').replaceChildren();
+            if ($('members-empty-state')) $('members-empty-state').classList.add('hidden');
+            if ($('members-summary')) $('members-summary').textContent = '';
+            if ($('members-clear-filters')) $('members-clear-filters').disabled = true;
+        }
+
         function accessDenied(message) {
+            resetMemberState();
             $('loading-screen').classList.add('hidden');
             $('dashboard-screen').classList.add('hidden');
             $('error-screen').classList.remove('hidden');
             $('admin-access-message').textContent = message;
         }
 
-        function renderMembership(metrics) {
-            for (const [id, key] of [['verified-members', 'verified_members'], ['active-members', 'active_members'], ['unique-visitors', 'recorded_browsers']]) {
-                $(id).textContent = Number.isFinite(metrics[key]) ? metrics[key].toLocaleString('en-GB') : '—';
+        function compareMemberField(a, b) {
+            if (!a && !b) return 0;
+            if (!a) return 1;
+            if (!b) return -1;
+            return a.localeCompare(b, 'en-GB', { sensitivity: 'base' });
+        }
+
+        function syncMemberFilterOptions() {
+            const select = $('members-status-filter');
+            if (!select) return;
+            const statusMap = new Map();
+            for (const row of memberState.rows) {
+                if (!row.status) continue;
+                const key = row.status.toLowerCase();
+                if (!statusMap.has(key)) statusMap.set(key, row.status);
             }
-            $('recent-members').replaceChildren(...(metrics.recent_signups || []).map(({ email, status }) => {
+            if (memberState.status && !statusMap.has(memberState.status)) {
+                statusMap.set(memberState.status, memberState.statusLabel || memberState.status);
+            }
+            const sortedStatuses = [...statusMap.entries()].sort((a, b) => compareMemberField(a[1], b[1]));
+            const options = [new Option('All statuses', '')];
+            for (const [value, label] of sortedStatuses) {
+                options.push(new Option(label, value));
+            }
+            select.replaceChildren(...options);
+            select.value = memberState.status;
+        }
+
+        function renderMemberRows() {
+            const list = $('recent-members');
+            const emptyBox = $('members-empty-state');
+            const emptyMessage = $('members-empty-message');
+            const emptyClear = $('members-empty-clear');
+            const clearBtn = $('members-clear-filters');
+            const summary = $('members-summary');
+            const statusSelect = $('members-status-filter');
+            const sortSelect = $('members-sort');
+
+            if (statusSelect) statusSelect.value = memberState.status;
+            if (sortSelect) sortSelect.value = memberState.sort;
+
+            const activeFilter = memberState.status;
+            const filtered = activeFilter
+                ? memberState.rows.filter(row => row.status.toLowerCase() === activeFilter)
+                : memberState.rows;
+
+            const sorted = [...filtered].sort((a, b) => {
+                if (memberState.sort === 'email-asc') {
+                    return compareMemberField(a.email, b.email) || compareMemberField(a.status, b.status) || a.index - b.index;
+                }
+                if (memberState.sort === 'email-desc') {
+                    return compareMemberField(b.email, a.email) || compareMemberField(a.status, b.status) || a.index - b.index;
+                }
+                if (memberState.sort === 'status-asc') {
+                    return compareMemberField(a.status, b.status) || compareMemberField(a.email, b.email) || a.index - b.index;
+                }
+                if (memberState.sort === 'status-desc') {
+                    return compareMemberField(b.status, a.status) || compareMemberField(a.email, b.email) || a.index - b.index;
+                }
+                return a.index - b.index;
+            });
+
+            const total = memberState.rows.length;
+            const visible = sorted.length;
+            const hasFilter = Boolean(activeFilter);
+
+            if (clearBtn) clearBtn.disabled = !hasFilter;
+
+            if (summary) {
+                if (total === 0) {
+                    summary.textContent = '0 sign-ups';
+                } else if (hasFilter) {
+                    const label = memberState.statusLabel || activeFilter;
+                    summary.textContent = `${visible.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} sign-ups · Status: ${label}`;
+                } else {
+                    summary.textContent = `${total.toLocaleString('en-GB')} ${total === 1 ? 'sign-up' : 'sign-ups'}`;
+                }
+            }
+
+            if (visible === 0) {
+                list.replaceChildren();
+                list.classList.add('hidden');
+                if (emptyBox) {
+                    emptyBox.classList.remove('hidden');
+                    if (emptyMessage) {
+                        emptyMessage.textContent = total === 0
+                            ? 'No member sign-ups to display.'
+                            : 'No members match the selected status filter.';
+                    }
+                    if (emptyClear) emptyClear.classList.toggle('hidden', !hasFilter);
+                }
+                return;
+            }
+
+            if (emptyBox) emptyBox.classList.add('hidden');
+            list.classList.remove('hidden');
+            list.replaceChildren(...sorted.map(({ email, status }) => {
                 const row = document.createElement('li');
                 row.className = 'flex flex-wrap justify-between gap-2 py-2.5';
                 const address = document.createElement('span');
-                address.textContent = email;
+                address.className = 'min-w-0 break-all';
+                address.textContent = email || '—';
                 const state = document.createElement('span');
-                state.className = 'font-semibold text-gray-600';
-                state.textContent = status;
+                state.className = 'shrink-0 font-semibold text-gray-600';
+                state.textContent = status || '—';
                 row.append(address, state);
                 return row;
             }));
+        }
+
+        function clearMemberFilters(moveFocus = false) {
+            memberState.status = '';
+            memberState.statusLabel = '';
+            syncMemberFilterOptions();
+            renderMemberRows();
+            if (moveFocus && $('members-status-filter')) {
+                $('members-status-filter').focus();
+            }
+        }
+
+        function bindMembershipControls() {
+            if (memberState.bound) return;
+            const statusSelect = $('members-status-filter');
+            const sortSelect = $('members-sort');
+            const clearBtn = $('members-clear-filters');
+            const emptyClearBtn = $('members-empty-clear');
+            if (statusSelect) {
+                statusSelect.addEventListener('change', () => {
+                    memberState.status = statusSelect.value;
+                    const selectedOption = statusSelect.selectedOptions?.[0];
+                    memberState.statusLabel = memberState.status ? (selectedOption?.textContent || memberState.status) : '';
+                    renderMemberRows();
+                });
+            }
+            if (sortSelect) {
+                sortSelect.addEventListener('change', () => {
+                    memberState.sort = sortSelect.value || 'default';
+                    renderMemberRows();
+                });
+            }
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => clearMemberFilters(false));
+            }
+            if (emptyClearBtn) {
+                emptyClearBtn.addEventListener('click', () => clearMemberFilters(true));
+            }
+            memberState.bound = true;
+        }
+
+        function renderMembership(metrics) {
+            bindMembershipControls();
+            if (activeUserId !== memberState.ownerId) {
+                memberState.status = '';
+                memberState.statusLabel = '';
+                memberState.sort = 'default';
+                memberState.ownerId = activeUserId;
+            }
+            for (const [id, key] of [['verified-members', 'verified_members'], ['active-members', 'active_members'], ['unique-visitors', 'recorded_browsers']]) {
+                $(id).textContent = Number.isFinite(metrics?.[key]) ? metrics[key].toLocaleString('en-GB') : '—';
+            }
+            const signups = Array.isArray(metrics?.recent_signups) ? metrics.recent_signups : [];
+            memberState.rows = signups
+                .filter(entry => entry && typeof entry === 'object')
+                .map((entry, index) => ({
+                    index,
+                    email: typeof entry.email === 'string' ? entry.email.trim() : '',
+                    status: typeof entry.status === 'string' ? entry.status.trim() : ''
+                }));
+            if (memberState.rows.length === 0) {
+                memberState.status = '';
+                memberState.statusLabel = '';
+            }
+            syncMemberFilterOptions();
+            renderMemberRows();
             $('membership-panel').classList.remove('hidden');
             $('preview-member-link').classList.remove('hidden');
         }
@@ -341,6 +552,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            bindMembershipControls();
             $('diagnostics').addEventListener('toggle', () => {
                 if (!$('diagnostics').open || !window.Plotly) return;
                 for (const id of ['chart-tickers', 'chart-projects']) {

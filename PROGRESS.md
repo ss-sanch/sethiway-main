@@ -31,3 +31,48 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+## SW-95 · Private Members filter, sort and empty states
+
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Output branch:** `gemini/sw-95-admin-members`
+- **Base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Changed paths:**
+  - `admin.html`
+  - `tests/sw95/test_sw95_admin_members.py`
+  - `PROGRESS.md`
+
+### Summary of changes
+
+- Added local status filtering (`#members-status-filter`) populated dynamically from the existing non-sensitive `status` values in `metrics.recent_signups` (case-insensitive deduplication, alphabetical option order, zero extra network requests).
+- Added deterministic local sorting (`#members-sort`) across already displayed fields only (`Default order`, `Email (A–Z)`, `Email (Z–A)`, `Status (A–Z)`, `Status (Z–A)`), breaking ties cleanly and keeping blank/missing fields last.
+- Added `#members-clear-filters` (disabled when no filter is active; restores all rows while preserving chosen sort order) and `#members-summary` (`role="status"` `aria-live="polite"`).
+- Added `#members-empty-state` distinguishing empty sign-up datasets (`"No member sign-ups to display."`) from filtered zero-match states (`"No members match the selected status filter."` with a keyboard-focusable `#members-empty-clear` button that returns focus to `#members-status-filter`).
+- Preserved existing fields (`email` and `status` only), added `min-w-0` / `break-all` wrapping for narrow viewports, reset member filter state on `accessDenied()` or owner identity change, and added no new identifiers, role actions, exports or requests.
+
+### Reproduction and preview steps
+
+1. Check out `gemini/sw-95-admin-members` from `b0190407e803d69a17f5373f38a83bf690a35342`.
+2. Run the offline browser suite with synthetic owner fixtures:
+   `python3 tests/sw95/test_sw95_admin_members.py /usr/bin/google-chrome`
+3. In a local preview with mocked `SethiWayMembers.connect()`, open `#membership-panel` in `admin.html`, filter by status, sort by email and status, verify `Clear filters`, test `recent_signups: []`, and verify Tab/Enter/Space keyboard access at 320 px, 390 px and 1440 px.
+
+### Tests run and results
+
+- `python3 tests/sw95/test_sw95_admin_members.py /usr/bin/google-chrome` — **Passed** (offline headless Chrome with all external network requests intercepted; zero unexpected external requests or page errors):
+  - Verified initial render displays only `email` and `status` in default order with `5 sign-ups` summary and disabled `Clear filters`.
+  - Verified dynamic deduplication of status options (`Active`, `Pending`, `Verified`).
+  - Verified local filtering by status and sorting across `email-asc`, `email-desc`, `status-asc`, `status-desc` and `default`, asserting zero RPC or telemetry requests during filter/sort/clear operations.
+  - Verified keyboard Tab navigation, `Space` on `#members-clear-filters`, and `Enter` on `#members-empty-clear` with focus moving back to `#members-status-filter`.
+  - Verified synthetic empty data (`recent_signups: []` and omitted `recent_signups`), filtered zero-match empty state after refresh, XSS text escaping (`textContent`), `accessDenied()` cleanup, and zero horizontal overflow or control clipping at 320 px, 390 px and 1440 px.
+- Inline `<script>` syntax check via `node --check` — **Passed** (exit code 0).
+
+### Untested areas and limitations
+
+- Offline Playwright runs use a minimal local CSS stub for Tailwind utility classes (`https://cdn.tailwindcss.com`) and a stubbed `Plotly` global, rather than fetching external CDN stylesheets/scripts over the internet.
+- `sethiway_owner_metrics` RPC responses and `/api/admin/telemetry` were mocked with synthetic local fixtures; live Supabase owner sessions, real member emails and production deployments were not tested.
+- Note for coordinator: `admin.html` edits on this branch should be reconciled independently with `SW-93` (`gemini/sw-93-admin-health`) and any other `admin.html` tasks before integration.
+

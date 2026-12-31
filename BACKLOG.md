@@ -1,17 +1,17 @@
 # SethiWay development queue
 
-Updated 30 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 31 December 2026. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
 ## Current dispatch
 
-30 December 2026 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
+31 December 2026 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
 | SW-93 | REVIEW | gemini/sw-93-admin-health | 9806628493a76721bfd78437a1e579b49fcf2c1a | Verify owner isolation, stale results and late responses before integration |
-| SW-94 | REVIEW | gemini/sw-94-admin-activity | ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 | Verify activity comparisons, missing dates and zero baselines |
+| SW-94 | REVIEW | gemini/sw-94-admin-activity | ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 | Logic passed. Verify standalone table and keyboard controls in isolated Chromium |
 | SW-95 | READY | gemini/sw-95-admin-members | b0190407e803d69a17f5373f38a83bf690a35342 | Member management |
 | SW-96 | READY | gemini/sw-96-admin-load | b0190407e803d69a17f5373f38a83bf690a35342 | Admin refresh reliability |
 | SW-97 | READY | gemini/sw-97-admin-search | b0190407e803d69a17f5373f38a83bf690a35342 | Search insights |

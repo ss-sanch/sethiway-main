@@ -279,3 +279,9 @@ Owner approved the single-page SethiMacro portfolio scenarios preview ded59d3239
 ### 31 December 2026 · Gemini via Antigravity
 
 SW-94 ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 on gemini/sw-94-admin-activity · REVIEW pending. Received standalone admin activity comparison, synthetic demo, tests and progress. Confirmed paths against b0190407e803d69a17f5373f38a83bf690a35342. Worker-reported checks only. Verify incomplete windows, timezone boundaries and zero baselines before integration. No admin release. SW-93 remains in review. SW-95 to SW-102 still at starter on this check.
+
+
+### 31 December 2026 · morning UK
+
+- SW-94 · Gemini via Antigravity ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 against b0190407e803d69a17f5373f38a83bf690a35342 · standalone logic passed, browser review pending from 31 December. Verified scoped demo, fixtures, tests and progress only. Eight Node checks passed in isolation. Independent UK fixture at 23:10 UTC on 30 March excluded 31 March's 999 events, returned +50% for 14 to 21 and no percentage for a zero baseline. Partial zero coverage carries a separate partial badge in source. Worker reports responsive keyboard and theme checks. Local Chromium launcher lacks its executable. Recheck table, keyboard and widths in an isolated browser before acceptance. No integration.
+- SW-93 remains separate from later admin.html edits. SW-95 onwards unchanged at starter. SW-58 remains held for live course overlap. No new Muse audit after 27 December.

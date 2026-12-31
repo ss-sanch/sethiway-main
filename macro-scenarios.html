@@ -1,0 +1,71 @@
+<!doctype html>
+<html data-tool="macro" lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portfolio scenarios | SethiMacro</title>
+    <script src="appearance.js"></script>
+    <link rel="stylesheet" href="sethiway-header.css?v=3">
+    <link rel="stylesheet" href="home-nav.css">
+    <link rel="stylesheet" href="appearance.css">
+    <link rel="stylesheet" href="visual.css?v=71">
+    <script defer src="sethiway-members.js"></script>
+    <script defer src="home-nav.js"></script>
+    <script defer src="portfolio-history.js?v=87"></script>
+    <script defer src="portfolio-series.js?v=87"></script>
+    <script defer src="connect-model.js"></script>
+    <script defer src="connect-ui.js"></script>
+    <link rel="stylesheet" href="connect.css">
+    <link rel="stylesheet" href="macro-scenarios.css?v=2">
+    <script defer src="macro-model.js?v=2"></script>
+    <script defer src="macro-view.js?v=2"></script>
+    <script defer src="macro-scenarios.js?v=2"></script>
+</head>
+<body class="ms-page">
+    <nav class="site-header site-header--high" aria-label="SethiMacro navigation">
+        <div class="site-header__row">
+            <a href="index.html" class="site-header__brand" aria-label="SethiWay public homepage">
+                <img src="logo.png" alt="" width="40" height="40">
+            </a>
+            <div class="site-header__sections">
+                <a class="site-header__link" href="sethimacro.html">Overview</a>
+                <a href="macro-scenarios.html" class="site-header__link" aria-current="page">Scenarios</a>
+                <a href="sethimacro.html#job-market" class="site-header__link">Labour</a>
+                <a href="sethimacro.html#inflation-rates" class="site-header__link">Inflation &amp; Rates</a>
+                <a href="sethimacro.html#gdp-output" class="site-header__link">Growth</a>
+                <a href="sethimacro.html#currencies" class="site-header__link">FX</a>
+                <a href="sethimacro.html#pillar-commodities" class="site-header__link">Commodities</a>
+            </div>
+            <div class="site-header__actions">
+                <button type="button" class="site-header__button site-header__menu site-header__menu--tools" popovertarget="site-header-menu">
+                    <span class="site-header__menu-label">Menu</span><span class="site-header__tools-label">Tools</span>
+                </button>
+                <a href="account.html" class="site-header__button site-header__primary">Home</a>
+            </div>
+            <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiMacro navigation links"
+                onclick="if (event.target.closest('a, button')) this.hidePopover()">
+                <a class="site-header__mobile-link" href="sethimacro.html">Overview</a>
+                <a href="macro-scenarios.html" class="site-header__mobile-link" aria-current="page">Scenarios</a>
+                <a href="sethimacro.html#job-market" class="site-header__mobile-link">Labour</a>
+                <a href="sethimacro.html#inflation-rates" class="site-header__mobile-link">Inflation &amp; Rates</a>
+                <a href="sethimacro.html#gdp-output" class="site-header__mobile-link">Growth</a>
+                <a href="sethimacro.html#currencies" class="site-header__mobile-link">FX</a>
+                <a href="sethimacro.html#pillar-commodities" class="site-header__mobile-link">Commodities</a>
+                <a href="sethistock.html" class="site-header__tool-link">SethiStock</a>
+                <a href="sethiportfolio.html" class="site-header__tool-link">SethiPortfolio</a>
+                <a href="sethiquant.html" class="site-header__tool-link">SethiQuant</a>
+                <a href="sethigames.html" class="site-header__tool-link">SethiGames</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="ms" class="ms">
+      <header class="ms-top">
+        <div class="tool-title"><h1>Sethi<span>Macro</span></h1><h2>Portfolio scenarios</h2></div>
+        <div id="ms-choose"></div>
+      </header>
+      <div id="ms-body" aria-busy="true"><p role="status">Opening virtual portfolios…</p></div>
+      <noscript>Enable JavaScript to test your portfolio.</noscript>
+    </main>
+</body>
+</html>

@@ -271,3 +271,11 @@ Core portfolio session, write and two-tab checks ran at 320, 390 and 1440 px. Ad
 
 - Antigravity SW-93 9806628493a76721bfd78437a1e579b49fcf2c1a · REVIEW pending. Compared with b0190407e803d69a17f5373f38a83bf690a35342. Only admin.html, tests/sw93/test_sw93_admin_health.py and PROGRESS.md changed. Base admin.html matches main f03a05494abe331612011ecb476a0c95c946d6d6. Inspected session cache and synthetic browser assertions for partial failures. Worker results only. Independently check session changes, retained timestamps, late responses and request counts in isolation before reconciling other admin.html patches. No release.
 - Removed expired Antigravity rows per 18:00 cut-off. SW-90 f09b8f046d4a699afb18b17be0e68bc5a4deb630 retains the 18:15 evidence decision. SW-91 remained at starter b0190407e803d69a17f5373f38a83bf690a35342 without submission. SW-94 onwards remain independently eligible.
+
+### 31 December 2026 · SW-92 follow-on · LIVE
+
+Owner approved the single-page SethiMacro portfolio scenarios preview ded59d3239bc6645cc51495d47bc0f5ea0b21b5c. Production d6d2feb4d4b78ec72543e1fd40a4ec8ccba5d319. Rollback base f03a05494abe331612011ecb476a0c95c946d6d6. Nine runtime files only. Import saved or model portfolios, test five historical proxies and three editable examples, optionally compare weights using SethiQuant on the same page. The standalone Quant tool is unchanged. Seven model checks, synthetic scenarios and existing SW-92 model and browser suites passed. GitHub Pages run 52876627114 succeeded. Nine public files and 13 dependencies matched byte for byte. Isolated guest replay of downloaded public assets passed model selection, COVID crash, inline analysis, mobile Brexit edits and width check. No real account, live API or physical device checks. No rollback.
+
+### 31 December 2026 · Gemini via Antigravity
+
+SW-94 ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 on gemini/sw-94-admin-activity · REVIEW pending. Received standalone admin activity comparison, synthetic demo, tests and progress. Confirmed paths against b0190407e803d69a17f5373f38a83bf690a35342. Worker-reported checks only. Verify incomplete windows, timezone boundaries and zero baselines before integration. No admin release. SW-93 remains in review. SW-95 to SW-102 still at starter on this check.

@@ -40,3 +40,7 @@ Owner-approved Daily Markets preview 487f9d44a464565d4cd991c2fe462614daf092f7 pl
 ### 30 December 2026 · SW-92 · LIVE
 
 Owner approved Connect visually. Source 64c07ddf239228b52f76c768c5306dd4ff6c55d5, production d29946e29d3712e4c4c667da477a52bf331e794f, rollback base b0190407e803d69a17f5373f38a83bf690a35342. Nine runtime files only. SethiStock to funded virtual portfolio to SethiQuant. Model and synthetic Chromium journeys passed including conflicts and account isolation. Public MSFT example accepted £500 against £800 cash and disabled saving at £900. No live account writes, remote simulation or fresh quote verification. No rollback.
+
+### 31 December 2026 · SW-92 follow-on · LIVE
+
+Owner approved the single-page SethiMacro portfolio scenarios preview ded59d3239bc6645cc51495d47bc0f5ea0b21b5c. Production d6d2feb4d4b78ec72543e1fd40a4ec8ccba5d319. Rollback base f03a05494abe331612011ecb476a0c95c946d6d6. Nine runtime files only. Import saved or model portfolios, test five historical proxies and three editable examples, optionally compare weights using SethiQuant on the same page. The standalone Quant tool is unchanged. Seven model checks, synthetic scenarios and existing SW-92 model and browser suites passed. GitHub Pages run 52876627114 succeeded. Nine public files and 13 dependencies matched byte for byte. Isolated guest replay of downloaded public assets passed model selection, COVID crash, inline analysis, mobile Brexit edits and width check. No real account, live API or physical device checks. No rollback.

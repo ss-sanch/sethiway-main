@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SethiWay Admin Search Breakdown · Standalone Demo</title>
+    <link rel="stylesheet" href="admin-search.css">
+</head>
+<body class="sws-demo-body">
+    <main class="sws-demo-shell">
+        <header class="sws-demo-bar">
+            <div>
+                <h1 class="sws-demo-brand">SethiWay <span>Admin Search</span></h1>
+                <p class="sws-demo-lead">Standalone offline breakdown of aggregate most-searched ticker counts using synthetic fixtures.</p>
+            </div>
+            <div class="sws-demo-actions">
+                <div class="sws-demo-control">
+                    <label for="demo-scenario">Synthetic fixture</label>
+                    <select id="demo-scenario"></select>
+                </div>
+                <div class="sws-demo-control">
+                    <label for="demo-threshold">Small-sample threshold</label>
+                    <select id="demo-threshold">
+                        <option value="30" selected>30 searches</option>
+                        <option value="20">20 searches</option>
+                        <option value="50">50 searches</option>
+                    </select>
+                </div>
+                <button id="demo-theme" type="button" class="sws-btn" aria-pressed="false">Dark theme</button>
+            </div>
+        </header>
+
+        <div id="admin-search-mount"></div>
+    </main>
+
+    <script src="admin-search.js"></script>
+    <script src="fixtures.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const fixtures = window.SethiWayAdminSearchFixtures || {};
+            const scenarioSelect = document.getElementById('demo-scenario');
+            const thresholdSelect = document.getElementById('demo-threshold');
+            const themeButton = document.getElementById('demo-theme');
+            const mount = document.getElementById('admin-search-mount');
+
+            const keys = Object.keys(fixtures);
+            keys.forEach(function (key) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = fixtures[key].label;
+                scenarioSelect.appendChild(option);
+            });
+
+            const initialKey = keys[0] || 'adequate_with_ties';
+            const panel = window.SethiWayAdminSearch.createAdminSearchPanel(
+                mount,
+                fixtures[initialKey] ? fixtures[initialKey].data : { top_tickers: [] },
+                { smallSampleThreshold: Number(thresholdSelect.value) }
+            );
+
+            function syncData() {
+                const chosen = fixtures[scenarioSelect.value];
+                panel.update(
+                    chosen ? chosen.data : { top_tickers: [] },
+                    { smallSampleThreshold: Number(thresholdSelect.value) }
+                );
+            }
+
+            scenarioSelect.addEventListener('change', syncData);
+            thresholdSelect.addEventListener('change', syncData);
+
+            themeButton.addEventListener('click', function () {
+                const root = document.documentElement;
+                const nextDark = root.getAttribute('data-theme') !== 'dark';
+                root.setAttribute('data-theme', nextDark ? 'dark' : 'light');
+                themeButton.setAttribute('aria-pressed', nextDark ? 'true' : 'false');
+                themeButton.textContent = nextDark ? 'Light theme' : 'Dark theme';
+            });
+        }());
+    </script>
+</body>
+</html>

@@ -31,3 +31,49 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-97 · Admin Search Aggregate Breakdown
+
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Output branch:** `gemini/sw-97-admin-search`
+- **Base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Changed paths:**
+  - `admin-search/admin-search.js`
+  - `admin-search/admin-search.css`
+  - `admin-search/fixtures.js`
+  - `admin-search/index.html`
+  - `tests/sw97/test_admin_search_logic.cjs`
+  - `tests/sw97/test_admin_search_browser.py`
+  - `PROGRESS.md`
+
+## Implementation summary
+
+- Built a standalone vanilla JS module (`admin-search/admin-search.js`) and scoped light/dark stylesheet (`admin-search/admin-search.css`) exposing `buildSearchBreakdown`, `sortDisplayRows`, `createAdminSearchPanel`, `formatInteger`, and `formatPercent` via UMD (`SethiWayAdminSearch` global / CommonJS export).
+- Processes existing aggregate `top_tickers` counts only, explicitly rejecting raw `recent_logs` / `user_history` payloads and stripping any per-user fields so no individual user histories are read or displayed.
+- Applies standard competition ranking (`1, 1, 3…`) with deterministic alphabetical tie-breaking, lists all tied #1 leaders instead of only index `0`, and warns when a tie crosses the Top 3 boundary.
+- Keeps missing/invalid counts (`null`, `undefined`, `""`, negative, non-integer) separate from valid `0` counts without substituting zero, excludes missing-count entries from rank and share denominators, and marks case-insensitive duplicate merges with missing rows as `partial`.
+- Flags small samples below a configurable threshold (default `30` searches), `zero_searches`, `missing_only`, and `empty` states with non-colour-only notices.
+- Includes a synthetic fixture suite (`admin-search/fixtures.js`) and an offline demo (`admin-search/index.html`) featuring an accessible sortable table (`<caption>`, `<th scope="col" aria-sort="...">`, `<th scope="row">`, keyboard-focusable scroll region, `role="status"` announcements), ticker filter with Clear action, Top-N selector, missing-count visibility toggle, and light/dark theme switcher.
+
+## Reproduction and preview steps
+
+1. Run offline Node syntax and unit tests:
+   `node --check admin-search/admin-search.js && node --check admin-search/fixtures.js && node --test tests/sw97/test_admin_search_logic.cjs`
+2. Run offline headless Chromium checks (serves `admin-search/` via Playwright route interception and aborts external requests):
+   `python3 tests/sw97/test_admin_search_browser.py /opt/ms-playwright/chromium-1255/chrome-linux64/chrome`
+3. Preview the standalone demo locally over HTTP (e.g. `python3 -m http.server 8000` and open `/admin-search/index.html`).
+
+## Tests run and results
+
+- `node --check admin-search/admin-search.js` — passed.
+- `node --check admin-search/fixtures.js` — passed.
+- `node --test tests/sw97/test_admin_search_logic.cjs` — **7/7 passed**: competition ranking and tied leaders, missing/invalid counts kept distinct from zero, partial duplicate merges, small-sample thresholds, missing-only/zero-searches/empty states, rejection/stripping of individual user history fields, and Top-3 boundary tie plus display sorting.
+- `python3 tests/sw97/test_admin_search_browser.py /opt/ms-playwright/chromium-1255/chrome-linux64/chrome` — **passed**: offline route isolation (0 external requests, 0 page/console errors), accessible table markup and `aria-sort` updates via keyboard `Enter`, ticker filter and `Clear` button at `320 px`, Top-N limit, missing-count toggle, all 6 synthetic fixtures, and responsive layout checks at `320`, `390`, and `1440` CSS pixels in both light and dark themes with zero horizontal document overflow or clipping.
+
+## Untested areas and limitations
+
+- Standalone `admin-search/` module and demo only; not wired into `admin.html` or live backend telemetry endpoints (as required by SW-97 scope).
+- No live owner/member authentication, Supabase RPC calls, production telemetry payloads, or physical mobile device testing performed; all figures come from synthetic local fixtures.

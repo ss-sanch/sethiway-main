@@ -206,6 +206,7 @@
             renderedTickers = tickerKey;
             loadSnapshots(tickers, false);
         }
+        window.HomeBrief?.stocks(tickers, isPreview ? new Map() : marketQuotes, snapshotFailed, snapshotLoading);
         $('watchlist-description').textContent = isPreview ? 'Sample quotes · local currency · forward P/E' : 'Snapshots · daily change · P/E · 22-session trends';
         $('empty-watchlist').hidden = tickers.length > 0;
         $('import-watchlist').hidden = isPreview || !members.guestTickers().some(ticker => !tickers.includes(ticker));
@@ -300,6 +301,7 @@
         $('workspace-ticker').value = '';
         if ($('watchlist-status')) $('watchlist-status').textContent = '';
         if ($('watchlist-retry')) $('watchlist-retry').hidden = true;
+        window.HomeBrief?.reset();
         window.stopHome?.();
         renderedTickers = undefined;
         quoteVersion++;
@@ -341,6 +343,7 @@
             $('workspace').hidden = false;
             message('');
             $('workspace-save-status').textContent = '';
+            window.HomeBrief?.reset(user.id);
             renderWatchlist();
             initialiseWorkspace(user.id, storage, reportSave);
             window.startHome(user);

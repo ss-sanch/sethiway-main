@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SethiWay Admin · 7-Day Activity Comparison Demo</title>
+    <link rel="stylesheet" href="./admin-activity.css">
+    <style>
+        body {
+            margin: 0;
+            background: var(--sw-aa-bg);
+            color: var(--sw-aa-fg);
+            font-family: var(--sw-aa-font);
+            line-height: 1.5;
+        }
+        .demo-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px 16px 36px;
+        }
+        .demo-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--sw-aa-line);
+        }
+        .demo-kicker {
+            margin: 0 0 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--sw-aa-blue-ink);
+        }
+        .demo-title {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .demo-desc {
+            margin: 6px 0 0;
+            font-size: 0.875rem;
+            color: var(--sw-aa-muted);
+            max-width: 68ch;
+        }
+        .demo-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 14px;
+            border-radius: 14px;
+            background: var(--sw-aa-card);
+            border: 1px solid var(--sw-aa-line);
+        }
+        .demo-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            flex: 1 1 220px;
+        }
+        .demo-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--sw-aa-muted);
+        }
+        .demo-select,
+        .demo-btn {
+            font: inherit;
+            font-size: 0.875rem;
+            border-radius: 9px;
+            border: 1px solid var(--sw-aa-line);
+            background: var(--sw-aa-surface-alt);
+            color: var(--sw-aa-fg);
+            padding: 8px 10px;
+            min-height: 38px;
+        }
+        .demo-btn {
+            cursor: pointer;
+            font-weight: 700;
+            flex: 0 0 auto;
+        }
+        .demo-btn:hover {
+            border-color: var(--sw-aa-blue);
+        }
+        .demo-select:focus-visible,
+        .demo-btn:focus-visible {
+            outline: 3px solid var(--sw-aa-focus);
+            outline-offset: 2px;
+        }
+        .demo-footnote {
+            margin-top: 14px;
+            font-size: 0.75rem;
+            color: var(--sw-aa-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-shell">
+        <header class="demo-header">
+            <div>
+                <p class="demo-kicker">SethiWay Private Admin Module · SW-94</p>
+                <h1 class="demo-title">Activity Window Comparison</h1>
+                <p class="demo-desc">
+                    Standalone offline demonstration comparing the last two complete seven-day windows from synthetic daily activity aggregates.
+                </p>
+            </div>
+            <button id="demo-theme-toggle" type="button" class="demo-btn" aria-pressed="false">
+                Switch to dark theme
+            </button>
+        </header>
+
+        <main>
+            <section class="demo-controls" aria-label="Synthetic scenario controls">
+                <div class="demo-field">
+                    <label for="demo-scenario" class="demo-label">Synthetic scenario</label>
+                    <select id="demo-scenario" class="demo-select"></select>
+                </div>
+                <div class="demo-field">
+                    <label for="demo-timezone" class="demo-label">Reporting time zone</label>
+                    <select id="demo-timezone" class="demo-select">
+                        <option value="Europe/London">Europe/London (UK)</option>
+                        <option value="UTC">UTC</option>
+                        <option value="America/New_York">America/New_York</option>
+                        <option value="Asia/Tokyo">Asia/Tokyo</option>
+                    </select>
+                </div>
+            </section>
+
+            <div id="activity-mount"></div>
+
+            <p class="demo-footnote">
+                Synthetic local fixture data only. In-progress days and missing dates are never disguised as complete or zeroed.
+            </p>
+        </main>
+    </div>
+
+    <script src="./admin-activity.js"></script>
+    <script src="./fixtures.js"></script>
+    <script>
+        (function () {
+            const { createAdminActivityPanel } = window.SethiWayAdminActivity;
+            const { SCENARIOS } = window.SethiWayAdminActivityFixtures;
+
+            const scenarioSelect = document.getElementById('demo-scenario');
+            const timeZoneSelect = document.getElementById('demo-timezone');
+            const themeBtn = document.getElementById('demo-theme-toggle');
+            const mount = document.getElementById('activity-mount');
+
+            for (const [key, item] of Object.entries(SCENARIOS)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = item.label;
+                scenarioSelect.append(option);
+            }
+
+            const initialKey = 'steadyGrowth';
+            scenarioSelect.value = initialKey;
+            timeZoneSelect.value = SCENARIOS[initialKey].defaultTimeZone;
+
+            const panel = createAdminActivityPanel(mount, {
+                records: SCENARIOS[initialKey].records,
+                now: SCENARIOS[initialKey].now,
+                timeZone: timeZoneSelect.value,
+                title: '7-day Activity Comparison'
+            });
+
+            function refreshFromControls() {
+                const scenario = SCENARIOS[scenarioSelect.value] || SCENARIOS.steadyGrowth;
+                panel.update({
+                    records: scenario.records,
+                    now: scenario.now,
+                    timeZone: timeZoneSelect.value
+                });
+            }
+
+            scenarioSelect.addEventListener('change', () => {
+                const scenario = SCENARIOS[scenarioSelect.value];
+                if (scenario && scenario.defaultTimeZone) {
+                    timeZoneSelect.value = scenario.defaultTimeZone;
+                }
+                refreshFromControls();
+            });
+
+            timeZoneSelect.addEventListener('change', refreshFromControls);
+
+            themeBtn.addEventListener('click', () => {
+                const nextDark = document.documentElement.dataset.theme !== 'dark';
+                document.documentElement.dataset.theme = nextDark ? 'dark' : 'light';
+                themeBtn.setAttribute('aria-pressed', String(nextDark));
+                themeBtn.textContent = nextDark ? 'Switch to light theme' : 'Switch to dark theme';
+            });
+        })();
+    </script>
+</body>
+</html>

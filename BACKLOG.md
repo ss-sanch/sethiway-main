@@ -12,8 +12,8 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | --- | --- | --- | --- | --- |
 | SW-93 | REVIEW | gemini/sw-93-admin-health | 9806628493a76721bfd78437a1e579b49fcf2c1a | Verify owner isolation, stale results and late responses before integration |
 | SW-94 | REVIEW | gemini/sw-94-admin-activity | ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 | Logic passed. Verify standalone table and keyboard controls in isolated Chromium |
-| SW-95 | READY | gemini/sw-95-admin-members | b0190407e803d69a17f5373f38a83bf690a35342 | Member management |
-| SW-96 | READY | gemini/sw-96-admin-load | b0190407e803d69a17f5373f38a83bf690a35342 | Admin refresh reliability |
+| SW-95 | REVIEW | gemini/sw-95-admin-members | e7d476359bc27b1dfdba4ae63089bdffa7fe0b01 | Check filters and reconcile admin.html with SW-93 |
+| SW-96 | REVIEW | gemini/sw-96-admin-load | fd467d74e3aa1ebcf856f60251ad05d75c5a278f | Health race confirmed. Check retry cases and retest with SW-93 |
 | SW-97 | READY | gemini/sw-97-admin-search | b0190407e803d69a17f5373f38a83bf690a35342 | Search insights |
 | SW-98 | READY | gemini/sw-98-admin-quality | b0190407e803d69a17f5373f38a83bf690a35342 | Data quality |
 | SW-99 | READY | gemini/sw-99-admin-funnel | b0190407e803d69a17f5373f38a83bf690a35342 | Activation analysis |

@@ -285,3 +285,11 @@ SW-94 ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 on gemini/sw-94-admin-activity ·
 
 - SW-94 · Gemini via Antigravity ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 against b0190407e803d69a17f5373f38a83bf690a35342 · standalone logic passed, browser review pending from 31 December. Verified scoped demo, fixtures, tests and progress only. Eight Node checks passed in isolation. Independent UK fixture at 23:10 UTC on 30 March excluded 31 March's 999 events, returned +50% for 14 to 21 and no percentage for a zero baseline. Partial zero coverage carries a separate partial badge in source. Worker reports responsive keyboard and theme checks. Local Chromium launcher lacks its executable. Recheck table, keyboard and widths in an isolated browser before acceptance. No integration.
 - SW-93 remains separate from later admin.html edits. SW-95 onwards unchanged at starter. SW-58 remains held for live course overlap. No new Muse audit after 27 December.
+
+
+### 31 December 2026 · afternoon UK · Gemini via Antigravity
+
+Both compared against b0190407e803d69a17f5373f38a83bf690a35342.
+
+- SW-96 fd467d74e3aa1ebcf856f60251ad05d75c5a278f · diagnostic evidence only, review pending. Tests, findings and progress only. Main d6d2feb4d4b78ec72543e1fd40a4ec8ccba5d319 has identical admin.html to baseline. Isolated Node fixture using its checkServiceHealth with synthetic promises confirmed an older down result overwrites a newer up result on screen and in cache. Ordinary refresh reused down without another ping. Test SW-93 with reversed completion order and failed-cache retry before integration. Remaining browser and retry findings worker-reported. Use strict mode for regression checks.
+- SW-95 e7d476359bc27b1dfdba4ae63089bdffa7fe0b01 · submitted, pending independent review. Paths limited to admin.html, tests/sw95 and progress. Reconcile shared admin.html with SW-93 separately. SW-97 onwards remain eligible.

@@ -1,7 +1,9 @@
 /* Quant reads the saved mix again. No allocation or portfolio name in URLs. */
 (()=>{
   'use strict';
-  const ticket=new URLSearchParams(location.search).get('mix');
+  const query=new URLSearchParams(location.search);
+  const ticket=query.get('mix');
+  const withScenario=query.has('scenario');
   if(!ticket)return;
   // Standalone Quant avoids the history download. Once linked, race the
   // existing price service against the packaged set of closes.
@@ -36,11 +38,12 @@
     // contain portfolio data. Clear the whole workspace on identity change.
     if(imported){clearSetup();document.querySelector('.quant-main').hidden=true;location.replace('sethiquant.html')}
   }
-  function present(book){
+  function present(book,scenario){
     const {rows,invested}=M.mix(book),lab=M.lab(book);
     const cash=book.amount*(book.w.CASH||0)/100;
     const sorted=rows.concat(cash?[['CASH',book.w.CASH]]:[]);
     top.innerHTML=`<div class="cx-between"><h2>${esc(book.name)} · Portfolio risk</h2>${back}</div>
+    ${scenario?'<div class="ms" id="ms-quant"></div>':''}
     <div class="cx-risk-grid"><div class="cx-card">
       <div class="cx-between"><h3>Full allocation</h3><span>${gbp(book.amount)} starting value</span></div>
       <div id="cx-history" class="cx-history" role="status" aria-busy="true">Matching closing prices…</div>
@@ -62,6 +65,11 @@
       <p>The setup below uses these invested weights. Editing it leaves your saved portfolio unchanged.</p>
       <button type="button" class="cx-primary" id="cx-lab">Open simulation setup ${glyph('right')}</button>`}
     </section></div></div>`;
+    if(scenario){
+      // The imported case replaces the unrelated single-shock example.
+      $('.cx-right section').remove();
+      MacroView.inQuant($('#ms-quant'),book,scenario,ticket);
+    }
     title.classList.add('cx-inline');top.firstElementChild.prepend(title);
     const ready=()=>$('#cx-history').setAttribute('aria-busy','false');
     if(!rows.length){ready();$('#cx-history').textContent='All cash · no market risk modelled.';return}
@@ -73,7 +81,7 @@
       $('#cx-loss').className='cx-shock '+tone(loss);
       $('#cx-left').textContent=gbp(book.amount+loss)+' after the move';
     };
-    $('#cx-stress').onchange=shift;$('#cx-shift').oninput=shift;shift();
+    if(!scenario){$('#cx-stress').onchange=shift;$('#cx-shift').oninput=shift;shift()}
     if(!lab.error){
       labPanel.inert=false;
       // Pre-fill only the new, empty setup. Never run a simulation automatically.
@@ -120,7 +128,10 @@
       const book=shelf?.list?.[ref.index];
       if(!P.valid(book)||ref.version!==await M.fingerprint(book))throw Error();
       M.read(ticket,user);
-      if(!signal.aborted&&identity()===user)present(book);
+      if(!signal.aborted&&identity()===user){
+        const scenario=withScenario?MacroView.restore(book,ticket):null;
+        present(book,scenario);
+      }
     }catch{if(!signal.aborted)blank('This link has expired, the portfolio has changed or the account is unavailable. Reopen it from SethiPortfolio.')}
   }
   function start(){

@@ -5,7 +5,7 @@ Owner-requested private review on `chatgpt/connect-macro-scenarios`.
 Base `f03a05494abe331612011ecb476a0c95c946d6d6` on main includes the released SW-92 journey.
 Checked pilot guidance, dispatch, review and ownership. No pre-existing output branch.
 
-Scope covers SethiMacro, the selected virtual allocation and its SethiQuant view. Read-only starting amounts in GBP. Separate local price moves and changes in the amount of foreign currency bought by £1. No estimated rate sensitivities, account writes or deployment. Six Node checks passed for the scenario model, including all supported holdings, FX interaction and rejected inputs. UI checks pending.
+Scope covers SethiMacro, the selected virtual allocation and its SethiQuant view. Read-only starting amounts in GBP. Separate local price moves and changes in the amount of foreign currency bought by £1. No estimated rate sensitivities, account writes or deployment. Six Node checks passed for the scenario model, including all supported holdings, FX interaction and rejected inputs. Initial synthetic Chromium journeys passed including expired or changed links, two accounts, guest, missing prices, cash and layout. Standalone review packaging in progress.
 
 ---
 

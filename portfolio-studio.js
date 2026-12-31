@@ -45,12 +45,12 @@ function finishReview(){
   history.replaceState(null,'','sethiportfolio.html#mine');
   render();
 }
-async function openQuant(){
+async function openQuant(scenario=false){
   try{
     const {signal}=request;
     const ticket=await ConnectModel.send(owner,shelf.index,active());
-    if(!signal.aborted)location.assign(ticket);
-  }catch{toast('Unable to open SethiQuant. Allow tab storage and try again.')}
+    if(!signal.aborted)location.assign(scenario ? ticket.replace('sethiquant.html','macro-scenarios.html') : ticket);
+  }catch{toast('Allow tab storage and try again to open this portfolio.')}
 }
 function proposalView(signal){
   const ticker=adding;
@@ -84,7 +84,7 @@ function receiptView(){
   content.innerHTML=`<section class="cx cx-card cx-done"><div class="cx-badge">${ConnectUI.glyph('tick')}</div>
     <h2>${esc(b.name)}</h2><p>${money(b.amount)} · ${ConnectModel.mix(b).rows.length} invested holdings · ${money(b.amount*(b.w.CASH||0)/100)} cash</p>
     <p>Saved ${owner?'to your account':'in this browser'}. Open the same starting allocation in SethiQuant to explore risk.</p>
-    <div class="actions">${btn('dismiss','View portfolio','outline')}${btn('quant','Analyse in SethiQuant '+ConnectUI.glyph('right'),'primary')}</div></section>`;
+    <div class="actions">${btn('dismiss','View portfolio','outline')}${btn('macro','Test scenarios','outline')}${btn('quant','Analyse in SethiQuant '+ConnectUI.glyph('right'),'primary')}</div></section>`;
 }
 function checked(obj){
   if(!Array.isArray(obj?.list)||!obj.list.every(valid)||!Number.isInteger(obj.index)||
@@ -203,7 +203,7 @@ function renderHead(){
   const title=isMain?btn('switch',esc(active().name)+icon('down',21),'name bare','aria-haspopup="dialog" title="Switch portfolio"'):{compare:'Compare portfolios',explore:'Explore portfolios',sectors:'Sector returns',sanchit:'Sanchit’s portfolio'}[view];
   const sourceMenu=btn('method',icon('data',15)+'Market history','source','id="source"');
   $('#head').innerHTML=`<div class="title"><a class="word" href="#mine">Sethi<span>Portfolio</span></a><h1>${title}</h1>${isBook||view==='sectors'?sourceMenu:''}</div><div class="actions">${isMain?
-    (shelf.list.length?btn('quant','Analyse risk','outline'):'')+btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
+    (shelf.list.length?btn('macro','Scenarios','outline')+btn('quant','Analyse risk','outline'):'')+btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
     view==='compare'?btn('bench',icon('plus')+'Add comparison','primary'):view==='explore'?btn('new',icon('plus')+'Build your own','primary'):
     view==='sectors'?group(['5Y','10Y','20Y'],span+'Y','span'):''}</div>`;
   $('footer').innerHTML=`<span>${icon('lock',14)} <span id="saveStatus" role="status">${status()}</span></span>${btn('method',icon('info',15)+'Data & calculations','bare')}`;
@@ -658,6 +658,7 @@ document.addEventListener('click',async e=>{
   if((loading||owner&&!workspace)&&!['close','method','retry'].includes(cmd)){toast(status());return}
   const [action,key,idx]=cmd.split(':'),value=cmd.slice(action.length+1);
   switch(action){
+    case 'macro':return openQuant(true);
     case 'quant':return openQuant();
     case 'dismiss':receipt=false;return render();
     case 'go':return go(key);

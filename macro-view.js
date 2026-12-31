@@ -92,7 +92,7 @@ const MacroView = (() => {
         <a class="ms-edit" href="macro-scenarios.html?mix=${encodeURIComponent(ticket)}&amp;scenario=1">Edit in SethiMacro ${glyph('right')}</a></div>
       ${summary(r)}
       <div class="ms-assumptions">${assumptions(s)}</div>
-      <p>Illustration on starting weights. Positive GBP moves mean a stronger pound. Historical risk and the simulation below use the original allocation.</p>
+      <p>A positive FX input means a stronger pound. Historical risk uses starting weights. The simulation setup uses the original investments and excludes cash.</p>
       <details class="ms-breakdown"><summary>Explore scenario impact</summary>
         ${tabs()}<div class="ms-rows"></div></details>
     </section>`;

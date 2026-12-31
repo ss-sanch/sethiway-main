@@ -9,13 +9,14 @@
   const main=$('#ms-body'), choose=$('#ms-choose');
   const guestKey='sw-virtual-85:browser';
   const params=new URLSearchParams(location.search);
-  let generation=0,current;
+  let generation=0,current,visibility;
   const descriptions={
-    pound:'GBP rises 5% against USD and EUR',
+    pound:'5% rise against foreign currencies',
     rates:'Mixed sector and bond moves',
     equities:'Equity prices fall 10%'
   };
   function show(message,action='') {
+    visibility?.disconnect();
     choose.replaceChildren();
     main.setAttribute('aria-busy','false');
     main.innerHTML=`<section class="ms-card ms-empty"><p role="status">${esc(message)}</p>${action}</section>`;
@@ -46,15 +47,19 @@
   function editor(list,index,initial,user) {
     const book=list[index];
     let scenario=initial||S.preset(book,'pound'), revision=0;
+    const currencies=S.exposures(book).currencies;
+    const buttons={...descriptions};
+    if(currencies.length)buttons.pound='GBP rises 5% against '+currencies.join(' and ');
     const active=++generation;
     const valid=()=>active===generation&&user===owner()&&(user||!member.hasStoredSession());
     main.setAttribute('aria-busy','false');
     main.innerHTML=`<div class="ms-presets" role="group" aria-label="Scenario">
       ${Object.entries(S.presets).map(([id,name])=>`<button type="button" data-preset="${id}">
-        <span class="ms-symbol">${icon(id)}</span><span>${name}<small>${descriptions[id]}</small></span>
+        <span class="ms-symbol">${icon(id)}</span><span>${name.replace('sell-off','sell‑off')}<small>${buttons[id]}</small></span>
         <i aria-hidden="true"></i></button>`).join('')}
       </div>
       <div class="ms-layout">
+        <div id="ms-float" hidden><span></span><button type="button" aria-label="Return to portfolio impact">Review ↑</button></div>
         <section class="ms-card ms-controls" aria-labelledby="ms-settings">
           <div class="ms-between"><h3 id="ms-settings">Assumptions</h3>
             <button id="ms-reset" type="button">${icon('reset')} Reset</button></div>
@@ -83,13 +88,28 @@
         <a href="sethiportfolio.html#mine">SethiPortfolio ${glyph('right')}</a></div>`;
     const next=$('#ms-next'), error=$('#ms-error'),fields=$('#ms-fields');
     const drivers=V.wire(main);
+    // Keep the recalculated total visible when editing lower inputs on a phone.
+    const bar=$('#ms-float');
+    visibility?.disconnect();
+    visibility=new IntersectionObserver(([entry])=>{
+      bar.hidden=entry.isIntersecting||entry.boundingClientRect.bottom>75;
+    },{rootMargin:'-68px 0px 0px 0px'});
+    visibility.observe($('.ms-result'));
+    bar.querySelector('button').onclick=()=>{
+      $('.ms-result').scrollIntoView({block:'start'});
+      (next.disabled?fields.querySelector('[aria-invalid=true]'):next)?.focus({preventScroll:true});
+    };
     function paint() {
       revision++;
       error.hidden=true;
+      main.querySelectorAll('[data-preset]').forEach(button=>{
+        button.querySelector('small').textContent=buttons[button.dataset.preset];
+      });
       let result;
       try{result=S.calculate(book,scenario)}
       catch(e){
         next.disabled=true;
+        bar.querySelector('span').textContent='Check the highlighted inputs';
         $('#ms-summary').textContent='Check the highlighted assumptions to see the impact.';
         $('.ms-drivers').hidden=true;
         error.hidden=false;
@@ -100,6 +120,11 @@
       next.disabled=false;
       $('.ms-drivers').hidden=false;
       $('#ms-state').textContent=result.edited?'Edited assumptions':'Illustrative';
+      if(result.edited){
+        $('[data-preset][aria-pressed=true] small').textContent='Edited · Select to restore defaults';
+      }
+      bar.querySelector('span').textContent=ConnectUI.gbp(result.end)+'  ('+
+        (result.pct>0?'+':'')+ConnectUI.num(result.pct,2)+'%)';
       $('#ms-summary').innerHTML=V.summary(result);
       drivers(result);
     }
@@ -164,7 +189,7 @@
       linked=params.has('mix')||params.has('scenario');
       const ticket=params.get('mix');
       const ref=linked?M.read(ticket,user):null;
-      if(shelf==null||Array.isArray(shelf.list)&&!shelf.list.length) {
+      if(shelf==null||(Array.isArray(shelf.list)&&!shelf.list.length)) {
         if(linked)throw Error();
         return show('Save a virtual portfolio to try a scenario.',
           '<a href="sethiportfolio.html#mine" class="ms-go">Open SethiPortfolio →</a>');

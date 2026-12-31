@@ -1,11 +1,31 @@
 # SW-92 follow-on · Connect SethiMacro scenarios
 
-31 December 2026 · ChatGPT · IN PROGRESS
-Owner-requested private review on `chatgpt/connect-macro-scenarios`.
-Base `f03a05494abe331612011ecb476a0c95c946d6d6` on main includes the released SW-92 journey.
-Checked pilot guidance, dispatch, review and ownership. No pre-existing output branch.
+31 December 2026 · ChatGPT · SUBMITTED for visual review
+Branch `chatgpt/connect-macro-scenarios` from `f03a05494abe331612011ecb476a0c95c946d6d6` on main including the released SW-92 journey. No deployment. Older unrelated handover below is retained.
 
-Scope covers SethiMacro, the selected virtual allocation and its SethiQuant view. Read-only starting amounts in GBP. Separate local price moves and changes in the amount of foreign currency bought by £1. No estimated rate sensitivities, account writes or deployment. Six Node checks passed for the scenario model, including all supported holdings, FX interaction and rejected inputs. Initial synthetic Chromium journeys passed including expired or changed links, two accounts, guest, missing prices, cash and layout. Standalone review packaging in progress.
+## Review
+
+Open Portfolio scenarios on SethiMacro, or choose Scenarios on a saved SethiPortfolio. Choose a virtual mix, select Stronger pound, Higher rates or Equity sell-off, and edit FX and category moves. Expand sector or holding rows to inspect GBP changes. Open in SethiQuant, check the assumptions and select Edit in SethiMacro to return. The offline review file uses isolated example portfolios. On the branch use an isolated local copy with synthetic storage only.
+
+The starting amount and weights are saved inputs, with no live valuation date. Apply local price changes first and translate by dividing by the change factor in foreign currency per pound. FX attribution includes the interaction. Cash stays fixed in GBP. No fund look-through, rebalancing, carry or causal rate model. The rates template uses editable example prices. Historical risk is separate and dated where available. The existing simulation setup excludes cash and retains original invested weights. The scenario does not write to either portfolio store.
+
+The existing ten-minute tab reference binds account, portfolio index and allocation version. Assumptions stay in the tab and are revalidated against the authorised portfolio. URLs carry the opaque reference and mode only. No new service, permission or owner route.
+
+## Paths
+
+- SethiMacro entry in sethimacro.html. New macro-scenarios.html, macro-scenarios.css and macro-scenarios.js.
+- Shared calculations in macro-model.js and display in macro-view.js.
+- SethiPortfolio entry in sethiportfolio.html, portfolio-studio.js and portfolio-studio.css. SethiQuant integration in sethiquant.html and connect-risk.js.
+- New tests in tests/macro-scenarios. Omit tests and PROGRESS.md from any separately approved production patch.
+
+## Evidence
+
+- `node --test tests/macro-scenarios/model.cjs` passed six checks including every supported holding and model, USD and EUR, UK pence, offsetting shocks, limits, cash and invalid data.
+- `python tests/macro-scenarios/journey.py` passed in isolated Chromium with local Tailwind, synthetic storage and intercepted services. Tested keyboard editing, mobile summary, all three presets, input errors, cash, denied storage, missing and dated history, expired and changed links, late account response, guest and two member identities. A £20,000 test mix returned £17,660.29 with GBP/USD +10%, GBP/EUR −5% and technology −12.5%. Quant and the return journey matched. Saved allocation unchanged.
+- Checked viewport and scenario panel overflow at 320, 390, 768, 1024 and 1440 CSS pixels. Light and dark exercised. The phone controls show the result while scrolling. SethiPortfolio groups its four actions into two rows on narrow screens.
+- Existing SW-92 model and browser checks from `64c07ddf239228b52f76c768c5306dd4ff6c55d5` passed against the changed pages in a local fixture harness.
+- Separate standalone file passed offline Chromium navigation, edited assumptions, Quant return, guest and member examples, mobile mode, theme and reset. Zero external network requests or page errors in the tested flows. The example with EUR illustrates unavailable history.
+- No physical devices, other browser engines, production accounts, remote simulation, external data refresh or deployment tested.
 
 ---
 

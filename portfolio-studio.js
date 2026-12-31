@@ -45,11 +45,14 @@ function finishReview(){
   history.replaceState(null,'','sethiportfolio.html#mine');
   render();
 }
-async function openQuant(scenario=false){
+async function openAnalysis(scenario=false){
   try{
     const {signal}=request;
     const ticket=await ConnectModel.send(owner,shelf.index,active());
-    if(!signal.aborted)location.assign(scenario ? ticket.replace('sethiquant.html','macro-scenarios.html') : ticket);
+    if(!signal.aborted){
+      const destination=scenario?'macro-scenarios.html':'sethiquant.html';
+      location.assign(destination+new URL(ticket,document.baseURI).search);
+    }
   }catch{toast('Allow tab storage and try again to open this portfolio.')}
 }
 function proposalView(signal){
@@ -658,8 +661,8 @@ document.addEventListener('click',async e=>{
   if((loading||owner&&!workspace)&&!['close','method','retry'].includes(cmd)){toast(status());return}
   const [action,key,idx]=cmd.split(':'),value=cmd.slice(action.length+1);
   switch(action){
-    case 'macro':return openQuant(true);
-    case 'quant':return openQuant();
+    case 'macro':return openAnalysis(true);
+    case 'quant':return openAnalysis();
     case 'dismiss':receipt=false;return render();
     case 'go':return go(key);
     case 'close':return modal.close();

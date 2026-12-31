@@ -1,3 +1,14 @@
+# SW-92 follow-on · Connect SethiMacro scenarios
+
+31 December 2026 · ChatGPT · IN PROGRESS
+Owner-requested private review on `chatgpt/connect-macro-scenarios`.
+Base `f03a05494abe331612011ecb476a0c95c946d6d6` on main includes the released SW-92 journey.
+Checked pilot guidance, dispatch, review and ownership. No pre-existing output branch.
+
+Scope covers SethiMacro, the selected virtual allocation and its SethiQuant view. Read-only starting amounts in GBP. Separate local price moves and changes in the amount of foreign currency bought by £1. No estimated rate sensitivities, account writes or deployment. Synthetic checks pending.
+
+---
+
 # SW-82 · SethiGames course preview
 
 29 December 2026 · ChatGPT interactive · Owner review pending  

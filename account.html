@@ -21,19 +21,20 @@
             border-top: 0;
         }
     </style>
-    <script src="sethiway-members.js?v=sw62" defer></script>
-    <script src="portfolio-preview.js?v=sw62" defer></script>
-    <script src="workspace-preview.js?v=83" defer></script>
+    <script src="sethiway-members.js?v=home31" defer></script>
+    <script src="portfolio-preview.js?v=home31" defer></script>
+    <script src="workspace-preview.js?v=home31" defer></script>
     <link rel="stylesheet" href="home-nav.css?v=57">
     <script src="home-nav.js" defer></script>
     <link rel="stylesheet" href="home.css?v=sw62">
-    <script src="home.js?v=sw62" defer></script>
-    <script src="sethiway-account.js?v=sw62" defer></script>
+    <script src="home.js?v=home31" defer></script>
+    <script src="home-brief.js" defer></script>
+    <script src="sethiway-account.js?v=home31" defer></script>
     <link rel="stylesheet" href="appearance.css">
     <link rel="stylesheet" href="visual.css?v=71">
     <link rel="stylesheet" href="markets/daily.css?v=83">
-    <script defer src="markets/edition.js?v=83"></script>
-    <script defer src="markets/daily.js?v=83"></script>
+    <script defer src="markets/edition.js?v=home31"></script>
+    <script defer src="markets/daily.js?v=home31"></script>
 </head>
 <body class="home-page bg-gray-50 text-gray-900 font-sans antialiased">
     <nav class="site-header" aria-label="SethiWay navigation">
@@ -128,13 +129,37 @@
             </aside>
             <section aria-label="Markets" id="markets"></section>
             <div id="workspace-modules" class="mt-3 grid items-start gap-3">
+                <div data-module="brief" class="min-w-0 workspace-primary">
+<section data-module-settings hidden><h3>Your briefing</h3><div data-module-controls></div></section>
+<section data-module-content id="my-brief" aria-label="Your briefing">
+<style>
+#my-brief{--accent:#194fc2;background:#fff;color:#101d31;border:1px solid #cdddf7;border-top:4px solid #2563eb;border-radius:18px;padding:18px;font:normal 14px/1.5 system-ui;overflow-wrap:anywhere}
+[data-theme=dark] #my-brief{background:#101d31;color:#eef5ff;--accent:#95bdff}
+#my-brief h2{font:bold 21px system-ui;margin:0 0 14px}
+#my-brief article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+#my-brief b,#my-brief summary,#my-brief a{color:var(--accent);font-weight:650}
+#my-brief summary,#my-brief button{cursor:pointer;padding:6px 0}
+#my-brief input,#my-brief button{display:block;color:inherit;background:transparent;border:1px solid #8299bc;border-radius:8px;padding:7px;width:100%;box-sizing:border-box;margin:4px 0}
+#my-brief button{background:#2458cc;color:white}
+#my-brief :focus-visible{outline:3px solid #5099ff;outline-offset:2px}
+#my-brief footer{border-top:1px solid #819ac750;margin-top:14px;padding-top:6px}
+</style>
+<h2>Your briefing</h2><article>
+<div><b>Since the last close · ±2%</b><div id="bh-moves"></div></div>
+<div><b>Portfolio · last two closes</b><div id="bh-return"></div><strong id="bh-risk"></strong></div>
+<div><b>Coming up</b><div id="bh-events"></div><div id="bh-macro"></div></div>
+<div><b>Research shortlist</b><div id="bh-candidate"></div><a hidden id="bh-research">Open research →</a>
+<details><summary>Choose criteria</summary><label>Saved tickers of interest<input id="bh-interest" maxlength="180"></label><label>Maximum P/E (×)<input type="number" min="0" step="any" id="bh-cap"></label><button type="button" id="bh-save">Apply criteria</button><span role="status" id="bh-status"></span></details></div>
+</article><footer><details><summary>Sources and calculations</summary><div id="bh-facts"></div>SethiStock earnings estimates use analyses up to seven days old. SethiMacro calendar reflects selected topics. SethiPortfolio uses fixed positions and GBP cash across benchmark sessions, including currency moves and carried prices. Largest absolute contributions shown. Weights of 30% or more are flagged.</details>
+<details id="bh-more"><summary>AI context · SethiMacro</summary><div id="bh-ai" role="status"></div></details></footer></section>
+<p data-module-placeholder hidden>Briefing hidden. Tick Show card to restore it.</p></div>
                 <div data-module="daily" class="min-w-0">
                     <section data-module-settings hidden aria-labelledby="settings-daily-title">
                         <h3 id="settings-daily-title">Daily Markets</h3>
                         <div data-module-controls></div>
                     </section>
                     <div>
-                        <section data-module-content aria-label="Daily Markets" data-daily-card></section>
+                        <div data-module-content><section aria-label="Daily Markets" data-daily-card></section><small id="home-quiz-run"></small></div>
                         <p data-module-placeholder hidden>Daily Markets is hidden. Tick Show card to restore it.</p>
                     </div>
                 </div>

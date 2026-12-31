@@ -175,7 +175,7 @@
             const chunkSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
             try {
                 const { data, error } = await client.from('sethistock_public_snapshots')
-                    .select('ticker,quote_payload,quote_updated_at,analysis_updated_at,valuation:analysis_payload->stats->>pe')
+                    .select('ticker,quote_payload,quote_updated_at,analysis_updated_at,earnings:analysis_payload->stats->>next_earnings,valuation:analysis_payload->stats->>pe')
                     .in('ticker', chunk).abortSignal(chunkSignal);
                 if (error) throw error;
                 succeededChunks++;
@@ -187,6 +187,7 @@
                         price: quote.current_price,
                         change: Number.isFinite(quote.pct_change) ? quote.pct_change : null,
                         pe: Number.isFinite(pe) ? pe : null,
+                        analysis: row.analysis_updated_at, earnings: row.earnings,
                         updatedAt: row.quote_updated_at
                     });
                 }

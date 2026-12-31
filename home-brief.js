@@ -29,7 +29,28 @@
       write('status', key ? 'Saved on this browser' : 'Preview only');
     } catch { write('status','Applied but could not save'); }
   };
+  let generation = 0;
+  find('more').ontoggle = async () => {
+    const request = ++generation;
+    if (!find('more').open) return;
+    const fallback = 'No current AI commentary. ' + (find('macro').textContent || 'See dated figures above.');
+    write('ai',fallback);
+    if (!key) return;
+    try {
+      const client = await window.SethiWayMembers.connect();
+      if (request !== generation) return;
+      const {data,error} = await client.from('sethimacro_public_snapshots')
+        .select('payload,generated_at').eq('snapshot_key','macro-ai').limit(1)
+        .abortSignal(AbortSignal.timeout(6000));
+      const row = data?.[0], summary = row?.payload?.executive_summary;
+      if (request !== generation || error || !recent(row?.generated_at,1)
+          || typeof summary !== 'string' || !summary.trim() || /\b(buy|sell|recommend|short this)\b/i.test(summary)) return;
+      write('ai','SethiMacro · cached AI overview · '+day(row.generated_at)+' UTC · general context only. '+summary);
+    } catch { /* Keep the calendar available offline. */ }
+  };
   function reset(id) {
+    generation++;
+    write('ai','');
     key = id && id !== 'member-preview' ? 'sw-brief-v1:' + id : null;
     rows = [];
     let prefs;
@@ -56,7 +77,7 @@
       .sort((a,b)=>a.earnings.localeCompare(b.earnings));
     write('events',events.slice(0,2).map(q=>q.symbol+' '+q.earnings+' (est. · checked '+day(q.analysis)+')').join(' / ') || 'No verified upcoming earnings.');
     write('facts','SethiStock snapshots · daily percentage change, updated within 24 hours. Dates in UTC. '
-      + (moves.length ? moves.length+' saved companies crossed ±2%. ' : '')+'A move alone cannot establish its cause. No sourced AI explanation available.');
+      + (moves.length ? moves.length+' saved companies crossed ±2%. ' : '')+'A move alone cannot establish its cause. ');
     screen();
   }
   function portfolio(holdings=[], points=[], stale=false) {

@@ -14,7 +14,7 @@
         'job-market': 'Job Market',
         'inflation-rates': 'Inflation & Rates',
         'currencies': 'Currencies',
-        'key-metrics': 'Key Metrics',
+        'key-metrics': 'Financials',
         'research-labs': 'Research Labs',
         'valuation': 'Valuations',
         'comparisons': 'Comparisons',
@@ -63,7 +63,7 @@
     if (page === 'sethistock.html') {
         if (!document.querySelector('script[data-sethistock-ui-stability]')) {
             const stabilityScript = document.createElement('script');
-            stabilityScript.src = 'sethistock-ui-stability.js?v=6';
+            stabilityScript.src = 'sethistock-ui-stability.js?v=27a';
             stabilityScript.dataset.sethistockUiStability = '1';
             document.body.appendChild(stabilityScript);
         }
@@ -269,7 +269,7 @@
 
         if (!document.querySelector('script[data-sethistock-valuation-v2]')) {
             const valuationScript = document.createElement('script');
-            valuationScript.src = 'sethistock-valuation-v2.js?v=4d1';
+            valuationScript.src = 'sethistock-valuation-v2.js?v=27a';
             valuationScript.dataset.sethistockValuationV2 = '1';
             valuationScript.addEventListener('load', loadValuationPolish, { once: true });
             valuationScript.addEventListener('error', error => console.warn('Advanced Valuation 2.0 failed to load:', error), { once: true });

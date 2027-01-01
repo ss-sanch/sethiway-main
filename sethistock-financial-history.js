@@ -215,6 +215,7 @@
                     // cards immediately instead of waiting for the long-run SEC request.
                     if (canonicalSupplementaryTicker(financialTicker) === symbol) {
                         researchData = data;
+                        window.StockStudio?.research(symbol, data);
                         researchTicker = symbol;
                         if (displayedView?.sourceType === 'legacy') {
                             renderFinancialCards(displayedView);
@@ -669,6 +670,7 @@
             const data = await loader;
             if (generation !== prefetchGeneration || symbol !== String(state.ticker || '').trim().toUpperCase()) return null;
             researchData = data;
+            window.StockStudio?.research(symbol, data);
             researchTicker = canonicalSupplementaryTicker(symbol);
             fastResearchCache.set(researchTicker, data);
             if (displayedView) {
@@ -2110,6 +2112,7 @@
     }
 
     function renderFinancialCharts(view) {
+        if (document.querySelector('#ss-charts')?.open === false) return;
         if (!view) return;
         renderFcfTranslationView(view, desiredWindow);
         drawSingleMetric(view, 'ind-rev', 'revenue', '#3b82f6', { name: 'Revenue' });
@@ -2132,6 +2135,7 @@
 
     function renderView(view, statusTone = 'success', statusOverride = null) {
         displayedView = view;
+        window.StockStudio?.history(financialTicker, view);
         desiredPeriod = view.period || 'annual';
         state.financialPeriod = desiredPeriod;
         syncPeriodControls(desiredPeriod);
@@ -2167,6 +2171,7 @@
         try {
             const payload = await fetchSecHistoryPayload(ticker, period);
             if (generation !== prefetchGeneration || ticker !== String(state.ticker || '').trim().toUpperCase()) return null;
+            if(payload?.period!==period||(payload.ticker&&payload.ticker!==ticker))throw Error('Unexpected filing period or symbol');
             const view = transformSecPayload(payload);
             if (!view.metricPoints.revenue?.length && !view.metricPoints.fcf?.length && !view.dates?.length) return null;
             rememberFinancialView(key, view);
@@ -2209,6 +2214,7 @@
         try {
             const payload = await fetchSecHistoryPayload(ticker, period, requestController.signal);
             if (thisRequest !== requestId) return null;
+            if(payload?.period!==period||(payload.ticker&&payload.ticker!==ticker))throw Error('Unexpected filing period or symbol');
             const view = transformSecPayload(payload);
             if (!view.metricPoints.revenue?.length && !view.metricPoints.fcf?.length && !view.dates?.length) {
                 throw new Error('Historical fundamentals unavailable.');
@@ -2349,6 +2355,11 @@
         get window() { return desiredWindow; },
         get source() { return displayedView?.sourceType || null; },
         get periodCount() { return displayedView?.periodCount || 0; },
+        refreshCharts() {
+            if (displayedView && financialTicker === state.ticker) renderFinancialCharts(displayedView);
+        },
+        get study() { return researchTicker === canonicalSupplementaryTicker(state.ticker) ? researchData : null; },
+        loadSeries: fetchFinancialHistoryIntoCache,
         primeInitialData,
         load: loadFinancialHistory
     };

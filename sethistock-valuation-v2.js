@@ -15,7 +15,7 @@
     };
 
     const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value)));
-    const finite = value => Number.isFinite(Number(value));
+    const finite = value => value != null && value !== "" && Number.isFinite(Number(value));
     const num = (id, fallback = 0) => {
         const element = document.getElementById(id);
         const value = element ? Number(element.value) : NaN;
@@ -614,7 +614,7 @@
 
         const rates = rateEngine();
         const rate = rates.selected;
-        const years = Math.max(1, Math.round(num('val-years', 5)));
+        const years = clamp(Math.round(num('val-years', 5)), 1, 15);
         const forwardGrowth = num('val-growth', 10) / 100;
         const exitMultiple = num('val-exit-multiple', 18);
         const perpGrowth = num('val-perp-growth', 2.5) / 100;

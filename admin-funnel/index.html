@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SethiWay Admin · Activation Funnel Prototype</title>
+  <link rel="stylesheet" href="funnel.css">
+  <script src="funnel-model.js" defer></script>
+  <script src="funnel.js" defer></script>
+</head>
+<body>
+  <div class="funnel-shell">
+    <header class="funnel-header">
+      <div>
+        <div class="funnel-brand-row">
+          <h1>SethiWay <span>Admin · Activation Funnel</span></h1>
+          <span class="synth-pill">Synthetic aggregate demo · No telemetry collection</span>
+        </div>
+        <p class="funnel-subtitle">
+          Compare matched same-cohort progression against unrelated aggregate event counts, with impossible conversion ratios automatically disabled.
+        </p>
+      </div>
+      <div class="funnel-header-tools">
+        <div class="theme-switch" role="group" aria-label="Appearance theme">
+          <button type="button" data-theme-option="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-option="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-option="match" aria-pressed="true">Match</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="scenario-heading">
+        <div class="panel-head">
+          <h2 id="scenario-heading">Synthetic aggregate scenario</h2>
+          <span id="active-period-label" class="panel-meta">14–20 Dec 2026 (synthetic cohort)</span>
+        </div>
+
+        <div id="preset-list" class="preset-grid" role="group" aria-label="Synthetic funnel fixtures"></div>
+
+        <div class="controls-bar">
+          <fieldset class="basis-fieldset">
+            <legend>Counting basis</legend>
+            <div class="basis-group" role="group" aria-label="Counting basis">
+              <button type="button" class="basis-btn" data-basis-option="same_cohort" aria-pressed="true">
+                Same-cohort conversion
+              </button>
+              <button type="button" class="basis-btn" data-basis-option="unrelated_events" aria-pressed="false">
+                Unrelated event counts
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="inputs-grid">
+            <div class="field">
+              <label for="input-visits">Visits</label>
+              <input id="input-visits" name="visits" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="input-toolOpens">Tool opens</label>
+              <input id="input-toolOpens" name="toolOpens" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="input-firstWatchlistSave">First watchlist save</label>
+              <input id="input-firstWatchlistSave" name="firstWatchlistSave" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="input-returnVisits">Return visits</label>
+              <input id="input-returnVisits" name="returnVisits" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="field">
+              <button type="button" id="reset-fixture-btn" class="reset-btn">Reset to fixture</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="integrity-banner" class="status-banner status-banner--valid" role="status" aria-live="polite">
+        <span id="integrity-kicker" class="status-kicker">Mode: Same-cohort conversion</span>
+        <h2 id="integrity-title" class="status-title">Same-cohort conversion verified</h2>
+        <p id="integrity-message" class="status-message">All stages track the same starting cohort monotonically from Visits to Return visits.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="summary-heading">
+        <div class="panel-head">
+          <h2 id="summary-heading">Funnel summary</h2>
+          <span class="panel-meta">Synthetic aggregate counts only</span>
+        </div>
+        <dl id="kpi-grid" class="kpi-grid"></dl>
+      </section>
+
+      <section class="panel" aria-labelledby="visual-heading">
+        <div class="panel-head">
+          <h2 id="visual-heading">Stage progression</h2>
+          <span id="bars-meta" class="panel-meta">Bar widths reflect percentage of starting cohort visits.</span>
+        </div>
+        <div id="funnel-bars" class="funnel-bars"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="table-heading">
+        <div class="panel-head">
+          <h2 id="table-heading">Stage conversion breakdown</h2>
+          <span class="panel-meta">Impossible or non-cohort ratios remain disabled</span>
+        </div>
+        <div class="table-wrap">
+          <table class="funnel-table">
+            <caption>Aggregate activation funnel stages, conversion ratios and integrity checks</caption>
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                <th scope="col">Aggregate count</th>
+                <th scope="col">Step conversion</th>
+                <th scope="col">Share of visits</th>
+                <th scope="col">Integrity note</th>
+              </tr>
+            </thead>
+            <tbody id="funnel-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="methodology-heading">
+        <details class="method-details">
+          <summary id="methodology-heading">How cohort conversion differs from unrelated event counts</summary>
+          <div class="method-grid">
+            <article class="method-card">
+              <h3>Same-cohort conversion</h3>
+              <p>Every stage counts people from the exact same starting group of Visits within a defined window. Each step must be less than or equal to the stage before it.</p>
+            </article>
+            <article class="method-card">
+              <h3>Unrelated event counts</h3>
+              <p>Raw weekly totals combine repeat tool opens and older returning visitors with new visits. Because populations do not match, conversion ratios are disabled.</p>
+            </article>
+            <article class="method-card">
+              <h3>Impossible ratios disabled</h3>
+              <p>Any ratio exceeding 100%, dividing by zero or using negative, decimal or missing values is disabled with an explanation instead of showing misleading percentages.</p>
+            </article>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="funnel-footer">
+      <p>SW-99 standalone prototype · Uses local synthetic aggregate fixtures only · Zero telemetry, cookies or live network requests.</p>
+    </footer>
+  </div>
+</body>
+</html>

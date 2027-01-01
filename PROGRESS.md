@@ -31,3 +31,45 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+## SW-99 · Admin Funnel Prototype (Activation Analysis)
+
+- **ID**: SW-99
+- **Status**: SUBMITTED
+- **Owner**: Gemini via Antigravity
+- **Output branch**: `gemini/sw-99-admin-funnel`
+- **Base SHA**: `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Paths changed**:
+  - `admin-funnel/index.html`
+  - `admin-funnel/funnel.css`
+  - `admin-funnel/funnel-model.js`
+  - `admin-funnel/funnel.js`
+  - `tests/sw99/test_sw99_funnel.js`
+  - `tests/sw99/test_sw99_browser.py`
+  - `PROGRESS.md`
+
+### Summary of implementation
+
+- Built a standalone, zero-dependency `admin-funnel/` prototype modelling the four activation funnel stages (`Visits`, `Tool opens`, `First watchlist save`, `Return visits`) using local synthetic aggregate fixtures only.
+- Explicitly distinguishes **Same-cohort conversion** (`same_cohort`) from **Unrelated event counts** (`unrelated_events`), keeping conversion percentages disabled whenever counts represent separate aggregate event populations even if counts happen to decrease monotonically.
+- Automatically disables **impossible ratios** (`> 100%` where a stage exceeds the previous stage or baseline, zero denominators, and missing/negative/decimal/non-finite aggregate counts), displaying plain UK English explanations instead of `NaN%`, `Infinity%` or fabricated zeroes.
+- Includes light, dark and system-match appearance switching, accessible table markup, keyboard-reachable controls and zero telemetry collection (no `fetch`, `XMLHttpRequest`, `sendBeacon`, storage writes or external asset requests).
+
+### Tests run and results
+
+- `node tests/sw99/test_sw99_funnel.js` — **Passed (9 test groups)**: verified same-cohort conversion maths, unrelated-event disabling (including monotonic unrelated totals), impossible-ratio disabling (`> 100%`), partial late-stage breaches, zero-denominator handling (`85 -> 0 -> 0 -> 0` and `0 -> 5`), missing/negative/decimal/non-numeric rejection, small-sample caution (`n < 30`) and input non-mutation.
+- `python3 tests/sw99/test_sw99_browser.py /usr/bin/google-chrome` — **Passed**: verified offline page load with strict route interception (0 external network requests, 0 console/page errors), preset switching, interactive custom inputs, impossible-ratio disabling, keyboard activation (`Space` on basis toggle, `Enter` on methodology `<details>`), `Reset to fixture`, light/dark/match theme switching and zero horizontal overflow or header clipping across `320 px`, `390 px` and `1440 px`.
+
+### Untested areas and limitations
+
+- Uses synthetic local aggregate fixtures only; not integrated into `admin.html` and not connected to live Supabase RPCs or `/api/admin/telemetry`.
+- Screen-reader speech output and physical mobile devices were not tested directly; verified via DOM semantics (`aria-pressed`, `role="status"`, `aria-live="polite"`, table captions/scopes) and Chromium mobile viewports (`320 px`, `390 px`).
+
+### Preview steps
+
+1. Check out `gemini/sw-99-admin-funnel` in an isolated workspace.
+2. Run `node tests/sw99/test_sw99_funnel.js` and `python3 tests/sw99/test_sw99_browser.py /usr/bin/google-chrome` from the repository root.
+3. Open `admin-funnel/index.html` locally (or serve the repository root over HTTP) and switch between **Matched cohort**, **Unrelated event counts**, **Corrupted cohort · Impossible ratios** and **Zero & missing counts**, plus custom edits and Light/Dark/Match themes.
+

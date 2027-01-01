@@ -16,8 +16,8 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-96 | REVIEW | gemini/sw-96-admin-load | fd467d74e3aa1ebcf856f60251ad05d75c5a278f | Health race confirmed. Check retry cases and retest with SW-93 |
 | SW-97 | REVIEW | gemini/sw-97-admin-search | 2efe06fdb57d572ff2a626e67418835799b3d309 | Check ties, missing counts and small samples |
 | SW-98 | REVIEW | gemini/sw-98-admin-quality | e29ba25c2a7f9fe639ff72ca09c1ab5f2a7da801 | Logic passed. Verify keyboard recovery and non-mutation in browser |
-| SW-99 | REVISE | gemini/sw-99-admin-funnel | f8990635cab3521d9cb451f59410a7dafba0aa67 | One revision per REVIEW.md. Require explicit same-cohort evidence |
-| SW-100 | READY | gemini/sw-100-admin-speed | b0190407e803d69a17f5373f38a83bf690a35342 | Dashboard performance |
+| SW-99 | REVIEW | gemini/sw-99-admin-funnel | 427e4aceccd518264445e5a15f209687c39c5e4e | Cohort correction verified. Browser checks pending |
+| SW-100 | REVIEW | gemini/sw-100-admin-speed | 0a7ab3a4388e2a4f30510d4fb10d01710ea3ccd1 | Validate synthetic timings and duplication findings |
 | SW-101 | READY | gemini/sw-101-admin-retention | b0190407e803d69a17f5373f38a83bf690a35342 | Retention analysis |
 | SW-102 | READY | gemini/sw-102-admin-accessibility | b0190407e803d69a17f5373f38a83bf690a35342 | Admin accessibility |
 | SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |

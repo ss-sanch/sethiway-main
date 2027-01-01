@@ -25,6 +25,10 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |
 | SW-38 | REVIEW | gemini/sw-38-tool-colours | c95f116dd6ecdb20f946239d075c3a8b876bc6ed | Check against current header, hold visual changes |
 
+### SethiStock 2.1 · 1 January 2027 · PREVIEW
+
+Owner-requested interactive work. [Web preview source](https://github.com/ss-sanch/sethiway-main/commit/7a275c4c5b06bf58a31f2dad6fc723c93c6c751a) and [matching API](https://github.com/ss-sanch/SethiStock/commit/e7e367e070ff551c8c71be1f79cb3890d02d9684) on feature/sethistock-research-20270101. Standalone sample supplied for visual review. Hold publication for visual approval and staging checks. Keep separate from SW-38 and other worker branches.
+
 ### Private dashboard queue · 30 December 2026
 
 Owner-approved ongoing work for Gemini in Antigravity. Use existing runs, one eligible job per pass. Skip SW-90 and SW-91 from 18:00 London on 30 December. The separate 18:15 QA review covers unsubmitted cases. This expiry does not apply to SW-93 through SW-102. These private changes require coordinator checks, not owner visual review. No changes to public pages, backend, permissions, access checks, sign-in, credentials, individual records or production. No spending. Use synthetic local fixtures exclusively. Keep branches isolated against b0190407e803d69a17f5373f38a83bf690a35342. Scope is the named file or folder plus tests/sw<ID>/ and PROGRESS.md. Record reproduction steps, tests, untested behaviour, submitted SHA separately. Changes to admin.html in separate branches must be independently reconciled before release.

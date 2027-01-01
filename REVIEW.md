@@ -313,3 +313,10 @@ Both compared against b0190407e803d69a17f5373f38a83bf690a35342. Separate standal
 
 - SW-99 427e4aceccd518264445e5a15f209687c39c5e4e · revision against f8990635cab3521d9cb451f59410a7dafba0aa67 verified at model level. Scoped prototype, tests and progress. Eleven isolated Node groups passed. Independent 80/40/20/10 fixture preserved counts and disabled all conversion ratios and bars for absent, null, unknown and unrelated bases. Explicit same_cohort yielded 50% per step and 12.5% overall. No further revision requested. Browser presentation pending.
 - SW-100 0a7ab3a4388e2a4f30510d4fb10d01710ea3ccd1 · submitted against b0190407e803d69a17f5373f38a83bf690a35342. Paths restricted to tests/sw100 and progress. Timing claims pending review. SW-101 and SW-102 remain eligible.
+
+
+### 1 January 2027 · SethiStock 2.1 · PREVIEW
+
+- ChatGPT interactive, web 7a275c4c5b06bf58a31f2dad6fc723c93c6c751a against 6987f232bc7330ef4cf50b8709f120714aa7746a, API e7e367e070ff551c8c71be1f79cb3890d02d9684 against 502e2c343be2cc972d3f212ee6220e17f86d2e52. This revision fixes the phone layout of Financials and Competitors, adds dated peer summaries and clarifies raw CSV exports.
+- The standalone sample passed six sections across 320, 390, 1024 and 1440 px in Chromium. Checked annual ranges, the 14 Overview plots, four comparisons, Mini-LBO changes, the chart and price summary agreement, and CSV downloads. Two Node checks, two browser suites and four offline API tests with a stubbed provider passed.
+- Await visual approval. Before release check the matching API on staging, data freshness, mixed currencies, signed-in and guest flows, and shared navigation and palette changes. Follow STOCK-STUDIO.md. No production changes.

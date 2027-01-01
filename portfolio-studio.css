@@ -291,7 +291,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
  .holdings td:last-child,.holdings th:last-child{padding-right:10px}
  .holdings table:not(.drivers) td:nth-child(5) small{display:block}
 }
-@media(max-width:374px){#tabs a{font-size:10.8px}.asset .badge{display:none}.asset small{max-width:79px}.holdings .asset b{font-size:11px}}
+@media(max-width:374px){#tabs a{font-size:9.6px;letter-spacing:-.02em}.asset .badge{display:none}.asset small{max-width:79px}.holdings .asset b{font-size:11px}}
 @media(min-width:691px){#tabs a b{font-weight:inherit}.holdings table:not(.drivers) td:nth-child(5) small{display:none}}
 .position .percent span{left:auto;right:9px}
 .position .percent input{padding-left:10px;padding-right:29px}

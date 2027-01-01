@@ -6,12 +6,13 @@
 <title>SethiPortfolio | Build and compare portfolios</title>
 <script>
   // Bookmarks from the original public journal still open the requested analysis.
-  if (location.hash && !/^#(mine|compare|explore|sectors|sanchit)$/.test(location.hash))
+  if (location.hash && !/^#(mine|backtest|compare|explore|sectors|sanchit)$/.test(location.hash))
     location.replace('portfolio-journal.html' + location.search + location.hash);
 </script>
 <script src="appearance.js"></script>
 <link rel="preconnect" href="https://sethistock-api.onrender.com" crossorigin>
 <link rel="stylesheet" href="portfolio-studio.css?v=macro1">
+<link rel="stylesheet" href="portfolio-analytics.css?v=1">
 <link rel="stylesheet" href="sethiway-header.css?v=3">
 <link rel="stylesheet" href="home-nav.css">
 <link rel="stylesheet" href="appearance.css">
@@ -22,6 +23,8 @@
 <script defer src="portfolio-history.js?v=87"></script>
 <script defer src="portfolio-preview.js"></script>
 <script defer src="portfolio-series.js?v=87"></script>
+<script defer src="portfolio-analytics.js?v=1"></script>
+<script defer src="portfolio-analytics-ui.js?v=1"></script>
 <link rel="stylesheet" href="connect.css">
 <script defer src="connect-model.js"></script>
 <script defer src="connect-ui.js"></script>
@@ -36,6 +39,7 @@
             </a>
             <div class="site-header__sections">
                 <a href="#mine" class="site-header__link">My portfolio</a>
+                <a href="#backtest" class="site-header__link">Backtest</a>
                 <a href="#compare" class="site-header__link">Compare</a>
                 <a href="#explore" class="site-header__link">Explore</a>
                 <a href="#sectors" class="site-header__link">Sectors</a>
@@ -50,6 +54,7 @@
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiPortfolio navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
                 <a href="#mine" class="site-header__mobile-link">My portfolio</a>
+                <a href="#backtest" class="site-header__mobile-link">Backtest</a>
                 <a href="#compare" class="site-header__mobile-link">Compare</a>
                 <a href="#explore" class="site-header__mobile-link">Explore</a>
                 <a href="#sectors" class="site-header__mobile-link">Sectors</a>

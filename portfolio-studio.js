@@ -11,6 +11,7 @@ const tone=v=>v>0?'up':v<0?'down':'';
 const day=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const path={
   mine:'M3 7h18v14H3z M8 7V3h8v4 M3 12q9 4 18 0 M12 13v3',
+  backtest:'M3 18l5-6 4 3 9-10 M17 5h4v4 M3 21h18',
   compare:'M3 19V8m6 11V4m6 15v-7m6 7V6',
   explore:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z M16 8l-2.5 5.5L8 16l2.5-5.5Z',
   sectors:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -26,7 +27,7 @@ const icon=(k,size=17)=>`<svg aria-hidden="true" width="${size}" height="${size}
 const btn=(cmd,label,cls='',attr='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${attr}>${label}</button>`;
 const dot=c=>`<i style="--c:${c}"></i>`;
 const palette=['var(--blue)','#eea52b','#11b399','#8d72ed','#ed7981','#4ea9e9','#a1aec3','#59778c','#ca69c8','#52a43d','#dc7745','#5160be'];
-const tabs={mine:'My portfolio',compare:'Compare',explore:'Explore',sectors:'Sectors',sanchit:'Sanchit’s portfolio'};
+const tabs={mine:'My portfolio',backtest:'Backtest',compare:'Compare',explore:'Explore',sectors:'Sectors',sanchit:'Sanchit’s portfolio'};
 const sample={name:'Growth portfolio',amount:10000,w:{MSFT:22,NVDA:18,AMZN:15,'VWRP.L':15,JPM:12,META:10,CASH:8}};
 const modal=$('dialog'),content=$('#content'),members=window.SethiWayMembers;
 const isFile=location.protocol==='file:';
@@ -201,12 +202,13 @@ function renderHead(){
     if(a.hash==='#'+view)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
-  const isMain=view==='mine',isBook=isMain||view==='compare';
+  const isMain=view==='mine',isBook=isMain||view==='compare'||view==='backtest';
   $('#tabs').innerHTML=Object.entries(tabs).map(([id,label])=>`<a href="#${id}" ${view===id?'aria-current="page"':''}>${id==='sanchit'?'<img src="profile.jpg" alt="">':icon(id,18)}${id==='sanchit'?'<b>'+label+'</b><span>Sanchit</span>':label}</a>`).join('');
-  const title=isMain?btn('switch',esc(active().name)+icon('down',21),'name bare','aria-haspopup="dialog" title="Switch portfolio"'):{compare:'Compare portfolios',explore:'Explore portfolios',sectors:'Sector returns',sanchit:'Sanchit’s portfolio'}[view];
+  const title=isMain?btn('switch',esc(active().name)+icon('down',21),'name bare','aria-haspopup="dialog" title="Switch portfolio"'):{backtest:'Backtest & analytics',compare:'Compare portfolios',explore:'Explore portfolios',sectors:'Sector returns',sanchit:'Sanchit’s portfolio'}[view];
   const sourceMenu=btn('method',icon('data',15)+'Market history','source','id="source"');
   $('#head').innerHTML=`<div class="title"><a class="word" href="#mine">Sethi<span>Portfolio</span></a><h1>${title}</h1>${isBook||view==='sectors'?sourceMenu:''}</div><div class="actions">${isMain?
     (shelf.list.length?btn('macro','Scenarios','outline')+btn('quant','Analyse risk','outline'):'')+btn('edit',icon('edit')+'Edit holdings','outline')+btn('new',icon('plus',19)+'New portfolio','primary'):
+    view==='backtest'?(shelf.list.length?btn('quant','Analyse saved in Quant','outline'):''):
     view==='compare'?btn('bench',icon('plus')+'Add comparison','primary'):view==='explore'?btn('new',icon('plus')+'Build your own','primary'):
     view==='sectors'?group(['5Y','10Y','20Y'],span+'Y','span'):''}</div>`;
   $('footer').innerHTML=`<span>${icon('lock',14)} <span id="saveStatus" role="status">${status()}</span></span>${btn('method',icon('info',15)+'Data & calculations','bare')}`;
@@ -423,17 +425,21 @@ async function render(force=false){
   if(bench.includes('founder'))period=Math.min(period,12);
   normaliseBench();renderHead();
   content.setAttribute('aria-busy','false');
-  if(loading&&['mine','compare'].includes(view)){
+  if(loading&&['mine','backtest','compare'].includes(view)){
     content.innerHTML='<div class="panel empty waiting" role="status">Loading your portfolios…</div>';return;
   }
   if(view==='mine'&&adding){proposalView(signal);return}
   if(view==='mine'&&receipt){receiptView();return}
   if(view==='explore'){content.innerHTML=explore();return}
   if(view==='sanchit'){content.innerHTML=founder();return}
+  const source=message=>{if($('#source'))$('#source').innerHTML=icon('data',15)+message};
+  if(view==='backtest'&&typeof PortfolioAnalyticsUI!=='undefined'){
+    PortfolioAnalyticsUI.mount(content,{active,shelf,sample,setSource:source},signal,force);
+    return;
+  }
   content.setAttribute('aria-busy','true');
   content.innerHTML='<div class="panel empty waiting" role="status">Loading matching prices…</div>';
   let displayed=false;
-  const source=message=>{if($('#source'))$('#source').innerHTML=icon('data',15)+message};
   try{
     if(view==='sectors'){
       const annual=PortfolioSeries.saved(Object.keys(sectors),'annual');
@@ -736,7 +742,9 @@ function session(){
   const id=members?.session?.user?.id||'';
   if(id!==owner){
     if(modal.open)modal.close();
-    modal.replaceChildren();receipt=false;owner=id;home=[];draft=null;bench=['SPY'];restore();
+    modal.replaceChildren();receipt=false;owner=id;home=[];draft=null;bench=['SPY'];
+    if(typeof PortfolioAnalyticsUI!=='undefined')PortfolioAnalyticsUI.resetState();
+    restore();
   }
   if(adding&&!id&&!members?.hasStoredSession?.()&&content.querySelector('.waiting-session'))render();
   if(wantsHome&&id&&!loading&&workspace){wantsHome=false;importHome()}

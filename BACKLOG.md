@@ -18,8 +18,8 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-98 | REVIEW | gemini/sw-98-admin-quality | e29ba25c2a7f9fe639ff72ca09c1ab5f2a7da801 | Logic passed. Verify keyboard recovery and non-mutation in browser |
 | SW-99 | REVIEW | gemini/sw-99-admin-funnel | 427e4aceccd518264445e5a15f209687c39c5e4e | Cohort correction verified. Browser checks pending |
 | SW-100 | REVIEW | gemini/sw-100-admin-speed | 0a7ab3a4388e2a4f30510d4fb10d01710ea3ccd1 | Validate synthetic timings and duplication findings |
-| SW-101 | READY | gemini/sw-101-admin-retention | b0190407e803d69a17f5373f38a83bf690a35342 | Retention analysis |
-| SW-102 | READY | gemini/sw-102-admin-accessibility | b0190407e803d69a17f5373f38a83bf690a35342 | Admin accessibility |
+| SW-101 | REVISE | gemini/sw-101-admin-retention | f34a807b228daf9b197a0efa982bebca31272d1b | One revision per REVIEW.md. Reject impossible reporting timestamps |
+| SW-102 | REVIEW | gemini/sw-102-admin-accessibility | ec8c1fe06cf2e728f6914664aab7b51eed774de2 | Check keyboard access and reconcile admin.html with SW-93 and SW-95 |
 | SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
 | SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |

@@ -326,3 +326,11 @@ Both compared against b0190407e803d69a17f5373f38a83bf690a35342. Separate standal
 - Web fbd3c4ccffe214fa4d4e2c066225b9d064dfe96d replaces 7a275c4c5b06bf58a31f2dad6fc723c93c6c751a for visual review. Matching API unchanged. Both themes use shared SethiWay surfaces, blue actions and selective green accents.
 - All four offline checks passed. The new palette test also detected the previous green override when replayed. Six standalone tabs passed at 320, 390, 1024 and 1440 px. The offline price fixture now uses rolling sample dates. Live quote freshness rules are unchanged. No release.
 - [Launch roadmap](ROADMAP.md) now records SethiPrep before launch and preserves the three existing journey checks. Dispatch and release permissions are unchanged.
+
+
+### 1 January 2027 · evening UK · Gemini via Antigravity
+
+Both compared against b0190407e803d69a17f5373f38a83bf690a35342.
+
+- SW-101 f34a807b228daf9b197a0efa982bebca31272d1b · reviewed standalone retention submission. Five isolated Node tests passed. Independent 21 December cohort returned no rates on 3 January, 25% week one on 4 January and 10% week four on 25 January. First blocked 1 January. Request one revision on this SHA in gemini/sw-101-admin-retention. For 80 starting 15 February 2027 with 20 returns, 2027-02-30T12:00:00Z normalised to 2 March and wrongly showed 25%. Reject impossible timestamp dates before conversion and suppress rates on invalid input. Test that 28 February remains immature, 1 March gives 25%, valid leap day and London offset rollover still work. Browser review pending.
+- SW-102 ec8c1fe06cf2e728f6914664aab7b51eed774de2 · submitted, scope check only. Changes to admin.html, tests/sw102 and progress. Reconcile shared file with SW-93 and SW-95 and verify keyboard, announcements and unchanged access checks before acceptance.

@@ -107,9 +107,8 @@ html[data-tool=stock][data-theme=dark] body.stock-page{--positive:#53dfb2;--nega
 }
 @media(max-width:650px){
     .ss .ss-trend{grid-template-columns:1fr;gap:12px;padding:14px}
-    .ss .ss-trend>div:first-child{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3px}
     .ss .ss-trend .ss-big{grid-column:1;grid-row:2;font-size:25px}
-    .ss .ss-trend :is(small,p){text-align:right;font-size:11px;margin:0}
+    .ss .ss-trend :is(small,p){font-size:11px;margin:0}
     .ss .ss-bars{height:119px;gap:1px}
     .ss .ss-bars button:not(:focus):not(:hover) b{display:none}
     .ss .ss-bars button:is(:focus,:hover) b{background:var(--sw-card);padding:4px;z-index:2}
@@ -222,7 +221,7 @@ html[data-tool=stock] .stock-page #dashboard :is(.bg-blue-50,.bg-blue-100,.bg-in
 .ss-column span{top:calc(100% + 9px);font-size:12px;font-weight:550}
 .ss-column[aria-pressed=true] :is(b,span){color:var(--stock);font-weight:730}
 .ss-inspect{text-align:center;color:var(--stock);font-size:13px;font-weight:620;margin-top:4px}
-.ss-plot[data-density=high] .ss-column b,.ss-plot[data-density=high] .ss-column:nth-child(even) span{display:none}
+.ss-plot[data-density=high] .ss-column b,.ss-plot[data-density=high] .ss-column:not(:nth-last-child(3n+1)) span{display:none}
 .ss-plot:has(i.neg) .ss-column b{display:none}
 #ss-fin .ss-line{padding-top:17px;border-top:1px solid var(--sw-line)}
 .ss-bench-head{border-top:1px solid var(--sw-line);margin:18px 0 6px;padding-top:20px}
@@ -284,9 +283,8 @@ html[data-tool=stock] .stock-page #dashboard :is(.bg-blue-50,.bg-blue-100,.bg-in
 }
 @media(max-width:640px){
  .ss .ss-graph h3{font-size:17px;gap:5px}
- .ss-column b,.ss-plot[data-density=mid] .ss-column:nth-child(even) span{display:none}
+ .ss-column b,.ss-plot[data-density=mid] .ss-column:not(:nth-last-child(2n+1)) span{display:none}
  .ss-column span{font-size:10px}
- .ss-plot[data-density=high] .ss-column:not(:nth-child(4n+1)) span{display:none}
  .ss-columns{height:177px}
  .ss-plot{padding-block:12px 28px}
  .ss-track-row{grid-template-columns:57px minmax(0,1fr) 62px;gap:6px;font-size:12px}
@@ -310,11 +308,34 @@ html[data-tool=stock] .stock-page #dashboard :is(.bg-blue-50,.bg-blue-100,.bg-in
  .ss .ss-summary>div{margin-top:7px!important}
  .ss .ss-summary .ss-label{display:block}
  .ss .ss-summary small{display:inline}
- .ss-plot .ss-column:nth-child(even) span{display:none}
+ .ss-plot[data-density=low] .ss-column:not(:nth-last-child(2n+1)) span{display:none}
 }
 
 #ss-price-ranges>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;padding:6px 0;border-top:1px solid var(--sw-line);font-size:12px;font-variant-numeric:tabular-nums}
 #ss-price-ranges span,.comparison-source{color:var(--sw-secondary)}
 .comparison-source{display:block;font-size:12px;margin-top:5px}
-.ss-plot{overflow-x:auto}
+.ss-plot{overflow-x:auto;padding-inline:16px}
+.ss-column:focus-visible{outline:2px solid var(--stock);outline-offset:-2px}
+.ss .ss-history{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(267px,1fr);align-items:center;gap:clamp(20px,3vw,50px)}
+.ss .ss-latest{border:1px solid var(--sw-line);border-radius:15px;padding:20px 22px;background:var(--sw-inset)}
+.ss .ss-latest h4{margin:0 0 4px;font-size:16px;font-weight:700}
+.ss .ss-latest div{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:11px;border-top:1px solid var(--sw-line)}
+.ss-latest div::before{content:"";height:4px;width:18px;background:var(--key);border-radius:3px}
+.ss-latest span{overflow-wrap:anywhere}
+.ss-latest strong{margin-left:auto;text-align:right;white-space:nowrap}
+@media(max-width:920px){
+ .ss .ss-history{grid-template-columns:minmax(0,1fr);gap:0}
+ .ss .ss-latest{padding:12px 16px;margin-bottom:14px}
+ .ss .ss-latest div{margin-top:7px;padding-top:7px}
+}
+@media(max-width:650px){
+ .ss .ss-graph .ss-row{gap:10px}
+ .ss .ss-tracks{padding-top:12px}
+ .ss .ss-tracks small{text-align:left}
+ .ss-plot{padding-inline:10px}
+ .ss .ss-graph .ss-group button{min-height:34px}
+ .ss .ss-summary .ss-big{overflow-wrap:anywhere}
+ .ss .ss-column span{font-size:10px}
+ #ss-study .ss-group button:last-child:nth-child(odd){grid-column:1/-1}
+}
 .ss-columns{min-width:calc(var(--count) * 20px)}

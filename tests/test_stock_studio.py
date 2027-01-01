@@ -75,6 +75,14 @@ with sync_playwright() as p:
     assert page.locator('#ss-charts').is_hidden()
     assert page.locator('#comparisons [data-financial-card]').count()==4
     assert page.locator('.ss-column').count()==2
+    def check_phone_width(container, child):
+        for width in (320, 390, 650):
+            page.set_viewport_size(dict(width=width, height=850))
+            parent = page.locator(container).bounding_box()['width']
+            assert page.locator(child).first.bounding_box()['width'] >= parent * 0.95, (width, child)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.set_viewport_size(dict(width=1440, height=900))
+    check_phone_width('.ss-graph', '.ss-plot')
     page.locator('.ss-column').first.focus()
     assert 'FY 2024' in page.inner_text('.ss-inspect')
     assert '+25.0%' in page.inner_text('#ss-fin')
@@ -95,15 +103,23 @@ with sync_playwright() as p:
     assert page.inner_text('#lbo-irr')=='—' and not page.locator('#ss-sweep i').count()
     page.fill('#lbo-years','5')
     assert page.locator('#ss-sweep i').count()==6
+    # Substitute only the plot surface. The fixture still drives the full financial calculation.
+    page.evaluate("window.Plotly={newPlot: () => Promise.resolve()}")
     tab('competitors')
     page.wait_for_function('document.querySelector("#competitors").innerText.includes("20.00×")')
     assert hits.count('/api/peers')==1
     page.wait_for_selector('#ss-study .ss-profile')
     assert '20.00×' in page.inner_text('.ss-benchmark aside')
+    check_phone_width('.ss-tracks', '.ss-track-row')
+    page.wait_for_selector('.ss-latest')
+    assert page.inner_text('.ss-latest small') == 'Year ending in 2025'
+    assert page.locator('.ss-latest strong').all_text_contents() == ['+25.0%'] * 3
     action('study:price')
     page.wait_for_selector('[data-ss="refresh-study"]')
     page.wait_for_function("!document.querySelector('#ss-study').innerText.includes('Loading company history')")
     assert 'Comparable history is unavailable' in page.inner_text('#ss-study')
+    assert page.locator('.ss-latest').count() == 0
+    page.evaluate("delete window.Plotly")
     tab('ownership')
     page.wait_for_timeout(120)
     assert delayed

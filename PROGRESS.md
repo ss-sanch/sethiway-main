@@ -31,3 +31,12 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+## SethiStock 2.1 · 1 January 2027 · SUBMITTED
+
+ChatGPT interactive, feature/sethistock-research-20270101, parent 92eebe31b48df4c73a650c1d6d2ef3f624b33ed1.
+The preview restores the Overview grid, adds historical ranges, displays the valuation models inline and compares peers. This revision fixes the split chart and peer bars on phones. The peer history panel shows a shared reporting year or common price window. The export label clarifies that CSV values use raw units.
+
+Changed stock-studio.css, stock-studio.js, sethistock.html, tests/test_stock_studio.py and the preview notes. Run the commands in STOCK-STUDIO.md. Both Node checks and both browser suites passed, including full-width chart and peer checks at 320, 390 and 650 px. The standalone sample passed all six pages at 320, 390, 1024 and 1440 px in Chromium with no external requests or page errors. Compared the price summary against the plotted series. Four backend tests passed with a stubbed provider.
+
+Open the standalone example, switch between Microsoft and Apple, select Financials then Competitors and compare the price history. Visual approval, live provider responses, deployment order, browser compatibility and member flows remain outstanding. No release.

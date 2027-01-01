@@ -295,7 +295,7 @@ function financials(){
     const fail=ctx.errors.has(period)?btn('retry:'+period,'Retry detailed data'):'';
     $('#ss-fin').innerHTML=panel(heading(controls,group('period',{annual:'Annual',quarterly:'Quarterly'},period))+
         (k?trend+`<div class="ss-row ss-line"><small>${info}</small><div class="ss-actions">${actions}</div></div>`+table+
-        `<div class="ss-row ss-bottom"><div class="ss-actions">${more}${fail}${btn('csv','Export CSV')}</div><small>Choose a line to chart it. Dashes indicate missing figures.</small></div>`:
+        `<div class="ss-row ss-bottom"><div class="ss-actions">${more}${fail}${btn('csv','Export raw CSV')}</div><small>Choose a line to chart it. Dashes indicate missing figures.</small></div>`:
         message(ctx.pending.has(period)?'Loading statements…':'No comparable statement rows available.')+fail)+
         `<details class="ss-guide"><summary>How to read these numbers</summary>
         <p>YoY uses a matching period within 22 days of a year earlier. Margins change in percentage points. Growth from zero or a negative base is omitted. Charts follow the selected unit and change mode. Annualised growth uses positive starting and ending levels and the elapsed reporting dates. Differences in margins are in percentage points.</p>
@@ -554,6 +554,20 @@ function profile(data){
         ${panel(heading('Where the company differs')+dataTable(['Metric',esc(ctx.ticker),'Peer median','Relative'],body)+
         `<small class="ss-bottom">Latest fiscal years may end in different months. Group percentiles run from 0 to 100 and include ${esc(ctx.ticker)}. Lower multiples alone do not establish better value.</small>`)}</div>`;
 }
+function historySummary(traces,dates,prices,mode){
+    // Keep every row on the same reporting year or trading date.
+    const own=traces.find(t=>t.name===ctx.ticker);
+    const i=dates.findLastIndex((_,i)=>ok(own.y[i])&&traces.some(t=>t!==own&&ok(t.y[i])));
+    if(i<0)return '';
+    const period=prices?dates[0]+' to '+dates[i]:'Year ending in '+dates[i];
+    const title=prices?'Price change':studyNames[mode];
+    const rows=traces.map(t=>{
+        const v=t.y[i];
+        const caption=ok(v)?signed(prices?v-100:v):'—';
+        return `<div style="--key:${t.line.color}"><span>${esc(t.name)}</span><strong>${caption}</strong></div>`;
+    }).join('');
+    return `<aside class="ss-latest"><h4>${title}</h4><small>${esc(period)}</small>${rows}</aside>`;
+}
 function renderStudy(){
     const c=ctx,el=$('#ss-study');
     if(!el||active!=='competitors'||!c.results||c.loading)return;
@@ -592,8 +606,11 @@ function renderStudy(){
     const failures=misses.length?`<div class="ss-row"><small>Some history is unavailable for ${misses.join(', ')}.</small>${btn('refresh-study','Retry history')}</div>`:'';
     const old=$('#ss-peer-history');if(old&&window.Plotly?.purge)Plotly.purge(old);
     const drawPlot=enough&&window.Plotly?.newPlot;
+    const summary=drawPlot?historySummary(traces,dates,prices,mode):'';
+    const chart='<div id="ss-peer-history"></div>';
+    const figure=summary?`<div class="ss-history">${chart}${summary}</div>`:chart;
     el.innerHTML=panel(chartTitle+(wait?message('Loading company history…'):'')+failures+
-        (drawPlot?'<div id="ss-peer-history"></div>':!enough&&!wait?message('Comparable history is unavailable for this selection.'):'')+
+        (drawPlot?figure:!enough&&!wait?message('Comparable history is unavailable for this selection.'):'')+
         `<small>${note}</small>`+(drawPlot?`<details class="ss-guide"><summary>View latest figures</summary>${table}</details>`:table))+profile(data);
     if(drawPlot){
         const style=getComputedStyle(el);

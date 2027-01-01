@@ -103,7 +103,7 @@
         const symbol = normaliseTicker(ticker);
         section.dataset.expectedTicker = canonicalDriverTicker(symbol);
 
-        const grid = document.getElementById('driver-chart-grid');
+        const grid = document.querySelector('#driver-chart-grid');
         purgeDriverPlots(grid);
         if (grid) {
             grid.innerHTML = '';
@@ -197,7 +197,7 @@
             const guardTicker = analysisReady() ? currentStateTicker() : expectedTicker;
             const expectedDriverTicker = canonicalDriverTicker(guardTicker);
             if (DRIVER_SUPPORTED.has(expectedDriverTicker) && drivers.ticker && drivers.ticker !== expectedDriverTicker) {
-                const grid = document.getElementById('driver-chart-grid');
+                const grid = document.querySelector('#driver-chart-grid');
                 if (grid && !grid.classList.contains('hidden')) resetDriverSurface(guardTicker);
             }
             if (analysisReady() && drivers.ticker === canonicalDriverTicker(currentStateTicker())) {

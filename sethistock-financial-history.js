@@ -215,6 +215,7 @@
                     // cards immediately instead of waiting for the long-run SEC request.
                     if (canonicalSupplementaryTicker(financialTicker) === symbol) {
                         researchData = data;
+                        window.StockStudio?.research(symbol, data);
                         researchTicker = symbol;
                         if (displayedView?.sourceType === 'legacy') {
                             renderFinancialCards(displayedView);
@@ -669,6 +670,7 @@
             const data = await loader;
             if (generation !== prefetchGeneration || symbol !== String(state.ticker || '').trim().toUpperCase()) return null;
             researchData = data;
+            window.StockStudio?.research(symbol, data);
             researchTicker = canonicalSupplementaryTicker(symbol);
             fastResearchCache.set(researchTicker, data);
             if (displayedView) {
@@ -1063,7 +1065,7 @@
         const specs = [
             ['gross_margin', 'Gross', '#8b5cf6'],
             ['op_margin', 'Operating', '#22c55e'],
-            ['net_margin', 'Net', '#3b82f6']
+            ['net_margin', 'Net', '#0b9d78']
         ];
         const traces = specs
             .map(([key, name, colour]) => traceForMetric(view, key, name, colour, { forceLine: true }))
@@ -1095,8 +1097,8 @@
             x: observations.map(item => item.date),
             y: observations.map(item => item.pe),
             type: 'scatter', mode: 'lines+markers',
-            line: { color: '#2563eb', width: 2.4 },
-            marker: { size: 5, color: '#ffffff', line: { color: '#2563eb', width: 1.5 } },
+            line: { color: '#008568', width: 2.4 },
+            marker: { size: 5, color: '#ffffff', line: { color: '#008568', width: 1.5 } },
             customdata: observations.map(item => [item.price, item.ttm_eps]),
             hovertemplate: '%{x}<br>P/E: %{y:.1f}x<br>Price: $%{customdata[0]:.2f}<br>TTM EPS: %{customdata[1]:.3f}<extra></extra>'
         };
@@ -1158,9 +1160,10 @@
     }
 
     function comparisonCagr(rows, field, years = 5) {
-        if (!Array.isArray(rows) || rows.length < years + 1) return null;
+        if (!Array.isArray(rows) || rows.length < 2) return null;
         const latest = rows[rows.length - 1];
-        const start = rows[rows.length - 1 - years];
+        const start = rows.find(row => Number(row.year) === Number(latest.year) - years);
+        if (!start) return null;
         const latestValue = finiteNumber(latest?.[field]);
         const startValue = finiteNumber(start?.[field]);
         const latestYear = Number(latest?.year);
@@ -1290,7 +1293,22 @@
     }
 
     function drawComparison(view, id, first, second) {
-        const rows = comparisonRows(view, first.key, second.key);
+        // Fall back as a pair, never splicing a filing series into the stock snapshot.
+        let rows = comparisonRows(view, first.key, second.key);
+        const chart = document.querySelector('#' + id);
+        if (!rows.length && view.sourceType === 'sec' && fallbackView && financialTicker === state.ticker) {
+            view = fallbackView;
+            rows = comparisonRows(view, first.key, second.key);
+        }
+        if (chart) {
+            let source = chart.parentElement.querySelector('.comparison-source');
+            if (!source) {
+                source = document.createElement('small');
+                source.className = 'comparison-source';
+                chart.after(source);
+            }
+            source.textContent = rows.length ? (view.sourceType === 'sec' ? 'SEC filings' : 'Annual stock snapshot') : '';
+        }
         if (!rows.length) {
             emptyChart(id, 'Annual comparison history unavailable');
             renderComparisonFooter(view, id);
@@ -1876,7 +1894,7 @@
                     y: rows.map(row => row.revenue),
                     type: 'bar',
                     name: model.sharedUnit ? 'Revenue' : `Revenue (${revUnitLabel})`,
-                    marker: { color: '#2563eb', line: { width: 0 } },
+                    marker: { color: '#008568', line: { width: 0 } },
                     text: rows.map(row => row.revenue === null ? 'Missing' : formatCurrencyAmount(row.revenue, row.revenueUnit)),
                     textposition: 'none',
                     cliponaxis: false,
@@ -2096,7 +2114,7 @@
         if (!view || view.period !== 'annual') return;
         drawComparison(view, 'comp-rev-net',
             { key: 'revenue', name: 'Revenue', colour: '#94a3b8' },
-            { key: 'net', name: 'Net Income', colour: '#3b82f6' });
+            { key: 'net', name: 'Net Income', colour: '#0b9d78' });
         drawComparison(view, 'comp-cash-debt',
             { key: 'cash', name: 'Cash', colour: '#0ea5e9' },
             { key: 'debt', name: 'Debt', colour: '#f97316' });
@@ -2112,7 +2130,7 @@
     function renderFinancialCharts(view) {
         if (!view) return;
         renderFcfTranslationView(view, desiredWindow);
-        drawSingleMetric(view, 'ind-rev', 'revenue', '#3b82f6', { name: 'Revenue' });
+        drawSingleMetric(view, 'ind-rev', 'revenue', '#0b9d78', { name: 'Revenue' });
         drawSingleMetric(view, 'ind-ebitda', 'ebitda', '#0f766e', { name: 'EBITDA' });
         drawSingleMetric(view, 'ind-net', 'net', '#a855f7', { name: 'Net Income' });
         drawMargins(view);
@@ -2132,6 +2150,7 @@
 
     function renderView(view, statusTone = 'success', statusOverride = null) {
         displayedView = view;
+        window.StockStudio?.history(financialTicker, view);
         desiredPeriod = view.period || 'annual';
         state.financialPeriod = desiredPeriod;
         syncPeriodControls(desiredPeriod);
@@ -2167,6 +2186,7 @@
         try {
             const payload = await fetchSecHistoryPayload(ticker, period);
             if (generation !== prefetchGeneration || ticker !== String(state.ticker || '').trim().toUpperCase()) return null;
+            if(payload?.period!==period||(payload.ticker&&payload.ticker!==ticker))throw Error('Unexpected filing period or symbol');
             const view = transformSecPayload(payload);
             if (!view.metricPoints.revenue?.length && !view.metricPoints.fcf?.length && !view.dates?.length) return null;
             rememberFinancialView(key, view);
@@ -2209,6 +2229,7 @@
         try {
             const payload = await fetchSecHistoryPayload(ticker, period, requestController.signal);
             if (thisRequest !== requestId) return null;
+            if(payload?.period!==period||(payload.ticker&&payload.ticker!==ticker))throw Error('Unexpected filing period or symbol');
             const view = transformSecPayload(payload);
             if (!view.metricPoints.revenue?.length && !view.metricPoints.fcf?.length && !view.dates?.length) {
                 throw new Error('Historical fundamentals unavailable.');
@@ -2349,6 +2370,11 @@
         get window() { return desiredWindow; },
         get source() { return displayedView?.sourceType || null; },
         get periodCount() { return displayedView?.periodCount || 0; },
+        refreshCharts() {
+            if (displayedView && financialTicker === state.ticker) renderFinancialCharts(displayedView);
+        },
+        get study() { return researchTicker === canonicalSupplementaryTicker(state.ticker) ? researchData : null; },
+        loadSeries: fetchFinancialHistoryIntoCache,
         primeInitialData,
         load: loadFinancialHistory
     };

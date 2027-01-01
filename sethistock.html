@@ -101,20 +101,22 @@
         html { scroll-behavior: smooth; }
         #dashboard, #key-metrics, #comparisons, #valuation, #extra { scroll-margin-top: 80px; }
         [hidden] { display: none !important; }
-        .tf-btn.active, .type-btn.active, .financial-period-btn.active, .financial-window-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .tf-btn.active, .type-btn.active, .financial-period-btn.active, .financial-window-btn.active { background-color: var(--blue); color: white; border-color: var(--blue); }
         .modal-active { overflow: hidden; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         #financial-fcf-translation .fcf-trans-row { transition: background-color 150ms ease; }
         #financial-fcf-translation .fcf-trans-row[aria-selected="true"] { background-color: #eff6ff; }
-        #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+        #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid var(--sw-link); outline-offset: 2px; border-radius: 4px; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
     <link rel="stylesheet" href="research.css">
     <link rel="stylesheet" href="stock-workspace.css?v=71">
-    <script src="stock-workspace.js?v=71" defer></script>
+    <script src="stock-workspace.js?v=27a" defer></script>
     <script src="sethiway-members.js?v=71" defer></script>
-    <script defer src="tool-navigation.js"></script>
+    <link rel="stylesheet" href="stock-studio.css?v=21d">
+    <script defer src="stock-calculations.js?v=21b"></script>
+    <script defer src="stock-studio.js?v=21e"></script>
     <link rel="stylesheet" href="home-nav.css">
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
@@ -130,11 +132,12 @@
                 <img src="logo.png" alt="" width="40" height="40">
             </a>
             <div class="site-header__sections">
-                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });" class="site-header__link">Overview</button>
-                <a href="#key-metrics" class="site-header__link">Financials</a>
-                <a href="#comparisons" class="site-header__link">Comparisons</a>
-                <a href="#valuation" class="site-header__link">Valuation</a>
-                <a href="#extra" class="site-header__link">More</a>
+                <a href="#overview" class="site-header__link" data-stock-page="overview">Overview</a>
+                <a href="#key-metrics" class="site-header__link" data-stock-page="key-metrics">Financials</a>
+                <a href="#valuation" class="site-header__link" data-stock-page="valuation">Valuation</a>
+                <a href="#competitors" class="site-header__link" data-stock-page="competitors">Competitors</a>
+                <a href="#ownership" class="site-header__link" data-stock-page="ownership">Ownership</a>
+                <a href="#research" class="site-header__link" data-stock-page="research">Research</a>
             </div>
             <div class="site-header__actions">
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('ticker-input').focus(), 300);" class="site-header__button site-header__secondary">New Search</button>
@@ -145,11 +148,12 @@
             </div>
             <div id="site-header-menu" class="site-header__panel" popover aria-label="SethiStock navigation links"
                 onclick="if (event.target.closest('a, button')) this.hidePopover()">
-                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });" class="site-header__mobile-link">Overview</button>
-                <a href="#key-metrics" class="site-header__mobile-link">Financials</a>
-                <a href="#comparisons" class="site-header__mobile-link">Comparisons</a>
-                <a href="#valuation" class="site-header__mobile-link">Valuation</a>
-                <a href="#extra" class="site-header__mobile-link">More</a>
+                <a href="#overview" class="site-header__mobile-link" data-stock-page="overview">Overview</a>
+                <a href="#key-metrics" class="site-header__mobile-link" data-stock-page="key-metrics">Financials</a>
+                <a href="#valuation" class="site-header__mobile-link" data-stock-page="valuation">Valuation</a>
+                <a href="#competitors" class="site-header__mobile-link" data-stock-page="competitors">Competitors</a>
+                <a href="#ownership" class="site-header__mobile-link" data-stock-page="ownership">Ownership</a>
+                <a href="#research" class="site-header__mobile-link" data-stock-page="research">Research</a>
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('ticker-input').focus(), 300);" class="site-header__mobile-extra">New Search</button>
                 <a href="sethimacro.html" class="site-header__tool-link">SethiMacro</a>
                 <a href="sethiportfolio.html" class="site-header__tool-link">SethiPortfolio</a>
@@ -231,7 +235,8 @@
     </header>
 
     <section id="dashboard" class="hidden px-4 sm:px-6 md:px-10 w-full max-w-[1600px] mx-auto space-y-8 opacity-0 transition-opacity duration-300">
-        <div class="stock-grid">
+        <div id="ss-title" class="ss"></div>
+        <div id="overview" data-pane="overview" class="stock-grid">
             <article class="quote-panel" aria-label="Share price">
                 <div class="quote-head">
                     <div class="quote-identity">
@@ -334,7 +339,7 @@
             </aside>
         </div>
 
-        <div id="key-metrics">
+        <section id="ss-charts" data-pane="overview" aria-label="Financial overview">
             <div class="metrics-heading">
                 <div>
                     <h3>Key financial metrics</h3>
@@ -405,9 +410,10 @@
                         </table>
                 </div>
             </section>
-        </div>
-
-        <div id="comparisons" class="scroll-mt-24">
+        </section>
+        <div id="key-metrics" data-pane="key-metrics">
+            <div id="ss-fin" class="ss"></div>
+            <div id="comparisons" class="scroll-mt-24">
             <div class="mt-10 mb-3 border-b border-gray-200 pb-4 flex items-end justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
@@ -453,6 +459,10 @@
                 </article>
             </div>
         </div>
+        </div>
+        <div data-pane="valuation">
+            <div id="ss-val" class="ss"></div>
+            <section id="ss-advanced" aria-label="Advanced models" hidden>
 <div id="valuation" class="mt-12 scroll-mt-24">
             <h3 class="text-2xl font-black mb-6 border-b border-gray-200 pb-4">Valuation</h3>
             
@@ -510,11 +520,9 @@
             </div>
             
             <p id="dcf-warning" class="text-red-500 text-center font-bold hidden">Insufficient Cash Flow or Estimates to run full Valuation Engine.</p>
-        </div>
-
 
             <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 mt-6 relative">
-                <button onclick="toggleModal('modal-matrix')" class="absolute top-4 right-4 text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
+                <button type="button" aria-label="Explain DCF sensitivity" onclick="toggleModal('modal-matrix')" class="absolute top-4 right-4 text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </button>
                 <div class="mb-4 pr-8">
@@ -573,26 +581,12 @@
                     </div>
                 </div>
             </div>
-                    </div>
         </div>
-
-        <div class="mt-10 border-t border-gray-200 pt-8 mb-6">
-            <h2 class="text-2xl font-black text-gray-900">Company research</h2>
-        </div>
-
-        <div id="extra" class="grid grid-cols-1 xl:grid-cols-2 gap-8 mt-12 mb-12 scroll-mt-24">
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
-                <div class="flex justify-between items-center mb-6 border-b pb-4">
-                    <h3 class="text-2xl font-black">Peer comparison</h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead id="peer-table-head"></thead>
-                        <tbody id="peer-table-body"></tbody>
-                    </table>
-                </div>
-            </div>
-
+        </section></div>
+        <div id="competitors" class="ss" data-pane="competitors"></div>
+        <div id="ownership" data-pane="ownership">
+            <div id="ss-holders" class="ss"></div>
+            <div id="extra" class="mt-5">
             <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
                 <div class="flex justify-between items-center mb-6 border-b pb-4">
                     <h3 class="text-2xl font-black">Insider trades</h3>
@@ -614,8 +608,11 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl p-8 border border-gray-200 shadow-sm mb-8 relative">
-            <button onclick="toggleModal('modal-dupont')" class="absolute top-4 right-4 text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
+        </div>
+        <div data-pane="research" id="research">
+            <div class="ss" id="ss-research"></div>
+        <div class="bg-white rounded-xl p-8 border border-gray-200 shadow-sm mb-8 relative mt-5">
+            <button type="button" aria-label="Explain DuPont return on equity" onclick="toggleModal('modal-dupont')" class="absolute top-4 right-4 text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </button>
             <h3 class="text-xl font-black text-gray-900 mb-6 pr-8">DuPont ROE Decomposition</h3>
@@ -644,6 +641,7 @@
         </div>
 
 
+    </div>
     </section>
 
     <div class="px-6 md:px-10 w-full max-w-[1600px] mx-auto mt-20 mb-12">
@@ -938,7 +936,6 @@
         window.addEventListener('sethiway:member-change', refreshStockWatchlist);
         document.addEventListener('DOMContentLoaded', refreshStockWatchlist);
         let chartRequestId = 0;
-        let peersRequestId = 0;
         let chartAbortController = null;
         let analysisAbortController = null;
         let lastFailedTicker = '';
@@ -1361,10 +1358,6 @@
                 }
                 footballField.innerHTML = '';
             }
-            const peerHead = _originalGetElementById.call(document, 'peer-table-head');
-            if (peerHead) peerHead.innerHTML = '';
-            const peerBody = _originalGetElementById.call(document, 'peer-table-body');
-            if (peerBody) peerBody.innerHTML = '';
             const insiderBody = _originalGetElementById.call(document, 'insider-table-body');
             if (insiderBody) insiderBody.innerHTML = '';
             const insiderVisual = _originalGetElementById.call(document, 'insider-visual');
@@ -1617,6 +1610,7 @@
                 injectText('dupont-roe', `${analysis.dupont_analysis.calculated_roe}%`);
             }
 
+            window.StockStudio?.receive(analysis, true);
             const cleanFin = cachedFinancialSeries(analysis.financials);
             const dashboard = _originalGetElementById.call(document, 'dashboard');
             dashboard?.classList.remove('hidden', 'opacity-50', 'opacity-0');
@@ -2061,7 +2055,6 @@
                 chartAbortController = null;
             }
             chartRequestId += 1;
-            peersRequestId += 1;
             if (forceFresh) window.SethiStockClearResponseCache?.(requestedTicker);
 
             state.ticker = requestedTicker;
@@ -2554,6 +2547,7 @@
                 state.shares = Number(data.shares) || 0;
                 state.price = Number(resolvedMarketState.price) || 0;
                 state.stats = stats;
+                window.StockStudio?.receive(data, false);
                 window.__sethiStockLastAnalysisReady = { ticker: state.ticker, sequence: analysisSequence };
                 window.dispatchEvent(new CustomEvent('sethistock:analysis-ready', { detail: { ticker: state.ticker, sequence: analysisSequence } }));
 
@@ -2609,7 +2603,6 @@
                 setTimeout(() => {
                     if (analysisSequence !== window.__sethiStockAnalysisSequence) return;
                     drawFinancials(cleanFin);
-                    loadPeers(Array.isArray(data.peers) ? data.peers : [], analysisSequence, analysisController.signal);
                     loadInsiders(data.insiders);
                     dash.classList.add('opacity-100');
 
@@ -2665,79 +2658,25 @@
             }
         });
 
-        async function loadPeers(peers, analysisSequence = window.__sethiStockAnalysisSequence, signal = null) {
-            const tableBody = _originalGetElementById.call(document, 'peer-table-body');
-            const tableHead = _originalGetElementById.call(document, 'peer-table-head');
-            if (!tableBody || !tableHead) return;
-            const currentPeersRequest = ++peersRequestId;
-            const ownerTicker = state.ticker;
-            const ownerPrice = state.price;
-            const ownerStats = state.stats;
-
-            if (!Array.isArray(peers) || peers.length === 0) {
-                tableHead.innerHTML = `<tr><th class="py-3 px-4 border-b">Metric</th><th class="py-3 px-4 border-b text-gray-400 font-normal">No peer comparison symbols supplied.</th></tr>`;
-                tableBody.innerHTML = '';
-                return;
-            }
-
-            tableHead.innerHTML = `<tr><th class="py-3 px-4 border-b">Metric</th><th colspan="3" class="py-3 px-4 border-b text-gray-400 font-normal">Loading competitors...</th></tr>`;
-            tableBody.innerHTML = '';
-
-            try {
-                const peerQuery = encodeURIComponent(peers.join(','));
-                const peerPayload = await fetchJsonWithRetry(
-                    `${API_URL}/api/peers?tickers=${peerQuery}`,
-                    signal ? { signal } : {},
-                    1
-                );
-                if (currentPeersRequest !== peersRequestId || analysisSequence !== window.__sethiStockAnalysisSequence) return;
-
-                let results = Array.isArray(peerPayload?.results) ? peerPayload.results : [];
-                results = results.filter(r => r && r.ticker && r.stats);
-                results.unshift({ ticker: ownerTicker, current_price: ownerPrice, stats: ownerStats || {} });
-
-                let th = `<tr><th class="py-3 px-4 border-b text-gray-500 font-bold uppercase tracking-widest text-xs">Metric</th>`;
-                results.forEach(r => th += `<th class="py-3 px-4 border-b font-black text-lg ${r.ticker === ownerTicker ? 'text-blue-600' : 'text-gray-900'}">${r.ticker}</th>`);
-                th += `</tr>`;
-                tableHead.innerHTML = th;
-
-                let html = '';
-                const metrics = ['Current Price', 'Market Cap', 'P/E Ratio', 'P/B Ratio', 'EPS', 'Div Yield', 'FCF Yield'];
-                const keys = ['price', 'mkt_cap', 'pe', 'pb', 'eps', 'div_yield', 'fcf_yield'];
-
-                metrics.forEach((metric, idx) => {
-                    let tr = `<tr class="hover:bg-gray-50 border-b border-gray-100"><td class="py-3 px-4 font-bold text-gray-700 text-sm">${metric}</td>`;
-                    results.forEach(r => {
-                        let val = idx === 0
-                            ? (Number.isFinite(Number(r.current_price)) ? `$${Number(r.current_price).toFixed(2)}` : 'N/A')
-                            : (r.stats?.[keys[idx]] ?? 'N/A');
-                        tr += `<td class="py-3 px-4 text-gray-600 text-sm font-mono">${val}</td>`;
-                    });
-                    tr += `</tr>`;
-                    html += tr;
-                });
-
-                tableBody.innerHTML = html;
-            } catch (err) {
-                if (err?.name === 'AbortError' || currentPeersRequest !== peersRequestId || analysisSequence !== window.__sethiStockAnalysisSequence) return;
-                tableHead.innerHTML = `<tr><th class="py-3 px-4 border-b">Metric</th><th colspan="3" class="py-3 px-4 border-b text-red-500 text-sm">Failed to fetch competitors.</th></tr>`;
-            }
-        }
-
         function loadInsiders(insiders) {
             const tbody = document.getElementById('insider-table-body');
             const visual = document.getElementById('insider-visual');
             
-            if (!insiders || insiders.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray-500 py-4">No recent insider transactions publicly filed.</td></tr>`;
+            if (!Array.isArray(insiders) || insiders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray-500 py-4">No insider transaction data available for this security.</td></tr>`;
                 visual.innerHTML = '';
                 return;
             }
             
+            const safeInsider = value => {
+                const t = document.createElement("span");
+                t.textContent = String(value ?? "—");
+                return t.innerHTML;
+            };
             let html = ''; let buyVol = 0; let sellVol = 0;
 
             insiders.forEach(ins => {
-                const transStr = ins.transaction.toLowerCase();
+                const transStr = String(ins.transaction || "").toLowerCase();
                 const isBuy = transStr.includes('buy');
                 const isSell = transStr.includes('sell');
                 const color = isBuy ? 'text-green-600 font-bold' : (isSell ? 'text-red-600 font-bold' : 'text-gray-600');
@@ -2750,8 +2689,8 @@
                 
                 html += `
                 <tr class="hover:bg-gray-50 transition border-b border-gray-100">
-                    <td class="py-3 px-4 text-sm font-semibold">${ins.name} <span class="block text-xs text-gray-400 font-normal truncate max-w-[200px]">${ins.position}</span></td>
-                    <td class="py-3 px-4 text-sm ${color}">${ins.transaction}</td>
+                    <td class="py-3 px-4 text-sm font-semibold">${safeInsider(ins.name)} <span class="block text-xs text-gray-400 font-normal truncate max-w-[200px]">${safeInsider(ins.position)}</span></td>
+                    <td class="py-3 px-4 text-sm ${color}">${safeInsider(ins.transaction)}</td>
                     <td class="py-3 px-4 text-sm">${shareStr}</td>
                     <td class="py-3 px-4 text-sm font-mono">${valStr}</td>
                 </tr>`;
@@ -2851,7 +2790,7 @@
                 }
             };
 
-            safePlot('ind-rev', fin.revenue, '#3b82f6');
+            safePlot('ind-rev', fin.revenue, '#0b9d78');
             safePlot('ind-net', fin.net, '#a855f7');
             safePlot('ind-ocf', fin.ocf, '#10b981');
             safePlot('ind-fcf', fin.fcf, '#059669');
@@ -2868,7 +2807,7 @@
                     Plotly.newPlot('ind-margins', [
                         { x: fin.years, y: fin.gross_margin, name: 'Gross (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#8b5cf6', width: 2} },
                         { x: fin.years, y: fin.op_margin, name: 'Op (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#22c55e', width: 2} },
-                        { x: fin.years, y: fin.net_margin, name: 'Net (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#3b82f6', width: 2} }
+                        { x: fin.years, y: fin.net_margin, name: 'Net (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#0b9d78', width: 2} }
                     ], {...layoutBase, margin: {t: 20, b: 30, l: 30, r: 10}, showlegend: true, legend: {orientation: 'h', xanchor: 'center', x: 0.5, y: -0.15}}, cfg);
                 } else {
                     marginsEl.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
@@ -2891,7 +2830,7 @@
                      el.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
                  }
             };
-            safeCompPlot('comp-rev-net', fin.revenue, 'Rev', '#94a3b8', fin.net, 'Net', '#3b82f6');
+            safeCompPlot('comp-rev-net', fin.revenue, 'Rev', '#94a3b8', fin.net, 'Net', '#0b9d78');
             safeCompPlot('comp-cash-debt', fin.cash, 'Cash', '#0ea5e9', fin.debt, 'Debt', '#f97316');
             safeCompPlot('comp-fcf-ocf', fin.ocf, 'OCF', '#10b981', fin.fcf, 'FCF', '#059669');
             safeCompPlot('comp-ocf-capex', fin.ocf, 'OCF', '#10b981', fin.capex, 'CapEx', '#ef4444');
@@ -3078,7 +3017,7 @@
                     });
                 }
 
-                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#2563eb', width: 2.25} };
+                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#008568', width: 2.25} };
             }
 
             const xaxis = { showgrid: false, rangeslider: {visible: false} };
@@ -3123,7 +3062,7 @@
             let colors = ['#94a3b8']; 
             
             if (gg_target > 0) { yLabels.push('Gordon Growth'); xMins.push(gg_target*0.85); xMaxs.push(gg_target*1.15); colors.push('#4ade80'); }
-            if (em_target > 0) { yLabels.push('Exit Multiple'); xMins.push(em_target*0.85); xMaxs.push(em_target*1.15); colors.push('#3b82f6'); }
+            if (em_target > 0) { yLabels.push('Exit Multiple'); xMins.push(em_target*0.85); xMaxs.push(em_target*1.15); colors.push('#0b9d78'); }
             
             const lengths = xMaxs.map((m, i) => m - xMins[i]);
             
@@ -3582,10 +3521,10 @@
         const obs = study.observations;
         const shapes = [{
             type: "rect", xref: "paper", x0: 0, x1: 1, y0: b.p25, y1: b.p75,
-            fillcolor: "rgba(37,99,235,0.08)", line: { width: 0 }, layer: "below"
+            fillcolor: "rgba(0,144,104,0.08)", line: { width: 0 }, layer: "below"
         }, {
             type: "line", xref: "paper", x0: 0, x1: 1, y0: b.median, y1: b.median,
-            line: { color: "#2563eb", width: 2, dash: "dash" }
+            line: { color: "#008568", width: 2, dash: "dash" }
         }];
 
         if (study.current_pe) {
@@ -3601,8 +3540,8 @@
                 y: obs.map(o => o.pe),
                 type: "scatter",
                 mode: "lines+markers",
-                line: { color: "#2563eb", width: 2 },
-                marker: { size: 7, color: "#ffffff", line: { color: "#2563eb", width: 2 } },
+                line: { color: "#008568", width: 2 },
+                marker: { size: 7, color: "#ffffff", line: { color: "#008568", width: 2 } },
                 customdata: obs.map(o => [o.price, o.ttm_eps]),
                 hovertemplate: "%{x}<br>P/E: %{y:.1f}x<br>Price: $%{customdata[0]:.2f}<br>TTM EPS: %{customdata[1]:.3f}<extra></extra>"
             }], {
@@ -3678,7 +3617,7 @@
 
     </script>
     <script src="filing-cache.js?v=1"></script>
-    <script src="sethistock-financial-history.js?v=sw78d"></script>
-    <script src="sethiway-history.js?v=sw78d"></script>
+    <script src="sethistock-financial-history.js?v=21b"></script>
+    <script src="sethiway-history.js?v=21b"></script>
 </body>
 </html>

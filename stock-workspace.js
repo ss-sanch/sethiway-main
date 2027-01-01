@@ -544,7 +544,7 @@
     const hint = document.getElementById('stock-nav-hint');
     if (!header || !dashboard || !searchForm || !input || !hint) return;
 
-    const SECTION_HASHES = new Set(['#key-metrics', '#comparisons', '#valuation', '#extra']);
+    const SECTION_HASHES = new Set(['#key-metrics', '#competitors', '#valuation', '#ownership', '#research']);
     const HINT_MESSAGE = 'Choose a stock first';
     const sectionLinks = Array.from(header.querySelectorAll('a[href]')).filter(
         link => SECTION_HASHES.has(link.getAttribute('href'))
@@ -558,7 +558,7 @@
         const target = document.getElementById(targetId);
         if (!target) return false;
         if (dashboard.hidden || dashboard.classList.contains('hidden')) return false;
-        return target.getClientRects().length > 0;
+        return true;
     }
 
     function showHint() {

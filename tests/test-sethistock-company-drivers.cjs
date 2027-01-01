@@ -1,5 +1,5 @@
 // Regression checks for the public Phase 3E Revenue Drivers module.
-// No browser or network required: evaluate only its pure helpers in a Node VM.
+// No browser or network required: evaluate helpers and the failed-card state in a Node VM.
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,32 +11,29 @@ const original = fs.readFileSync(path.join(root, 'sethistock-company-drivers.js'
 const hook = '    window.SethiStockCompanyDrivers = {';
 assert.equal(original.split(hook).length - 1, 1, 'The module API hook must be unique');
 const source = original.replace(hook, [
-    '    window.__driverTest = { finiteNumber, comparablePrior, yoyChange, renderHistoryErrorCard,',
+    '    window.__driverTest = { finiteNumber, comparablePrior, yoyChange,',
+    '        fail(metric) { series = [{metric, rows:[], error:true, loading:false}]; show(); },',
     '        get requestId() { return requestId; } };',
     hook
 ].join('\n'));
 
-const card = {
-    children: [],
-    replaceChildren() { this.children = []; },
-    appendChild(child) { this.children.push(child); }
-};
+// The dialog is mounted when the module loads. Keep nodes stable across renders.
+const nodes = new Map();
+function node(selector) {
+    if (!nodes.has(selector)) nodes.set(selector, {
+        innerHTML: '', dataset: {}, classList: { remove() {} },
+        setAttribute() {}, append() {}, replaceChildren() { this.innerHTML = ''; },
+        querySelector: node, querySelectorAll: () => []
+    });
+    return nodes.get(selector);
+}
 const document = {
-    readyState: 'loading',
-    addEventListener() {},
-    querySelector(selector) { return selector === '#driver-card-sample' ? card : null; },
-    querySelectorAll() { return []; },
-    createElement(tag) {
-        return {
-            tag, children: [], className: '', textContent: '',
-            append(...nodes) { this.children.push(...nodes); },
-            appendChild(node) { this.children.push(node); }
-        };
-    },
-    body: { classList: { remove() {} } }
+    head: node('head'), body: node('body'), createElement: node,
+    querySelector: node, querySelectorAll: () => []
 };
-const window = {};
+const window = { addEventListener() {} };
 const context = { document, window, URLSearchParams, AbortController, Intl, Date,
+    ResizeObserver: class { observe() {} },
     CSS: { escape: value => value }, console, setTimeout };
 vm.runInNewContext(source, context, { filename: 'sethistock-company-drivers.js' });
 const helpers = window.__driverTest;
@@ -73,10 +70,13 @@ assert.equal(helpers.yoyChange({ display_format: 'currency' },
     [precedingYearEnd, yearEnd]).value, 10);
 
 // Failed individual histories cannot leave their chart skeleton spinning.
-helpers.renderHistoryErrorCard({ key: 'sample', label: 'Sample driver' });
-assert.equal(card.children.length, 1);
-assert.equal(card.children[0].children[0].textContent, 'Sample driver');
-assert.match(card.children[0].children[1].textContent, /could not be loaded/);
+helpers.fail({ key: 'sample', label: 'Sample driver' });
+assert.match(node('.rd-cards').innerHTML, /Sample driver/);
+assert.match(node('.rd-cards').innerHTML, /Unavailable/);
+assert.doesNotMatch(node('.rd-cards').innerHTML, /Loading/);
+assert.match(node('#driver-status').innerHTML, /could not be loaded/);
+assert.match(node('#driver-status').innerHTML, /data-retry/);
+assert.equal(node('.rd-panel').hidden, true);
 
 // Closing the modal invalidates outstanding asynchronous loads.
 const beforeClose = helpers.requestId;
@@ -90,3 +90,4 @@ assert.match(financial, /id="financial-segment-button"/);
 assert.match(financial, /SethiStockOpenRevenueDrivers/);
 assert.match(history, /sethistock-company-drivers\.js/);
 console.log('Phase 3E Company Drivers regression checks passed.');
+

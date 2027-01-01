@@ -75,6 +75,34 @@ with sync_playwright() as p:
     assert page.locator('#ss-charts').is_hidden()
     assert page.locator('#comparisons [data-financial-card]').count()==4
     assert page.locator('.ss-column').count()==2
+    # Compare against the shared theme, so changes to visual.css do not need new RGB snapshots.
+    for mode in ('dark', 'light'):
+        page.emulate_media(color_scheme=mode)
+        page.wait_for_function("m => document.documentElement.dataset.theme === m", arg=mode)
+        mismatches = page.evaluate("""() => {
+            const root = getComputedStyle(document.documentElement);
+            const probe = document.createElement('div');
+            document.body.append(probe);
+            const failures = [];
+            for (const [selector, property, token] of [
+                ['body','backgroundColor','--sw-bg'],
+                ['#ss-fin .ss-card','backgroundColor','--sw-card'],
+                ['#ss-fin .ss-summary','backgroundColor','--sw-inset'],
+                ['.site-header__link[aria-current]','color','--sw-link'],
+                ['#search-btn','backgroundColor','--blue'],
+                ['.stock-toolbar h1 span','color','--stock'],
+                ['.ss-symbol','color','--stock']
+            ]) {
+                probe.style.color = root.getPropertyValue(token);
+                const expected = getComputedStyle(probe).color;
+                const actual = getComputedStyle(document.querySelector(selector))[property];
+                if (actual !== expected) failures.push({selector, property, expected, actual});
+            }
+            probe.remove();
+            return failures;
+        }""")
+        assert not mismatches, (mode, mismatches)
+
     def check_phone_width(container, child):
         for width in (320, 390, 650):
             page.set_viewport_size(dict(width=width, height=850))

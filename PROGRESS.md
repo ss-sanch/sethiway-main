@@ -40,3 +40,11 @@ The preview restores the Overview grid, adds historical ranges, displays the val
 Changed stock-studio.css, stock-studio.js, sethistock.html, tests/test_stock_studio.py and the preview notes. Run the commands in STOCK-STUDIO.md. Both Node checks and both browser suites passed, including full-width chart and peer checks at 320, 390 and 650 px. The standalone sample passed all six pages at 320, 390, 1024 and 1440 px in Chromium with no external requests or page errors. Compared the price summary against the plotted series. Four backend tests passed with a stubbed provider.
 
 Open the standalone example, switch between Microsoft and Apple, select Financials then Competitors and compare the price history. Visual approval, live provider responses, deployment order, browser compatibility and member flows remain outstanding. No release.
+
+### SethiStock 2.1 palette · 1 January 2027 · SUBMITTED
+
+ChatGPT interactive on feature/sethistock-research-20270101, parent 7a275c4c5b06bf58a31f2dad6fc723c93c6c751a. Updated stock-studio.css, sethistock.html, tests/test_stock_studio.py, tests/check_stock.py and STOCK-STUDIO.md. No shared styles, financial assumptions or live data logic changed.
+
+Use the appearance menu to compare Financials in Light and Dark. The wordmark and selected bar retain green. Page backgrounds, cards, controls and navigation use the shared colours. Run python tests/check_stock.py /path/to/chromium for a short pass summary or a failure log. All four checks passed. Replaying the previous stylesheet failed the new colour check as intended.
+
+In the standalone demo all six tabs passed at 320, 390, 1024 and 1440 px. The mobile price plot filled its 326 × 225 px container on a 390 px screen after switching tickers. The demo uses illustrative figures. Staging, live data, real member journeys and visual approval remain pending.

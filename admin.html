@@ -7,23 +7,70 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
     <script src="sethiway-members.js" defer></script>
+    <style>
+        .sw-sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .sw-skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0.75rem;
+            z-index: 50;
+            background: #1d4ed8;
+            color: #ffffff;
+            padding: 0.5rem 0.875rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .sw-skip-link:focus,
+        .sw-skip-link:focus-visible {
+            left: 1rem;
+        }
+        #dashboard-screen :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visible,
+        #error-screen :is(a, button):focus-visible {
+            outline: 2px solid #1d4ed8;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px #ffffff;
+        }
+        html[data-theme="dark"] #dashboard-screen :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visible,
+        html[data-theme="dark"] #error-screen :is(a, button):focus-visible {
+            outline-color: #93c5fd;
+            box-shadow: 0 0 0 2px #091322;
+        }
+        #main-content:focus,
+        section[tabindex="-1"]:focus,
+        #error-title:focus {
+            outline: none;
+        }
+    </style>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+    <div id="admin-live-status" class="sw-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <!-- INITIALIZING SCREEN -->
     <div id="loading-screen" class="flex-grow flex flex-col items-center justify-center transition-opacity duration-500">
-        <svg class="animate-spin w-10 h-10 text-blue-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-        <p class="text-sm font-bold text-gray-500 uppercase tracking-widest">Checking dashboard access…</p>
+        <svg class="animate-spin w-10 h-10 text-blue-600 mb-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+        <p id="loading-status" role="status" aria-live="polite" class="text-sm font-bold text-gray-500 uppercase tracking-widest">Checking dashboard access…</p>
     </div>
 
     <!-- ERROR SCREEN (IF BYPASS ATTEMPTED) -->
-    <div id="error-screen" class="hidden flex-grow flex items-center justify-center">
+    <div id="error-screen" class="hidden flex-grow flex items-center justify-center" role="region" aria-labelledby="error-title">
         <div class="text-center">
             <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z"></path></svg>
+                <svg class="w-8 h-8" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z"></path></svg>
             </div>
-            <h2 class="text-2xl font-black text-gray-900 mb-2">Access Denied</h2>
-            <p id="admin-access-message" class="text-gray-500 mb-6">Sign in with the SethiWay owner account.</p>
+            <h1 id="error-title" tabindex="-1" class="text-2xl font-black text-gray-900 mb-2">Access Denied</h1>
+            <p id="admin-access-message" role="alert" class="text-gray-500 mb-6">Sign in with the SethiWay owner account.</p>
             <a href="account.html?view=owner" class="inline-flex px-6 py-3 bg-blue-600 text-white font-bold rounded-lg mb-2">Owner sign in</a>
             <a href="index.html" class="px-6 py-3 bg-gray-900 text-white font-bold rounded-lg hover:bg-gray-800 transition">Return to Hub</a>
         </div>
@@ -31,8 +78,9 @@
 
     <!-- THE LIVE DASHBOARD -->
     <div id="dashboard-screen" class="hidden flex-grow p-4 md:p-6 max-w-[1760px] mx-auto w-full transition-opacity duration-700">
+        <a href="#main-content" class="sw-skip-link">Skip to dashboard content</a>
         <!-- Header -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 border-b border-gray-200 pb-4 gap-4">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 border-b border-gray-200 pb-4 gap-4">
             <div>
                 <h1 class="text-4xl font-black tracking-tight text-gray-900">SethiWay <span class="text-blue-600">Admin</span></h1>
                 <nav aria-label="Admin sections" class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
@@ -43,21 +91,22 @@
                 <div class="flex flex-wrap gap-2">
                     <a id="preview-member-link" href="account.html?view=preview" class="hidden rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-center text-sm font-bold text-blue-700">View as member</a>
                     <!-- Refresh Button -->
-                    <button onclick="refreshDashboard()" id="refresh-btn" class="flex justify-center items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-bold text-sm transition-colors border border-blue-100 shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <button type="button" onclick="refreshDashboard()" id="refresh-btn" class="flex justify-center items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-bold text-sm transition-colors border border-blue-100 shadow-sm">
+                        <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                         <span id="refresh-text">Refresh Data</span>
                     </button>
                     <!-- Lock Vault Button -->
-                    <button onclick="lockVault()" class="flex justify-center items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg font-bold text-sm transition-colors border border-red-100 shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <button id="lock-vault-btn" type="button" onclick="lockVault()" aria-label="Lock Vault and sign out" class="flex justify-center items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg font-bold text-sm transition-colors border border-red-100 shadow-sm">
+                        <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         <span>Lock Vault</span>
                     </button>
                 </div>
                 
             </div>
-        </div>
+        </header>
 
-        <section id="overview" class="scroll-mt-4 mb-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm" aria-labelledby="overview-title">
+        <main id="main-content" tabindex="-1">
+        <section id="overview" tabindex="-1" class="scroll-mt-4 mb-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm" aria-labelledby="overview-title">
             <h2 id="overview-title" class="text-lg font-black">Overview</h2>
             <dl class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-xl bg-blue-50 p-4"><dt class="text-sm font-semibold text-gray-700">Verified members</dt><dd id="verified-members" class="mt-1 text-3xl font-black text-blue-800">—</dd></div>
@@ -68,12 +117,12 @@
             <p class="mt-3 text-sm text-gray-600">Member counts exclude the owner. Recorded browsers count browser IDs, including signed-out visits.</p>
         </section>
         <div class="mb-4 grid items-stretch gap-3 lg:grid-cols-3">
-        <section id="membership-panel" class="hidden scroll-mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-labelledby="membership-title">
+        <section id="membership-panel" tabindex="-1" class="hidden scroll-mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-labelledby="membership-title">
             <h2 id="membership-title" class="text-lg font-black">Members</h2>
             <ul id="recent-members" class="mt-3 divide-y divide-gray-100 text-sm" aria-label="Recent sample sign-ups"></ul>
         </section>
         <!-- SERVICE HEALTH -->
-        <section id="service-health" aria-labelledby="service-health-title" class="scroll-mt-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+        <section id="service-health" tabindex="-1" aria-labelledby="service-health-title" class="scroll-mt-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <h2 id="service-health-title" class="text-lg font-black text-gray-900">Service Health</h2>
@@ -81,17 +130,17 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <span id="service-health-updated" class="text-xs font-semibold text-gray-400">Not checked yet</span>
-                    <button id="service-health-recheck" type="button" onclick="checkServiceHealth(true)" class="px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-black hover:bg-blue-600 transition">Recheck</button>
+                    <button id="service-health-recheck" type="button" onclick="checkServiceHealth(true)" aria-label="Recheck service health" class="px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-black hover:bg-blue-600 transition">Recheck</button>
                 </div>
             </div>
             <div class="grid gap-2 mt-3">
                 <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex items-center justify-between gap-4">
                     <div><p class="text-sm font-black text-gray-900">SethiMacro</p><p class="text-xs text-gray-400 mt-0.5">Macro data service</p></div>
-                    <div class="flex items-center gap-2"><span id="service-macro-dot" class="h-2 w-2 rounded-full bg-gray-300"></span><span id="service-macro-label" class="text-xs font-bold text-gray-500">Waiting</span></div>
+                    <div class="flex items-center gap-2"><span id="service-macro-dot" aria-hidden="true" class="h-2 w-2 rounded-full bg-gray-300"></span><span id="service-macro-label" class="text-xs font-bold text-gray-500">Waiting</span></div>
                 </div>
                 <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex items-center justify-between gap-4">
                     <div><p class="text-sm font-black text-gray-900">Markets and portfolio</p><p class="text-xs text-gray-400 mt-0.5">SethiStock, SethiPortfolio and SethiQuant</p></div>
-                    <div class="flex items-center gap-2"><span id="service-markets-dot" class="h-2 w-2 rounded-full bg-gray-300"></span><span id="service-markets-label" class="text-xs font-bold text-gray-500">Waiting</span></div>
+                    <div class="flex items-center gap-2"><span id="service-markets-dot" aria-hidden="true" class="h-2 w-2 rounded-full bg-gray-300"></span><span id="service-markets-label" class="text-xs font-bold text-gray-500">Waiting</span></div>
                 </div>
             </div>
         </section>
@@ -105,20 +154,20 @@
             </dl>
         </section>
         </div>
-        <p id="admin-telemetry-status" role="status" class="hidden mb-4 text-sm font-semibold text-gray-600"></p>
+        <p id="admin-telemetry-status" role="status" aria-live="polite" class="hidden mb-4 text-sm font-semibold text-gray-600"></p>
         <div id="admin-telemetry" class="hidden">
 
         <details id="diagnostics" class="scroll-mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-        <summary class="mb-4 cursor-pointer text-lg font-black">Diagnostics</summary>
+        <summary id="diagnostics-summary" class="mb-4 cursor-pointer text-lg font-black"><h2 id="diagnostics-title" style="display:inline;font:inherit;margin:0">Diagnostics</h2></summary>
         <!-- Chart Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:col-span-2">
-                <h3 class="text-lg font-bold mb-4 border-b border-gray-50 pb-2">Most Searched Tickers</h3>
-                <div id="chart-tickers" style="height: 350px; width: 100%;"></div>
+                <h3 id="chart-tickers-title" class="text-lg font-bold mb-4 border-b border-gray-50 pb-2">Most Searched Tickers</h3>
+                <div id="chart-tickers" role="region" aria-labelledby="chart-tickers-title" style="height: 350px; width: 100%;"></div>
             </div>
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h3 class="text-lg font-bold mb-4 border-b border-gray-50 pb-2">Traffic by Project</h3>
-                <div id="chart-projects" style="height: 350px; width: 100%;"></div>
+                <h3 id="chart-projects-title" class="text-lg font-bold mb-4 border-b border-gray-50 pb-2">Traffic by Project</h3>
+                <div id="chart-projects" role="region" aria-labelledby="chart-projects-title" style="height: 350px; width: 100%;"></div>
             </div>
         </div>
 
@@ -182,23 +231,23 @@
                 <div class="xl:col-span-2 border border-gray-200 rounded-xl overflow-hidden">
                     <div class="px-4 py-3 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
                         <div>
-                            <h4 class="text-sm font-black text-gray-900">Recent Ticker Loads</h4>
+                            <h4 id="recent-loads-title" class="text-sm font-black text-gray-900">Recent Ticker Loads</h4>
                             <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-0.5">Latest 50 browser sessions</p>
                         </div>
                     </div>
-                    <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
-                        <table class="w-full text-left border-collapse min-w-[940px]">
+                    <div role="region" aria-labelledby="recent-loads-title" tabindex="0" class="overflow-x-auto max-h-[420px] overflow-y-auto">
+                        <table aria-labelledby="recent-loads-title" class="w-full text-left border-collapse min-w-[940px]">
                             <thead class="sticky top-0 bg-white z-10">
                                 <tr class="border-b border-gray-100">
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Time</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Ticker</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Snapshot</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Quote</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Full Load</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Backend</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Server</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Source</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Time</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Ticker</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Snapshot</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Quote</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Full Load</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Backend</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Server</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Source</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="stock-loads-body" class="divide-y divide-gray-100 text-xs">
@@ -210,17 +259,17 @@
 
                 <div class="border border-gray-200 rounded-xl overflow-hidden">
                     <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
-                        <h4 class="text-sm font-black text-gray-900">By Ticker</h4>
+                        <h4 id="by-ticker-title" class="text-sm font-black text-gray-900">By Ticker</h4>
                         <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-0.5">Average across recorded loads</p>
                     </div>
-                    <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
-                        <table class="w-full text-left border-collapse min-w-[390px]">
+                    <div role="region" aria-labelledby="by-ticker-title" tabindex="0" class="overflow-x-auto max-h-[420px] overflow-y-auto">
+                        <table aria-labelledby="by-ticker-title" class="w-full text-left border-collapse min-w-[390px]">
                             <thead class="sticky top-0 bg-white z-10">
                                 <tr class="border-b border-gray-100">
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Ticker</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Loads</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Avg Quote</th>
-                                    <th class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Avg Full</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Ticker</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Loads</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Avg Quote</th>
+                                    <th scope="col" class="py-2.5 px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Avg Full</th>
                                 </tr>
                             </thead>
                             <tbody id="ticker-loads-body" class="divide-y divide-gray-100 text-xs">
@@ -239,21 +288,21 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col">
                 <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
                     <div>
-                        <h3 class="text-lg font-black text-gray-900">Recent Live Activity</h3>
+                        <h3 id="recent-activity-title" class="text-lg font-black text-gray-900">Recent Live Activity</h3>
                         <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mt-0.5">Last 25 Events</p>
                     </div>
                     <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full uppercase tracking-wider">
                         Live Traffic
                     </span>
                 </div>
-                <div class="overflow-x-auto flex-grow max-h-[420px] overflow-y-auto">
-                    <table class="w-full text-left border-collapse min-w-[450px]">
+                <div role="region" aria-labelledby="recent-activity-title" tabindex="0" class="overflow-x-auto flex-grow max-h-[420px] overflow-y-auto">
+                    <table aria-labelledby="recent-activity-title" class="w-full text-left border-collapse min-w-[450px]">
                         <thead class="sticky top-0 bg-white">
                             <tr class="border-b border-gray-100">
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Time</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Project</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Action</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Ticker</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Time</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Project</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Action</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Ticker</th>
                             </tr>
                         </thead>
                         <tbody id="recent-logs-body" class="divide-y divide-gray-100 text-xs">
@@ -269,22 +318,22 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col">
                 <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
                     <div>
-                        <h3 class="text-lg font-black text-gray-900">Markowitz Optimiser Runs</h3>
+                        <h3 id="markowitz-runs-title" class="text-lg font-black text-gray-900">Markowitz Optimiser Runs</h3>
                         <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mt-0.5">Live Quantitative Telemetry</p>
                     </div>
                     <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full uppercase tracking-wider">
                         SethiQuant Engine
                     </span>
                 </div>
-                <div class="overflow-x-auto flex-grow max-h-[420px] overflow-y-auto">
-                    <table class="w-full text-left border-collapse min-w-[520px]">
+                <div role="region" aria-labelledby="markowitz-runs-title" tabindex="0" class="overflow-x-auto flex-grow max-h-[420px] overflow-y-auto">
+                    <table aria-labelledby="markowitz-runs-title" class="w-full text-left border-collapse min-w-[520px]">
                         <thead class="sticky top-0 bg-white">
                             <tr class="border-b border-gray-100">
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Time</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Assets</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Sharpe</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Exp. Ret / Vol</th>
-                                <th class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Weights</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Time</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Assets</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Sharpe</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Exp. Ret / Vol</th>
+                                <th scope="col" class="py-2.5 px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Weights</th>
                             </tr>
                         </thead>
                         <tbody id="mkw-telemetry-body" class="divide-y divide-gray-100 text-xs">
@@ -298,6 +347,7 @@
 
         </details>
         </div>
+        </main>
 
     </div>
 
@@ -308,11 +358,22 @@
         let activeUserId;
         let refreshVersion = 0;
 
+        function announceStatus(message) {
+            const live = $('admin-live-status');
+            if (!live || !message) return;
+            live.textContent = live.textContent === message ? `${message}\u00A0` : message;
+        }
+
         function accessDenied(message) {
+            const wasHidden = $('error-screen').classList.contains('hidden');
             $('loading-screen').classList.add('hidden');
             $('dashboard-screen').classList.add('hidden');
             $('error-screen').classList.remove('hidden');
             $('admin-access-message').textContent = message;
+            announceStatus(message);
+            if (wasHidden || !document.activeElement || document.activeElement === document.body) {
+                $('error-title')?.focus();
+            }
         }
 
         function renderMembership(metrics) {
@@ -347,8 +408,39 @@
                     if ($(id).data) Plotly.Plots.resize($(id));
                 }
             });
-            document.querySelector('a[href="#diagnostics"]').addEventListener('click', () => {
-                $('diagnostics').open = true;
+            document.querySelector('.sw-skip-link')?.addEventListener('click', (event) => {
+                event.preventDefault();
+                const main = $('main-content');
+                main?.scrollIntoView({ block: 'start' });
+                main?.focus({ preventScroll: true });
+            });
+            document.querySelectorAll('nav[aria-label="Admin sections"] a[href^="#"]').forEach(link => {
+                link.addEventListener('click', (event) => {
+                    const targetId = link.getAttribute('href').slice(1);
+                    if (targetId === 'diagnostics') {
+                        if ($('admin-telemetry').classList.contains('hidden')) {
+                            event.preventDefault();
+                            announceStatus('Diagnostics section is currently unavailable.');
+                            return;
+                        }
+                        event.preventDefault();
+                        $('diagnostics').open = true;
+                        const summary = $('diagnostics-summary');
+                        summary?.scrollIntoView({ block: 'start' });
+                        summary?.focus({ preventScroll: true });
+                        return;
+                    }
+                    const target = $(targetId);
+                    if (!target) return;
+                    if (target.classList.contains('hidden')) {
+                        event.preventDefault();
+                        announceStatus(`${link.textContent.trim()} section is currently unavailable.`);
+                        return;
+                    }
+                    event.preventDefault();
+                    target.scrollIntoView({ block: 'start' });
+                    target.focus({ preventScroll: true });
+                });
             });
             window.addEventListener('sethiway:member-change', () => {
                 const nextUserId = window.SethiWayMembers.session?.user.id;
@@ -425,10 +517,13 @@
                 }
             }
 
+            const restoreRecheckFocus = button && document.activeElement === button;
             if (button) {
                 button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
                 button.textContent = 'Checking...';
             }
+            if (force) announceStatus('Checking service health…');
             Object.values(SERVICE_HEALTH_TARGETS).forEach(target => renderServiceHealthItem(target, 'checking'));
 
             const entries = await Promise.all(Object.entries(SERVICE_HEALTH_TARGETS).map(async ([key, target]) => [key, await pingService(target.url)]));
@@ -441,7 +536,15 @@
             } catch (error) {}
             if (button) {
                 button.disabled = false;
+                button.setAttribute('aria-busy', 'false');
                 button.textContent = 'Recheck';
+                if (restoreRecheckFocus && document.activeElement === document.body) {
+                    button.focus();
+                }
+            }
+            if (force) {
+                const statusWord = value => value === 'up' ? 'Operational' : 'Unavailable';
+                announceStatus(`Service health updated: SethiMacro ${statusWord(results.macro)}, Markets and portfolio ${statusWord(results.markets)}.`);
             }
         }
 
@@ -452,9 +555,12 @@
             const textEl = $('refresh-text');
             const diagnosticStatus = $('admin-telemetry-status');
             const legacySecret = localStorage.getItem('sethiway_vault_key');
+            const restoreRefreshFocus = document.activeElement === btn;
             let ownerAuthenticated = false;
             btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
             textEl.textContent = 'Refreshing…';
+            if (version > 1) announceStatus('Refreshing dashboard data…');
             $('dashboard-screen').classList.add('hidden');
             $('error-screen').classList.add('hidden');
             $('loading-screen').classList.remove('hidden');
@@ -501,18 +607,25 @@
                 showDashboard();
                 renderDashboard(data);
                 checkServiceHealth();
+                announceStatus(version > 1 ? 'Dashboard data updated.' : 'Dashboard data loaded.');
             } catch {
                 if (version !== refreshVersion) return;
                 if (ownerAuthenticated) {
-                    diagnosticStatus.textContent = 'Service diagnostics are temporarily unavailable.';
+                    const message = 'Service diagnostics are temporarily unavailable.';
+                    diagnosticStatus.textContent = message;
                     diagnosticStatus.classList.remove('hidden');
+                    announceStatus(message);
                 } else {
                     accessDenied('Dashboard access could not be verified. Please sign in again.');
                 }
             } finally {
                 if (version === refreshVersion) {
                     btn.disabled = false;
+                    btn.setAttribute('aria-busy', 'false');
                     textEl.textContent = 'Refresh Data';
+                    if (restoreRefreshFocus && !$('dashboard-screen').classList.contains('hidden') && document.activeElement === document.body) {
+                        btn.focus();
+                    }
                 }
             }
         }

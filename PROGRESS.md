@@ -31,3 +31,50 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-102 · Admin accessibility
+
+- **ID:** SW-102
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity (`gemini/sw-102-admin-accessibility`)
+- **Base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Modified paths:** `admin.html`, `tests/sw102/test_sw102_admin_accessibility.py`, `PROGRESS.md`
+
+## Scope and changes
+
+Kept authentication, RPC/API contracts, visual layout, and calculations unchanged:
+
+- **Keyboard focus:**
+  - Added offline-safe `:focus-visible` outlines (`2px solid` with contrast halo) for links, buttons, `<summary>`, form controls, and focusable regions in both light and dark (`html[data-theme="dark"]`) modes.
+  - Added `.sw-skip-link` (`Skip to dashboard content`) targeting `<main id="main-content" tabindex="-1">`.
+  - Added `tabindex="0"`, `role="region"`, and `aria-labelledby` to all four scrollable diagnostics table wrappers so keyboard users can scroll overflowing tables.
+  - Preserved/restored keyboard focus on `#error-title` when access is denied, on `#diagnostics-summary` when activating the `#diagnostics` nav link, on target sections when activating visible nav links, and on `#refresh-btn` / `#service-health-recheck` after disabling/hiding during async refreshes.
+- **Labels and semantic structure:**
+  - Verified `admin.html` at base `b0190407e803d69a17f5373f38a83bf690a35342` contains no `<form>`, `<input>`, `<select>`, or `<textarea>` controls (those sit on separate unmerged branches).
+  - Replaced header wrapper with `<header>`, wrapped dashboard sections in `<main id="main-content" tabindex="-1">`, promoted `#error-screen` heading to `<h1 id="error-title" tabindex="-1">`, and added an inline `<h2 id="diagnostics-title">` inside `#diagnostics-summary`.
+  - Added explicit `type="button"` on `#refresh-btn` and `#lock-vault-btn`, `aria-label` on `#service-health-recheck` (`Recheck service health`) and `#lock-vault-btn` (`Lock Vault and sign out`), `aria-hidden="true" focusable="false"` on decorative SVGs and status dots, `scope="col"` on all table `<th>` headers, `aria-labelledby` on all four `<table>` elements, and `role="region"` + `aria-labelledby` on `#chart-tickers` and `#chart-projects`.
+- **Status announcements:**
+  - Added always-rendered `#admin-live-status` (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`) via `announceStatus()` for access denial messages, dashboard refresh start/completion, diagnostics unavailable errors, unavailable nav section clicks, and `checkServiceHealth(true)` start/completion summaries.
+  - Added `role="status" aria-live="polite"` on `#loading-status`, `role="alert"` on `#admin-access-message`, `aria-live="polite"` on `#admin-telemetry-status`, and `aria-busy` state updates on `#refresh-btn` and `#service-health-recheck`.
+
+## Tests run
+
+- `python3 tests/sw102/test_sw102_admin_accessibility.py /usr/bin/google-chrome` — **Passed**
+  - Offline headless Chromium run intercepting all requests (`0` unintercepted external requests, `0` console errors, `0` page errors) using synthetic owner/non-owner/guest fixtures and offline Tailwind/Plotly stubs.
+  - Tested `320x800`, `390x844`, and `1440x900` viewports under `color_scheme='light'`, `color_scheme='dark'`, and simulated `data-theme="dark"` with `appearance.css`.
+  - Verified zero unlabelled form inputs, explicit button types and accessible names, `aria-hidden="true"` on decorative SVGs, `aria-labelledby` and `scope="col"` on all four tables, skip-link reveal and activation to `#main-content`, visible `:focus-visible` outlines (`>= 2px`, `#1d4ed8` light / `#93c5fd` dark), `#diagnostics` nav keyboard expansion and summary focus, `ArrowRight` keyboard scrolling on overflowing table wrapper at `320px` and `390px`, and zero horizontal document overflow.
+  - Verified status announcements and focus handling across guest/non-owner access denial, keyboard-triggered dashboard refresh, forced service-health recheck (`aria-busy` + combined status announcement), `503` diagnostics unavailability + unavailable nav announcement, and sign-out failure.
+
+## Preview and reproduction steps
+
+1. Run `python3 tests/sw102/test_sw102_admin_accessibility.py /usr/bin/google-chrome` from the repository root.
+2. To inspect manually offline, serve the repository root locally and open `admin.html` with mocked `sethiway-members.js` / telemetry endpoints.
+
+## Untested behaviour and limitations
+
+- `admin.html` does not itself load `appearance.css` or `appearance.js`; dark-theme contrast of page surfaces was checked by injecting `appearance.css` with `data-theme="dark"` in the test harness alongside `prefers-color-scheme: dark`.
+- Changes to `admin.html` must be reconciled independently with `SW-93` and `SW-95` before release.
+- No live Supabase authentication, live Render telemetry API calls, or physical screen-reader (NVDA/VoiceOver/JAWS) sessions were run.
+

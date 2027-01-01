@@ -1,0 +1,614 @@
+{
+  "day": "2027-01-02",
+  "mode": "weekend",
+  "cutoff": "2027-01-01T22:34:59Z",
+  "sources": {
+    "by": {
+      "name": "Reuters · BYD",
+      "url": "https://www.reuters.com/business/autos-transportation/byd-sells-46-million-vehicles-2026-growth-stays-flat-2027-01-01/",
+      "date": "2027-01-01"
+    },
+    "bx": {
+      "name": "CnEVPost",
+      "url": "https://cnevpost.com/2027/01/01/byd-sales-dec-2026/",
+      "date": "2027-01-01"
+    },
+    "ap": {
+      "name": "Associated Press",
+      "url": "https://apnews.com/article/5100e06c7dfd3bae4fc2b18021c0b273",
+      "date": "2026-12-31"
+    },
+    "us": {
+      "name": "Reuters · US indices",
+      "url": "https://www.reuters.com/business/sp-500-advances-2026-despite-losses-final-four-months-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "lf": {
+      "name": "LBC · London close",
+      "url": "https://www.lbc.co.uk/article/14510d65fe9748b4898d975fc05e593a-5Hjdq9K_2/",
+      "date": "2026-12-31"
+    },
+    "fed": {
+      "name": "Federal Reserve · December minutes",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm",
+      "date": "2026-12-30"
+    },
+    "f": {
+      "name": "Reuters · Fed policy",
+      "url": "https://www.reuters.com/business/fed-minutes-detail-debate-over-inflation-longer-term-economic-changes-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "r": {
+      "name": "Reuters via Investing.com · money markets",
+      "url": "https://www.investing.com/news/economy-news/fed-minutes-point-to-greater-reliance-on-repo-operations-for-money-market-pressure-5107803",
+      "date": "2026-12-30"
+    },
+    "ten": {
+      "name": "St Louis Fed · ten-year Treasury",
+      "url": "https://fred.stlouisfed.org/series/DGS10",
+      "date": "2026-12-31"
+    },
+    "two": {
+      "name": "St Louis Fed · two-year Treasury",
+      "url": "https://fred.stlouisfed.org/series/DGS2",
+      "date": "2026-12-31"
+    },
+    "ec": {
+      "name": "ECB · euro reference rates",
+      "url": "https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf",
+      "date": "2026-12-31"
+    },
+    "d": {
+      "name": "Reuters · currencies",
+      "url": "https://www.reuters.com/business/global-forex-global-forex-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "gg": {
+      "name": "Reuters via BOE Report · US fuel stocks",
+      "url": "https://boereport.com/2026/12/30/us-crude-stocks-and-distillate-inventories-rise-gasoline-inventories-fall-eia-says/amp/",
+      "date": "2026-12-30"
+    },
+    "g": {
+      "name": "Reuters · commercial crude",
+      "url": "https://www.reuters.com/business/energy/oil-prices-dip-despite-fresh-houthi-strikes-saudi-energy-facilities-2026-12-30/",
+      "date": "2026-12-30"
+    },
+    "raw": {
+      "name": "Reuters · commodities review",
+      "url": "https://www.reuters.com/business/energy/oil-top-gainer-among-commodities-2026-precious-metals-take-beating-2026-12-31/",
+      "date": "2026-12-31"
+    },
+    "m": {
+      "name": "South Korean trade ministry",
+      "url": "https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/1f9c3c1c10b8ae0e72679c5f1f729af3#page=1",
+      "date": "2027-01-01"
+    },
+    "kr": {
+      "name": "Reuters · Korean trade",
+      "url": "https://www.reuters.com/world/asia-pacific/south-korea-exports-post-best-year-more-than-half-century-ai-boom-2027-01-01/",
+      "date": "2027-01-01"
+    },
+    "c": {
+      "name": "S&P Dow Jones Indices",
+      "url": "https://press.spglobal.com/2026-12-29-S-P-Cotality-Case-Shiller-Index-Reports-Annual-Gain-in-October-2026",
+      "date": "2026-12-29"
+    },
+    "ii": {
+      "name": "The Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/indicators/indias-gross-gst-collections-up-24-in-december-to-rs-2-16-lakh-crore/articleshow/137218073.cms",
+      "date": "2027-01-01"
+    },
+    "iii": {
+      "name": "The Financial Express",
+      "url": "https://www.financialexpress.com/policy/economy/december-gst-collections-grow-24-to-rs-2-16-lakh-crore/4423926/",
+      "date": "2027-01-01"
+    }
+  },
+  "topics": {
+    "Equities": [
+      {
+        "name": "BYD’s December sales",
+        "asof": "1 Jan 2027 release · December 2026 vehicle sales",
+        "sources": [
+          "by",
+          "bx"
+        ],
+        "headline": "BYD sold more vehicles than a year earlier but fewer than in November",
+        "figures": {
+          "Dec 2025": "420,398",
+          "Nov 2026": "500,170",
+          "Dec 2026": "483,860"
+        },
+        "standard": {
+          "prompt": "BYD sold 483,860 vehicles in December. How did that compare with November and with the previous December?",
+          "options": [
+            "Down on November, up on a year earlier",
+            "Up on both",
+            "Down on both",
+            "Up on November, down on a year earlier"
+          ],
+          "why": "November sales topped half a million. December came in 3.26% lower, yet sales were still 15.1% above December 2025."
+        },
+        "advanced": {
+          "prompt": "BYD sold 4,605,774 vehicles in 2026 and 4,602,436 in 2025. December sales rose from 420,398 to 483,860. How did January to November sales change year on year?",
+          "options": [
+            "Down 60,124",
+            "Up 3,338",
+            "Down 63,462",
+            "Up 66,800"
+          ],
+          "why": "The annual gain was 3,338 vehicles. December alone added 63,462, so the first eleven months contributed 3,338 − 63,462 = −60,124."
+        }
+      },
+      {
+        "name": "Wall Street’s final week",
+        "asof": "US close · 31 Dec 2026 vs 24 Dec 2026",
+        "sources": [
+          "ap",
+          "us"
+        ],
+        "headline": "Small caps lost more ground than the three major US indices in the final week",
+        "figures": {
+          "Russell 2000": "−3.0%",
+          "Nasdaq Composite": "−2.8%",
+          "Dow": "−2.0%"
+        },
+        "standard": {
+          "prompt": "Which US index lost the most in the final trading week of 2026?",
+          "options": [
+            "Russell 2000",
+            "Nasdaq Composite",
+            "S&P 500",
+            "Dow Jones Industrial Average"
+          ],
+          "why": "The small-cap Russell fell about 3%. The Nasdaq lost 2.8%, the S&P 500 lost 2.2% and the Dow lost 2.0%."
+        },
+        "advanced": {
+          "prompt": "The Russell 2000 ended the week at 2,621.44 after losing 79.95 points. What percentage gain would restore its previous weekly close?",
+          "options": [
+            "3.05%",
+            "2.96%",
+            "3.15%",
+            "2.87%"
+          ],
+          "why": "The recovery starts from the lower level. Divide 79.95 by 2,621.44 and multiply by 100 to get 3.05%."
+        }
+      },
+      {
+        "name": "London’s 11,000 milestone",
+        "asof": "FTSE 100 · 8 Dec intraday high and 31 Dec 2026 half-day close",
+        "sources": [
+          "lf"
+        ],
+        "headline": "The FTSE 100 crossed 11,000 during trading but never closed above it in 2026",
+        "figures": {
+          "8 Dec peak": "11,025.61",
+          "31 Dec close": "10,954.15"
+        },
+        "standard": {
+          "prompt": "How far did the FTSE 100 get in its bid to break 11,000 in 2026?",
+          "options": [
+            "It crossed during trading only",
+            "It closed above once",
+            "It ended the year above it",
+            "It never reached it"
+          ],
+          "why": "London first traded through 11,000 on 4 December. Even the year’s best closing level stayed below that mark."
+        },
+        "advanced": {
+          "prompt": "The FTSE peaked at 11,025.61 on 8 December and ended the year at 10,954.15. Roughly how many basis points below that peak did it finish?",
+          "options": [
+            "65 bp",
+            "42 bp",
+            "71 bp",
+            "23 bp"
+          ],
+          "why": "The shortfall was 71.46 index points. Dividing by 11,025.61 and multiplying by 10,000 gives 64.8 basis points."
+        }
+      }
+    ],
+    "Rates": [
+      {
+        "name": "The Fed’s next move",
+        "asof": "30 Dec 2026 · minutes of the 8–9 Dec meeting",
+        "sources": [
+          "fed",
+          "f"
+        ],
+        "headline": "Almost all Fed participants saw a case for further tightening under their central forecasts",
+        "figures": {
+          "December move": "+25 bp",
+          "Target range": "4.00–4.25%"
+        },
+        "standard": {
+          "prompt": "What did the December minutes suggest most Fed officials expected to do if the economy followed their central forecasts?",
+          "options": [
+            "Raise rates further",
+            "Cut rates immediately",
+            "Hold rates throughout 2027",
+            "Return rates to zero"
+          ],
+          "why": "Inflation remained above the Fed’s goal. Almost all participants expected more tightening, although the timing still depended on incoming data."
+        },
+        "advanced": {
+          "prompt": "The Fed raised its target range by 25 basis points to 4.00–4.25%. If it made two more moves of that size upwards, where would the midpoint land?",
+          "options": [
+            "4.625%",
+            "4.375%",
+            "4.500%",
+            "4.750%"
+          ],
+          "why": "The December midpoint was 4.125%. Two hypothetical rises add 0.50 percentage points, taking it to 4.625%."
+        }
+      },
+      {
+        "name": "The US yield curve",
+        "asof": "28 and 30 Dec 2026 · Fed constant maturities published 31 Dec",
+        "sources": [
+          "ten",
+          "two"
+        ],
+        "headline": "The US ten-year premium widened as short and long yields moved apart",
+        "figures": {
+          "Two-year": "4.85% → 4.83%",
+          "Ten-year": "5.04% → 5.06%"
+        },
+        "standard": {
+          "prompt": "From 28 to 30 December the US two-year yield fell while the ten-year yield rose. The ten-year started higher. What happened to the curve between them?",
+          "options": [
+            "It steepened",
+            "It flattened",
+            "It inverted",
+            "It shifted upwards in parallel"
+          ],
+          "why": "The longer yield climbed as the shorter one fell. That increased the extra yield available at ten years."
+        },
+        "advanced": {
+          "prompt": "On 28 December the US two-year yielded 4.85% and the ten-year 5.04%. On 30 December they yielded 4.83% and 5.06%. How did the ten-year minus two-year spread change?",
+          "options": [
+            "Widened 4 bp",
+            "Widened 2 bp",
+            "Narrowed 4 bp",
+            "Widened 23 bp"
+          ],
+          "why": "The spread went from 19 to 23 basis points. Each end contributed two basis points to the widening."
+        }
+      },
+      {
+        "name": "Overnight funding",
+        "asof": "30 Dec 2026 · Fed minutes and operating instructions",
+        "sources": [
+          "fed",
+          "r"
+        ],
+        "headline": "The Fed’s standing repo operations offered overnight cash against securities",
+        "figures": {
+          "Repo rate": "4.25%",
+          "Reverse repo rate": "4.00%"
+        },
+        "standard": {
+          "prompt": "An eligible dealer has Treasury securities but needs cash overnight. What does the Fed’s standing repo operation allow it to do?",
+          "options": [
+            "Raise cash against the securities",
+            "Place spare cash with the Fed",
+            "Sell the bonds permanently",
+            "Swap fixed interest for floating"
+          ],
+          "why": "The dealer provides securities and agrees to buy them back. The Fed supplies cash for the night."
+        },
+        "advanced": {
+          "prompt": "At the Fed’s 4.25% annual standing repo rate, what is one day’s interest on $36 million using a 360-day year?",
+          "options": [
+            "$4,250",
+            "$4,000",
+            "$4,192",
+            "$42,500"
+          ],
+          "why": "One day costs $36,000,000 × 0.0425 ÷ 360 = $4,250. The 4.00% reverse repo rate applies in the other direction."
+        }
+      }
+    ],
+    "FX": [
+      {
+        "name": "Sterling and the Australian dollar",
+        "asof": "31 Dec 2026 · Reuters FX snapshot, daily changes against USD",
+        "sources": [
+          "d"
+        ],
+        "headline": "Sterling slipped while the Australian dollar edged up against the US dollar",
+        "figures": {
+          "GBP/USD": "$1.2671 (−0.24%)",
+          "AUD/USD": "$0.6474 (+0.05%)"
+        },
+        "standard": {
+          "prompt": "Sterling fell against the US dollar while the Australian dollar rose. What happened to the number of Australian dollars a pound could buy?",
+          "options": [
+            "It fell",
+            "It rose",
+            "It stayed flat",
+            "The direction depends on the starting rates"
+          ],
+          "why": "A pound bought fewer US dollars, and each US dollar bought fewer Australian dollars. Both moves reduced the pound’s buying power in Australia."
+        },
+        "advanced": {
+          "prompt": "Reuters quoted £1 at US$1.2671 and A$1 at US$0.6474. At those rates, how many Australian dollars would £5,000 buy before fees, to the nearest dollar?",
+          "options": [
+            "A$9,786",
+            "A$2,555",
+            "A$4,102",
+            "A$6,336"
+          ],
+          "why": "Convert pounds into US dollars first, then divide by the US dollar cost of A$1. That gives 5,000 × 1.2671 ÷ 0.6474, or about A$9,786."
+        }
+      },
+      {
+        "name": "The dollar basket",
+        "asof": "31 Dec 2026 · Reuters year-to-date FX snapshot",
+        "sources": [
+          "d",
+          "raw"
+        ],
+        "headline": "The dollar index gained over 9% while the euro lost over 10% against the dollar",
+        "figures": {
+          "Dollar index": "+9.32%",
+          "EUR/USD": "−10.23%"
+        },
+        "standard": {
+          "prompt": "Why could the dollar index rise 9.32% while the euro fell 10.23% against the dollar?",
+          "options": [
+            "The index tracks several currencies",
+            "The index excludes the euro",
+            "The index tracks US inflation",
+            "The index fixes all currencies at parity"
+          ],
+          "why": "The index measures the dollar against a weighted basket. Moves in the yen, sterling and other currencies also affect the result."
+        },
+        "advanced": {
+          "prompt": "Using Reuters’ year-to-date figures, two series started at 100. The dollar index rose 9.32% and EUR/USD fell 10.23%. How much higher was the first rebased level than the second, as a percentage of the second?",
+          "options": [
+            "21.78%",
+            "19.55%",
+            "17.88%",
+            "20.46%"
+          ],
+          "why": "The rebased levels were 109.32 and 89.77. Their 19.55-point difference divided by 89.77 gives 21.78%."
+        }
+      },
+      {
+        "name": "A yen invoice",
+        "asof": "31 Dec 2026 · ECB euro reference rates",
+        "sources": [
+          "ec"
+        ],
+        "headline": "The ECB’s euro rates implied just under 163 yen per US dollar",
+        "figures": {
+          "EUR/JPY": "172.11",
+          "EUR/USD": "1.0585"
+        },
+        "standard": {
+          "prompt": "A European importer owes ¥172,110. At the ECB reference rate of ¥172.11 per euro, how many euros cover the bill before fees?",
+          "options": [
+            "€1,000",
+            "€1,721.10",
+            "€10,000",
+            "€581.02"
+          ],
+          "why": "Each euro buys 172.11 yen. Dividing the invoice by that amount gives exactly €1,000."
+        },
+        "advanced": {
+          "prompt": "The ECB quoted €1 at ¥172.11 and US$1.0585. A firm has US$100,000 for a ¥16.5 million bill. Roughly how many yen short is it at those reference rates?",
+          "options": [
+            "¥240,198",
+            "¥711,000",
+            "¥254,250",
+            "¥162,598"
+          ],
+          "why": "A dollar buys 172.11 ÷ 1.0585 yen. Subtract the yen bought with $100,000 from ¥16.5 million to find the shortfall."
+        }
+      }
+    ],
+    "Commodities": [
+      {
+        "name": "US oil storage",
+        "asof": "30 Dec 2026 · EIA figures for the week ended 25 Dec",
+        "sources": [
+          "gg",
+          "g"
+        ],
+        "headline": "US commercial crude stocks rose by 5 million barrels despite expectations of a draw",
+        "figures": {
+          "Actual change": "+5.0m barrels",
+          "Reuters poll": "−2.1m barrels",
+          "Closing stock": "428.3m barrels"
+        },
+        "standard": {
+          "prompt": "Analysts polled by Reuters expected US commercial crude stocks to fall by 2.1 million barrels. What did the EIA report instead?",
+          "options": [
+            "A rise of 5 million barrels",
+            "A fall of 5 million barrels",
+            "A rise of 2.1 million barrels",
+            "A fall of 7.1 million barrels"
+          ],
+          "why": "Commercial stocks rose to 428.3 million barrels. The surprise was especially large because the poll had pointed to a fall."
+        },
+        "advanced": {
+          "prompt": "US commercial crude stocks rose by 5 million barrels to 428.3 million. The Reuters poll expected a 2.1 million drop. How far above the implied forecast level were actual stocks, in percentage terms?",
+          "options": [
+            "1.69%",
+            "1.17%",
+            "0.69%",
+            "1.66%"
+          ],
+          "why": "Starting stocks were 423.3 million barrels. The forecast implied 421.2 million, so the surprise was 7.1 ÷ 421.2 × 100 = 1.69%."
+        }
+      },
+      {
+        "name": "Industrial metals",
+        "asof": "31 Dec 2026 · Reuters year-to-date LME review",
+        "sources": [
+          "raw"
+        ],
+        "headline": "Zinc led London base metals as shortages constrained smelters",
+        "figures": {
+          "Zinc gain": "Over 15%",
+          "Market": "London Metal Exchange"
+        },
+        "standard": {
+          "prompt": "Which industrial metal led the London Metal Exchange’s base metals in the Reuters year-end review?",
+          "options": [
+            "Zinc",
+            "Aluminium",
+            "Copper",
+            "Nickel"
+          ],
+          "why": "Zinc rose more than 15%. Disruptions at mines left smelters outside China short of material."
+        },
+        "advanced": {
+          "prompt": "Reuters linked zinc’s rally to a shortage of concentrate. If smelters compete for scarce feedstock, what would normally happen to the treatment fee miners pay them, all else equal?",
+          "options": [
+            "It falls as smelters compete for work",
+            "It rises as miners compete for processing",
+            "It stays fixed by the exchange",
+            "It rises one-for-one with zinc prices"
+          ],
+          "why": "Miners have more bargaining power when several smelters want the same concentrate. A smelter can win supply by accepting less for processing it."
+        }
+      },
+      {
+        "name": "Heating oil and petrol",
+        "asof": "30 Dec 2026 · EIA refined products, week ended 25 Dec",
+        "sources": [
+          "gg"
+        ],
+        "headline": "US distillate stocks climbed while petrol inventories dipped",
+        "figures": {
+          "Distillates": "+4.4m barrels",
+          "Petrol": "−463,000 barrels"
+        },
+        "standard": {
+          "prompt": "US distillate stocks rose while petrol stocks fell. Which pair of fuels was included in the rising category?",
+          "options": [
+            "Diesel and heating oil",
+            "Petrol and ethanol",
+            "Propane and butane",
+            "Jet fuel and petrol"
+          ],
+          "why": "The EIA’s distillate category includes diesel and heating oil. Stocks of these fuels reached 119.4 million barrels."
+        },
+        "advanced": {
+          "prompt": "US distillate stocks rose by 4.4 million barrels and petrol stocks fell by 463,000. Analysts expected increases of 2.6 million and 3.3 million respectively. How did the combined change compare with expectations?",
+          "options": [
+            "1.963m barrels below",
+            "1.963m barrels above",
+            "2.889m barrels below",
+            "3.763m barrels below"
+          ],
+          "why": "The two stocks together rose by 4.400 − 0.463 = 3.937 million barrels. The expected rise was 5.900 million, leaving a shortfall of 1.963 million."
+        }
+      }
+    ],
+    "Macro": [
+      {
+        "name": "South Korea’s export surge",
+        "asof": "1 Jan 2027 · preliminary December 2026 trade figures",
+        "sources": [
+          "kr",
+          "m"
+        ],
+        "headline": "Semiconductors accounted for more than half of South Korea’s December exports",
+        "figures": {
+          "Exports": "US$141.30bn",
+          "Chips": "US$74.45bn",
+          "Imports": "US$79.72bn"
+        },
+        "standard": {
+          "prompt": "South Korea’s exports more than doubled year on year in December. Which product alone made up over half the total value?",
+          "options": [
+            "Semiconductors",
+            "Cars",
+            "Ships",
+            "Steel"
+          ],
+          "why": "Chip shipments reached $74.45 billion out of $141.3 billion. That is about 52.7% of goods exports."
+        },
+        "advanced": {
+          "prompt": "South Korea exported $141.30bn of goods, including $74.45bn of chips, and imported $79.72bn. Excluding chip exports but holding all imports fixed, what balance remains?",
+          "options": [
+            "$12.87bn deficit",
+            "$12.87bn surplus",
+            "$61.58bn surplus",
+            "$5.27bn deficit"
+          ],
+          "why": "Other exports totalled $66.85bn. Subtracting $79.72bn leaves −$12.87bn. This calculation keeps chip imports in the total."
+        }
+      },
+      {
+        "name": "US home values",
+        "asof": "29 Dec 2026 · October Case-Shiller national index, unadjusted",
+        "sources": [
+          "c"
+        ],
+        "headline": "US home prices rose more slowly than consumer prices in October",
+        "figures": {
+          "September annual rise": "2.1%",
+          "October annual rise": "1.9%",
+          "October inflation": "3.7%"
+        },
+        "standard": {
+          "prompt": "US home prices rose 1.9% in the year to October while consumer prices rose 3.7%. What happened to home values in inflation-adjusted terms?",
+          "options": [
+            "They fell",
+            "They rose by 1.9%",
+            "They rose by 1.8%",
+            "They were unchanged"
+          ],
+          "why": "A home gained value in dollars, but the cost of the wider basket of goods and services rose faster."
+        },
+        "advanced": {
+          "prompt": "Using the rounded October figures of 1.9% annual house price growth and 3.7% inflation, what was the real change to two decimal places using the ratio of growth factors?",
+          "options": [
+            "−1.74%",
+            "−1.80%",
+            "−1.77%",
+            "+1.77%"
+          ],
+          "why": "Divide the house price growth factor by the consumer price growth factor. (1.019 ÷ 1.037 − 1) × 100 gives −1.74%."
+        }
+      },
+      {
+        "name": "India’s tax receipts",
+        "asof": "1 Jan 2027 · December 2026 goods and services tax figures",
+        "sources": [
+          "ii",
+          "iii"
+        ],
+        "headline": "Imports contributed roughly a third of India’s gross December GST receipts",
+        "figures": {
+          "Domestic": "₹144,476 crore",
+          "Imports": "₹71,887 crore",
+          "Gross": "₹216,363 crore"
+        },
+        "standard": {
+          "prompt": "Which part of India’s December goods and services tax receipts grew faster year on year, and which brought in more money?",
+          "options": [
+            "Imports grew faster, domestic receipts were larger",
+            "Domestic receipts grew faster and were larger",
+            "Imports grew faster and were larger",
+            "Domestic receipts grew faster, imports were larger"
+          ],
+          "why": "Tax on imports grew by about 38%, against about 18% domestically. Domestic receipts still amounted to roughly twice those on imports."
+        },
+        "advanced": {
+          "prompt": "India collected ₹144,476 crore in domestic GST and ₹71,887 crore on imports. Net receipts were ₹174,568 crore. What percentage of gross receipts went back as refunds?",
+          "options": [
+            "19.3%",
+            "23.9%",
+            "33.2%",
+            "17.9%"
+          ],
+          "why": "Gross collections totalled ₹216,363 crore. Refunds were ₹41,795 crore, which is 19.3% of the gross figure."
+        }
+      }
+    ]
+  }
+}

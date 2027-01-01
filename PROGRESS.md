@@ -31,3 +31,57 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+---
+
+# SW-101 · Admin cohort retention standalone demo
+
+- **Status:** SUBMITTED
+- **Owner:** Gemini via Antigravity
+- **Branch:** `gemini/sw-101-admin-retention`
+- **Tested base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Changed paths:**
+  - `admin-retention/index.html`
+  - `admin-retention/retention.js`
+  - `admin-retention/fixtures.js`
+  - `admin-retention/retention.css`
+  - `admin-retention/app.js`
+  - `tests/sw101/test_retention_logic.cjs`
+  - `tests/sw101/test_retention_browser.py`
+  - `PROGRESS.md`
+
+## What was built
+
+- Standalone, offline cohort retention module (`admin-retention/retention.js`) and synthetic aggregate fixtures (`admin-retention/fixtures.js`) calculating week-one (days 7–13, matures day 14) and week-four (days 28–34, matures day 35) return rates in `Europe/London` calendar time.
+- Explicit markings and suppression/exclusion guardrails for:
+  - **Immature** cohorts (not yet started or in progress; suppressed from final percentage and summary averages).
+  - **Tiny samples** (`0 < cohortSize < 10`; flagged clearly with optional summary exclusion toggle).
+  - **Missing data** and **zero baselines** (missing cohort sizes, missing return counts, and `cohortSize === 0` handled without `NaN` or division by zero).
+  - **Invalid / duplicate rows** (counts exceeding cohort size, negative values, invalid calendar dates such as `2026-02-30`, and duplicate cohort rows).
+- Standalone accessible UI (`admin-retention/index.html`, `admin-retention/retention.css`, `admin-retention/app.js`) with light/dark theme toggle, scenario selector, cohort filter (`All cohorts`, `Mature only`, `Flagged`), keyboard controls, `aria-live` status updates, and zero user tracking (no cookies, `localStorage`, `sessionStorage`, or network calls).
+
+## Tests run
+
+1. `node --test tests/sw101/test_retention_logic.cjs` — **5/5 passed**
+   - Europe/London civil date parsing, leap-year validation, and midnight/BST rollover (`2026-12-31T23:30:00-01:00` → `2027-01-01`).
+   - Exact maturity boundary checks at day 6, day 13, day 14 (Week 1 matures), day 34, and day 35 (Week 4 matures).
+   - Tiny sample flagging (`n = 9` vs `n = 10`), summary exclusion toggle (`45.4%` vs `40.9%`), and tiny-only summary marking.
+   - Missing baseline/window data, zero baseline, impossible counts (`> cohortSize`), negative counts, invalid dates, duplicate cohorts, and empty datasets.
+   - Deterministic evaluation across all four synthetic scenarios in `admin-retention/fixtures.js` with `Object.freeze` non-mutation verification.
+2. `python3 tests/sw101/test_retention_browser.py /usr/bin/google-chrome` — **Passed**
+   - Offline Playwright Chromium run blocking all external requests (`0` external requests, `0` console errors, `0` page errors).
+   - Confirmed `localStorage.length === 0`, `sessionStorage.length === 0`, and `document.cookie === ''` before and after interaction.
+   - Verified `standard` scenario (`41.7%` Week 1, `23.2%` Week 4, 9 cohorts), keyboard toggle of tiny-sample exclusion (`41.6%` / `23.3%`), keyboard filtering (`Flagged`, `Mature only`, `All cohorts`), `edgeCases`, `allImmature`, `empty`, and `<details>` methodology toggle.
+   - Verified light (`rgb(245, 248, 251)`) and dark (`rgb(9, 19, 34)`) themes at `320`, `390`, and `1440` CSS pixels with zero horizontal document overflow and no clipped headings, buttons, KPI cards, or notices.
+
+## Preview and reproduction steps
+
+1. Serve the repository root locally (for example `python3 -m http.server 8000`) and open `http://127.0.0.1:8000/admin-retention/`.
+2. Run offline logic tests: `node --test tests/sw101/test_retention_logic.cjs`.
+3. Run offline browser tests: `python3 tests/sw101/test_retention_browser.py /usr/bin/google-chrome`.
+
+## Untested behaviour and limitations
+
+- Standalone prototype using synthetic local aggregate fixtures only; not integrated into `admin.html` or live Supabase aggregate RPCs.
+- No real member accounts, owner sessions, or screen-reader assistive technology runs were tested.
+

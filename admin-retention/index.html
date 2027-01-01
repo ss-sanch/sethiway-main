@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>SethiWay Admin · Cohort Retention Demo</title>
+    <link rel="stylesheet" href="retention.css">
+    <script src="retention.js" defer></script>
+    <script src="fixtures.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="card">
+            <div class="page-header">
+                <div>
+                    <p class="brand-eyebrow">SethiWay Admin · Private Prototype</p>
+                    <h1 class="page-title">Cohort Retention Analysis</h1>
+                    <p class="page-subtitle">Week-one and week-four return rates computed from synthetic aggregate weekly cohorts.</p>
+                </div>
+                <div class="theme-toggle" role="group" aria-label="Appearance theme">
+                    <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="true">Light</button>
+                    <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                </div>
+            </div>
+            <div class="notice-banner" role="note">
+                <span><strong>Synthetic aggregate demo:</strong> Local test fixtures only. No user tracking, cookies, storage or network requests.</span>
+                <span id="as-of-badge">Reference date: 1 Jan 2027 (Europe/London)</span>
+            </div>
+        </header>
+
+        <main class="stack-main">
+            <section class="card" aria-labelledby="controls-heading">
+                <h2 id="controls-heading" class="section-heading">Dataset &amp; Filters</h2>
+                <div class="controls-grid">
+                    <div class="field-group">
+                        <label for="scenario-select" class="field-label">Synthetic fixture scenario</label>
+                        <select id="scenario-select" class="select-input"></select>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Cohort filter</span>
+                        <div class="filter-group" role="group" aria-label="Filter cohorts">
+                            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All cohorts</button>
+                            <button type="button" class="filter-btn" data-filter="mature" aria-pressed="false">Mature only</button>
+                            <button type="button" class="filter-btn" data-filter="flagged" aria-pressed="false">Flagged</button>
+                        </div>
+                    </div>
+                    <label class="checkbox-label" for="exclude-tiny-check">
+                        <input type="checkbox" id="exclude-tiny-check">
+                        <span>Exclude tiny samples (&lt; 10) from summary</span>
+                    </label>
+                </div>
+                <p id="scenario-desc" class="scenario-desc"></p>
+            </section>
+
+            <section class="card" aria-labelledby="summary-heading">
+                <h2 id="summary-heading" class="section-heading">Summary</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <p class="kpi-label">Week-one return rate</p>
+                        <p id="kpi-w1-value" class="kpi-value">—</p>
+                        <p id="kpi-w1-meta" class="kpi-meta"></p>
+                    </div>
+                    <div class="kpi-card">
+                        <p class="kpi-label">Week-four return rate</p>
+                        <p id="kpi-w4-value" class="kpi-value">—</p>
+                        <p id="kpi-w4-meta" class="kpi-meta"></p>
+                    </div>
+                    <div class="kpi-card">
+                        <p class="kpi-label">Mature cohort count</p>
+                        <p id="kpi-mature-value" class="kpi-value">—</p>
+                        <p id="kpi-mature-meta" class="kpi-meta"></p>
+                    </div>
+                    <div class="kpi-card">
+                        <p class="kpi-label">Flagged cohorts</p>
+                        <p id="kpi-flagged-value" class="kpi-value">—</p>
+                        <p id="kpi-flagged-meta" class="kpi-meta"></p>
+                    </div>
+                </div>
+                <ul id="warnings-list" class="warnings-list" hidden></ul>
+                <p id="live-status" class="live-status" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="card" aria-labelledby="table-heading">
+                <div class="table-header-row">
+                    <h2 id="table-heading" class="section-heading" style="margin-bottom:0;">Weekly Cohort Breakdown</h2>
+                    <span id="table-count" class="note-text"></span>
+                </div>
+                <div class="table-wrap" role="region" aria-label="Weekly cohort retention table" tabindex="0">
+                    <table>
+                        <caption>Synthetic weekly aggregate cohorts with week-one and week-four return rates</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Cohort week</th>
+                                <th scope="col">Cohort size</th>
+                                <th scope="col">Week-one return (days 7–13)</th>
+                                <th scope="col">Week-four return (days 28–34)</th>
+                                <th scope="col">Quality &amp; maturity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="retention-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card methodology" aria-labelledby="methodology-heading">
+                <h2 id="methodology-heading" class="section-heading">Definitions &amp; Guardrails</h2>
+                <details>
+                    <summary>How maturity, missing data and tiny samples are handled</summary>
+                    <div class="methodology-body">
+                        <p><strong>Week-one window:</strong> Days 7–13 from cohort start. A cohort matures once day 14 is reached in Europe/London calendar time. Incomplete windows are marked <em>Immature</em> and excluded from summary averages.</p>
+                        <p><strong>Week-four window:</strong> Days 28–34 from cohort start. A cohort matures once day 35 is reached in Europe/London calendar time.</p>
+                        <p><strong>Tiny samples:</strong> Cohorts with fewer than 10 members are flagged as <em>Tiny sample</em> because single-member swings produce volatile percentages.</p>
+                        <p><strong>Missing &amp; invalid data:</strong> Missing counts, zero baselines, impossible counts exceeding cohort size, negative numbers and invalid dates suppress percentage output and are excluded from aggregate totals.</p>
+                        <p><strong>Privacy guarantee:</strong> Only aggregate cohort counts are processed. No user identifiers, cookies, browser storage or external requests are used.</p>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

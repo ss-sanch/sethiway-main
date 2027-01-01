@@ -80,11 +80,18 @@
         const netDebtEbitda = finite(balanceRatioRaw) ? (balanceLabel.includes('cash') ? -Math.abs(balanceRatioRaw) : Number(balanceRatioRaw)) : null;
 
         let ebitda = Number(s.ebitda) || 0;
+        let source = 'EBITDA comes from the stock snapshot.';
         if (!(ebitda > 0) && marketCap > 0 && finite(evEbitda) && finite(netDebtEbitda)) {
             const denominator = Number(evEbitda) - Number(netDebtEbitda);
-            if (denominator > 0.5) ebitda = marketCap / denominator;
+            if (denominator > 0.5) {
+                ebitda = marketCap / denominator;
+                source = 'EBITDA is estimated from market cap, EV/EBITDA and net debt/EBITDA.';
+            }
         }
-        if (!(ebitda > 0) && fcf > 0) ebitda = fcf / 0.55;
+        if (!(ebitda > 0) && fcf > 0) {
+            ebitda = fcf / 0.55;
+            source = 'EBITDA is estimated from free cash flow using 55% conversion.';
+        }
 
         const netDebt = ebitda > 0 && finite(netDebtEbitda) ? ebitda * Number(netDebtEbitda) : 0;
         return {
@@ -97,7 +104,7 @@
             evEbitda,
             netDebtEbitda,
             netDebt,
-            ebitda
+            ebitda, source
         };
     }
 
@@ -106,15 +113,15 @@
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5 border-b border-gray-200 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h3 class="text-2xl font-black text-gray-900">Advanced Valuation</h3>
-                        <span class="px-2 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-[9px] font-black text-indigo-700 uppercase tracking-widest">Model v2</span>
+                        <h3 class="text-2xl font-black text-gray-900">Advanced valuation</h3>
+                        <span class="px-2 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-[9px] font-black text-indigo-700 uppercase tracking-widest">Independent model</span>
                         <button type="button" id="valuation-info-btn" class="inline-flex h-7 w-7 items-center justify-center rounded-full text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition" aria-label="Explain Advanced Valuation" title="Explain Advanced Valuation">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </button>
                     </div>
-                    <p class="text-sm text-gray-500 mt-1">What is priced in, what could the business be worth, and which assumptions matter?</p>
+                    <p class="text-sm text-gray-500 mt-1">Adjust the cost of capital and compare scenarios using the stock snapshot. These assumptions are separate from the model above.</p>
                 </div>
-                <div class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Client-side · no additional valuation request</div>
+                <div class="text-[10px] font-black text-emerald-700 uppercase tracking-widest"></div>
             </div>
 
             <input id="disc-num" type="hidden" value="7.0"><input id="disc-sld" type="hidden" value="7.0">
@@ -233,21 +240,17 @@
                 <section class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
                     <div class="mb-3">
                         <h4 class="text-lg font-black text-gray-900">Fair Value Range</h4>
-                        <p class="text-xs text-gray-500 mt-1">Ranges now come from actual model sensitivities and scenarios rather than arbitrary ±15% bands.</p>
+                        <p class="text-xs text-gray-500 mt-1">Price ranges across scenarios and discount rates.</p>
                     </div>
                     <div id="football-field" class="w-full h-[330px]"></div>
+                    <div id="ss-price-ranges"></div>
                 </section>
             </div>
 
-            <details id="valuation-lbo-details" class="mt-6 bg-white rounded-2xl border border-gray-200 shadow-sm group">
-                <summary class="cursor-pointer list-none p-6 flex items-center justify-between gap-4">
-                    <div>
-                        <h4 class="text-lg font-black text-gray-900">LBO Lab <span class="text-blue-600">→</span></h4>
-                        <p class="text-xs text-gray-500 mt-1">A simplified sponsor-return model using EBITDA, separate entry/exit multiples and cash-sweep debt paydown.</p>
-                    </div>
-                    <span class="text-xs font-black text-gray-400 uppercase tracking-widest group-open:text-blue-600">Open / Close</span>
-                </summary>
-                <div class="border-t border-gray-100 p-6">
+            <section id="valuation-lbo-details" class="ss-buyout">
+                <h3>Mini-LBO</h3>
+                <p>Test how leverage, operating growth and the exit multiple affect equity returns.</p>
+                <div class="ss-deal">
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
                         <div class="xl:col-span-2 grid grid-cols-2 md:grid-cols-3 gap-3">
                             ${inputBox('Entry Multiple', 'lbo-entry-mult', 15, 3, 40, 0.5, 'x')}
@@ -265,9 +268,9 @@
                             ${miniStat('Debt Paid Down', 'lbo-debt-paid')}
                         </div>
                     </div>
-                    <div id="lbo-baseline-note" class="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-[10px] font-semibold text-amber-800"></div>
+                    <div id="ss-sweep"></div><div id="lbo-baseline-note" class="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-[10px] font-semibold text-amber-800"></div>
                 </div>
-            </details>
+            </section>
 
             <p id="dcf-warning" class="hidden mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-600">Insufficient positive FCF, share count or price to run the valuation engine.</p>
         `;
@@ -332,14 +335,16 @@
             render();
         }));
         document.getElementById('valuation')?.addEventListener('input', event => {
-            if (event.target.matches('input[type="number"]')) render();
+            if (event.target.closest('.ss-buyout')) renderLBO();
+            else if (event.target.matches('input[type="number"]')) render();
         });
-        document.getElementById('valuation-lbo-details')?.addEventListener('toggle', renderLBO);
+
     }
 
     function syncButtons() {
         const setActive = (selector, key, value) => document.querySelectorAll(selector).forEach(button => {
             const active = button.dataset[key] === value;
+            button.setAttribute('aria-pressed',String(active));
             button.className = `${button.className.replace(/\sbg-blue-600|\stext-white|\sborder-blue-600|\sbg-white|\stext-gray-500/g, '')} ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-500 border-gray-200'}`;
         });
         setActive('[data-valuation-mode]', 'valuationMode', MODEL.mode);
@@ -369,6 +374,8 @@
         setValue('val-growth', growth);
         setValue('lbo-ebitda-growth', clamp(growth * 0.65, 2, 15));
 
+        setValue('lbo-entry-mult', 15);
+        setValue('lbo-exit-mult', 15);
         if (finite(stock.evEbitda) && stock.evEbitda > 3) {
             const exit = clamp(stock.evEbitda, 5, 35);
             setValue('val-exit-multiple', exit);
@@ -524,9 +531,12 @@
         const high52 = Number(currentState()?.stats?.fiftyTwoWeekHigh);
         const ranges = [];
         if (finite(low52) && finite(high52) && high52 > low52) ranges.push({ label: '52W Range', low: low52, high: high52, colour: '#94a3b8' });
-        if (scenarioValues.length) ranges.push({ label: 'Bear → Bull', low: Math.min(...scenarioValues), high: Math.max(...scenarioValues), colour: '#2563eb' });
+        if (scenarioValues.length) ranges.push({ label: 'Bear → Bull', low: Math.min(...scenarioValues), high: Math.max(...scenarioValues), colour: '#008568' });
         if (exitValues.length) ranges.push({ label: 'Exit Sensitivity', low: Math.min(...exitValues), high: Math.max(...exitValues), colour: '#0f766e' });
         if (gordonValues.length) ranges.push({ label: 'Gordon Sensitivity', low: Math.min(...gordonValues), high: Math.max(...gordonValues), colour: '#16a34a' });
+        document.querySelector('#ss-price-ranges').innerHTML = ranges.map(r =>
+            `<div><span>${r.label}</span><b>${price(r.low)} – ${price(r.high)}</b></div>`
+        ).join('');
         if (!ranges.length) {
             Plotly.purge(element);
             element.innerHTML = '<div class="h-full flex items-center justify-center text-sm font-bold text-gray-400">Valuation ranges unavailable</div>';
@@ -538,13 +548,14 @@
             x: ranges.map(item => item.high - item.low),
             base: ranges.map(item => item.low),
             marker: { color: ranges.map(item => item.colour) },
+            textposition: 'none',
             text: ranges.map(item => `${price(item.low)} – ${price(item.high)}`),
             hovertemplate: '<b>%{y}</b><br>%{text}<extra></extra>',
             width: 0.46
         };
         const baseScenario = scenarios.find(item => item.name === 'Base');
         const shapes = stock.price > 0 ? [{ type: 'line', x0: stock.price, x1: stock.price, y0: -0.55, y1: ranges.length - 0.45, line: { color: '#ef4444', width: 2, dash: 'dash' } }] : [];
-        if (baseScenario && finite(baseScenario.value)) shapes.push({ type: 'line', x0: baseScenario.value, x1: baseScenario.value, y0: -0.55, y1: ranges.length - 0.45, line: { color: '#2563eb', width: 2, dash: 'dot' } });
+        if (baseScenario && finite(baseScenario.value)) shapes.push({ type: 'line', x0: baseScenario.value, x1: baseScenario.value, y0: -0.55, y1: ranges.length - 0.45, line: { color: '#008568', width: 2, dash: 'dot' } });
         Plotly.react(element, [trace], {
             margin: { t: 16, b: 35, l: 115, r: 10 }, paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
             xaxis: { showgrid: true, gridcolor: '#f1f5f9', tickprefix: '$', zeroline: false },
@@ -556,11 +567,13 @@
 
     function renderLBO() {
         const details = document.getElementById('valuation-lbo-details');
-        if (!details?.open) return;
+        if (!details) return;
+        const path = document.getElementById('ss-sweep');
+        path.replaceChildren();
         const stock = stockInputs();
         const ebitda = stock.ebitda;
         if (!(ebitda > 0)) {
-            setText('lbo-irr', 'N/A'); setText('lbo-mom', 'N/A');
+            for(const id of ['lbo-irr','lbo-mom','lbo-exit-debt','lbo-debt-paid']) setText(id, 'N/A');
             setText('lbo-baseline-note', 'A usable EBITDA baseline is unavailable for this security.');
             return;
         }
@@ -570,10 +583,17 @@
         const interest = num('lbo-interest', 7) / 100;
         const growth = num('lbo-ebitda-growth', 8) / 100;
         const conversion = clamp(num('lbo-fcf-conversion', 55), 0, 100) / 100;
-        const years = Math.max(1, Math.round(num('lbo-years', 5)));
+        if ([...details.querySelectorAll('input')].some(i => !i.value || i.validity.rangeUnderflow || i.validity.rangeOverflow ||
+                (i.id==='lbo-years' && !Number.isInteger(i.valueAsNumber)))) {
+            for (const id of ['lbo-irr','lbo-mom','lbo-exit-debt','lbo-debt-paid']) setText(id, '—');
+            setText('lbo-baseline-note', 'Check the input ranges and use whole years.');
+            return;
+        }
+        const years = Math.min(10, Math.max(1, Math.round(num('lbo-years', 5))));
         const entryEV = ebitda * entryMult;
         const entryDebt = entryEV * debtPct;
         const entryEquity = entryEV - entryDebt;
+        const balances = [entryDebt];
         let currentDebt = entryDebt;
         let currentEbitda = ebitda;
         for (let year = 1; year <= years; year += 1) {
@@ -581,17 +601,21 @@
             const interestExpense = currentDebt * interest;
             const cashSweep = Math.max(0, currentEbitda * conversion - interestExpense);
             currentDebt = Math.max(0, currentDebt - cashSweep);
+            balances.push(currentDebt);
         }
+        path.innerHTML = `<h4>Debt outstanding</h4><div>${balances.map((balance,i)=>
+            `<div><b>${money(balance)}</b><span><i style="height:${entryDebt>0?100*balance/entryDebt:0}%"></i></span><small>${i?'Year '+i:'Entry'}</small></div>`
+        ).join('')}</div>`;
         const exitEV = currentEbitda * exitMult;
         const exitEquity = exitEV - currentDebt;
-        const mom = entryEquity > 0 && exitEquity > 0 ? exitEquity / entryEquity : null;
+        const mom = entryEquity > 0 ? Math.max(0, exitEquity) / entryEquity : null;
         const irr = finite(mom) ? (Math.pow(mom, 1 / years) - 1) * 100 : null;
         setText('lbo-irr', pct(irr));
         setText('lbo-mom', finite(mom) ? `${mom.toFixed(2)}x` : 'N/A');
         setText('lbo-exit-debt', money(currentDebt));
         setText('lbo-debt-paid', money(entryDebt - currentDebt));
-        const source = finite(stock.evEbitda) && finite(stock.netDebtEbitda) ? 'EBITDA is derived from live Market Cap, EV/EBITDA and Net Debt/EBITDA.' : 'EBITDA uses the best available fallback from current FCF.';
-        setText('lbo-baseline-note', `${source} This remains a simplified sponsor-return model: FCF conversion is used as the cash-sweep proxy and does not model detailed working capital, taxes or mandatory amortisation.`);
+        const source = stock.source;
+        setText('lbo-baseline-note', `${source} Cash after interest reduces debt. The model ignores surplus cash, funding shortfalls, tax adjustments and scheduled repayments.`);
     }
 
     function render() {
@@ -602,6 +626,9 @@
         const valid = stock.price > 0 && stock.fcf > 0 && stock.shares > 0;
         warning?.classList.toggle('hidden', valid);
         if (!valid) {
+            document.querySelector('#ss-price-ranges').replaceChildren();
+            if (window.Plotly?.purge) Plotly.purge(document.querySelector('#football-field'));
+            renderLBO();
             ['val-snap-price','val-snap-implied','val-snap-base','val-snap-upside','val-target-exit','val-target-gordon'].forEach(id => setText(id, 'N/A'));
             return;
         }

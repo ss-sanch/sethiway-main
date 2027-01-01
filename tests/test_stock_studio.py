@@ -36,6 +36,8 @@ def handle(route):
     if '/api/details/' in path:
         if key=='quarterly':
             return route.fulfill(json={},status=503,headers=headers)
+        if key=='annual':
+            return route.fulfill(json=dict(kind=key,ticker=path.split('/')[-2],rows=annual), headers=headers)
         if '/XYZ/' not in path:
             delayed.append(route)
             return
@@ -68,7 +70,13 @@ with sync_playwright() as p:
     assert 'Choose a stock first' in page.inner_text('#stock-nav-hint')
     stock('TEST')
     assert '/api/peers' not in hits and not any('/api/details/' in x for x in hits)
+    assert page.locator('#ss-charts').is_visible()
     tab('key-metrics')
+    assert page.locator('#ss-charts').is_hidden()
+    assert page.locator('#comparisons [data-financial-card]').count()==4
+    assert page.locator('.ss-column').count()==2
+    page.locator('.ss-column').first.focus()
+    assert 'FY 2024' in page.inner_text('.ss-inspect')
     assert '+25.0%' in page.inner_text('#ss-fin')
     action('type:balance')
     assert '—' in page.inner_text('#ss-fin table')
@@ -78,9 +86,24 @@ with sync_playwright() as p:
     tab('valuation')
     assert 'Model value' in page.inner_text('#ss-result')
     action('save')
+    page.wait_for_selector('#valuation-lbo-details')
+    assert page.locator('#lbo-irr').count()==1
+    page.wait_for_function("document.querySelector('#ss-sweep i') !== null")
+    page.fill('#lbo-years','3')
+    assert page.locator('#ss-sweep i').count()==4
+    page.fill('#lbo-years','2.5')
+    assert page.inner_text('#lbo-irr')=='—' and not page.locator('#ss-sweep i').count()
+    page.fill('#lbo-years','5')
+    assert page.locator('#ss-sweep i').count()==6
     tab('competitors')
     page.wait_for_function('document.querySelector("#competitors").innerText.includes("20.00×")')
     assert hits.count('/api/peers')==1
+    page.wait_for_selector('#ss-study .ss-profile')
+    assert '20.00×' in page.inner_text('.ss-benchmark aside')
+    action('study:price')
+    page.wait_for_selector('[data-ss="refresh-study"]')
+    page.wait_for_function("!document.querySelector('#ss-study').innerText.includes('Loading company history')")
+    assert 'Comparable history is unavailable' in page.inner_text('#ss-study')
     tab('ownership')
     page.wait_for_timeout(120)
     assert delayed
@@ -92,6 +115,7 @@ with sync_playwright() as p:
     assert '<em>Fund</em>' in page.inner_text('#ss-holders')
     assert not page.locator('#ss-holders em').count()
     tab('valuation')
+    assert page.locator('#ss-advanced').is_hidden()
     assert 'Cross-currency' in page.inner_text('#ss-result')
     assert not page.locator('[data-ss="load"]').count()
     assert not errors,errors

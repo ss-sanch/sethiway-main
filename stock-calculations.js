@@ -60,7 +60,27 @@
         }
         return (hi+lo)/2;
     }
-    const api={metrics,comparable,change,median,ratio,dcf,reverse};
+    function annualised(first,last,from,to) {
+        const years=(Date.parse(to)-Date.parse(from))/(86400000*365.25);
+        if(!valid(first)||!valid(last)||first<=0||last<=0||!(years>0.9))return null;
+        const value=100*(Math.pow(last/first,1/years)-1);
+        return valid(value)?value:null;
+    }
+    // Intersect actual trading days before rebasing. Do not forward-fill missing sessions.
+    function indexed(series) {
+        if(!series.length)return [];
+        const dates=[...series[0].keys()].filter(d=>series.every(m=>valid(m.get(d))&&m.get(d)>0)).sort();
+        return dates.map(date=>({date,levels:series.map(m=>100*m.get(date)/m.get(dates[0]))}));
+    }
+    // A tie shares the midpoint of the available ranks. The group includes the subject.
+    function rank(values,v,lowWins=false) {
+        const a=values.filter(valid);
+        if(!valid(v)||a.length<2||!a.includes(v))return null;
+        const below=a.filter(n=>n<v).length, ties=a.filter(n=>n===v).length;
+        const pct=100*(below+(ties-1)/2)/(a.length-1);
+        return lowWins?100-pct:pct;
+    }
+    const api={annualised,indexed,rank,metrics,comparable,change,median,ratio,dcf,reverse};
     if(typeof module==='object'&&module.exports)module.exports=api;
     else root.StockCalculations=api;
 })(globalThis);

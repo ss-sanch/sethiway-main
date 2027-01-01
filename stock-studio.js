@@ -27,7 +27,7 @@ const owner=()=>window.SethiWayMembers?.session?.user?.id||'guest';
 const reset=ticker=>({
     ticker,data:null,source:'detailed',rows:{},pending:new Set(),errors:new Set(),sec:{},period:'annual',
     type:'income',key:'revenue',more:false,unit:'bn',mode:'values',model:defaults(),
-    peers:null,custom:false,peerKey:'pe',peerRequest:0,year:0,saved:false,owner:owner()
+    range:'max',studyMode:'revenue',compareTo:'',peers:null,custom:false,peerKey:'pe',peerRequest:0,year:0,saved:false,owner:owner()
 });
 ctx=reset('');
 const view=()=>ctx.data||{};
@@ -54,8 +54,7 @@ function route(next,move=false){
     draw();
     if(move)window.scrollTo({top:0,behavior:'instant'});
     requestAnimationFrame(()=> {
-        const pane=$('[data-pane="'+active+'"]');
-        if(pane)resizePlots(pane);
+        all('[data-pane="'+active+'"]').forEach(resizePlots);
     });
 }
 function resizePlots(scope){
@@ -82,7 +81,7 @@ $('.site-header').addEventListener('click',e=>{
 });
 window.addEventListener('hashchange',()=>{
     route(fromHash()||'overview',true);
-    if(location.hash==='#comparisons')$('#ss-charts').open=true;
+    if(location.hash==='#comparisons')requestAnimationFrame(()=>$('#comparisons')?.scrollIntoView());
 });
 window.addEventListener('popstate',()=>{
     const ticker=new URLSearchParams(location.search).get('ticker');
@@ -91,12 +90,6 @@ window.addEventListener('popstate',()=>{
         route(fromHash()||'overview');
         loadTicker(ticker);
     }
-});
-$('#ss-charts').addEventListener('toggle',e=>{
-    if(e.target.open){window.SethiStockFinancialHistory?.refreshCharts();resizePlots(e.target)}
-});
-$('#ss-advanced').addEventListener('toggle',e=>{
-    if(e.target.open){window.SethiStockValuationV2?.render();resizePlots(e.target)}
 });
 function receive(data,snapshot){
     if(!data||(!snapshot&&data.ticker&&data.ticker!==state.ticker))return;
@@ -137,7 +130,7 @@ window.addEventListener('sethistock:analysis-start',e=>{
         try{history.replaceState(null,'',u)}catch{}
     }
     initial=false;
-    all('#ss-advanced,#ss-charts').forEach(el=>el.open=false);
+    $('#ss-advanced').hidden=true;
     for(const id of ['ss-fin','ss-val','competitors','ss-holders','ss-research'])$('#'+id).innerHTML=message('Waiting for company data…');
     route(active);
 });
@@ -175,7 +168,7 @@ async function details(kind){
 function draw(){
     if(!ctx.data)return;
     if(active==='key-metrics'){details(ctx.period);financials()}
-    if(active==='valuation'){details('annual');valuation()}
+    if(active==='valuation'){details('annual');valuation();window.SethiStockValuationV2?.render()}
     if(active==='competitors'){if(!ctx.results)loadPeers();else peers()}
     if(active==='ownership'){details('holders');holders()}
     if(active==='research'){details('annual');research()}
@@ -219,6 +212,65 @@ function bars(values,labels,format){
         return `<button type="button" title="${esc(labels[i])} · ${esc(format(v))}" aria-label="${esc(labels[i])} · ${esc(format(v))}"><i style="top:${top}%;height:${height}%" class="${v<0?'neg':''}"></i><span>${esc(labels[i])}</span><b>${esc(format(v))}</b></button>`;
     }).join('')}</div>`;
 }
+function statementPlot(rows,k,currency,yearChange,label){
+    const annual=ctx.period==='annual',delta=ctx.mode==='change',margin=percent(k);
+    const limit=ctx.range==='max'?rows.length:Number(ctx.range);
+    const sample=rows.slice(-limit),last=sample.at(-1);
+    const value=r=>delta?yearChange(r,k):r[k];
+    const values=sample.map(value), series=values.filter(ok);
+    const form=v=>delta?signed(v,margin?' pp':'%'):amount(k,v);
+    const ranked=sample.filter(r=>ok(value(r))).sort((a,b)=>value(a)-value(b));
+    const ratio=['leverage','liquidity','conversion'].includes(k);
+    const unit=delta?(margin?'percentage points':'%'):margin?'%':ratio?'×':
+        (currency||'local')+(['eps','fcfShare'].includes(k)?'':' '+ctx.unit);
+    const change=yearChange(last,k);
+    const positive=Math.max(0,...series),negative=Math.min(0,...series);
+    const span=positive-negative||1,zero=100*positive/span;
+    const mean=series.length?series.reduce((x,y)=>x+y,0)/series.length:null;
+    const start=sample.find(r=>ok(r[k]));
+    const rate=C.annualised(start?.[k],last[k],start?.end,last.end);
+    const stat=(title,s)=>`<div><span>${title}</span><b>${s}</b></div>`;
+    const hiLo=r=>r?`${esc(form(value(r)))} <small>${esc(label(r))}</small>`:'—';
+    const ranges=annual?{5:'5Y',10:'10Y',max:'Max'}:{4:'4Q',8:'8Q',max:'Max'};
+    const longest=rows.length;
+    const visibleRanges=Object.fromEntries(Object.entries(ranges).filter(([n])=>n==='max'||Number(n)<longest));
+    if(!(ctx.range in visibleRanges)&&ctx.range!=='max') {
+        ctx.range='max';return statementPlot(rows,k,currency,yearChange,label);
+    }
+    const item=(r,i)=>{
+        const v=values[i],h=ok(v)?100*Math.abs(v)/span:0;
+        const caption=esc(form(v)),time=esc(label(r));
+        return `<button class="ss-column" data-index="${i}" type="button" aria-label="${time} · ${caption}" aria-pressed="${i===values.length-1}">
+          <i class="${v<0?'neg':''}" style="top:${zero-(v>0?h:0)}%;height:${h}%"></i>
+          <b style="${v<0?'top:'+ (zero+h)+'%':'bottom:'+(100-zero+h)+'%'}">${caption}</b>
+          <span>${time}</span></button>`;
+    };
+    const sub=change==null?'No prior-year comparison':signed(change,margin?' pp':'%')+' YoY';
+    return `<div class="ss-trend ss-statement">
+       <div class="ss-graph">
+        <div class="ss-row"><h3>${esc(names[k])} <small>${delta?'YoY · ':''}${esc(unit)}</small></h3>
+        ${Object.keys(visibleRanges).length>1?group('range',visibleRanges,ctx.range):''}</div>
+        <div class="ss-plot" data-density="${values.length>10?'high':values.length>6?'mid':'low'}">
+          <div class="ss-columns" style="--count:${values.length};--zero:${zero}%">${sample.map(item).join('')}</div>
+        </div>
+        <div class="ss-inspect" role="status">${esc(label(last))} · ${esc(form(value(last)))}</div>
+       </div>
+       <aside class="ss-summary">
+        <span class="ss-label">${axis()} ${esc(last.end)}</span><h3 class="ss-big">${amount(k,last[k])}</h3>
+        <p class="${tone(change)}">${sub}</p>
+        <div>${stat('Average',form(mean))}
+        ${stat('High',hiLo(ranked.at(-1)))}${stat('Low',hiLo(ranked[0]))}
+        ${delta||margin||ratio||!annual?stat('Periods shown',series.length+' of '+sample.length):stat('CAGR',signed(rate))}</div>
+       </aside>
+    </div>`;
+}
+function inspectBar(e){
+    const b=e.target.closest('.ss-column');
+    if(!b)return;
+    for(const item of b.parentElement.children)item.setAttribute('aria-pressed',String(item===b));
+    b.closest('.ss-graph').querySelector('.ss-inspect').textContent=b.getAttribute('aria-label');
+}
+for(const ev of ['pointerover','focusin','click'])$('#ss-fin').addEventListener(ev,inspectBar);
 function financials(){
     const offset=$('#ss-fin .ss-scroll')?.scrollLeft||0;
     const {period,type,unit,mode}=ctx;
@@ -228,7 +280,6 @@ function financials(){
     if(!shown.length)shown=available;
     if(!shown.includes(ctx.key))ctx.key=shown[0];
     const k=ctx.key;
-    const latest=rows.at(-1),past=latest&&C.comparable(rows,latest);
     const yearChange=(r,key)=>C.change(r[key],C.comparable(rows,r)?.[key],percent(key));
     const val=(r,key)=>mode==='change'?signed(yearChange(r,key),percent(key)?' pp':'%'):amount(key,r[key]);
     const label=r=>period==='annual'?'FY '+r.end.slice(0,4):r.end.slice(2,7).split('-').reverse().join('/');
@@ -236,13 +287,7 @@ function financials(){
     const where=ctx.rows[period]&&!history?'Yahoo Finance':ctx.sec[period]?'SEC · core series':'Company data';
     const currency=ctx.rows[period]&&!history?view().reporting_currency:ctx.sec[period]?.metricUnits?.revenue;
     const info=`${where} · ${esc(currency||'Reporting currency unconfirmed')} ${unit} · per-share figures unscaled`;
-    const graphRows=rows.slice(-8);
-    const change=latest?C.change(latest[k],past?.[k],k&&percent(k)):null;
-    const trend=`<div class="ss-trend">
-        <div><span class="ss-label">${esc(names[k])}${!k||percent(k)||['leverage','liquidity','conversion'].includes(k)?'':' · '+esc(currency||'local')+(['eps','fcfShare'].includes(k)?'':' '+unit)}</span><h3 class="ss-big">${amount(k,latest?.[k])}</h3>
-        <p class="${tone(change)}">${ok(change)?signed(change,percent(k)?' pp':'%')+' year on year':'No comparable prior year'}</p>
-        <small>${axis()} ${esc(latest?.end)}</small></div>
-        ${bars(graphRows.map(r=>r[k]),graphRows.map(label),v=>amount(k,v))}</div>`;
+    const trend=k?statementPlot(rows,k,currency,yearChange,label):'';
     const feeds=ctx.rows[period]&&ctx.sec[period]?group('source',{detailed:'Detailed',sec:'SEC history'},ctx.source):'';
     const actions=feeds+group('mode',{values:'Figures',change:'YoY'},mode)+group('unit',{bn:'bn',m:'m'},unit);
     const table=dataTable(['Line item',...rows.slice().reverse().map(r=>`<span title="${esc(r.end)}">${esc(label(r))}</span>`)],shown.map(key=>`<tr class="${k===key?'ss-picked':''}"><th scope="row">${btn('line:'+key,names[key],k===key)}</th>${rows.slice().reverse().map(r=>`<td class="${mode==='change'?tone(yearChange(r,key)):''}">${val(r,key)}</td>`).join('')}</tr>`).join(''));
@@ -253,8 +298,10 @@ function financials(){
         `<div class="ss-row ss-bottom"><div class="ss-actions">${more}${fail}${btn('csv','Export CSV')}</div><small>Choose a line to chart it. Dashes indicate missing figures.</small></div>`:
         message(ctx.pending.has(period)?'Loading statements…':'No comparable statement rows available.')+fail)+
         `<details class="ss-guide"><summary>How to read these numbers</summary>
-        <p>YoY uses a matching period within 22 days of a year earlier. Margins change in percentage points. Growth from zero or a negative base is omitted. Charts show the last eight available periods in original levels.</p>
+        <p>YoY uses a matching period within 22 days of a year earlier. Margins change in percentage points. Growth from zero or a negative base is omitted. Charts follow the selected unit and change mode. Annualised growth uses positive starting and ending levels and the elapsed reporting dates. Differences in margins are in percentage points.</p>
         <p>CapEx, dividends, buybacks and repayments show amounts spent as positive. Free cash flow is operating cash less CapEx. FCF per share uses period-end shares. SEC history uses the core filing series. Detailed statements use the periods supplied by Yahoo Finance. The current ratio divides current assets by current liabilities. Net debt subtracts cash from debt. Leverage uses same-period EBITDA, so a quarterly figure uses one quarter of earnings.</p></details>`);
+    const plot=$('#ss-fin .ss-plot');
+    if(plot)plot.scrollLeft=plot.scrollWidth;
     if($('#ss-fin .ss-scroll'))$('#ss-fin .ss-scroll').scrollLeft=offset;
 }
 
@@ -387,10 +434,6 @@ function peers(){
     const values=list.map(r=>parseMetric(r,k));
     const mid=C.median(values.slice(1));
     const rel=C.change(values[0],mid);
-    const chart=bars(values,list.map(r=>r.ticker),n=>fmt(n,2)+(k.endsWith('yield')?'%':'×'));
-    const stats=`<div><span class="ss-label">Peer median · ${peerLabels[k]}</span><h3 class="ss-big">${ok(mid)?fmt(mid,2)+(k.endsWith('yield')?'%':'×'):'—'}</h3>
-        <p>${ok(rel)?esc(ctx.ticker)+' '+signed(rel)+' vs median':'Choose comparable peers'}</p>
-        <small>${k==='pe'&&mid>0&&num(own.stats?.eps)>0&&own.currency==='USD'?'At peer P/E · '+money(mid*num(own.stats.eps)):'Excludes the selected company'}</small></div>`;
     const options=Object.fromEntries(Object.entries(peerLabels).slice(0,4));
     const table=dataTable(['Metric',...list.map(r=>esc(r.ticker))],Object.entries(peerLabels).map(([key,label])=>`<tr class="${key===k?'ss-picked':''}"><th scope="row">${options[key]?btn('compare:'+key,label,key===k):label}</th>${list.map(r=>`<td>${display(r,key)}</td>`).join('')}</tr>`).join(''));
     const missing=ctx.peers.filter(t=>!ctx.results.some(r=>r.ticker===t&&(parseMetric(r,'price')||parseMetric(r,'pe'))));
@@ -398,9 +441,172 @@ function peers(){
         ${ctx.peers.length<4?`<form id="ss-add"><input aria-label="Peer ticker" placeholder="Ticker" maxlength="19" required><button type="submit">+ Add</button></form>`:''}</div>${btn('suggest','Reset peers')}</div>
         <div id="ss-error" role="status">${ctx.loading?'Loading peers…':ctx.peerError?'Peer data unavailable.':missing.length?'Missing data for '+esc(missing.join(', ')):''}</div>`;
     $('#competitors').innerHTML=panel(editor+(ctx.peerError||(!ctx.loading&&missing.length)?btn('reload','Retry'):'')+
-        `<div class="ss-trend">${stats}${chart}</div>`+heading('Side by side',group('compare',options,k))+table+
-        `<small class="ss-bottom">SethiStock and Yahoo Finance · cached snapshots may differ in time and methodology. Market caps use local currency. P/E valuation uses the peer median times selected EPS.</small>`);
+        `<div class="ss-row ss-bench-head"><h3>Valuation and yield</h3>${group('compare',options,k)}</div>`+
+        benchmark(list,k,values,mid,rel,own,display)+heading('Side by side')+table+
+        `<small class="ss-bottom">Quotes and company accounts can have different reporting dates. Market caps use local currencies. The peer median excludes ${esc(ctx.ticker)}.</small>`)+
+        '<div id="ss-study"></div>';
+    if(!ctx.loading)renderStudy();
 }
+function benchmark(list,k,values,mid,rel,own,display){
+    const yieldKey=k.endsWith('yield'), format=n=>ok(n)?fmt(n,2)+(yieldKey?'%':'×'):'—';
+    const hi=Math.max(0,...values.filter(ok)),lo=Math.min(0,...values.filter(ok)),width=hi-lo||1;
+    const marker=ok(mid)?`<em style="left:${100*(mid-lo)/width}%"></em>`:'';
+    const bars=list.map((r,i)=>{
+        const n=values[i],offset=ok(n)?Math.min(n,0):0;
+        return `<div class="ss-track-row"><b>${esc(r.ticker)}</b><span><i class="${n<0?'neg':''}" style="left:${100*(offset-lo)/width}%;width:${ok(n)?100*Math.abs(n)/width:0}%"></i>${marker}</span><strong>${display(r,k)}</strong></div>`;
+    }).join('');
+    const earnings=num(own.stats?.eps);
+    const price=k==='pe'&&mid>0&&earnings>0&&own.currency==='USD'?
+        `<div><span>At peer P/E</span><b>${money(mid*earnings)}</b></div>`:'';
+    const gap=yieldKey?signed(C.change(values[0],mid,true),' pp'):signed(rel);
+    const rank=C.rank(values,values[0]);
+    return `<div class="ss-trend ss-benchmark"><div class="ss-tracks">${bars}
+        <small>${ok(mid)?'Dashed line · peer median':'Peer median unavailable'}</small></div>
+        <aside class="ss-summary"><span class="ss-label">Peer median · ${peerLabels[k]}</span>
+        <h3 class="ss-big">${format(mid)}</h3><p>${esc(ctx.ticker)} · ${format(values[0])}</p>
+        <div><div><span>Gap to median</span><b>${gap}</b></div>
+        <div><span>Group percentile</span><b>${ok(rank)?fmt(rank,0)+'%':'—'}</b></div>${price}</div></aside></div>`;
+}
+
+// Load only the current comparison, reusing each dated series across peer edits.
+const seriesCache=new Map(),jobs=[];
+let workers=0;
+function pump(){
+    while(workers<2&&jobs.length){
+        const task=jobs.shift();
+        workers++;
+        task().finally(()=>{workers--;pump()});
+    }
+}
+function studyData(c,t,kind){
+    const key=t+':'+kind;
+    const hit=seriesCache.get(key);
+    if(hit&&Date.now()<hit.until)return hit;
+    const item={until:Date.now()+300000};
+    seriesCache.set(key,item);
+    if(seriesCache.size>48)seriesCache.delete(seriesCache.keys().next().value);
+    jobs.push(async()=>{
+        if(ctx!==c||active!=='competitors'||!(t===c.ticker||c.peers.includes(t))){
+            if(seriesCache.get(key)===item)seriesCache.delete(key);
+            if(active==='competitors'&&ctx.results&&!ctx.loading)renderStudy();
+            return;
+        }
+        try{
+            const price=kind==='price';
+            const r=await request(API_URL+(price?'/api/chart/'+t+'?period=1y&interval=1d':'/api/details/'+t+'/annual'));
+            if(price){
+                const map=new Map();
+                r.dates.forEach((d,i)=>{
+                    if(typeof d==='string'&&/^\d{4}-\d\d-\d\d/.test(d)&&ok(r.closes?.[i])&&r.closes[i]>0)map.set(d.slice(0,10),r.closes[i]);
+                });
+                if(map.size<2)throw Error();
+                item.data=map;
+            }else{
+                if(r.ticker!==t||r.kind!=='annual'||!r.rows?.length)throw Error();
+                item.data=r.rows.filter(row=>/^\d{4}-\d\d-\d\d$/.test(row?.end)).map(C.metrics).sort((a,b)=>a.end.localeCompare(b.end));
+                if(!item.data.length){delete item.data;throw Error()}
+            }
+        }catch{item.failed=true;item.until=Date.now()+45000}
+        if(active==='competitors'&&ctx.results&&!ctx.loading)renderStudy();
+    });
+    return item;
+}
+function refreshStudy(){
+    for(const [k,v] of seriesCache)if(v.failed)seriesCache.delete(k);
+    renderStudy();
+}
+const studyNames={revenue:'Revenue growth',net:'Profit growth',op_margin:'Operating margin',net_margin:'Net margin',price:'Share price'};
+function annualPoint(rows,r,k){
+    if(k.endsWith('_margin'))return r[k];
+    return C.change(r[k],C.comparable(rows,r)?.[k]);
+}
+function profile(data){
+    const options={pe:'P/E',pb:'P/B',fcf_yield:'FCF yield',revenue:'Sales growth',op_margin:'Op. margin',net_margin:'Net margin'};
+    const raw=data.map(({stock,rows})=>Object.keys(options).map(k=>k in peerLabels?parseMetric(stock,k):
+        rows.length?annualPoint(rows,rows.at(-1),k):null));
+    const ranks=raw.map(row=>row.map((v,j)=>C.rank(raw.map(a=>a[j]),v,j<2)));
+    const t=data.findIndex((d,i)=>i>0&&d.ticker===ctx.compareTo);
+    const other=t>0?t:1;
+    const pick=Object.fromEntries(data.slice(1).map(d=>[d.ticker,d.ticker]));
+    const buttons=group('radar',pick,data[other].ticker);
+    const keys=Object.keys(options),dims=keys.map((key,i)=>i).filter(j=>ok(ranks[0][j])&&ok(ranks[other][j]));
+    const polar=(n,i)=>{
+        const a=i*2*Math.PI/dims.length;
+        return [210+n*Math.sin(a),147-n*Math.cos(a)];
+    };
+    const points=fn=>dims.map((j,i)=>polar(fn(j),i).join(',')).join(' ');
+    const shape=[0,other].map(i=>`<polygon stroke-width="2.4" points="${points(j=>ranks[i][j])}" stroke="var(--series-${i?1:0})" fill="var(--series-${i?1:0})" fill-opacity=".15"/>`).join('');
+    const grid=[25,50,75,100].map(p=>`<polygon points="${points(()=>p)}" stroke="var(--sw-line)" fill="none"/>`).join('');
+    const axes=dims.map((j,i)=>{
+        const [x,y]=polar(100,i),[a,b]=polar(125,i);
+        return `<path d="M210 147 L${x} ${y}" stroke="var(--sw-line)"/><text x="${a}" y="${b+4}" fill="currentColor" text-anchor="middle" font-size="14">${options[keys[j]]}</text>`;
+    }).join('');
+    const fig=dims.length>=3?`<svg class="ss-radar" viewBox="0 0 420 294" role="img" aria-label="Group rank comparison for ${esc(ctx.ticker)} and ${esc(data[other].ticker)}">${grid}${axes}${shape}</svg>`:message('Three shared metrics are needed for this comparison.');
+    const f=(v,j)=>ok(v)?fmt(v,1)+(j<2?'×':'%'):'—';
+    const body=keys.map((key,j)=>{
+        const a=raw[0][j],b=C.median(raw.slice(1).map(r=>r[j])),d=ok(a)&&ok(b)?(a-b)*(j<2?-1:1):null;
+        const label=d===null?'—':Math.abs(d)<.05?'In line':(a>b?'Higher':'Lower');
+        return `<tr><th scope="row">${options[key]}</th><td>${f(a,j)}</td><td>${f(b,j)}</td><td class="${tone(d)}">${label}</td></tr>`;
+    }).join('');
+    const legend=[ctx.ticker,data[other].ticker].map((name,i)=>`<span style="--key:var(--series-${i})">${esc(name)}</span>`).join('');
+    return `<div class="ss-pair ss-profile">${panel(heading('Relative profile',buttons)+fig+
+        `<div class="ss-legend">${legend}</div><small>Further out means lower P/E and P/B, or higher yield, growth and margins. Each axis ranks the available companies, with ties sharing a rank.</small>`)}
+        ${panel(heading('Where the company differs')+dataTable(['Metric',esc(ctx.ticker),'Peer median','Relative'],body)+
+        `<small class="ss-bottom">Latest fiscal years may end in different months. Group percentiles run from 0 to 100 and include ${esc(ctx.ticker)}. Lower multiples alone do not establish better value.</small>`)}</div>`;
+}
+function renderStudy(){
+    const c=ctx,el=$('#ss-study');
+    if(!el||active!=='competitors'||!c.results||c.loading)return;
+    if(!c.results.length){el.innerHTML=message('Add a valid peer to compare histories and relative strengths.');return}
+    const mode=c.studyMode,prices=mode==='price';
+    const stocks=[{ticker:c.ticker,stats:state.stats},...c.results];
+    const data=stocks.map((stock,i)=>{
+        const ticker=stock.ticker;
+        const annual=!i&&c.rows.annual?.length?{data:c.rows.annual.map(C.metrics)}:studyData(c,ticker,'annual');
+        const trend=prices?studyData(c,ticker,'price'):annual;
+        return {ticker,stock,rows:annual.data||[],trend,annual};
+    });
+    pump();
+    const wait=data.some(d=>!d.trend.data&&!d.trend.failed||!d.annual.data&&!d.annual.failed);
+    const misses=data.filter(d=>d.trend.failed||d.annual.failed).map(d=>esc(d.ticker));
+    const chartTitle=heading('History',group('study',studyNames,mode));
+    const usable=data.filter(d=>d.trend.data);
+    const common=prices&&usable.length>=2?C.indexed(usable.map(d=>d.trend.data)):[];
+    const years=prices?[]:usable.flatMap(d=>d.rows.map(r=>Number(r.end.slice(0,4)))).filter(Number.isFinite);
+    const end=Math.max(...years);
+    const dates=prices?common.map(r=>r.date):years.length?
+        Array.from({length:Math.min(6,end-Math.min(...years)+1)},(_,i)=>String(end-i)).reverse():[];
+    const traces=usable.map((d,i)=>({
+        name:d.ticker,
+        x:dates,y:prices?common.map(r=>r.levels[i]):dates.map(y=>{
+            const row=d.rows.find(r=>r.end.startsWith(y));
+            return row?annualPoint(d.rows,row,mode)??null:null;
+        }),type:'scatter',mode:prices?'lines':'lines+markers',connectgaps:false,
+        line:{color:getComputedStyle(el).getPropertyValue('--series-'+data.indexOf(d)).trim(),width:i?2.1:3},
+        hovertemplate:'%{y:.2f}'+(prices?'':'%')+'<extra>'+d.ticker+'</extra>'
+    })).filter(t=>t.y.some(ok));
+    const enough=traces.length>=2&&traces.some(t=>t.name===c.ticker)&&dates.length>=2;
+    const note=prices?'One year of provider closing prices, rebased to 100 on the first shared trading day. Local currencies, no FX conversion.':
+      'Annual reports grouped by period end year. Growth uses a prior-year comparison with a positive base. Gaps show unavailable figures.';
+    const table=traces.length?dataTable(['Company',...dates.slice(-5).map(esc)],traces.map(t=>`<tr><th>${esc(t.name)}</th>${t.y.slice(-5).map(v=>`<td>${ok(v)?fmt(v,2)+(prices?'':'%'):'—'}</td>`).join('')}</tr>`).join('')):'';
+    const failures=misses.length?`<div class="ss-row"><small>Some history is unavailable for ${misses.join(', ')}.</small>${btn('refresh-study','Retry history')}</div>`:'';
+    const old=$('#ss-peer-history');if(old&&window.Plotly?.purge)Plotly.purge(old);
+    const drawPlot=enough&&window.Plotly?.newPlot;
+    el.innerHTML=panel(chartTitle+(wait?message('Loading company history…'):'')+failures+
+        (drawPlot?'<div id="ss-peer-history"></div>':!enough&&!wait?message('Comparable history is unavailable for this selection.'):'')+
+        `<small>${note}</small>`+(drawPlot?`<details class="ss-guide"><summary>View latest figures</summary>${table}</details>`:table))+profile(data);
+    if(drawPlot){
+        const style=getComputedStyle(el);
+        const font={color:style.getPropertyValue('--sw-secondary').trim(),family:'Inter, Segoe UI, sans-serif',size:12};
+        const axis={gridcolor:style.getPropertyValue('--sw-line').trim(),zeroline:false,automargin:true};
+        const target=$('#ss-peer-history');
+        Plotly.newPlot(target,traces,{font,margin:{t:15,r:24,b:15,l:30},height:320,paper_bgcolor:'transparent',plot_bgcolor:'transparent',
+            xaxis:{...axis,type:prices?'date':'category',showgrid:false,nticks:6},
+            yaxis:{...axis,ticksuffix:prices?'':'%'},legend:{orientation:'h',x:0,y:-.16},hovermode:'x unified'},
+            {displayModeBar:false,responsive:true,scrollZoom:false}).catch(()=>{target.innerHTML=table});
+    }
+}
+new MutationObserver(()=>{if(active==='competitors')renderStudy()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 function holders(){
     const rows=ctx.rows.holders||[];
@@ -471,6 +677,7 @@ $('#dashboard').addEventListener('click',e=>{
         }
         draw();
     }
+    if(action==='range'){c.range=key;financials()}
     if(action==='expand'){c.more=!c.more;financials()}
     if(action==='line'){
         c.key=key;financials();
@@ -490,6 +697,9 @@ $('#dashboard').addEventListener('click',e=>{
         }catch{$('#ss-save').textContent='Storage unavailable. Keep this tab open.'}
     }
     if(action==='load'){const s=readModel();if(s){c.model=s.model;valuation()}else $('#ss-save').textContent='Saved model unavailable.'}
+    if(action==='study'){c.studyMode=key;renderStudy()}
+    if(action==='radar'){c.compareTo=key;renderStudy()}
+    if(action==='refresh-study'){refreshStudy()}
     if(action==='compare'){c.peerKey=key;peers()}
     if(action==='remove')replacePeers(c.peers.filter(v=>v!==key));
     if(action==='suggest'){c.custom=false;receive(c.data,c.snapshot)}
@@ -511,5 +721,5 @@ $('#ss-val').addEventListener('input',e=>{
     reprice();
 });
 route(active);
-if(location.hash==='#comparisons')$('#ss-charts').open=true;
+if(location.hash==='#comparisons')requestAnimationFrame(()=>$('#comparisons')?.scrollIntoView());
 })();

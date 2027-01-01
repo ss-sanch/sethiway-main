@@ -101,12 +101,12 @@
         html { scroll-behavior: smooth; }
         #dashboard, #key-metrics, #comparisons, #valuation, #extra { scroll-margin-top: 80px; }
         [hidden] { display: none !important; }
-        .tf-btn.active, .type-btn.active, .financial-period-btn.active, .financial-window-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .tf-btn.active, .type-btn.active, .financial-period-btn.active, .financial-window-btn.active { background-color: #008568; color: white; border-color: #008568; }
         .modal-active { overflow: hidden; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         #financial-fcf-translation .fcf-trans-row { transition: background-color 150ms ease; }
         #financial-fcf-translation .fcf-trans-row[aria-selected="true"] { background-color: #eff6ff; }
-        #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+        #financial-fcf-translation .fcf-trans-row-btn:focus-visible { outline: 2px solid #008568; outline-offset: 2px; border-radius: 4px; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     <link rel="stylesheet" href="sethiway-header.css?v=3">
@@ -114,9 +114,9 @@
     <link rel="stylesheet" href="stock-workspace.css?v=71">
     <script src="stock-workspace.js?v=27a" defer></script>
     <script src="sethiway-members.js?v=71" defer></script>
-    <link rel="stylesheet" href="stock-studio.css?v=1">
-    <script defer src="stock-calculations.js?v=1"></script>
-    <script defer src="stock-studio.js?v=1"></script>
+    <link rel="stylesheet" href="stock-studio.css?v=21b">
+    <script defer src="stock-calculations.js?v=21b"></script>
+    <script defer src="stock-studio.js?v=21b"></script>
     <link rel="stylesheet" href="home-nav.css">
     <script defer src="home-nav.js"></script>
     <link rel="stylesheet" href="appearance.css">
@@ -339,9 +339,7 @@
             </aside>
         </div>
 
-        <div id="key-metrics" data-pane="key-metrics">
-            <div id="ss-fin" class="ss"></div>
-            <details class="ss-more" id="ss-charts"><summary>Historical charts and annual comparisons</summary>
+        <section id="ss-charts" data-pane="overview" aria-label="Financial overview">
             <div class="metrics-heading">
                 <div>
                     <h3>Key financial metrics</h3>
@@ -412,7 +410,10 @@
                         </table>
                 </div>
             </section>
-        <div id="comparisons" class="scroll-mt-24">
+        </section>
+        <div id="key-metrics" data-pane="key-metrics">
+            <div id="ss-fin" class="ss"></div>
+            <div id="comparisons" class="scroll-mt-24">
             <div class="mt-10 mb-3 border-b border-gray-200 pb-4 flex items-end justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
@@ -458,10 +459,10 @@
                 </article>
             </div>
         </div>
-</details></div>
+        </div>
         <div data-pane="valuation">
             <div id="ss-val" class="ss"></div>
-            <details class="ss-more" id="ss-advanced"><summary>Advanced assumptions and mini-LBO · separate model</summary>
+            <section id="ss-advanced" aria-label="Advanced models" hidden>
 <div id="valuation" class="mt-12 scroll-mt-24">
             <h3 class="text-2xl font-black mb-6 border-b border-gray-200 pb-4">Valuation</h3>
             
@@ -519,8 +520,6 @@
             </div>
             
             <p id="dcf-warning" class="text-red-500 text-center font-bold hidden">Insufficient Cash Flow or Estimates to run full Valuation Engine.</p>
-        </div>
-
 
             <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 mt-6 relative">
                 <button onclick="toggleModal('modal-matrix')" class="absolute top-4 right-4 text-gray-400 hover:text-blue-600 transition z-10 cursor-pointer">
@@ -582,10 +581,8 @@
                     </div>
                 </div>
             </div>
-                    </div>
         </div>
-
-        </details></div>
+        </section></div>
         <div id="competitors" class="ss" data-pane="competitors"></div>
         <div id="ownership" data-pane="ownership">
             <div id="ss-holders" class="ss"></div>
@@ -2793,7 +2790,7 @@
                 }
             };
 
-            safePlot('ind-rev', fin.revenue, '#3b82f6');
+            safePlot('ind-rev', fin.revenue, '#0b9d78');
             safePlot('ind-net', fin.net, '#a855f7');
             safePlot('ind-ocf', fin.ocf, '#10b981');
             safePlot('ind-fcf', fin.fcf, '#059669');
@@ -2810,7 +2807,7 @@
                     Plotly.newPlot('ind-margins', [
                         { x: fin.years, y: fin.gross_margin, name: 'Gross (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#8b5cf6', width: 2} },
                         { x: fin.years, y: fin.op_margin, name: 'Op (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#22c55e', width: 2} },
-                        { x: fin.years, y: fin.net_margin, name: 'Net (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#3b82f6', width: 2} }
+                        { x: fin.years, y: fin.net_margin, name: 'Net (%)', type: 'scatter', mode: 'lines+markers', line: {color: '#0b9d78', width: 2} }
                     ], {...layoutBase, margin: {t: 20, b: 30, l: 30, r: 10}, showlegend: true, legend: {orientation: 'h', xanchor: 'center', x: 0.5, y: -0.15}}, cfg);
                 } else {
                     marginsEl.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
@@ -2833,7 +2830,7 @@
                      el.innerHTML = `<div class="flex h-full items-center justify-center text-gray-400 font-bold text-sm">Data Unavailable</div>`;
                  }
             };
-            safeCompPlot('comp-rev-net', fin.revenue, 'Rev', '#94a3b8', fin.net, 'Net', '#3b82f6');
+            safeCompPlot('comp-rev-net', fin.revenue, 'Rev', '#94a3b8', fin.net, 'Net', '#0b9d78');
             safeCompPlot('comp-cash-debt', fin.cash, 'Cash', '#0ea5e9', fin.debt, 'Debt', '#f97316');
             safeCompPlot('comp-fcf-ocf', fin.ocf, 'OCF', '#10b981', fin.fcf, 'FCF', '#059669');
             safeCompPlot('comp-ocf-capex', fin.ocf, 'OCF', '#10b981', fin.capex, 'CapEx', '#ef4444');
@@ -3020,7 +3017,7 @@
                     });
                 }
 
-                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#2563eb', width: 2.25} };
+                trace = { x: lineDates, y: lineCloses, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: '#008568', width: 2.25} };
             }
 
             const xaxis = { showgrid: false, rangeslider: {visible: false} };
@@ -3065,7 +3062,7 @@
             let colors = ['#94a3b8']; 
             
             if (gg_target > 0) { yLabels.push('Gordon Growth'); xMins.push(gg_target*0.85); xMaxs.push(gg_target*1.15); colors.push('#4ade80'); }
-            if (em_target > 0) { yLabels.push('Exit Multiple'); xMins.push(em_target*0.85); xMaxs.push(em_target*1.15); colors.push('#3b82f6'); }
+            if (em_target > 0) { yLabels.push('Exit Multiple'); xMins.push(em_target*0.85); xMaxs.push(em_target*1.15); colors.push('#0b9d78'); }
             
             const lengths = xMaxs.map((m, i) => m - xMins[i]);
             
@@ -3524,10 +3521,10 @@
         const obs = study.observations;
         const shapes = [{
             type: "rect", xref: "paper", x0: 0, x1: 1, y0: b.p25, y1: b.p75,
-            fillcolor: "rgba(37,99,235,0.08)", line: { width: 0 }, layer: "below"
+            fillcolor: "rgba(0,144,104,0.08)", line: { width: 0 }, layer: "below"
         }, {
             type: "line", xref: "paper", x0: 0, x1: 1, y0: b.median, y1: b.median,
-            line: { color: "#2563eb", width: 2, dash: "dash" }
+            line: { color: "#008568", width: 2, dash: "dash" }
         }];
 
         if (study.current_pe) {
@@ -3543,8 +3540,8 @@
                 y: obs.map(o => o.pe),
                 type: "scatter",
                 mode: "lines+markers",
-                line: { color: "#2563eb", width: 2 },
-                marker: { size: 7, color: "#ffffff", line: { color: "#2563eb", width: 2 } },
+                line: { color: "#008568", width: 2 },
+                marker: { size: 7, color: "#ffffff", line: { color: "#008568", width: 2 } },
                 customdata: obs.map(o => [o.price, o.ttm_eps]),
                 hovertemplate: "%{x}<br>P/E: %{y:.1f}x<br>Price: $%{customdata[0]:.2f}<br>TTM EPS: %{customdata[1]:.3f}<extra></extra>"
             }], {
@@ -3620,7 +3617,7 @@
 
     </script>
     <script src="filing-cache.js?v=1"></script>
-    <script src="sethistock-financial-history.js?v=27a"></script>
-    <script src="sethiway-history.js?v=27a"></script>
+    <script src="sethistock-financial-history.js?v=21b"></script>
+    <script src="sethiway-history.js?v=21b"></script>
 </body>
 </html>

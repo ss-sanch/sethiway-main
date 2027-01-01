@@ -1,12 +1,13 @@
 # SethiStock research update
 
-## 1 January 2027 · Preview
+## 1 January 2027 · SethiStock 2.1 preview
 
 The current ticker follows the user through Overview, Financials, Valuation, Competitors, Ownership and Research. The mobile menu exposes the same six destinations.
 
-- Financials lets a reader select a line item, chart its history, switch between annual and quarterly periods, compare year-on-year changes, change units and export the visible data as CSV. A separate SEC history view appears when both sources have coverage. Existing charts remain available in the expandable section.
-- Valuation projects operating cash flow less capital expenditure per current share. The share count stays fixed. Choose an exit multiple or perpetual growth, read the growth implied by the current price and compare scenarios and sensitivities. The model requires a positive price and starting cash flow, plus USD for both reporting and quote currency. Assumptions are saved locally by member (or guest) and ticker. They do not sync across devices. The earlier valuation tools remain under the advanced section for eligible companies.
-- Competitors accepts up to four peers. It compares multiples and yields and shows what the median peer P/E implies for the selected company when earnings are available.
+- Overview keeps the green SethiStock palette and compact financial charts below the company summary.
+- Financials lets a reader select a line item, chart its history, switch between annual and quarterly periods, compare year-on-year changes, change units and export the visible data as CSV. A separate SEC history view appears when both sources have coverage. Select 5Y, 10Y or Max when enough data is available. The summary follows the selected range. The four annual comparisons always use annual observations, falling back to the stock snapshot as a pair if there is no matching SEC history.
+- Valuation projects operating cash flow less capital expenditure per current share. The share count stays fixed. Choose an exit multiple or perpetual growth, read the growth implied by the current price and compare scenarios and sensitivities. The model requires a positive price and starting cash flow, plus USD for both reporting and quote currency. Assumptions are saved locally by member (or guest) and ticker. They do not sync across devices. Advanced valuation and Mini-LBO are inline for eligible companies. The buyout model shows annual debt balances, exit debt, equity multiple and IRR. It ignores surplus cash and funding shortfalls.
+- Competitors accepts up to four peers. It compares multiples and yields and shows what the median peer P/E implies for the selected company when earnings are available. History compares growth, margins and one year of closing prices rebased to 100 on shared trading days. The relative profile uses the available companies per metric.
 - Ownership pairs dated institutional disclosures with the available insider transactions. Disclosure dates can differ.
 - Research brings together earnings, capital allocation and valuation history. The three-year product and geographical breakdowns cover Apple and Microsoft. Refresh those series and filing links when the next annual reports appear.
 
@@ -22,6 +23,7 @@ Run from the website repository with Node, Python, Playwright and Chromium insta
 
 ```sh
 node tests/stock-studio.cjs
+node tests/test-sethistock-company-drivers.cjs
 python tests/test_stock_studio.py /path/to/chromium
 python tests/test_stock_v3.py /path/to/chromium
 ```

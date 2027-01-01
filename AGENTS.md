@@ -1,5 +1,5 @@
 # SethiWay
-Use UK English. The management branch overnight/sethiway-pilot holds the current AGENTS.md, BACKLOG.md and REVIEW.md. PILOT.md is historical. For scheduled Gemini work use these management instructions over stale branch copies. One independent queue item per run. Skip work awaiting review and continue to the next eligible item.
+Use UK English. The management branch overnight/sethiway-pilot holds the current AGENTS.md, BACKLOG.md and REVIEW.md. Consult [ROADMAP.md](ROADMAP.md) for launch priorities when planning work or handing it over. Current dispatch controls assignments and holds. PILOT.md is historical. For scheduled Gemini work use these management instructions over stale branch copies. One independent queue item per run. Skip work awaiting review and continue to the next eligible item.
 Use only the assigned output branch. For implementation workers, no merges, deployments, changes to main, credentials, accounts, production data, spending or paid overages. Keep valuation and risk assumptions unchanged. Use synthetic fixtures. Check mobile and desktop, keyboard access and affected journeys. Keep evidence in the output branch PROGRESS.md. Report actual checks separately from untested behaviour. Stop after one item.
 
 ## Coordination

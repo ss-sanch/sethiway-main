@@ -1,6 +1,6 @@
 # SethiWay development queue
 
-Updated 1 January 2027. [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 1 January 2027. [Launch roadmap](ROADMAP.md) · [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
@@ -27,7 +27,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 
 ### SethiStock 2.1 · 1 January 2027 · PREVIEW
 
-Owner-requested interactive work. [Web preview source](https://github.com/ss-sanch/sethiway-main/commit/7a275c4c5b06bf58a31f2dad6fc723c93c6c751a) and [matching API](https://github.com/ss-sanch/SethiStock/commit/e7e367e070ff551c8c71be1f79cb3890d02d9684) on feature/sethistock-research-20270101. Standalone sample supplied for visual review. Hold publication for visual approval and staging checks. Keep separate from SW-38 and other worker branches.
+Owner-requested interactive work. [Web preview source](https://github.com/ss-sanch/sethiway-main/commit/fbd3c4ccffe214fa4d4e2c066225b9d064dfe96d) and [matching API](https://github.com/ss-sanch/SethiStock/commit/e7e367e070ff551c8c71be1f79cb3890d02d9684) on feature/sethistock-research-20270101. Updated sample uses blue surfaces and controls with green stock accents. Awaiting visual review. Hold publication for visual approval and staging checks. Keep separate from SW-38 and other worker branches.
 
 ### Private dashboard queue · 30 December 2026
 

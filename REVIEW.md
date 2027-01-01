@@ -320,3 +320,9 @@ Both compared against b0190407e803d69a17f5373f38a83bf690a35342. Separate standal
 - ChatGPT interactive, web 7a275c4c5b06bf58a31f2dad6fc723c93c6c751a against 6987f232bc7330ef4cf50b8709f120714aa7746a, API e7e367e070ff551c8c71be1f79cb3890d02d9684 against 502e2c343be2cc972d3f212ee6220e17f86d2e52. This revision fixes the phone layout of Financials and Competitors, adds dated peer summaries and clarifies raw CSV exports.
 - The standalone sample passed six sections across 320, 390, 1024 and 1440 px in Chromium. Checked annual ranges, the 14 Overview plots, four comparisons, Mini-LBO changes, the chart and price summary agreement, and CSV downloads. Two Node checks, two browser suites and four offline API tests with a stubbed provider passed.
 - Await visual approval. Before release check the matching API on staging, data freshness, mixed currencies, signed-in and guest flows, and shared navigation and palette changes. Follow STOCK-STUDIO.md. No production changes.
+
+### 1 January 2027 · SethiStock 2.1 colour revision · PREVIEW
+
+- Web fbd3c4ccffe214fa4d4e2c066225b9d064dfe96d replaces 7a275c4c5b06bf58a31f2dad6fc723c93c6c751a for visual review. Matching API unchanged. Both themes use shared SethiWay surfaces, blue actions and selective green accents.
+- All four offline checks passed. The new palette test also detected the previous green override when replayed. Six standalone tabs passed at 320, 390, 1024 and 1440 px. The offline price fixture now uses rolling sample dates. Live quote freshness rules are unchanged. No release.
+- [Launch roadmap](ROADMAP.md) now records SethiPrep before launch and preserves the three existing journey checks. Dispatch and release permissions are unchanged.

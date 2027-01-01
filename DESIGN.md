@@ -9,6 +9,10 @@ The public homepage is the reference for typography, rhythm and the blue action 
 - **Title accents** apply to the tool name and corresponding hub identity. Macro red, Stock green (existing hub green `#00876c`), Portfolio gold, Quant blue, Games violet (`#7C3AED`). Older CSS still gives Quant purple. The agreed palette takes precedence. SW-38 owns palette changes. Keep gains, losses and warnings semantically distinct, readable without relying on colour.
 - UK English. Prefer plain names such as “Cash flow”. Show units and periods once where unambiguous. Keep provenance, dates, stale data, missing data and hypothetical scenarios clear. Avoid strings of tiny badges, redundant descriptions and huge empty introductions. Put extra detail behind accessible controls.
 
+## SethiStock colour balance
+
+Inherit the shared page, cards, borders, text and navigation in light and dark modes. Keep primary buttons and selected controls blue. Reserve green for the Stock wordmark, ticker, a selected bar or company series, and positive figures. Use labels and signs alongside colour. Check actual colours against the shared stylesheet in both themes.
+
 ## What to preserve
 
 | Surface | Review criteria |

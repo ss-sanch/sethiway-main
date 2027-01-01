@@ -153,11 +153,22 @@
     };
   }
 
+  function resolveCountingBasis(rawBasis) {
+    if (rawBasis === COUNTING_BASES.SAME_COHORT) {
+      return COUNTING_BASES.SAME_COHORT;
+    }
+    if (rawBasis === COUNTING_BASES.UNRELATED_EVENTS) {
+      return COUNTING_BASES.UNRELATED_EVENTS;
+    }
+    if (rawBasis === undefined || rawBasis === null || (typeof rawBasis === 'string' && rawBasis.trim() === '')) {
+      return 'missing';
+    }
+    return 'unknown';
+  }
+
   function evaluateFunnel(input) {
     const source = input && typeof input === 'object' ? input : {};
-    const basis = source.countingBasis === COUNTING_BASES.UNRELATED_EVENTS
-      ? COUNTING_BASES.UNRELATED_EVENTS
-      : COUNTING_BASES.SAME_COHORT;
+    const basis = resolveCountingBasis(source.countingBasis);
     const rawCounts = source.counts && typeof source.counts === 'object' ? source.counts : {};
 
     const parsedStages = FUNNEL_STAGES.map((stage) => {
@@ -196,17 +207,24 @@
       }
 
       if (!isSameCohort) {
-        stepRatio = disabledRatio(
-          'unrelated_events',
-          'Disabled: counts come from unrelated event totals rather than a single matched cohort.'
-        );
-        cumulativeRatio = disabledRatio(
-          'unrelated_events',
-          'Disabled: unrelated event counts do not share a cohort baseline.'
-        );
+        const isExplicitUnrelated = basis === COUNTING_BASES.UNRELATED_EVENTS;
+        const disabledCode = isExplicitUnrelated
+          ? 'unrelated_events'
+          : basis === 'missing' ? 'missing_basis' : 'unknown_basis';
+        const stepReason = isExplicitUnrelated
+          ? 'Disabled: counts come from unrelated event totals rather than a single matched cohort.'
+          : 'Disabled: explicit same-cohort counting basis is required before computing step conversion.';
+        const cumReason = isExplicitUnrelated
+          ? 'Disabled: unrelated event counts do not share a cohort baseline.'
+          : 'Disabled: explicit same-cohort counting basis is required before computing cohort share.';
+
+        stepRatio = disabledRatio(disabledCode, stepReason);
+        cumulativeRatio = disabledRatio(disabledCode, cumReason);
         if (stage.parsed.valid) {
-          stageState = 'unrelated';
-          stageNote = 'Standalone aggregate event count (not linked to a single cohort).';
+          stageState = isExplicitUnrelated ? 'unrelated' : 'unverified';
+          stageNote = isExplicitUnrelated
+            ? 'Standalone aggregate event count (not linked to a single cohort).'
+            : 'Raw aggregate count preserved; conversion disabled without explicit same-cohort basis.';
         }
       } else if (index === 0) {
         if (!stage.parsed.valid) {
@@ -327,11 +345,18 @@
       if (cumulativeRatio.status === 'disabled') disabledRatioCount += 1;
 
       let barWidthPct = 0;
-      if (isSameCohort && stage.parsed.valid && baseStage.parsed.valid && baseStage.count > 0 && stage.count <= baseStage.count && stageState !== 'impossible') {
+      let showCohortBar = false;
+      if (
+        isSameCohort &&
+        stage.parsed.valid &&
+        baseStage.parsed.valid &&
+        baseStage.count > 0 &&
+        stage.count <= baseStage.count &&
+        stageState !== 'impossible' &&
+        cumulativeRatio.status !== 'disabled'
+      ) {
         barWidthPct = Math.max(0, Math.min(100, (stage.count / baseStage.count) * 100));
-      } else if (!isSameCohort && stage.parsed.valid) {
-        const maxValid = Math.max(...parsedStages.map(p => (p.parsed.valid ? p.count : 0)), 0);
-        barWidthPct = maxValid > 0 ? Math.max(0, Math.min(100, (stage.count / maxValid) * 100)) : 0;
+        showCohortBar = true;
       }
 
       return {
@@ -345,6 +370,7 @@
         stepRatio,
         cumulativeRatio,
         barWidthPct: Number(barWidthPct.toFixed(1)),
+        showCohortBar,
         stageState,
         stageNote
       };
@@ -354,10 +380,16 @@
     let integrityTitle = 'Same-cohort conversion verified';
     let integrityMessage = 'All stages track the same starting cohort monotonically from Visits to Return visits.';
 
-    if (!isSameCohort) {
+    if (basis === COUNTING_BASES.UNRELATED_EVENTS) {
       integrityStatus = 'unrelated';
       integrityTitle = 'Unrelated event counts — conversion ratios disabled';
-      integrityMessage = 'These counts are separate aggregate event totals across mixed visitors and repeat actions. Dividing one event total by another produces misleading ratios, so conversion rates are disabled.';
+      integrityMessage = 'These counts are separate aggregate event totals across mixed visitors and repeat actions. Conversion rates and cohort bars are disabled while raw counts remain visible.';
+    } else if (!isSameCohort) {
+      integrityStatus = 'unverified';
+      integrityTitle = basis === 'missing'
+        ? 'Counting basis missing — conversion ratios disabled'
+        : 'Unknown counting basis — conversion ratios disabled';
+      integrityMessage = 'Explicit same-cohort evidence is required before showing conversion percentages or cohort bars. Raw aggregate counts remain visible.';
     } else if (impossibleRatioCount > 0) {
       integrityStatus = 'impossible';
       integrityTitle = 'Impossible cohort ratios detected and disabled';

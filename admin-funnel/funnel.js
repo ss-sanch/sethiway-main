@@ -104,7 +104,9 @@
     banner.className = `status-banner status-banner--${result.integrityStatus}`;
     const kickerText = result.isSameCohort
       ? 'Mode: Same-cohort conversion'
-      : 'Mode: Unrelated event counts';
+      : result.countingBasis === COUNTING_BASES.UNRELATED_EVENTS
+        ? 'Mode: Unrelated event counts'
+        : 'Mode: Unverified counting basis';
     $('integrity-kicker').textContent = kickerText;
     $('integrity-title').textContent = result.integrityTitle;
     $('integrity-message').textContent = result.integrityMessage;
@@ -118,7 +120,11 @@
         disabled: result.stages[0].count === null,
         note: result.smallSample
           ? `Small sample (below ${model.SMALL_COHORT_THRESHOLD} visits)`
-          : result.isSameCohort ? 'Cohort baseline' : 'Standalone event total'
+          : result.isSameCohort
+            ? 'Cohort baseline'
+            : result.countingBasis === COUNTING_BASES.UNRELATED_EVENTS
+              ? 'Standalone event total'
+              : 'Raw count (cohort basis unverified)'
       },
       {
         label: 'Visits to tool opens',
@@ -152,9 +158,13 @@
 
   function renderBars(result) {
     const subtitle = $('bars-meta');
-    subtitle.textContent = result.isSameCohort
-      ? 'Bar widths reflect percentage of starting cohort visits.'
-      : 'Unlinked volume scale only — conversion percentages disabled for unrelated events.';
+    if (result.isSameCohort) {
+      subtitle.textContent = 'Bar widths reflect percentage of starting cohort visits.';
+    } else if (result.countingBasis === COUNTING_BASES.UNRELATED_EVENTS) {
+      subtitle.textContent = 'Cohort bars and conversion percentages suppressed for unrelated event counts. Raw counts preserved.';
+    } else {
+      subtitle.textContent = 'Cohort bars and conversion percentages suppressed until explicit same-cohort basis is verified. Raw counts preserved.';
+    }
 
     $('funnel-bars').replaceChildren(...result.stages.map((stage) => {
       const row = el('div', 'funnel-bar-row');
@@ -170,16 +180,19 @@
 
       top.append(label, metrics);
 
-      const track = el('div', 'bar-track');
-      track.setAttribute('aria-hidden', 'true');
-      const fill = el('div', 'bar-fill');
-      if (!result.isSameCohort) fill.classList.add('bar-fill--unrelated');
-      else if (stage.stageState === 'impossible') fill.classList.add('bar-fill--impossible');
-      fill.style.width = `${stage.barWidthPct}%`;
-      track.append(fill);
+      row.append(top);
+
+      if (result.isSameCohort && stage.showCohortBar) {
+        const track = el('div', 'bar-track');
+        track.setAttribute('aria-hidden', 'true');
+        const fill = el('div', 'bar-fill');
+        fill.style.width = `${stage.barWidthPct}%`;
+        track.append(fill);
+        row.append(track);
+      }
 
       const note = el('p', 'funnel-bar-note', stage.stageNote);
-      row.append(top, track, note);
+      row.append(note);
       return row;
     }));
   }
@@ -232,6 +245,18 @@
     renderTable(result);
   }
 
+  function setScenario(scenario) {
+    const next = scenario && typeof scenario === 'object' ? scenario : {};
+    state.presetId = next.id || 'custom';
+    state.name = next.name || 'Custom aggregate check';
+    state.periodLabel = next.periodLabel || 'Custom synthetic scenario';
+    state.windowNote = next.windowNote || '';
+    state.countingBasis = next.countingBasis;
+    state.counts = next.counts && typeof next.counts === 'object' ? { ...next.counts } : {};
+    syncInputsFromState();
+    render();
+  }
+
   function bindEvents() {
     document.querySelectorAll('[data-theme-option]').forEach((btn) => {
       btn.addEventListener('click', () => applyTheme(btn.dataset.themeOption));
@@ -274,6 +299,10 @@
       loadPreset(SYNTHETIC_DATASETS[0].id);
     });
   }
+
+  window.AdminFunnelView = {
+    setScenario
+  };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderPresets();

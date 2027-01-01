@@ -29,26 +29,34 @@ function runTests() {
   assert.equal(res1.stages[3].cumulativeRatio.formatted, '9.8%');
   assert.equal(JSON.stringify(baseline), baselineSnapshot, 'input fixture must not be mutated');
 
-  // 2. Unrelated event counts fixture disables all conversion ratios
+  // 2. Unrelated event counts fixture disables all conversion ratios and cohort bars while preserving raw counts
   const unrelated = SYNTHETIC_DATASETS.find((d) => d.id === 'unrelated-events');
   const res2 = evaluateFunnel(unrelated);
   assert.equal(res2.isSameCohort, false);
   assert.equal(res2.integrityStatus, 'unrelated');
   assert.equal(res2.disabledRatioCount, 8);
+  assert.deepEqual(res2.stages.map((s) => s.count), [420, 1150, 310, 580]);
   for (const stage of res2.stages) {
     assert.equal(stage.stepRatio.status, 'disabled');
     assert.equal(stage.stepRatio.code, 'unrelated_events');
     assert.equal(stage.cumulativeRatio.status, 'disabled');
     assert.equal(stage.cumulativeRatio.code, 'unrelated_events');
+    assert.equal(stage.barWidthPct, 0);
+    assert.equal(stage.showCohortBar, false);
   }
 
-  // 3. Even if unrelated event counts happen to decrease monotonically, ratios remain disabled
+  // 3. Even if unrelated event counts happen to decrease monotonically, ratios and cohort bars remain disabled
   const res3 = evaluateFunnel({
     countingBasis: COUNTING_BASES.UNRELATED_EVENTS,
     counts: { visits: 1000, toolOpens: 500, firstWatchlistSave: 200, returnVisits: 100 }
   });
   assert.equal(res3.integrityStatus, 'unrelated');
   assert.equal(res3.disabledRatioCount, 8);
+  assert.deepEqual(res3.stages.map((s) => s.count), [1000, 500, 200, 100]);
+  for (const stage of res3.stages) {
+    assert.equal(stage.barWidthPct, 0);
+    assert.equal(stage.showCohortBar, false);
+  }
 
   // 4. Corrupted same-cohort fixture with >100% ratios disables impossible ratios
   const impossible = SYNTHETIC_DATASETS.find((d) => d.id === 'impossible-cohort');
@@ -58,9 +66,12 @@ function runTests() {
   assert.equal(res4.stages[1].stepRatio.status, 'disabled');
   assert.equal(res4.stages[1].stepRatio.code, 'impossible_ratio');
   assert.equal(res4.stages[1].cumulativeRatio.status, 'disabled');
+  assert.equal(res4.stages[1].showCohortBar, false);
   assert.equal(res4.stages[2].stepRatio.status, 'disabled');
+  assert.equal(res4.stages[2].showCohortBar, false);
   assert.equal(res4.stages[3].stepRatio.status, 'disabled');
   assert.equal(res4.stages[3].stepRatio.code, 'impossible_ratio');
+  assert.equal(res4.stages[3].showCohortBar, false);
 
   // 5. Partial late-stage impossible ratio preserves earlier valid steps and disables only affected stage
   const res5 = evaluateFunnel({
@@ -74,6 +85,7 @@ function runTests() {
   assert.equal(res5.stages[3].stepRatio.status, 'disabled');
   assert.equal(res5.stages[3].stepRatio.code, 'impossible_ratio');
   assert.equal(res5.stages[3].cumulativeRatio.status, 'disabled');
+  assert.equal(res5.stages[3].showCohortBar, false);
 
   // 6. Zero intermediate stage (85 -> 0 -> 0 -> 0): no division by zero
   const res6 = evaluateFunnel({
@@ -131,7 +143,65 @@ function runTests() {
   assert.equal(resSmall.integrityStatus, 'small_sample');
   assert.equal(resSmall.stages[3].cumulativeRatio.formatted, '12.5%');
 
-  console.log('SW-99 unit tests passed (9 test groups)');
+  // 10. Explicit same_cohort required for 80/40/20/10: missing, null, unknown and unrelated_events
+  // must suppress all conversion percentages and cohort bars while preserving raw counts.
+  const reviewCounts = { visits: 80, toolOpens: 40, firstWatchlistSave: 20, returnVisits: 10 };
+  const nonCohortCases = [
+    { label: 'omitted', input: { counts: reviewCounts }, expectedStatus: 'unverified' },
+    { label: 'undefined', input: { countingBasis: undefined, counts: reviewCounts }, expectedStatus: 'unverified' },
+    { label: 'null', input: { countingBasis: null, counts: reviewCounts }, expectedStatus: 'unverified' },
+    { label: 'empty string', input: { countingBasis: '', counts: reviewCounts }, expectedStatus: 'unverified' },
+    { label: 'unknown string', input: { countingBasis: 'unknown_basis', counts: reviewCounts }, expectedStatus: 'unverified' },
+    { label: 'wrong case', input: { countingBasis: 'SAME_COHORT', counts: reviewCounts }, expectedStatus: 'unverified' },
+    { label: 'unrelated_events', input: { countingBasis: COUNTING_BASES.UNRELATED_EVENTS, counts: reviewCounts }, expectedStatus: 'unrelated' }
+  ];
+
+  for (const tc of nonCohortCases) {
+    const res = evaluateFunnel(tc.input);
+    assert.equal(res.isSameCohort, false, `${tc.label}: isSameCohort must be false`);
+    assert.equal(res.integrityStatus, tc.expectedStatus, `${tc.label}: unexpected integrityStatus`);
+    assert.equal(res.disabledRatioCount, 8, `${tc.label}: all 8 ratios must be disabled`);
+    assert.equal(res.summary.visits, '80', `${tc.label}: raw visits count must be preserved`);
+    assert.equal(res.summary.toolOpenRate.status, 'disabled', `${tc.label}: toolOpenRate disabled`);
+    assert.equal(res.summary.watchlistActivationRate.status, 'disabled', `${tc.label}: watchlistActivationRate disabled`);
+    assert.equal(res.summary.overallRetention.status, 'disabled', `${tc.label}: overallRetention disabled`);
+    assert.deepEqual(res.stages.map((s) => s.count), [80, 40, 20, 10], `${tc.label}: raw counts preserved`);
+    assert.deepEqual(res.stages.map((s) => s.formattedCount), ['80', '40', '20', '10'], `${tc.label}: formatted raw counts preserved`);
+    for (const stage of res.stages) {
+      assert.equal(stage.stepRatio.status, 'disabled', `${tc.label}/${stage.key}: stepRatio disabled`);
+      assert.equal(stage.stepRatio.pct, null, `${tc.label}/${stage.key}: stepRatio pct null`);
+      assert.equal(stage.stepRatio.formatted, 'Disabled', `${tc.label}/${stage.key}: stepRatio formatted Disabled`);
+      assert.equal(stage.cumulativeRatio.status, 'disabled', `${tc.label}/${stage.key}: cumulativeRatio disabled`);
+      assert.equal(stage.cumulativeRatio.pct, null, `${tc.label}/${stage.key}: cumulativeRatio pct null`);
+      assert.equal(stage.cumulativeRatio.formatted, 'Disabled', `${tc.label}/${stage.key}: cumulativeRatio formatted Disabled`);
+      assert.equal(stage.barWidthPct, 0, `${tc.label}/${stage.key}: cohort bar width must be 0`);
+      assert.equal(stage.showCohortBar, false, `${tc.label}/${stage.key}: cohort bar must be suppressed`);
+    }
+  }
+
+  // 11. Explicit same_cohort with 80/40/20/10 retains 12.5% cumulative and 50.0% per transition
+  const explicitCohort = evaluateFunnel({
+    countingBasis: COUNTING_BASES.SAME_COHORT,
+    counts: reviewCounts
+  });
+  assert.equal(explicitCohort.isSameCohort, true);
+  assert.equal(explicitCohort.integrityStatus, 'valid');
+  assert.equal(explicitCohort.disabledRatioCount, 0);
+  assert.equal(explicitCohort.summary.visits, '80');
+  assert.equal(explicitCohort.summary.toolOpenRate.formatted, '50.0%');
+  assert.equal(explicitCohort.summary.watchlistActivationRate.formatted, '25.0%');
+  assert.equal(explicitCohort.summary.overallRetention.formatted, '12.5%');
+  assert.equal(explicitCohort.stages[0].cumulativeRatio.formatted, '100.0%');
+  assert.equal(explicitCohort.stages[1].stepRatio.formatted, '50.0%');
+  assert.equal(explicitCohort.stages[1].cumulativeRatio.formatted, '50.0%');
+  assert.equal(explicitCohort.stages[2].stepRatio.formatted, '50.0%');
+  assert.equal(explicitCohort.stages[2].cumulativeRatio.formatted, '25.0%');
+  assert.equal(explicitCohort.stages[3].stepRatio.formatted, '50.0%');
+  assert.equal(explicitCohort.stages[3].cumulativeRatio.formatted, '12.5%');
+  assert.deepEqual(explicitCohort.stages.map((s) => s.barWidthPct), [100, 50, 25, 12.5]);
+  assert.deepEqual(explicitCohort.stages.map((s) => s.showCohortBar), [true, true, true, true]);
+
+  console.log('SW-99 unit tests passed (11 test groups)');
 }
 
 runTests();

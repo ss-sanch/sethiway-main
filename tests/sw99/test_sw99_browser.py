@@ -47,9 +47,14 @@ def main():
         # 2. Switch to Unrelated event counts via preset button
         page.locator('[data-preset-id="unrelated-events"]').click()
         assert 'Unrelated event counts' in page.locator('#integrity-title').inner_text()
+        assert page.locator('#funnel-bars .bar-track').count() == 0
         table_text = page.locator('#funnel-table-body').inner_text()
         assert 'Disabled' in table_text
-        assert '273.' not in table_text
+        assert '%' not in table_text
+        assert '%' not in page.locator('#kpi-grid').inner_text()
+        assert '%' not in page.locator('#funnel-bars').inner_text()
+        for raw in ('420', '1,150', '310', '580'):
+            assert raw in table_text
 
         # 3. Switch to Impossible cohort fixture
         page.locator('[data-preset-id="impossible-cohort"]').click()
@@ -79,6 +84,43 @@ def main():
         page.keyboard.press('Space')
         assert unrelated_btn.get_attribute('aria-pressed') == 'true'
         assert 'Unrelated event counts' in page.locator('#integrity-title').inner_text()
+        assert page.locator('#funnel-bars .bar-track').count() == 0
+
+        # 5b. Revision check: 80/40/20/10 with missing, null, unknown, unrelated_events vs explicit same_cohort
+        review_counts = {'visits': 80, 'toolOpens': 40, 'firstWatchlistSave': 20, 'returnVisits': 10}
+        for label, payload in (
+            ('missing', {'counts': review_counts}),
+            ('null', {'countingBasis': None, 'counts': review_counts}),
+            ('unknown', {'countingBasis': 'unknown_basis', 'counts': review_counts}),
+            ('unrelated_events', {'countingBasis': 'unrelated_events', 'counts': review_counts}),
+        ):
+            page.evaluate('(s) => window.AdminFunnelView.setScenario(s)', payload)
+            assert page.locator('#funnel-bars .bar-track').count() == 0, f'{label}: cohort bars must be suppressed'
+            kpi_text = page.locator('#kpi-grid').inner_text()
+            bars_text = page.locator('#funnel-bars').inner_text()
+            tbody_text = page.locator('#funnel-table-body').inner_text()
+            assert '80' in kpi_text, f'{label}: raw visits count must remain in KPI'
+            assert '%' not in kpi_text, f'{label}: KPI must suppress percentages'
+            assert '%' not in bars_text, f'{label}: bars section must suppress percentages'
+            assert '%' not in tbody_text, f'{label}: table must suppress percentages'
+            for expected_count in ('80', '40', '20', '10'):
+                assert expected_count in bars_text, f'{label}: raw count {expected_count} missing in bars'
+                assert expected_count in tbody_text, f'{label}: raw count {expected_count} missing in table'
+
+        # Click explicit Same-cohort conversion button on 80/40/20/10
+        page.locator('[data-basis-option="same_cohort"]').click()
+        assert 'Same-cohort conversion verified' in page.locator('#integrity-title').inner_text()
+        assert page.locator('#funnel-bars .bar-track').count() == 4
+        widths = page.evaluate("Array.from(document.querySelectorAll('#funnel-bars .bar-fill')).map(el => el.style.width)")
+        assert widths == ['100%', '50%', '25%', '12.5%'], f'Unexpected bar widths: {widths}'
+        assert '12.5%' in page.locator('#kpi-grid').inner_text()
+        rows_text = [
+            page.locator('#funnel-table-body tr').nth(i).inner_text()
+            for i in range(4)
+        ]
+        assert '50.0%' in rows_text[1]
+        assert '50.0%' in rows_text[2] and '25.0%' in rows_text[2]
+        assert '50.0%' in rows_text[3] and '12.5%' in rows_text[3]
 
         # Reset button restores baseline fixture
         page.locator('#reset-fixture-btn').click()

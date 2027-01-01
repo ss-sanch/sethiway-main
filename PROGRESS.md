@@ -53,14 +53,20 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
 ### Summary of implementation
 
 - Built a standalone, zero-dependency `admin-funnel/` prototype modelling the four activation funnel stages (`Visits`, `Tool opens`, `First watchlist save`, `Return visits`) using local synthetic aggregate fixtures only.
-- Explicitly distinguishes **Same-cohort conversion** (`same_cohort`) from **Unrelated event counts** (`unrelated_events`), keeping conversion percentages disabled whenever counts represent separate aggregate event populations even if counts happen to decrease monotonically.
+- Explicitly distinguishes **Same-cohort conversion** (`same_cohort`) from **Unrelated event counts** (`unrelated_events`) and requires an explicit `countingBasis: 'same_cohort'` value before computing conversion percentages or rendering cohort bars. Missing, `null`, empty or unknown `countingBasis` values and `unrelated_events` all suppress conversion percentages and cohort bars while preserving raw aggregate counts.
 - Automatically disables **impossible ratios** (`> 100%` where a stage exceeds the previous stage or baseline, zero denominators, and missing/negative/decimal/non-finite aggregate counts), displaying plain UK English explanations instead of `NaN%`, `Infinity%` or fabricated zeroes.
 - Includes light, dark and system-match appearance switching, accessible table markup, keyboard-reachable controls and zero telemetry collection (no `fetch`, `XMLHttpRequest`, `sendBeacon`, storage writes or external asset requests).
 
+### Revision applied (1 January 2027)
+
+- Replaced the fallback-to-`same_cohort` basis check in [`resolveCountingBasis`](admin-funnel/funnel-model.js) so only explicit `countingBasis === 'same_cohort'` enables conversion ratios and cohort bars.
+- Suppressed `barWidthPct` (`0`), `showCohortBar` (`false`) and DOM `.bar-track` cohort bars whenever `!isSameCohort` (covering `missing`, `null`, unknown strings and `unrelated_events`) or when a stage's cumulative ratio is disabled, while preserving raw counts in KPI cards, stage progression rows and the breakdown table.
+- Added `.status-banner--unverified` styling in `admin-funnel/funnel.css` and explicit `unverified` basis banner/summary notes in `admin-funnel/funnel.js`.
+
 ### Tests run and results
 
-- `node tests/sw99/test_sw99_funnel.js` — **Passed (9 test groups)**: verified same-cohort conversion maths, unrelated-event disabling (including monotonic unrelated totals), impossible-ratio disabling (`> 100%`), partial late-stage breaches, zero-denominator handling (`85 -> 0 -> 0 -> 0` and `0 -> 5`), missing/negative/decimal/non-numeric rejection, small-sample caution (`n < 30`) and input non-mutation.
-- `python3 tests/sw99/test_sw99_browser.py /usr/bin/google-chrome` — **Passed**: verified offline page load with strict route interception (0 external network requests, 0 console/page errors), preset switching, interactive custom inputs, impossible-ratio disabling, keyboard activation (`Space` on basis toggle, `Enter` on methodology `<details>`), `Reset to fixture`, light/dark/match theme switching and zero horizontal overflow or header clipping across `320 px`, `390 px` and `1440 px`.
+- `node tests/sw99/test_sw99_funnel.js` — **Passed (11 test groups)**: verified same-cohort conversion maths, explicit `same_cohort` requirement with `80 / 40 / 20 / 10` (missing, `undefined`, `null`, empty string, unknown string, wrong case and `unrelated_events` all suppress all 8 conversion ratios and all cohort bars while preserving raw counts `80 / 40 / 20 / 10`; explicit `same_cohort` retains `12.5%` cumulative and `50.0%` per transition), impossible-ratio disabling (`> 100%`), partial late-stage breaches, zero-denominator handling (`85 -> 0 -> 0 -> 0` and `0 -> 5`), missing/negative/decimal/non-numeric rejection, small-sample caution (`n < 30`) and input non-mutation.
+- `python3 tests/sw99/test_sw99_browser.py /usr/bin/google-chrome` — **Passed**: verified offline page load with strict route interception (0 external network requests, 0 console/page errors), preset switching, interactive custom inputs, impossible-ratio disabling, `80 / 40 / 20 / 10` DOM verification across missing, `null`, unknown and `unrelated_events` (0 `.bar-track` cohort bars, no `%` percentages, raw counts preserved) versus explicit `same_cohort` (`50.0%` per transition, `12.5%` cumulative, `100% / 50% / 25% / 12.5%` bars), keyboard activation (`Space` on basis toggle, `Enter` on methodology `<details>`), `Reset to fixture`, light/dark/match theme switching and zero horizontal overflow or header clipping across `320 px`, `390 px` and `1440 px`.
 
 ### Untested areas and limitations
 

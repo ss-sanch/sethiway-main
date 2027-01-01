@@ -440,7 +440,7 @@ const PortfolioAnalytics = (P => {
     const sharpe = annualVol !== null && annualVol > 1e-9 ? (mean * frequency - riskFreeRate) / annualVol : null;
 
     let sortino = null;
-    if (riskValid) {
+    if (riskValid && annualVol !== null && annualVol > 1e-9) {
       const targetPerPeriod = riskFreeRate / frequency;
       let downSq = 0;
       for (let i = 0; i < returns.length; i++) {
@@ -464,19 +464,24 @@ const PortfolioAnalytics = (P => {
     }
 
     let relative = null;
-    if (Array.isArray(benchmarkReturns) && benchmarkReturns.length === returns.length && returns.length >= 2) {
-      const excessSeries = returns.map((r, i) => r - benchmarkReturns[i]);
-      const bStats = sampleStats(benchmarkReturns);
-      const exStats = sampleStats(excessSeries);
-      let cov = 0;
-      for (let i = 0; i < returns.length; i++) {
-        cov += (returns[i] - mean) * (benchmarkReturns[i] - bStats.mean);
-      }
-      cov /= (returns.length - 1);
-      const beta = riskValid && bStats.variance > 1e-12 ? cov / bStats.variance : null;
-      const trackingError = riskValid && exStats.std !== null ? exStats.std * Math.sqrt(frequency) : null;
-      const infoRatio = trackingError !== null && trackingError > 1e-9 ? (exStats.mean * frequency) / trackingError : null;
+    if (Array.isArray(benchmarkReturns) && benchmarkReturns.length === returns.length && returns.length >= 1) {
       const benchTotal = benchmarkReturns.reduce((acc, r) => acc * (1 + r), 1) - 1;
+      let beta = null;
+      let trackingError = null;
+      let infoRatio = null;
+      if (returns.length >= 2 && riskValid) {
+        const excessSeries = returns.map((r, i) => r - benchmarkReturns[i]);
+        const bStats = sampleStats(benchmarkReturns);
+        const exStats = sampleStats(excessSeries);
+        let cov = 0;
+        for (let i = 0; i < returns.length; i++) {
+          cov += (returns[i] - mean) * (benchmarkReturns[i] - bStats.mean);
+        }
+        cov /= (returns.length - 1);
+        beta = bStats.variance > 1e-12 ? cov / bStats.variance : null;
+        trackingError = exStats.std !== null ? exStats.std * Math.sqrt(frequency) : null;
+        infoRatio = trackingError !== null && trackingError > 1e-9 ? (exStats.mean * frequency) / trackingError : null;
+      }
       relative = {
         excessReturn: totalReturn - benchTotal,
         excessCagr: cagr !== null && benchmarkCagr !== null ? cagr - benchmarkCagr : null,
@@ -650,6 +655,7 @@ const PortfolioAnalytics = (P => {
             units.CASH += divGbp;
           } else {
             dividendCashPool += divGbp;
+            totalVal += divGbp;
           }
         }
 

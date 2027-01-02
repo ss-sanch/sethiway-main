@@ -26,9 +26,13 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-55 | REVIEW | gemini/sw-55-calendar | 41d8bd1d5641cfd339b3eebe32a24ac6593b7e11 | Logic passed. Check full-site layout before owner preview |
 | SW-38 | REVIEW | gemini/sw-38-tool-colours | c95f116dd6ecdb20f946239d075c3a8b876bc6ed | Check against current header, hold visual changes |
 
-### SethiStock 2.1 · 1 January 2027 · PREVIEW
+### SethiStock 2.1 · LIVE · 1 January 2027
 
-Owner-requested interactive work. [Web preview source](https://github.com/ss-sanch/sethiway-main/commit/fbd3c4ccffe214fa4d4e2c066225b9d064dfe96d) and [matching API](https://github.com/ss-sanch/SethiStock/commit/e7e367e070ff551c8c71be1f79cb3890d02d9684) on feature/sethistock-research-20270101. Updated sample uses blue surfaces and controls with green stock accents. Awaiting visual review. Hold publication for visual approval and staging checks. Keep separate from SW-38 and other worker branches.
+Owner approved. Website and API released and [checked on 2 January](CHANGELOG.md#1-january-2027). Follow up on cold starts and real-device and signed-in checks when available.
+
+### SethiStock 2.2 · PREVIEW · 2 January 2027
+
+ChatGPT interactive layout review on [chatgpt/sethistock-layout-20270102](https://github.com/ss-sanch/sethiway-main/commit/9f38c57c0b7dde94ebd3bcbf25bfae38f06ad026) against a49cb8e5579a5a9108cdddc4b15bb102f12e7bcb. Financials, Competitors and Ownership have compact desktop layouts. See [review evidence](REVIEW.md#2-january-2027--sethistock-layout-review). Await owner visual approval. Keep separate from scheduled worker branches and main.
 
 ### Private dashboard queue · 30 December 2026
 

@@ -2,6 +2,21 @@
 
 Major public UI changes require a preview. Each release records its status, scope, checks and rollback reference. Unreleased submissions are tracked in REVIEW.md.
 
+## 1 January 2027
+
+### SethiStock 2.1 · LIVE · verified 2 January
+
+The owner approved the blue SethiWay layout with green stock accents. The API shipped first, followed by six research sections with annual and quarterly statements, valuation tools, peer comparisons, institutional holdings and guarded touch navigation. The release also refreshes older stock data missing statement or currency fields. No database migration.
+
+| Component | Reviewed source | Production | Rollback base |
+| --- | --- | --- | --- |
+| Website | fbd3c4ccffe214fa4d4e2c066225b9d064dfe96d | [f90ddf95830b77358f6aebcfff2ace5042cc6f3b](https://github.com/ss-sanch/sethiway-main/commit/f90ddf95830b77358f6aebcfff2ace5042cc6f3b) | 6987f232bc7330ef4cf50b8709f120714aa7746a |
+| SethiStock API | e7e367e070ff551c8c71be1f79cb3890d02d9684 | [1a4cf411047c6b13b56ccef689f3d1ccfcef6645](https://github.com/ss-sanch/SethiStock/commit/1a4cf411047c6b13b56ccef689f3d1ccfcef6645) | 502e2c343be2cc972d3f212ee6220e17f86d2e52 |
+
+- All nine deployed web assets matched the release. Public Chromium checks covered all six sections at 320, 390, 1,024 and 1,440 px, MSFT annual and quarterly figures, three peers, ten holders and a cached close dated 31 December. The TSM API returned USD for trading and TWD for reporting. A first MSFT load timed out and one swipe was missed. Both paced and fast reruns passed ten transitions each. Monitor first-load latency.
+- Four offline website checks and four API tests passed. Guest, simulated member, watchlist, valuation and portfolio checks used isolated data. No real sign-in, account writes, physical phone, Safari or Firefox verification.
+- If rollback is necessary, revert the website release first, preserving later work. The added API fields are backwards compatible. Release status excludes the separate 2.2 layout preview.
+
 ## 30 December 2026
 
 - SW-41 · LIVE. Empty SethiStock section links now announce the need to choose a stock and focus search. Source 99b2852d2431c8648b45f91376445c6ff0930286. Production 8a3fbffd945ce7e9d738105865b42671909bac32. Rollback base 22103f62fec1985c9172f2aaa3d3c7b4c3a74e3b. Syntax and four synthetic empty/loaded link checks passed. Public HTML, JS and CSS matched byte for byte and public JS passed the same fixture.

@@ -1,6 +1,6 @@
 # SethiWay roadmap
 
-Updated 1 January 2027 · Product priorities for the team
+Updated 2 January 2027 · Product priorities for the team
 
 **SethiPrep comes before the public launch.** Use this order for planning. [Current dispatch](BACKLOG.md#current-dispatch) assigns work and records holds. [Review notes](REVIEW.md) distinguish a preview from a release. [Changelog](CHANGELOG.md) records deployments.
 
@@ -8,7 +8,7 @@ Updated 1 January 2027 · Product priorities for the team
 
 | Order | Milestone | Ready when |
 | --- | --- | --- |
-| 1 | SethiStock 2.1 | Check the six sections on mobile and desktop. Verify the matching API on staging, quote freshness, currency handling and signed-in journeys. Obtain visual approval. |
+| 1 | SethiStock 2.1 · [Live](CHANGELOG.md#1-january-2027) | Six public sections verified. Follow up on first-load delays and signed-in checks. The compact 2.2 layout remains in visual review. |
 | 2 | SethiPortfolio and SethiGames | Finish the outstanding analytics and course reviews. Check that a student can return to a portfolio or unfinished lesson. |
 | 3 | SethiPrep student pilot | Each of the five routes below supports an attempt, feedback and a retry. |
 | 4 | Connect the tools | Test the three journeys below with guest and account data kept separate. Link interview practice to a company comparison and relevant lessons. |

@@ -98,6 +98,30 @@ def main():
         page.select_option('#scenario-select', 'standard')
         assert page.locator('#retention-tbody tr').count() == 9
 
+        # Verify in-browser retention module rejects impossible timestamps and respects Feb 28 / Mar 1 boundary
+        browser_ts = page.evaluate("""() => {
+            const R = window.SethiAdminRetention;
+            const cohort = [{ cohortId: '2027-W07', cohortStart: '2027-02-15', cohortSize: 80, week1Returned: 20, week4Returned: null }];
+            return {
+                badCivil: R.toLondonCivilDate('2027-02-30T12:00:00Z'),
+                leapCivil: R.toLondonCivilDate('2028-02-29T12:00:00Z'),
+                rolloverCivil: R.toLondonCivilDate('2026-12-31T23:30:00-01:00'),
+                badAnalysis: R.analyseRetentionCohorts(cohort, { asOfDate: '2027-02-30T12:00:00Z' }),
+                feb28: R.analyseRetentionCohorts(cohort, { asOfDate: '2027-02-28' }),
+                mar01: R.analyseRetentionCohorts(cohort, { asOfDate: '2027-03-01' })
+            };
+        }""")
+        assert browser_ts['badCivil'] is None
+        assert browser_ts['leapCivil'] == '2028-02-29'
+        assert browser_ts['rolloverCivil'] == '2027-01-01'
+        assert browser_ts['badAnalysis']['summary']['week1']['rate'] is None
+        assert browser_ts['badAnalysis']['cohorts'][0]['week1']['status'] == 'invalid'
+        assert browser_ts['badAnalysis']['cohorts'][0]['week1']['rate'] is None
+        assert browser_ts['feb28']['cohorts'][0]['week1']['status'] == 'immature'
+        assert browser_ts['feb28']['cohorts'][0]['week1']['rate'] is None
+        assert browser_ts['mar01']['cohorts'][0]['week1']['rate'] == 25
+        assert browser_ts['mar01']['summary']['week1']['formattedRate'] == '25.0%'
+
         # Keyboard toggle on methodology <details>
         summary = page.locator('.methodology summary')
         summary.focus()

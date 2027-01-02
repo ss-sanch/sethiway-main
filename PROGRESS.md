@@ -39,7 +39,7 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
 - **Status:** SUBMITTED
 - **Owner:** Gemini via Antigravity
 - **Branch:** `gemini/sw-101-admin-retention`
-- **Tested base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342`
+- **Tested base SHA:** `b0190407e803d69a17f5373f38a83bf690a35342` (revision on `f34a807b228daf9b197a0efa982bebca31272d1b`)
 - **Changed paths:**
   - `admin-retention/index.html`
   - `admin-retention/retention.js`
@@ -57,21 +57,29 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
   - **Immature** cohorts (not yet started or in progress; suppressed from final percentage and summary averages).
   - **Tiny samples** (`0 < cohortSize < 10`; flagged clearly with optional summary exclusion toggle).
   - **Missing data** and **zero baselines** (missing cohort sizes, missing return counts, and `cohortSize === 0` handled without `NaN` or division by zero).
-  - **Invalid / duplicate rows** (counts exceeding cohort size, negative values, invalid calendar dates such as `2026-02-30`, and duplicate cohort rows).
+  - **Invalid / duplicate rows & impossible timestamps** (counts exceeding cohort size, negative values, invalid calendar dates such as `2026-02-30` or `2027-02-30T12:00:00Z` validated strictly before `Date` construction, and duplicate cohort rows). Invalid reference dates/timestamps suppress all window and summary rates with an explicit warning rather than normalising to March or throwing.
 - Standalone accessible UI (`admin-retention/index.html`, `admin-retention/retention.css`, `admin-retention/app.js`) with light/dark theme toggle, scenario selector, cohort filter (`All cohorts`, `Mature only`, `Flagged`), keyboard controls, `aria-live` status updates, and zero user tracking (no cookies, `localStorage`, `sessionStorage`, or network calls).
+
+## Revision notes (REVIEW.md 1 January 2027)
+
+- Added `parseIsoTimestamp` in `admin-retention/retention.js` and updated `toLondonCivilDate` so impossible calendar dates and invalid time/offset components inside ISO timestamps (e.g. `2027-02-30T12:00:00Z`, `2026-02-29T12:00:00Z`, `2027-04-31T00:00:00Z`, `2027-02-15T25:00:00Z`) as well as non-ISO strings and `null`/empty inputs are rejected (`null`) before `new Date()` conversion.
+- Updated `evaluateWindow` and `analyseRetentionCohorts` so invalid `asOfDate` values suppress all cohort and summary rates (`rate: null`, `formattedRate: '—'`, `status: 'invalid'`) and emit an explicit warning instead of overflowing or throwing.
 
 ## Tests run
 
-1. `node --test tests/sw101/test_retention_logic.cjs` — **5/5 passed**
-   - Europe/London civil date parsing, leap-year validation, and midnight/BST rollover (`2026-12-31T23:30:00-01:00` → `2027-01-01`).
+1. `node --test tests/sw101/test_retention_logic.cjs` — **7/7 passed**
+   - Europe/London civil date parsing, leap-year validation, and midnight/BST rollover (`2026-12-31T23:30:00-01:00` → `2027-01-01`, `2026-07-01T23:30:00Z` → `2026-07-02`).
    - Exact maturity boundary checks at day 6, day 13, day 14 (Week 1 matures), day 34, and day 35 (Week 4 matures).
    - Tiny sample flagging (`n = 9` vs `n = 10`), summary exclusion toggle (`45.4%` vs `40.9%`), and tiny-only summary marking.
    - Missing baseline/window data, zero baseline, impossible counts (`> cohortSize`), negative counts, invalid dates, duplicate cohorts, and empty datasets.
    - Deterministic evaluation across all four synthetic scenarios in `admin-retention/fixtures.js` with `Object.freeze` non-mutation verification.
+   - Impossible reporting timestamp rejection and rate suppression: for 80 starting `2027-02-15` with 20 returns, `2027-02-30T12:00:00Z` returns `null` from `toLondonCivilDate` and suppresses Week 1/Week 4 and summary rates (`null` / `'—'`); `2027-02-28T23:59:59Z` remains immature (`null` / `'—'`); `2027-03-01T12:00:00Z` matures to `25.0%`; valid leap day (`2028-02-29T12:00:00Z`, `2028-02-29T23:30:00-01:00` → `2028-03-01`, and `2028-02-29` cohort maturing on `2028-03-14`) and London offset rollover still pass.
+   - Independent `2026-12-21` cohort checks: immature on `2027-01-03`, `25.0%` Week 1 on `2027-01-04`, and `10.0%` Week 4 on `2027-01-25`.
 2. `python3 tests/sw101/test_retention_browser.py /usr/bin/google-chrome` — **Passed**
    - Offline Playwright Chromium run blocking all external requests (`0` external requests, `0` console errors, `0` page errors).
    - Confirmed `localStorage.length === 0`, `sessionStorage.length === 0`, and `document.cookie === ''` before and after interaction.
    - Verified `standard` scenario (`41.7%` Week 1, `23.2%` Week 4, 9 cohorts), keyboard toggle of tiny-sample exclusion (`41.6%` / `23.3%`), keyboard filtering (`Flagged`, `Mature only`, `All cohorts`), `edgeCases`, `allImmature`, `empty`, and `<details>` methodology toggle.
+   - Verified in-browser `SethiAdminRetention` rejection of `2027-02-30T12:00:00Z`, rate suppression, `2027-02-28` immature vs `2027-03-01` (`25.0%`), valid leap day (`2028-02-29`), and London offset rollover (`2026-12-31T23:30:00-01:00` → `2027-01-01`).
    - Verified light (`rgb(245, 248, 251)`) and dark (`rgb(9, 19, 34)`) themes at `320`, `390`, and `1440` CSS pixels with zero horizontal document overflow and no clipped headings, buttons, KPI cards, or notices.
 
 ## Preview and reproduction steps
@@ -84,4 +92,3 @@ The fictional cases are original. Concepts were cross-checked against the [Bank 
 
 - Standalone prototype using synthetic local aggregate fixtures only; not integrated into `admin.html` or live Supabase aggregate RPCs.
 - No real member accounts, owner sessions, or screen-reader assistive technology runs were tested.
-

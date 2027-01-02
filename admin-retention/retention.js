@@ -40,13 +40,60 @@
         };
     }
 
-    function toLondonCivilDate(input) {
-        if (typeof input === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.trim())) {
-            const parsed = parseCivilDate(input.trim());
-            return parsed ? parsed.iso : null;
+    function parseIsoTimestamp(value) {
+        if (typeof value !== 'string') return null;
+        const trimmed = value.trim();
+        if (!trimmed) return null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+            const parsed = parseCivilDate(trimmed);
+            return parsed ? { civilIso: parsed.iso, date: null } : null;
         }
-        const date = input instanceof Date ? input : new Date(input);
-        if (!(date instanceof Date) || Number.isNaN(date.getTime())) return null;
+        const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:?\d{2})?$/i.exec(trimmed);
+        if (!match) return null;
+
+        const civil = parseCivilDate(`${match[1]}-${match[2]}-${match[3]}`);
+        if (!civil) return null;
+
+        const hour = Number(match[4]);
+        const minute = Number(match[5]);
+        const second = match[6] !== undefined ? Number(match[6]) : 0;
+        if (hour > 23 || minute > 59 || second > 59) return null;
+
+        let offset = match[8] || '';
+        if (offset) {
+            if (offset === 'z' || offset === 'Z') {
+                offset = 'Z';
+            } else {
+                const offMatch = /^([+-])(\d{2}):?(\d{2})$/.exec(offset);
+                if (!offMatch) return null;
+                const offH = Number(offMatch[2]);
+                const offM = Number(offMatch[3]);
+                if (offH > 23 || offM > 59) return null;
+                offset = `${offMatch[1]}${offMatch[2]}:${offMatch[3]}`;
+            }
+        }
+
+        const secPart = match[6] !== undefined ? `:${match[6]}` : ':00';
+        const fracPart = match[7] !== undefined ? `.${match[7].slice(0, 3).padEnd(3, '0')}` : '';
+        const normalised = `${civil.iso}T${match[4]}:${match[5]}${secPart}${fracPart}${offset}`;
+        const date = new Date(normalised);
+        if (Number.isNaN(date.getTime())) return null;
+        return { civilIso: null, date };
+    }
+
+    function toLondonCivilDate(input) {
+        let date = null;
+        if (input instanceof Date) {
+            if (Number.isNaN(input.getTime())) return null;
+            date = input;
+        } else if (typeof input === 'string') {
+            const parsed = parseIsoTimestamp(input);
+            if (!parsed) return null;
+            if (parsed.civilIso) return parsed.civilIso;
+            date = parsed.date;
+        } else {
+            return null;
+        }
         const parts = new Intl.DateTimeFormat('en-CA', {
             timeZone: LONDON_TIMEZONE,
             year: 'numeric',
@@ -113,7 +160,8 @@
         } = params || {};
 
         const parsedStart = parseCivilDate(cohortStart);
-        const parsedAsOf = parseCivilDate(asOfDate);
+        const asOfCivil = asOfDate !== undefined ? toLondonCivilDate(asOfDate) : null;
+        const parsedAsOf = parseCivilDate(asOfCivil);
         const sizeCheck = validateAggregateCount(cohortSizeRaw);
         const retCheck = validateAggregateCount(returnedRaw);
 
@@ -390,10 +438,6 @@
         const excludeTinyFromSummary = Boolean(opts.excludeTinyFromSummary);
         const asOfDate = toLondonCivilDate(opts.asOfDate !== undefined ? opts.asOfDate : new Date());
 
-        if (!asOfDate) {
-            throw new Error('A valid reference date (asOfDate) is required.');
-        }
-
         const inputList = Array.isArray(cohorts) ? cohorts : [];
         const seenIds = new Set();
         const seenStarts = new Set();
@@ -505,6 +549,9 @@
         const week4Summary = summariseWindow(evaluated, 'week4', { minSampleSize, excludeTinyFromSummary });
 
         const warnings = [];
+        if (!asOfDate) {
+            warnings.push('Invalid reference date; retention rates suppressed.');
+        }
         if (evaluated.length === 0) {
             warnings.push('No cohort aggregates are present in this dataset.');
         } else {

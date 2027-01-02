@@ -192,3 +192,110 @@ test('all built-in synthetic scenarios run deterministically without mutating fr
     assert.equal(standardOut.summary.immatureWeek1Count, 2);
     assert.equal(standardOut.summary.immatureWeek4Count, 3);
 });
+
+test('rejects impossible reporting timestamps before conversion and suppresses rates on invalid input', () => {
+    // Impossible calendar dates in ISO timestamps must not overflow to March
+    assert.equal(retention.toLondonCivilDate('2027-02-30T12:00:00Z'), null);
+    assert.equal(retention.toLondonCivilDate('2026-02-29T12:00:00Z'), null);
+    assert.equal(retention.toLondonCivilDate('2027-04-31T00:00:00Z'), null);
+    assert.equal(retention.toLondonCivilDate('2027-02-30T23:30:00-01:00'), null);
+    assert.equal(retention.toLondonCivilDate('2027-02-15T25:00:00Z'), null);
+    assert.equal(retention.toLondonCivilDate('Feb 30, 2027'), null);
+    assert.equal(retention.toLondonCivilDate(null), null);
+    assert.equal(retention.toLondonCivilDate(''), null);
+
+    // Valid leap day and Europe/London offset rollover still work
+    assert.equal(retention.toLondonCivilDate('2028-02-29T12:00:00Z'), '2028-02-29');
+    assert.equal(retention.toLondonCivilDate('2028-02-29T23:30:00-01:00'), '2028-03-01');
+    assert.equal(retention.toLondonCivilDate('2026-12-31T23:30:00-01:00'), '2027-01-01');
+    assert.equal(retention.toLondonCivilDate('2026-07-01T23:30:00Z'), '2026-07-02');
+
+    // Exact review case: 80 starting 15 February 2027 with 20 returns
+    const febCohort = [
+        { cohortId: '2027-W07', cohortStart: '2027-02-15', cohortSize: 80, week1Returned: 20, week4Returned: null }
+    ];
+
+    // Impossible timestamp 2027-02-30T12:00:00Z must be rejected and suppress all rates
+    const invalidAsOf = retention.analyseRetentionCohorts(febCohort, { asOfDate: '2027-02-30T12:00:00Z' });
+    assert.equal(invalidAsOf.asOfDate, null);
+    assert.equal(invalidAsOf.cohorts[0].week1.status, 'invalid');
+    assert.equal(invalidAsOf.cohorts[0].week1.rate, null);
+    assert.equal(invalidAsOf.cohorts[0].week1.formattedRate, '—');
+    assert.equal(invalidAsOf.cohorts[0].week4.status, 'invalid');
+    assert.equal(invalidAsOf.cohorts[0].week4.rate, null);
+    assert.equal(invalidAsOf.summary.week1.rate, null);
+    assert.equal(invalidAsOf.summary.week1.formattedRate, '—');
+    assert.equal(invalidAsOf.summary.week4.rate, null);
+    assert.ok(invalidAsOf.warnings.some((w) => /Invalid reference date/i.test(w)));
+
+    // evaluateWindow directly with impossible timestamp also suppresses rate
+    const directInvalid = retention.evaluateWindow({
+        cohortStart: '2027-02-15',
+        cohortSizeRaw: 80,
+        returnedRaw: 20,
+        offsetDays: 7,
+        asOfDate: '2027-02-30T12:00:00Z',
+        windowLabel: 'Week 1'
+    });
+    assert.equal(directInvalid.status, 'invalid');
+    assert.equal(directInvalid.rate, null);
+    assert.equal(directInvalid.formattedRate, '—');
+
+    // Invalid cohortStart timestamp suppresses rate
+    const invalidCohortStart = retention.analyseRetentionCohorts(
+        [{ cohortId: 'BAD-TS', cohortStart: '2027-02-30T12:00:00Z', cohortSize: 80, week1Returned: 20, week4Returned: 10 }],
+        { asOfDate: '2027-03-10' }
+    );
+    assert.equal(invalidCohortStart.cohorts[0].week1.status, 'invalid');
+    assert.equal(invalidCohortStart.cohorts[0].week1.rate, null);
+    assert.equal(invalidCohortStart.summary.week1.rate, null);
+
+    // 28 February remains immature (day 13), 1 March gives 25.0% (day 14)
+    const feb28 = retention.analyseRetentionCohorts(febCohort, { asOfDate: '2027-02-28T23:59:59Z' });
+    assert.equal(feb28.cohorts[0].week1.status, 'immature');
+    assert.equal(feb28.cohorts[0].week1.isMature, false);
+    assert.equal(feb28.cohorts[0].week1.rate, null);
+    assert.equal(feb28.cohorts[0].week1.formattedRate, '—');
+    assert.equal(feb28.summary.week1.rate, null);
+
+    const mar01 = retention.analyseRetentionCohorts(febCohort, { asOfDate: '2027-03-01T12:00:00Z' });
+    assert.equal(mar01.cohorts[0].week1.status, 'valid');
+    assert.equal(mar01.cohorts[0].week1.isMature, true);
+    assert.equal(mar01.cohorts[0].week1.rate, 25);
+    assert.equal(mar01.cohorts[0].week1.formattedRate, '25.0%');
+    assert.equal(mar01.summary.week1.rate, 25);
+    assert.equal(mar01.summary.week1.formattedRate, '25.0%');
+});
+
+test('verifies 21 December and leap-day cohorts across exact maturity boundaries', () => {
+    const dec21 = [
+        { cohortId: '2026-W52', cohortStart: '2026-12-21', cohortSize: 80, week1Returned: 20, week4Returned: 8 }
+    ];
+    const jan3 = retention.analyseRetentionCohorts(dec21, { asOfDate: '2027-01-03' });
+    assert.equal(jan3.cohorts[0].week1.rate, null);
+    assert.equal(jan3.cohorts[0].week4.rate, null);
+    assert.equal(jan3.summary.week1.rate, null);
+
+    const jan4 = retention.analyseRetentionCohorts(dec21, { asOfDate: '2027-01-04' });
+    assert.equal(jan4.cohorts[0].week1.rate, 25);
+    assert.equal(jan4.cohorts[0].week4.rate, null);
+    assert.equal(jan4.summary.week1.formattedRate, '25.0%');
+
+    const jan25 = retention.analyseRetentionCohorts(dec21, { asOfDate: '2027-01-25' });
+    assert.equal(jan25.cohorts[0].week1.rate, 25);
+    assert.equal(jan25.cohorts[0].week4.rate, 10);
+    assert.equal(jan25.summary.week4.formattedRate, '10.0%');
+
+    // Valid leap-day cohort (2028-02-29) matures for Week 1 on 2028-03-14 (day 14)
+    const leapCohort = [
+        { cohortId: '2028-LEAP', cohortStart: '2028-02-29', cohortSize: 40, week1Returned: 10, week4Returned: 4 }
+    ];
+    const mar13 = retention.analyseRetentionCohorts(leapCohort, { asOfDate: '2028-03-13T12:00:00Z' });
+    assert.equal(mar13.cohorts[0].week1.status, 'immature');
+    assert.equal(mar13.cohorts[0].week1.rate, null);
+
+    const mar14 = retention.analyseRetentionCohorts(leapCohort, { asOfDate: '2028-03-14T12:00:00Z' });
+    assert.equal(mar14.cohorts[0].week1.status, 'valid');
+    assert.equal(mar14.cohorts[0].week1.rate, 25);
+});
+

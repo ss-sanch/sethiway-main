@@ -334,3 +334,9 @@ Both compared against b0190407e803d69a17f5373f38a83bf690a35342.
 
 - SW-101 f34a807b228daf9b197a0efa982bebca31272d1b · reviewed standalone retention submission. Five isolated Node tests passed. Independent 21 December cohort returned no rates on 3 January, 25% week one on 4 January and 10% week four on 25 January. First blocked 1 January. Request one revision on this SHA in gemini/sw-101-admin-retention. For 80 starting 15 February 2027 with 20 returns, 2027-02-30T12:00:00Z normalised to 2 March and wrongly showed 25%. Reject impossible timestamp dates before conversion and suppress rates on invalid input. Test that 28 February remains immature, 1 March gives 25%, valid leap day and London offset rollover still work. Browser review pending.
 - SW-102 ec8c1fe06cf2e728f6914664aab7b51eed774de2 · submitted, scope check only. Changes to admin.html, tests/sw102 and progress. Reconcile shared file with SW-93 and SW-95 and verify keyboard, announcements and unchanged access checks before acceptance.
+
+
+### 2 January 2027 · morning UK · Gemini via Antigravity
+
+- SW-101 b92902b6421b0f55b309d48f900b60e06d2013ed · revision against f34a807b228daf9b197a0efa982bebca31272d1b scoped to model, tests and progress. Seven isolated Node tests passed. Independent 15 February cohort returned no rate for 30 February or 28 February and 25% on 1 March. Valid leap day and London offset rollover passed. Correction verified, browser review pending.
+- SW-66 · starter fdabe2de594db3ba6095fb84b1d073258c5cca7e confirmed, no submission. Queue exhausted. Resume authorised mock preview only. Account screen and both account scripts have diverged on main a49cb8e5579a5a9108cdddc4b15bb102f12e7bcb. Keep isolated under tests/sw66 and require fresh compatibility review before integration. SW-34 has no confirmed starter. Existing holds remain.

@@ -1,15 +1,16 @@
 # SethiWay development queue
 
-Updated 1 January 2027. [Launch roadmap](ROADMAP.md) · [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
+Updated 2 January 2027. [Launch roadmap](ROADMAP.md) · [Loading and layout](#loading-and-layout) · [Home and appearance](#home-and-appearance) · [SethiGames](#sethigames) · [Earlier assignments](#earlier-assignments) · [Handover](#handover)
 
 Keep the existing run frequency. Select one eligible assignment per scheduled run. Earlier risk and allocation corrections retain priority. Submission links become available when agents push their progress files. For the new assignments, the brief follows the branch line.
 
 ## Current dispatch
 
-1 January 2027 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
+2 January 2027 · Antigravity only. First eligible READY or REVISE in order. A changed head always goes to review, even if this table is stale. Full briefs, safety holds and review requirements below still apply.
 
 | Task | State | Output | Expected head | Next action |
 | --- | --- | --- | --- | --- |
+| SW-66 | READY | gemini/sw-66-sign-in | fdabe2de594db3ba6095fb84b1d073258c5cca7e | Standalone synthetic preview only. Follow SW-66 scope below |
 | SW-93 | REVIEW | gemini/sw-93-admin-health | 9806628493a76721bfd78437a1e579b49fcf2c1a | Late response check passed. Verify owner isolation and retry in browser |
 | SW-94 | REVIEW | gemini/sw-94-admin-activity | ea0f05ad92c949e52dd4163cb6257b0ba3dd8b58 | Logic passed. Verify standalone table and keyboard controls in isolated Chromium |
 | SW-95 | REVIEW | gemini/sw-95-admin-members | e7d476359bc27b1dfdba4ae63089bdffa7fe0b01 | Check filters and reconcile admin.html with SW-93 |
@@ -18,7 +19,7 @@ Keep the existing run frequency. Select one eligible assignment per scheduled ru
 | SW-98 | REVIEW | gemini/sw-98-admin-quality | e29ba25c2a7f9fe639ff72ca09c1ab5f2a7da801 | Logic passed. Verify keyboard recovery and non-mutation in browser |
 | SW-99 | REVIEW | gemini/sw-99-admin-funnel | 427e4aceccd518264445e5a15f209687c39c5e4e | Cohort correction verified. Browser checks pending |
 | SW-100 | REVIEW | gemini/sw-100-admin-speed | 0a7ab3a4388e2a4f30510d4fb10d01710ea3ccd1 | Validate synthetic timings and duplication findings |
-| SW-101 | REVISE | gemini/sw-101-admin-retention | f34a807b228daf9b197a0efa982bebca31272d1b | One revision per REVIEW.md. Reject impossible reporting timestamps |
+| SW-101 | REVIEW | gemini/sw-101-admin-retention | b92902b6421b0f55b309d48f900b60e06d2013ed | Timestamp correction verified. Browser presentation pending |
 | SW-102 | REVIEW | gemini/sw-102-admin-accessibility | ec8c1fe06cf2e728f6914664aab7b51eed774de2 | Check keyboard access and reconcile admin.html with SW-93 and SW-95 |
 | SW-86 | REVIEW | gemini/sw-86-concentration | 4e9ce87ed39efebaee68323f7b3ec19bed59710c | Standalone checks passed. SW-85 disposable integration only |
 | SW-73 | REVIEW | gemini/sw-73-preview-journeys | 1f4e44e397a9a8a4776b244d3fef1c1713c43617 | Verify checkout isolation and integrated journey evidence |
@@ -154,6 +155,8 @@ SW-65 | output gemini/sw-65-dark-contrast | base main at fdabe2de594db3ba6095fb8
 P1 Dark theme pass. Use scoped appearance.css and tests. Raise contrast of Sethi prefixes, cards, controls, charts, tables and SethiScore. Prioritise Stock start, Quant and Macro. Keep blue-slate layered surfaces and restrained edges. Compare with SW-38 accents (Macro red, Stock green, Portfolio gold, Quant blue, Games violet). Avoid duplicating SW-38 or header controls. Verify light mode unchanged. Preview major restyling.
 
 SW-66 | output gemini/sw-66-sign-in | base main at fdabe2de594db3ba6095fb84b1d073258c5cca7e
+
+2 January dispatch · Gemini via Antigravity. Only new files in tests/sw66/ plus PROGRESS.md. Use account.html, sethiway-account.js and sethiway-members.js at a49cb8e5579a5a9108cdddc4b15bb102f12e7bcb as read-only references for a standalone offline mock of the current screen. No runtime edits, actual provider requests, registration, permissions or real identities. Exercise the cases below with synthetic fixtures, keyboard and both themes at 320, 390 and 1440 px. Verify email remains usable and cancellation creates no account. Owner visual approval required before any integration.
 
 P1 Google and Microsoft (including Outlook.com) sign-in on the first account screen alongside email. Preview with mocked Supabase provider flows. Preserve existing member identity, saved data, sign-out and recovery. Test cancellation, redirect allowlist, duplicates, new and existing users. Document required provider registrations and secure configuration. No client secrets, live changes or enabled buttons before provider verification. Preview new sign-in UI.
 

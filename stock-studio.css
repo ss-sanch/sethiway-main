@@ -338,3 +338,108 @@ html[data-tool=stock][data-theme=dark] body.stock-page{
  #ss-study .ss-group button:last-child:nth-child(odd){grid-column:1/-1}
 }
 .ss-columns{min-width:calc(var(--count) * 20px)}
+
+/* Compact research layouts. Keep the mobile reading order and native scrolling. */
+#ss-fin .ss-period-nav{display:none}
+#ownership #extra :is(.text-green-600,.text-red-600){font-weight:680}
+#ownership #extra .text-green-600{color:var(--positive)!important}
+#ownership #extra .text-red-600{color:var(--negative)!important}
+#ownership #extra .text-gray-400{color:var(--sw-secondary)!important}
+@media(min-width:1024px){
+    #ss-fin .ss-card:has(.ss-statement),#competitors>.ss-card{
+        display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);
+        column-gap:clamp(18px,2vw,32px);align-items:start;padding:clamp(16px,1.4vw,22px);
+    }
+    #ss-fin .ss-card>*,#competitors>.ss-card>*{grid-column:1/-1}
+    #ss-fin .ss-card:has(.ss-statement)>.ss-row:first-child{
+        border-bottom:1px solid var(--sw-line);padding-bottom:13px;margin-bottom:14px;
+    }
+    #ss-fin .ss-card>.ss-statement,#competitors>.ss-card>.ss-benchmark{
+        grid-column:1;grid-template-columns:minmax(0,1fr);gap:14px;margin:0;align-self:start;
+    }
+    #ss-fin .ss-card>.ss-statement{grid-row:2/5}
+    #ss-fin .ss-statement~:is(.ss-line,.ss-scroll,.ss-bottom){grid-column:2}
+    #ss-fin .ss-line{border:0;margin:0;padding:0;gap:6px}
+    #ss-fin .ss-line .ss-actions{gap:6px}
+    #ss-fin .ss-line .ss-group button{font-size:12px;padding:5px 9px}
+    #ss-fin .ss-scroll{margin-top:10px;scroll-snap-type:x proximity}
+    #ss-fin .ss-scroll thead th:not(:first-child){scroll-snap-align:end}
+    #ss-fin .ss-scroll th:first-child{white-space:normal;max-width:160px}
+    #ss-fin .ss-columns{height:clamp(150px,11.5vw,184px)}
+    #ss-fin .ss-plot{padding:27px 12px 30px}
+    #ss-fin .ss-plot:not([data-density=low]) .ss-column b{display:none}
+    #ss-fin .ss-plot[data-density=mid] .ss-column:not(:nth-last-child(2n+1)) span{display:none}
+    #ss-fin .ss-graph h3{font-size:18px}
+    #ss-fin .ss-graph .ss-group button{padding:5px 10px}
+    #ss-fin .ss-bottom{margin:10px 0 0;gap:6px}
+    #ss-fin .ss-bottom button{padding:7px 10px;font-size:12px}
+    #ss-fin .ss-period-nav:not([hidden]){display:flex;align-items:center;gap:6px}
+    #ss-fin .ss-period-nav span{color:var(--sw-secondary);font-size:12px;margin-inline:2px}
+    #ss-fin .ss-period-nav:not([hidden])~small{display:none}
+    #ss-fin .ss-guide{margin-top:15px}
+    :is(#ss-fin,#competitors) .ss-summary{
+        display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+        column-gap:14px;padding:13px 16px;align-items:center;border-radius:12px;
+    }
+    :is(#ss-fin,#competitors) .ss-summary>div{grid-column:2;grid-row:1/4;border-top:0;margin:0;padding:0 0 0 14px;border-left:1px solid var(--sw-line)}
+    :is(#ss-fin,#competitors) .ss-summary>div>div{padding:3px 0;font-size:12px;gap:6px;overflow-wrap:anywhere}
+    :is(#ss-fin,#competitors) .ss-summary b{font-size:13px}
+    :is(#ss-fin,#competitors) .ss-summary .ss-big{font-size:clamp(21px,1.8vw,28px);overflow-wrap:anywhere}
+    :is(#ss-fin,#competitors) .ss-summary .ss-label{align-self:end}
+    :is(#ss-fin,#competitors) .ss-summary p{align-self:start;margin:0}
+    #competitors>.ss-card>.ss-bench-head{padding-top:12px;margin:12px 0 14px}
+    #competitors>.ss-card>.ss-benchmark+.ss-row{display:none}
+    #competitors>.ss-card>.ss-scroll{grid-column:2;margin-top:0}
+    #competitors>.ss-card>button[data-ss=reload]{justify-self:start}
+    #competitors .ss-track-row{margin-bottom:14px;grid-template-columns:70px minmax(0,1fr) 76px}
+    #competitors .ss-track-row span{height:18px}
+    #competitors .ss-track-row em{top:-7px;bottom:-7px}
+    #competitors>.ss-card>.ss-bottom{padding-top:11px;border-top:1px solid var(--sw-line)}
+    #competitors .ss-profile{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #ss-study .ss-card{padding:18px 20px}
+    #ss-study .ss-history{grid-template-columns:minmax(0,2.1fr) minmax(245px,1fr);gap:22px}
+    #ss-study .ss-latest{padding:14px 18px}
+    #ss-study .ss-radar{max-width:390px}
+    :is(#ss-fin,#ss-holders,#competitors) .ss-scroll :is(th,td){padding:8px 9px;font-size:13px}
+    :is(#ss-fin,#ss-holders,#competitors) .ss-scroll :is(th:not(:first-child),td){min-width:64px}
+    #ownership:not([hidden]){display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:16px;align-items:start}
+    #ownership>#extra{min-width:0;margin:0;font:500 14px/1.5 Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+    #ownership #extra>div,#ss-holders>.ss-card{padding:18px;border-radius:17px}
+    #ownership #extra h3{font-size:18px;font-weight:720;letter-spacing:-.035em}
+    #ownership #extra>div>div:first-child{padding:0;margin:0 0 14px;border:0}
+    #ownership #extra .overflow-x-auto{border:1px solid var(--sw-line);border-radius:12px;max-height:440px}
+    #ownership #extra table{border-collapse:separate;border-spacing:0}
+    #ownership #extra :is(td,th){padding:8px 10px;font-size:13px;line-height:1.4}
+    #ownership #extra th{position:sticky;top:0;letter-spacing:0;text-transform:none;background:var(--sw-inset);color:var(--sw-secondary);border:0}
+    #ownership #extra td{border-top:1px solid var(--sw-line)}
+    #ownership #extra :is(td,th):nth-last-child(-n+2){text-align:right;white-space:nowrap;font-family:inherit}
+    #ownership #extra .truncate{max-width:150px}
+    #insider-visual>div{margin-bottom:12px}
+    #insider-visual .uppercase{letter-spacing:.025em;text-transform:none}
+    #insider-visual .h-3{height:8px}
+    #ss-holders .ss-scroll table{width:100%}
+    #ss-holders .ss-scroll th:first-child{white-space:normal;min-width:110px;overflow-wrap:anywhere}
+    #ss-holders .ss-track{min-width:54px;height:9px}
+}
+@media(min-width:1024px) and (max-width:1239px){
+    #ss-holders .ss-scroll :is(th,td),#ownership #extra :is(td,th){padding:8px 6px;font-size:12px}
+    #ss-holders .ss-scroll :is(th:not(:first-child),td){min-width:50px}
+    #ss-holders .ss-scroll th:last-child{white-space:normal}
+    #ownership #extra .truncate{max-width:115px}
+    #ss-holders .ss-row{gap:4px}
+    #ss-holders .ss-row small{font-size:11.5px}
+    #competitors>.ss-card>.ss-scroll :is(th,td){padding-inline:7px;font-size:12px}
+    #competitors>.ss-card>.ss-scroll th:first-child{min-width:100px}
+    #ss-fin .ss-summary,#competitors .ss-summary{padding:11px 12px;column-gap:10px}
+    #ss-fin .ss-summary>div,#competitors .ss-summary>div{padding-left:10px}
+    #ss-fin .ss-summary small{font-size:11px}
+    #ss-fin .ss-column span{font-size:10px}
+    #ss-fin .ss-plot[data-density=low] .ss-column b{display:none}
+    #ss-fin .ss-summary .ss-label,#competitors .ss-summary .ss-label{font-size:12px}
+}
+/* Use the existing positive and negative text colours on both themes. */
+#ss-charts [id^=fin-stat-].text-green-500{color:var(--positive)!important}
+#ss-charts [id^=fin-stat-].text-red-500{color:var(--negative)!important}
+#valuation-sensitivity .opacity-70{opacity:1;font-size:11px}
+#ss-sweep>div:focus-visible,#ownership [role=region]:focus-visible{outline:2px solid var(--sw-link);outline-offset:2px}
+#ss-charts [data-financial-placeholder],#ss-charts [id^=fin-stat-].text-gray-400{color:var(--sw-secondary)!important}

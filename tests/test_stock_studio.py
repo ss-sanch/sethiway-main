@@ -110,12 +110,37 @@ with sync_playwright() as p:
             assert page.locator(child).first.bounding_box()['width'] >= parent * 0.95, (width, child)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.set_viewport_size(dict(width=1440, height=900))
+    def beside(left, right):
+        a = page.locator(left).first.bounding_box()
+        b = page.locator(right).first.bounding_box()
+        assert a['x'] + a['width'] <= b['x'] and b['y'] < a['y'] + a['height'], (a,b)
+
     check_phone_width('.ss-graph', '.ss-plot')
+    beside('#ss-fin .ss-statement', '#ss-fin .ss-scroll')
     page.locator('.ss-column').first.focus()
     assert 'FY 2024' in page.inner_text('.ss-inspect')
     assert '+25.0%' in page.inner_text('#ss-fin')
     action('type:balance')
     assert '—' in page.inner_text('#ss-fin table')
+    # A revenue-only history must never trap readers on an empty balance sheet.
+    page.evaluate("""() => {
+        const dates=Array.from({length:15},(_,i)=>(2011+i)+'-06-30');
+        StockStudio.history('TEST',{period:'annual',sourceType:'sec',dates,
+            revenue:dates.map((_,i)=>1e9*(1+i)),metricUnits:{revenue:'USD'}});
+    }""")
+    action('source:sec')
+    assert 'no matching rows' in page.inner_text('#ss-fin')
+    action('source:detailed')
+    assert page.locator('#ss-fin table').is_visible()
+    action('type:income')
+    action('source:sec')
+    page.wait_for_selector('.ss-period-nav')
+    page.get_by_role('button',name='Show older periods').press('Enter')
+    page.wait_for_function("document.querySelector('#ss-fin .ss-scroll').scrollLeft>0")
+    page.get_by_role('button',name='Show newer periods').press('Enter')
+    page.wait_for_function("document.querySelector('#ss-fin .ss-scroll').scrollLeft<1")
+    assert page.locator('#ss-fin thead th').count()==16
+    action('source:detailed')
     action('period:quarterly')
     page.wait_for_selector('[data-ss="retry:quarterly"]')
     assert not page.locator('#ss-fin table').count()
@@ -139,6 +164,7 @@ with sync_playwright() as p:
     page.wait_for_selector('#ss-study .ss-profile')
     assert '20.00×' in page.inner_text('.ss-benchmark aside')
     check_phone_width('.ss-tracks', '.ss-track-row')
+    beside('.ss-benchmark','#competitors>.ss-card>.ss-scroll')
     page.wait_for_selector('.ss-latest')
     assert page.inner_text('.ss-latest small') == 'Year ending in 2025'
     assert page.locator('.ss-latest strong').all_text_contents() == ['+25.0%'] * 3
@@ -155,6 +181,8 @@ with sync_playwright() as p:
     page.wait_for_selector('#ss-holders table')
     delayed[0].fulfill(json=dict(ticker='TEST',kind='holders',rows=[dict(name='OLD FUND',shares=100)]),headers=headers)
     page.wait_for_timeout(100)
+    beside('#ss-holders','#extra')
+    assert page.locator('#extra [aria-label="Insider trades"]').get_attribute('tabindex')=='0'
     assert 'OLD FUND' not in page.inner_text('#ss-holders')
     assert '<em>Fund</em>' in page.inner_text('#ss-holders')
     assert not page.locator('#ss-holders em').count()

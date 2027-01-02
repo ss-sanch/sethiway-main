@@ -215,7 +215,7 @@
 
         if (!document.querySelector('script[data-sethistock-valuation-v2]')) {
             const valuationScript = document.createElement('script');
-            valuationScript.src = 'sethistock-valuation-v2.js?v=21b';
+            valuationScript.src = 'sethistock-valuation-v2.js?v=22a';
             valuationScript.dataset.sethistockValuationV2 = '1';
             valuationScript.addEventListener('load', loadValuationInfoFix, { once: true });
             valuationScript.addEventListener('error', error => console.warn('Advanced Valuation 2.0 failed to load:', error), { once: true });

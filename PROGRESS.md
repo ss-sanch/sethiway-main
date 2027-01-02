@@ -31,3 +31,13 @@ SQL logic was tested with temporary tables and two synthetic identities in a rol
 ## Learning material
 
 The fictional cases are original. Concepts were cross-checked against the [Bank of England](https://www.bankofengland.co.uk/explainers/inflation-and-interest-rates), [SEC financial statements guide](https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements), [Investor.gov order guide](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders), [FINRA duration guide](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio) and [NYU valuation notes](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/approach.html).
+
+## SethiStock 2.2 · ChatGPT interactive · 2 January 2027 · SUBMITTED for visual review
+
+Based on a49cb8e5579a5a9108cdddc4b15bb102f12e7bcb. Layout work only on chatgpt/sethistock-layout-20270102. No deployment. Pricing, financial assumptions, provider selection and account permissions are unchanged.
+
+- sethistock.html, stock-studio.css and stock-studio.js place financial statements beside their chart, peer metrics beside benchmarks and insider trades beside disclosed holdings from 1,024 px. Older and newer periods remain accessible by keyboard and scrolling. The CSV still includes all periods. Keep both source controls available when a statement has no matching SEC rows.
+- sethistock-financial-history.js avoids immediately replacing fallback charts on a warm cache hit. The valuation script and its loader add keyboard access to the debt chart. The stock stylesheet also improves text contrast. The two test files cover layout, source recovery, table controls and optional offline accessibility checks.
+- All four groups in tests/check_stock.py passed in Chromium. The standalone sample passed 96 section, width and theme combinations, from 320 to 1,920 px. At 1,440 px the three top panels in the Microsoft sample fell from 1,125 to 610 px, 906 to 495 px and 1,174 to 519 px respectively. The chart and table remain stacked on phones.
+- Compare Financials, Competitors and Ownership on desktop with the same company and theme in both layouts. The private sample contains a comparison switch and two example companies. Open sethistock.html on this branch for integration testing. The sample, local tools and mock replies stay out of the website.
+- No live member writes, physical handset, Safari or Firefox checks. Review the sample with the owner before any release.

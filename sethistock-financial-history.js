@@ -2310,11 +2310,13 @@
             applyFastEbitdaFallback(ticker, fallbackView);
         }
 
-        // The main stock payload now contains recent EBITDA plus P/E / earnings
-        // research, so all 12 cards render in one pass. Long-run SEC history upgrades
-        // the same cards independently and never blocks the first financial render.
-        renderFinancialCharts(fallbackView);
-        displayedView = fallbackView;
+        // A warm annual view renders synchronously below. Drawing fallback charts first
+        // can purge a plot while Plotly is still laying it out, e.g. when SEC lacks EBITDA.
+        const annual = financialMemoryCache.get(ticker + '|annual');
+        if (!annual || Date.now() - annual.savedAt >= FINANCIAL_CACHE_TTL_MS) {
+            renderFinancialCharts(fallbackView);
+            displayedView = fallbackView;
+        }
 
         // The full stock-analysis cache is deliberately long-lived. If it contains an
         // older placeholder research payload, hydrate only these two supplementary

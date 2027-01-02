@@ -603,7 +603,7 @@
             currentDebt = Math.max(0, currentDebt - cashSweep);
             balances.push(currentDebt);
         }
-        path.innerHTML = `<h4>Debt outstanding</h4><div>${balances.map((balance,i)=>
+        path.innerHTML = `<h4>Debt outstanding</h4><div role="region" aria-label="Debt outstanding by year" tabindex="0">${balances.map((balance,i)=>
             `<div><b>${money(balance)}</b><span><i style="height:${entryDebt>0?100*balance/entryDebt:0}%"></i></span><small>${i?'Year '+i:'Entry'}</small></div>`
         ).join('')}</div>`;
         const exitEV = currentEbitda * exitMult;

@@ -307,6 +307,44 @@ function inspectBar(e){
     b.closest('.ss-graph').querySelector('.ss-inspect').textContent=b.getAttribute('aria-label');
 }
 for(const ev of ['pointerover','focusin','click'])$('#ss-fin').addEventListener(ev,inspectBar);
+// Fit whole periods beside the graph. Scrolling, keyboard access and exports keep every period.
+let periodObserver;
+function fitPeriods(offset){
+    periodObserver?.disconnect();
+    const area=$('#ss-fin .ss-scroll'),nav=$('#ss-fin .ss-period-nav');
+    if(!area||!nav)return;
+    const table=area.querySelector('table'), [newer,older]=nav.querySelectorAll('button');
+    const [label,...periods]=table.tHead.rows[0].cells;
+    let step=0,visible=0;
+    function status(){
+        const start=Math.max(0,Math.min(periods.length-visible,Math.round(area.scrollLeft/step)));
+        newer.disabled=area.scrollLeft<1;
+        older.disabled=area.scrollWidth-area.clientWidth-area.scrollLeft<1;
+        nav.querySelector('span').textContent=(start+1)+'–'+(start+visible)+' of '+periods.length;
+    }
+    function size(){
+        if(!area.clientWidth)return;
+        let left=step?Math.round(area.scrollLeft/step):0;
+        for(const cell of periods)cell.style.width='';
+        nav.hidden=true;
+        if(getComputedStyle(area).scrollSnapType==='none'||table.offsetWidth<=area.clientWidth+1){
+            step=0;area.scrollLeft=offset;return;
+        }
+        const available=area.clientWidth-label.offsetWidth;
+        visible=Math.max(1,Math.floor(available/Math.max(...periods.map(cell=>cell.offsetWidth))));
+        step=available/visible;
+        for(const cell of periods)cell.style.width=step+'px';
+        nav.hidden=false;
+        area.scrollLeft=(left||Math.round(offset/step))*step;
+        status();
+    }
+    newer.onclick=()=>area.scrollLeft-=visible*step;
+    older.onclick=()=>area.scrollLeft+=visible*step;
+    area.addEventListener('scroll',()=>{offset=area.scrollLeft;if(step)status()},{passive:true});
+    periodObserver=new ResizeObserver(size);
+    periodObserver.observe(area);
+}
+
 function financials(){
     const offset=$('#ss-fin .ss-scroll')?.scrollLeft||0;
     const {period,type,unit,mode}=ctx;
@@ -331,14 +369,18 @@ function financials(){
     const fail=ctx.errors.has(period)?btn('retry:'+period,'Retry detailed data'):'';
     $('#ss-fin').innerHTML=panel(heading(controls,group('period',{annual:'Annual',quarterly:'Quarterly'},period))+
         (k?trend+`<div class="ss-row ss-line"><small>${info}</small><div class="ss-actions">${actions}</div></div>`+table+
-        `<div class="ss-row ss-bottom"><div class="ss-actions">${more}${fail}${btn('csv','Export raw CSV')}</div><small>Choose a line to chart it. Dashes indicate missing figures.</small></div>`:
-        message(ctx.pending.has(period)?'Loading statements…':'No comparable statement rows available.')+fail)+
+        `<div class="ss-row ss-bottom"><div class="ss-actions">${more}${fail}${btn('csv','Export raw CSV')}</div>
+        <div class="ss-period-nav" hidden><button type="button" aria-label="Show newer periods">‹ Newer</button><span aria-live="polite"></span><button type="button" aria-label="Show older periods">Older ›</button></div>
+        <small>Choose a line to chart it. Dashes indicate missing figures.</small></div>`:
+        feeds+message(ctx.pending.has(period)?'Loading statements…':
+        history&&feeds?'SEC history has no matching rows for this statement. Select Detailed to see the company data.':
+        'No comparable statement rows available.')+fail)+
         `<details class="ss-guide"><summary>How to read these numbers</summary>
-        <p>YoY uses a matching period within 22 days of a year earlier. Margins change in percentage points. Growth from zero or a negative base is omitted. Charts follow the selected unit and change mode. Annualised growth uses positive starting and ending levels and the elapsed reporting dates. Differences in margins are in percentage points.</p>
+        <p>Choose a line to chart it. A dash indicates a missing figure. YoY uses a matching period within 22 days of a year earlier. Margins change in percentage points. Growth from zero or a negative base is omitted. Charts follow the selected unit and change mode. Annualised growth uses positive starting and ending levels and the elapsed reporting dates. Differences in margins are in percentage points.</p>
         <p>CapEx, dividends, buybacks and repayments show amounts spent as positive. Free cash flow is operating cash less CapEx. FCF per share uses period-end shares. SEC history uses the core filing series. Detailed statements use the periods supplied by Yahoo Finance. The current ratio divides current assets by current liabilities. Net debt subtracts cash from debt. Leverage uses same-period EBITDA, so a quarterly figure uses one quarter of earnings.</p></details>`);
     const plot=$('#ss-fin .ss-plot');
     if(plot)plot.scrollLeft=plot.scrollWidth;
-    if($('#ss-fin .ss-scroll'))$('#ss-fin .ss-scroll').scrollLeft=offset;
+    fitPeriods(offset);
 }
 
 function csv(){
